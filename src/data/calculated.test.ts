@@ -91,9 +91,19 @@ const LAYER_MODELS = {
       rockyCore: [0.146691, 0.024681],
     },
   },
+  // Militzer (2024), archivo logN2_layers, en los radios límite de su tabla 1.
+  neptune: {
+    equatorialRadius: 24766, // km, el que usa el modelo
+    boundaries: {
+      envelope: [0.993882, 1],
+      waterLayer: [0.881133, 0.982459],
+      carbonLayer: [0.521246, 0.418128],
+      rockyCore: [0.215333, 0.067831],
+    },
+  },
 } as const;
 
-it.each(['jupiter', 'uranus'] as const)('las capas de %s coinciden con el modelo publicado', (id) => {
+it.each(['jupiter', 'uranus', 'neptune'] as const)('las capas de %s coinciden con el modelo publicado', (id) => {
   const { equatorialRadius, boundaries } = LAYER_MODELS[id];
   const limits: (readonly [number, number])[] = Object.values(boundaries);
   const mass = bodies[id].properties.mass.value ?? NaN;

@@ -14,6 +14,8 @@ import mercurySurfaceLarge from '../assets/mercury/surface-4096.webp?url';
 import moonNormal from '../assets/moon/normal.webp?url';
 import moonSurfaceSmall from '../assets/moon/surface-2048.webp?url';
 import moonSurfaceLarge from '../assets/moon/surface-4096.webp?url';
+import neptuneRings from '../assets/neptune/rings.webp?url';
+import neptuneSurface from '../assets/neptune/surface-2048.webp?url';
 import saturnRings from '../assets/saturn/rings.webp?url';
 import saturnSurface from '../assets/saturn/surface-2048.webp?url';
 import uranusRings from '../assets/uranus/rings.webp?url';
@@ -128,5 +130,12 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     flattening: 0.02293, // NASA NSSDCA – Uranus Fact Sheet
     images: { surfaceLarge: uranusSurface, surfaceSmall: uranusSurface, rings: uranusRings },
     rings: { innerRadius: 41000 / 25559, outerRadius: 52000 / 25559 },
+  },
+  neptune: {
+    baseColor: 0x96cff3,
+    initialLongitude: 90, // Las nubes blancas, según el mapa (cambian con el tiempo)
+    flattening: 0.01708, // NASA NSSDCA – Neptune Fact Sheet
+    images: { surfaceLarge: neptuneSurface, surfaceSmall: neptuneSurface, rings: neptuneRings },
+    rings: { innerRadius: 40000 / 24764, outerRadius: 64000 / 24764 },
   },
 };

@@ -178,5 +178,24 @@ export const es: Translation = {
         rings: 'Anillos: medidas de NASA NSSDCA',
       },
     },
+    neptune: {
+      name: 'Neptuno',
+      sceneLabel: 'Modelo 3D de Neptuno',
+      scaleNote: 'Capas a escala. En la realidad, los límites pueden ser menos nítidos.',
+      layersNote:
+        'El interior de Neptuno se conoce muy mal: solo lo ha visitado una sonda, la Voyager 2, en 1989. Estas capas son las del mismo modelo que las de Urano, en el que el agua se separa de los compuestos de carbono y nitrógeno. Encaja con la gravedad medida y puede explicar su extraño campo magnético, pero otros modelos proponen otros repartos.',
+      properties: {
+        surfaceGravity: 'Gravedad media (donde la presión es de 1 bar)',
+        rotationPeriod: 'Periodo de rotación (medido por su campo magnético)',
+      },
+      layerProperties: { rockyCore: { thickness: 'Radio' } },
+      imagesNote:
+        'Las nubes son un mapa de septiembre de 2019 con los tonos ajustados a los que vería el ojo humano: el azul intenso de las fotos antiguas se debía al contraste realzado. El extremo norte no se veía entonces y se ha rellenado con el color vecino. Los anillos están a su distancia real, pero en realidad son tan tenues que apenas se verían; los más finos se dibujan también más anchos. No se dibujan los arcos del anillo exterior, donde se acumula más material. El eje se dibuja vertical, como en los demás astros.',
+      images: {
+        surface: 'Nubes: telescopio Hubble, programa OPAL (NASA, ESA, STScI)',
+        colour: 'Color: Irwin et al. (2024), MNRAS',
+        rings: 'Anillos: medidas de NASA NSSDCA',
+      },
+    },
   },
 };

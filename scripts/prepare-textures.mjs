@@ -1,5 +1,5 @@
 // Genera las texturas ligeras de src/assets a partir de los mapas originales.
-// Uso: node scripts/prepare-textures.mjs <mercury|venus|earth|moon|mars|jupiter|saturn|uranus> <carpeta con los originales>
+// Uso: node scripts/prepare-textures.mjs <mercury|venus|earth|moon|mars|jupiter|saturn|uranus|neptune> <carpeta con los originales>
 // Los archivos necesarios y sus enlaces están en el README. Usa sharp, que se instala con Astro.
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -18,9 +18,10 @@ const generators = {
   jupiter: () => writeSurfaces(`${source}/surface.tif`),
   saturn: () => Promise.all([prepareSaturnClouds(), prepareSaturnRings()]),
   uranus: () => Promise.all([prepareUranusClouds(), prepareUranusRings()]),
+  neptune: () => Promise.all([prepareNeptuneClouds(), prepareNeptuneRings()]),
 };
 const generate = generators[planet];
-if (!generate || !source) throw new Error('Uso: prepare-textures.mjs <mercury|venus|earth|moon|mars|jupiter|saturn|uranus> <carpeta>');
+if (!generate || !source) throw new Error('Uso: prepare-textures.mjs <mercury|venus|earth|moon|mars|jupiter|saturn|uranus|neptune> <carpeta>');
 const output = fileURLToPath(new URL(`../src/assets/${planet}/`, import.meta.url));
 await generate();
 
@@ -158,12 +159,42 @@ async function prepareUranusClouds() {
   await writeSurfaces(await sharp(clouds, { raw }).png().toBuffer(), 90, [2048]);
 }
 
+async function prepareNeptuneClouds() {
+  // Filas (de 361) con datos fiables: el norte no se ve y se rellena con el tono de la última fila buena.
+  const { clouds, raw } = await readHubbleMap({ top: 108, bottom: 360, seamWidth: 90, fade: 18 });
+  // El mapa tiene el contraste muy realzado. Se usa un azul entre los que reconstruyen Irwin et al. (2024)
+  // para las fotos de la Voyager 2 y del Hubble. Contraste y nubes blancas: valores ilustrativos.
+  const BLUE = [150, 207, 243];
+  const WHITE = 250;
+  const GREEN = 200; // valor medio del canal verde
+  const CONTRAST = 0.7;
+  const CLOUD = { from: 18, to: 90 }; // nubes altas: cuánto supera el canal rojo la media de su fila
+  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+  for (let y = 0; y < raw.height; y++) {
+    const row = clouds.subarray(y * raw.width * 3, (y + 1) * raw.width * 3);
+    // Cerca del borde norte, las uniones entre fotos dejan restos oscuros: se limitan.
+    const darkest = y < 126 ? 0.95 : 0.82;
+    let redMean = 0;
+    for (let i = 0; i < row.length; i += 3) redMean += row[i] / raw.width;
+    for (let i = 0; i < row.length; i += 3) {
+      const shade = 1 + (clamp(row[i + 1] / GREEN, darkest, 1.08) - 1) * CONTRAST;
+      const cloud = clamp((row[i] - redMean - CLOUD.from) / (CLOUD.to - CLOUD.from), 0, 1);
+      BLUE.forEach((value, c) => {
+        const tone = value * shade;
+        row[i + c] = Math.min(Math.round(tone + (WHITE - tone) * cloud), 255);
+      });
+    }
+  }
+  await writeSurfaces(await sharp(clouds, { raw }).png().toBuffer(), 90, [2048]);
+}
+
 /**
  * Lee un mapa a color del programa OPAL del telescopio Hubble e iguala los tonos entre sus fotos.
  * Rellena con los tonos vecinos lo que queda fuera de las filas `top` y `bottom` o dentro de `gap`.
- * `seamWidth` es el ancho, en columnas, de las diferencias que se igualan.
+ * `seamWidth` es el ancho, en columnas, de las diferencias que se igualan. `fade` es el número de filas
+ * en las que el detalle aparece poco a poco desde `top`.
  */
-async function readHubbleMap({ top, bottom, gap = [bottom, bottom], seamWidth }) {
+async function readHubbleMap({ top, bottom, gap = [bottom, bottom], seamWidth, fade = 0 }) {
   const { data, info } = await sharp(`${source}/surface.tif`).raw().toBuffer({ resolveWithObject: true });
   const { width, height, channels } = info;
   const [gapTop, gapBottom] = gap;
@@ -187,8 +218,9 @@ async function readHubbleMap({ top, bottom, gap = [bottom, bottom], seamWidth })
       const mean = inGap
         ? rows[gapTop].mean * (1 - mix) + rows[gapBottom].mean * mix
         : rows[Math.min(Math.max(y, top), bottom)].mean;
+      const strength = known ? Math.min((y - top + 1) / (fade + 1), 1) : 0;
       for (let x = 0; x < width; x++) {
-        const value = mean + (known ? rows[y].detail[x] : 0);
+        const value = mean + rows[y].detail[x] * strength;
         clouds[(y * width + x) * 3 + c] = Math.min(Math.max(Math.round(value), 0), 255);
       }
     }
@@ -217,15 +249,43 @@ async function prepareUranusRings() {
   const widthOf = (radius) => (radius === 51149 ? 420 : 170);
   const GREY = [150, 152, 158];
 
+  await drawRings(INNER, OUTER, GREY, (distance) => {
+    const ring = RINGS.find(([radius]) => Math.abs(distance - radius) <= widthOf(radius) / 2);
+    // Los anillos se miran casi de canto: la luz atraviesa unas cuatro veces más material.
+    return ring ? 1 - Math.exp(-ring[1] * 4) : 0;
+  });
+}
+
+/** Dibuja los anillos en su sitio a partir de sus medidas, sin foto. */
+async function prepareNeptuneRings() {
+  // Los mismos valores que en src/scene/looks.ts.
+  const [INNER, OUTER] = [40000, 64000]; // km
+  // Bordes (km) y opacidad. Radios y anchos: NASA NSSDCA, Neptunian Rings Fact Sheet.
+  // LeVerrier, Arago y Adams miden 100 km o menos: se ensanchan. Son tan tenues que no se verían:
+  // las opacidades son ilustrativas y solo respetan qué anillos son más densos.
+  const RINGS = [
+    [62763, 63103, 0.5], // Adams
+    [57080, 57320, 0.2], // Arago
+    [53060, 53340, 0.4], // LeVerrier
+    [53340, 57080, 0.07], // Lassell
+    [40900, 42900, 0.07], // Galle
+  ];
+  const GREY = [150, 146, 142];
+
+  await drawRings(INNER, OUTER, GREY, (distance) => {
+    const ring = RINGS.find(([inner, outer]) => distance >= inner && distance <= outer);
+    return ring ? ring[2] : 0;
+  });
+}
+
+/** Dibuja una tira de anillos de un solo color. `opacityAt` da la opacidad a cada distancia (km). */
+async function drawRings(inner, outer, colour, opacityAt) {
   const height = 4;
   const strip = Buffer.alloc(WIDTH * height * 4);
   for (let x = 0; x < WIDTH; x++) {
-    const distance = INNER + ((x + 0.5) / WIDTH) * (OUTER - INNER);
-    const ring = RINGS.find(([radius]) => Math.abs(distance - radius) <= widthOf(radius) / 2);
-    // Los anillos se miran casi de canto: la luz atraviesa unas cuatro veces más material.
-    const opacity = ring ? 1 - Math.exp(-ring[1] * 4) : 0;
+    const opacity = opacityAt(inner + ((x + 0.5) / WIDTH) * (outer - inner));
     for (let y = 0; y < height; y++) {
-      strip.set([...GREY, Math.round(opacity * 255)], (y * WIDTH + x) * 4);
+      strip.set([...colour, Math.round(opacity * 255)], (y * WIDTH + x) * 4);
     }
   }
   await writeRings(strip, height);

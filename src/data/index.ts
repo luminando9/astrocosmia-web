@@ -4,6 +4,7 @@ import jupiterData from './jupiter.json';
 import marsData from './mars.json';
 import mercuryData from './mercury.json';
 import moonData from './moon.json';
+import neptuneData from './neptune.json';
 import saturnData from './saturn.json';
 import uranusData from './uranus.json';
 import venusData from './venus.json';
@@ -18,6 +19,7 @@ export const bodies = {
   jupiter: parseBody(jupiterData, 'jupiter'),
   saturn: parseBody(saturnData, 'saturn'),
   uranus: parseBody(uranusData, 'uranus'),
+  neptune: parseBody(neptuneData, 'neptune'),
 };
 
 export type BodyId = keyof typeof bodies;
@@ -32,4 +34,5 @@ export const BODY_IDS: readonly BodyId[] = [
   'jupiter',
   'saturn',
   'uranus',
+  'neptune',
 ];

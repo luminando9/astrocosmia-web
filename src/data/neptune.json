@@ -1,0 +1,179 @@
+{
+  "id": "neptune",
+  "properties": {
+    "meanRadius": {
+      "value": 24622,
+      "unit": "km",
+      "uncertainty": 19,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "mass": {
+      "value": 1.024092e+26,
+      "unit": "kg",
+      "uncertainty": 4.8e+21,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "meanDensity": {
+      "value": 1638,
+      "unit": "kg/m³",
+      "uncertainty": 4,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "surfaceGravity": {
+      "value": 11.27,
+      "unit": "m/s²",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Neptune Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "rotationPeriod": {
+      "value": 16.11,
+      "unit": "h",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Neptune Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalPeriod": {
+      "value": 60189.018,
+      "unit": "d",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Neptune Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalDistance": {
+      "value": 4514953000,
+      "unit": "km",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Neptune Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "axialTilt": {
+      "value": 28.32,
+      "unit": "°",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Neptune Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    }
+  },
+  "layers": [
+    {
+      "id": "envelope",
+      "properties": {
+        "thickness": {
+          "value": 2800,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.5281/zenodo.13937364",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 90,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.5281/zenodo.13937364",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    },
+    {
+      "id": "waterLayer",
+      "properties": {
+        "thickness": {
+          "value": 8900,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.5281/zenodo.13937364",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 1670,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.5281/zenodo.13937364",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    },
+    {
+      "id": "carbonLayer",
+      "properties": {
+        "thickness": {
+          "value": 7600,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.5281/zenodo.13937364",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 4280,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.5281/zenodo.13937364",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    },
+    {
+      "id": "rockyCore",
+      "properties": {
+        "thickness": {
+          "value": 5300,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.5281/zenodo.13937364",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 10930,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.5281/zenodo.13937364",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    }
+  ]
+}

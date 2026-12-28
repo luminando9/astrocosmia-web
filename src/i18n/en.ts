@@ -178,5 +178,24 @@ export const en: Translation = {
         rings: 'Rings: measurements from NASA NSSDCA',
       },
     },
+    neptune: {
+      name: 'Neptune',
+      sceneLabel: '3D model of Neptune',
+      scaleNote: 'Layers to scale. The real boundaries may be less sharp.',
+      layersNote:
+        'The interior of Neptune is poorly known: only one spacecraft, Voyager 2, has visited it, in 1989. These layers come from the same model as those of Uranus, in which water separates from carbon and nitrogen compounds. It fits the measured gravity and could explain the planet’s strange magnetic field, but other models propose different structures.',
+      properties: {
+        surfaceGravity: 'Mean gravity (where the pressure is 1 bar)',
+        rotationPeriod: 'Rotation period (measured from its magnetic field)',
+      },
+      layerProperties: { rockyCore: { thickness: 'Radius' } },
+      imagesNote:
+        'The clouds are a map from September 2019, with tones adjusted to what the human eye would see: the deep blue of older pictures came from enhanced contrast. The far north was not visible then and has been filled in with the neighbouring colour. The rings are at their real distance, but in reality they are so faint that they would hardly be visible; the thinnest ones are also drawn wider. The arcs of the outer ring, where more material gathers, are not drawn. The axis is drawn upright, as for the other bodies.',
+      images: {
+        surface: 'Clouds: Hubble telescope, OPAL programme (NASA, ESA, STScI)',
+        colour: 'Colour: Irwin et al. (2024), MNRAS',
+        rings: 'Rings: measurements from NASA NSSDCA',
+      },
+    },
   },
 };

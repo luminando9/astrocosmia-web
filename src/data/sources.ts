@@ -38,6 +38,11 @@ export const IMAGE_SOURCES = {
     colour: 'https://doi.org/10.1093/mnras/stad3761',
     rings: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranringfact.html',
   },
+  neptune: {
+    surface: 'https://archive.stsci.edu/hlsp/opal/opal-neptune-cycle-26',
+    colour: 'https://doi.org/10.1093/mnras/stad3761',
+    rings: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/nepringfact.html',
+  },
 } satisfies Record<BodyId, Record<string, string>>;
 
 /** Estudio que matiza lo que se dibuja en el corte interior. */
@@ -61,4 +66,5 @@ export const LAYERS_NOTE_SOURCES: Partial<Record<BodyId, { label: string; url: s
     url: 'https://doi.org/10.1038/s41550-021-01448-3',
   },
   uranus: { label: 'Militzer (2024), PNAS', url: 'https://doi.org/10.1073/pnas.2403981121' },
+  neptune: { label: 'Militzer (2024), PNAS', url: 'https://doi.org/10.1073/pnas.2403981121' },
 };

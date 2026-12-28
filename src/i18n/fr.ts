@@ -178,5 +178,24 @@ export const fr: Translation = {
         rings: 'Anneaux : mesures de NASA NSSDCA',
       },
     },
+    neptune: {
+      name: 'Neptune',
+      sceneLabel: 'Modèle 3D de Neptune',
+      scaleNote: 'Couches à l’échelle. En réalité, les limites sont peut-être moins nettes.',
+      layersNote:
+        'L’intérieur de Neptune est très mal connu : une seule sonde, Voyager 2, l’a visitée, en 1989. Ces couches sont celles du même modèle que pour Uranus, où l’eau se sépare des composés de carbone et d’azote. Il est compatible avec la gravité mesurée et pourrait expliquer son étrange champ magnétique, mais d’autres modèles proposent d’autres structures.',
+      properties: {
+        surfaceGravity: 'Gravité moyenne (là où la pression est de 1 bar)',
+        rotationPeriod: 'Période de rotation (mesurée grâce à son champ magnétique)',
+      },
+      layerProperties: { rockyCore: { thickness: 'Rayon' } },
+      imagesNote:
+        'Les nuages sont une carte de septembre 2019, aux teintes ajustées à celles que verrait l’œil humain : le bleu intense des anciennes photos venait du contraste accentué. L’extrême nord n’était pas visible et a été complété avec la couleur voisine. Les anneaux sont à leur distance réelle, mais en réalité ils sont si ténus qu’on les verrait à peine ; les plus fins sont aussi dessinés plus larges. Les arcs de l’anneau extérieur, où s’accumule plus de matière, ne sont pas dessinés. L’axe est dessiné vertical, comme pour les autres astres.',
+      images: {
+        surface: 'Nuages : télescope Hubble, programme OPAL (NASA, ESA, STScI)',
+        colour: 'Couleur : Irwin et al. (2024), MNRAS',
+        rings: 'Anneaux : mesures de NASA NSSDCA',
+      },
+    },
   },
 };
