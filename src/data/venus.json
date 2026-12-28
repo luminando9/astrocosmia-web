@@ -1,0 +1,150 @@
+{
+  "id": "venus",
+  "properties": {
+    "meanRadius": {
+      "value": 6051.8,
+      "unit": "km",
+      "uncertainty": 1,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "mass": {
+      "value": 4.86731e+24,
+      "unit": "kg",
+      "uncertainty": 2.3e+20,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "meanDensity": {
+      "value": 5243,
+      "unit": "kg/m³",
+      "uncertainty": 3,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "surfaceGravity": {
+      "value": 8.87,
+      "unit": "m/s²",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Venus Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "rotationPeriod": {
+      "value": 5832.6,
+      "unit": "h",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Venus Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalPeriod": {
+      "value": 224.701,
+      "unit": "d",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Venus Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalDistance": {
+      "value": 108210000,
+      "unit": "km",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Venus Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "axialTilt": {
+      "value": 177.36,
+      "unit": "°",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Venus Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    }
+  },
+  "layers": [
+    {
+      "id": "crust",
+      "properties": {
+        "thickness": {
+          "value": 16.5,
+          "unit": "km",
+          "uncertainty": 8.5,
+          "source": "James et al. (2013), JGR Planets – Magellan",
+          "url": "https://doi.org/10.1029/2012JE004237",
+          "date": "2026-12-28",
+          "confidence": "medium",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "mantle",
+      "properties": {
+        "thickness": {
+          "value": 2540,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Margot et al. (2021), Nature Astronomy",
+          "url": "https://doi.org/10.1038/s41550-021-01339-7",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 4006,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Margot et al. (2021), Nature Astronomy",
+          "url": "https://doi.org/10.1038/s41550-021-01339-7",
+          "date": "2026-12-28",
+          "confidence": "low"
+        }
+      }
+    },
+    {
+      "id": "core",
+      "properties": {
+        "thickness": {
+          "value": 3500,
+          "unit": "km",
+          "uncertainty": 500,
+          "source": "Margot et al. (2021), Nature Astronomy",
+          "url": "https://doi.org/10.1038/s41550-021-01339-7",
+          "date": "2026-12-28",
+          "confidence": "low"
+        },
+        "meanDensity": {
+          "value": 10358,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Margot et al. (2021), Nature Astronomy",
+          "url": "https://doi.org/10.1038/s41550-021-01339-7",
+          "date": "2026-12-28",
+          "confidence": "low"
+        }
+      }
+    }
+  ]
+}

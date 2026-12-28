@@ -52,6 +52,22 @@ export const es: Translation = {
         'Es un mosaico de imágenes de satélite en blanco y negro, aclarado para que se vea mejor. Cerca del polo sur hay zonas oscuras, en sombra o sin datos. El relieve está exagerado para que se vea.',
       images: { surface: 'Superficie: sonda MESSENGER, NASA y USGS', relief: 'Relieve: Becker et al. (2016), USGS' },
     },
+    venus: {
+      name: 'Venus',
+      sceneLabel: 'Modelo 3D de Venus',
+      scaleNote: 'Capas a escala. La corteza es la línea fina del borde.',
+      layersNote:
+        'El interior de Venus se conoce muy mal: estas cifras salen de un modelo sencillo de dos capas. Otro estudio sitúa el radio del núcleo entre 2930 y 4350 km. Podría haber un núcleo interno sólido, que aquí no se dibuja.',
+      properties: { rotationPeriod: 'Periodo de rotación (respecto a las estrellas), en sentido contrario al de la Tierra' },
+      layerProperties: {
+        crust: { thickness: 'Espesor medio' },
+        mantle: { meanDensity: 'Densidad media según el modelo, corteza incluida' },
+        core: { thickness: 'Radio aproximado', meanDensity: 'Densidad media supuesta en el modelo' },
+      },
+      imagesNote:
+        'Así no se ve Venus desde el espacio: unas nubes espesas lo cubren por completo. Es un mapa hecho con radar, que las atraviesa, y sus colores son artificiales. Faltan datos en algunas zonas, sobre todo cerca de los polos. El relieve y la atmósfera están exagerados para que se vean.',
+      images: { surface: 'Superficie: radar de la sonda Magellan, NASA y USGS', relief: 'Relieve: altímetro de Magellan, Ford et al. (1997), USGS' },
+    },
     earth: {
       name: 'Tierra',
       sceneLabel: 'Modelo 3D de la Tierra',

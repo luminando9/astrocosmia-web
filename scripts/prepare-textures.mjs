@@ -1,5 +1,5 @@
 // Genera las texturas ligeras de src/assets a partir de los mapas originales.
-// Uso: node scripts/prepare-textures.mjs <mercury|earth|moon|mars> <carpeta con los originales>
+// Uso: node scripts/prepare-textures.mjs <mercury|venus|earth|moon|mars> <carpeta con los originales>
 // Los archivos necesarios y sus enlaces están en el README. Usa sharp, que se instala con Astro.
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -11,12 +11,13 @@ const HEIGHT = 1024;
 
 const generators = {
   mercury: prepareMercury,
+  venus: prepareVenus,
   earth: prepareEarth,
   moon: prepareMoon,
   mars: prepareMars,
 };
 const generate = generators[planet];
-if (!generate || !source) throw new Error('Uso: prepare-textures.mjs <mercury|earth|moon|mars> <carpeta>');
+if (!generate || !source) throw new Error('Uso: prepare-textures.mjs <mercury|venus|earth|moon|mars> <carpeta>');
 const output = fileURLToPath(new URL(`../src/assets/${planet}/`, import.meta.url));
 await generate();
 
@@ -74,8 +75,33 @@ async function prepareMercury() {
   const HEADER = 92981;
   const raw = await readFile(`${source}/elevation.tif`);
   if (raw.length !== HEADER + width * height * 2) throw new Error('elevation.tif está incompleto');
-  const elevation = averageElevation(width, height, (i) => raw.readInt16LE(HEADER + i * 2) / 2);
+  const elevation = averageElevation(width, height, width / 2, (i) =>
+    raw.readInt16LE(HEADER + i * 2) / 2,
+  );
   await Promise.all([writeSurfaces(surface, QUALITY), writeNormals(elevation, 0.0006)]);
+}
+
+async function prepareVenus() {
+  // TIFF sin comprimir: enteros de 16 bits con signo (metros), desde la longitud 180°, tras una cabecera.
+  const width = 8192;
+  const height = 4096;
+  const HEADER = 33415;
+  const NO_DATA = -32768;
+  const raw = await readFile(`${source}/elevation.tif`);
+  if (raw.length !== HEADER + width * height * 2) throw new Error('elevation.tif está incompleto');
+  const elevation = averageElevation(width, height, 0, (i) => {
+    const metres = raw.readInt16LE(HEADER + i * 2);
+    return metres === NO_DATA ? NaN : metres;
+  });
+
+  // El original tiene un borde oscuro de un píxel, que se vería como una raya de polo a polo.
+  const photo = await sharp(`${source}/surface.jpg`).metadata();
+  const surface = await sharp(`${source}/surface.jpg`)
+    .extract({ left: 1, top: 1, width: photo.width - 2, height: photo.height - 2 })
+    .extend({ top: 1, bottom: 1, left: 1, right: 1, extendWith: 'copy' })
+    .png()
+    .toBuffer();
+  await Promise.all([writeSurfaces(surface, 70), writeNormals(elevation, 0.0006)]);
 }
 
 async function prepareMoon() {
@@ -98,24 +124,31 @@ async function prepareMars() {
   const raw = await readFile(`${source}/elevation.img`);
   if (raw.length !== width * height * 2) throw new Error('elevation.img está incompleto');
 
-  const elevation = averageElevation(width, height, (i) => raw.readInt16BE(i * 2));
+  const elevation = averageElevation(width, height, width / 2, (i) => raw.readInt16BE(i * 2));
   await Promise.all([writeSurfaces(), writeNormals(elevation, 0.0011)]);
 }
 
-/** Reduce un mapa de altitudes que empieza en la longitud 0° y lo gira media vuelta, como las fotos. */
-function averageElevation(width, height, valueAt) {
+/**
+ * Reduce un mapa de altitudes. `firstColumn` es la columna de la longitud 180°, donde empiezan las fotos.
+ * Los puntos sin datos valen NaN y no cuentan en la media.
+ */
+function averageElevation(width, height, firstColumn, valueAt) {
   const elevation = new Float32Array(WIDTH * HEIGHT);
   for (let y = 0; y < HEIGHT; y++) {
     const [top, bottom] = [y, y + 1].map((row) => Math.floor((row * height) / HEIGHT));
     for (let x = 0; x < WIDTH; x++) {
       const [left, right] = [x, x + 1].map((column) => Math.floor((column * width) / WIDTH));
       let sum = 0;
+      let count = 0;
       for (let row = top; row < bottom; row++) {
         for (let column = left; column < right; column++) {
-          sum += valueAt(row * width + ((column + width / 2) % width));
+          const value = valueAt(row * width + ((column + firstColumn) % width));
+          if (Number.isNaN(value)) continue;
+          sum += value;
+          count++;
         }
       }
-      elevation[y * WIDTH + x] = sum / ((bottom - top) * (right - left));
+      elevation[y * WIDTH + x] = sum / count;
     }
   }
   return elevation;
@@ -142,8 +175,9 @@ function writeNormals(elevation, relief) {
     const latitudeScale = Math.max(Math.sin(((y + 0.5) / HEIGHT) * Math.PI), 0.15);
     for (let x = 0; x < WIDTH; x++) {
       const i = (y * WIDTH + x) * 3;
-      const east = (-(heightAt(x + 1, y) - heightAt(x - 1, y)) * relief) / latitudeScale;
-      const north = -(heightAt(x, y - 1) - heightAt(x, y + 1)) * relief;
+      // Donde faltan datos (NaN), el terreno se deja llano.
+      const east = (-(heightAt(x + 1, y) - heightAt(x - 1, y)) * relief) / latitudeScale || 0;
+      const north = -(heightAt(x, y - 1) - heightAt(x, y + 1)) * relief || 0;
       const length = Math.hypot(east, north, 1);
       normals[i] = Math.round((east / length / 2 + 0.5) * 255);
       normals[i + 1] = Math.round((north / length / 2 + 0.5) * 255);

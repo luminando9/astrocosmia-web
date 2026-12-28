@@ -81,7 +81,7 @@ export function startScene(
     previousTime = time;
     rotation.update(seconds, !reducedMotion.matches);
     if (!reducedMotion.matches && !cutawayOpen && rotation.isIdle()) {
-      planet.spin(SPIN_SPEED * seconds);
+      planet.spin((look.retrograde ? -SPIN_SPEED : SPIN_SPEED) * seconds);
     }
     controls.update();
     renderer.render(scene, camera);

@@ -9,6 +9,10 @@ export const IMAGE_SOURCES = {
     surface: `${ASTROPEDIA}/mercury_messenger_mdis_global_basemap_bdr_166m`,
     relief: `${ASTROPEDIA}/mercury_messenger_global_dem_665m`,
   },
+  venus: {
+    surface: `${ASTROPEDIA}/venus_magellan_global_c3_mdir_synthetic_color_mosaic_4641m`,
+    relief: `${ASTROPEDIA}/venus_magellan_global_topography_4641m`,
+  },
   earth: {
     surface: `${EARTH_OBSERVATORY}/blue-marble-next-generation/base-topography-bathymetry/`,
     clouds: `${EARTH_OBSERVATORY}/the-blue-marble-true-color-global-imagery-at-1km-resolution/`,
@@ -30,6 +34,7 @@ export const LAYERS_NOTE_SOURCES: Partial<Record<BodyId, { label: string; url: s
     label: 'Genova et al. (2019), GRL',
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6662718/',
   },
+  venus: { label: 'Shah et al. (2022), ApJ', url: 'https://doi.org/10.3847/1538-4357/ac410d' },
   moon: {
     label: 'Weber et al. (2011), Science',
     url: 'https://doi.org/10.1126/science.1199375',

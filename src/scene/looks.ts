@@ -12,6 +12,9 @@ import mercurySurfaceLarge from '../assets/mercury/surface-4096.webp?url';
 import moonNormal from '../assets/moon/normal.webp?url';
 import moonSurfaceSmall from '../assets/moon/surface-2048.webp?url';
 import moonSurfaceLarge from '../assets/moon/surface-4096.webp?url';
+import venusNormal from '../assets/venus/normal.webp?url';
+import venusSurfaceSmall from '../assets/venus/surface-2048.webp?url';
+import venusSurfaceLarge from '../assets/venus/surface-4096.webp?url';
 import type { BodyId } from '../data';
 
 /** Aspecto de un planeta. Los valores son ilustrativos, salvo las imágenes. */
@@ -20,6 +23,8 @@ export interface PlanetLook {
   baseColor: number;
   /** Longitud (grados este) que se ve al empezar. */
   initialLongitude: number;
+  /** Verdadero si gira hacia el oeste, al revés que la Tierra. */
+  retrograde?: boolean;
   images: {
     surfaceLarge: string;
     surfaceSmall: string;
@@ -43,6 +48,17 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
       surfaceSmall: mercurySurfaceSmall,
       normal: mercuryNormal,
     },
+  },
+  venus: {
+    baseColor: 0xb5652b,
+    initialLongitude: 100, // Aphrodite Terra
+    retrograde: true,
+    images: {
+      surfaceLarge: venusSurfaceLarge,
+      surfaceSmall: venusSurfaceSmall,
+      normal: venusNormal,
+    },
+    atmosphere: { color: 0xf0d9a0, intensity: 0.7 },
   },
   earth: {
     baseColor: 0x2f6fb3,

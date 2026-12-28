@@ -32,7 +32,7 @@ export interface Planet {
   /** Endereza el planeta y pone el corte de frente. */
   faceCut: () => void;
   setTextures: (textures: PlanetTextures) => void;
-  /** Gira el planeta hacia el este sobre su propio eje, en radianes. */
+  /** Gira el planeta hacia el este sobre su propio eje, en radianes. Negativo: hacia el oeste. */
   spin: (angle: number) => void;
 }
 

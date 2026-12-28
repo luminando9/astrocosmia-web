@@ -1,7 +1,7 @@
 # Astrocosmia
 
 Web educativa del sistema solar en 3D, en francés, inglés y español.
-Por ahora muestra Mercurio, la Tierra, la Luna y Marte con imágenes de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
+Por ahora muestra Mercurio, Venus, la Tierra, la Luna y Marte con imágenes o mapas de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
 
 Hecha con Astro, TypeScript, Three.js y Vitest. Es una web estática: no necesita servidor propio ni base de datos.
 
@@ -34,12 +34,17 @@ Para añadir un astro: su JSON y su entrada en `src/data`, su aspecto en `src/sc
 
 ## Imágenes
 
-Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <mercury|earth|moon|mars> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
+Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <mercury|venus|earth|moon|mars> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
 
 **Mercurio.** Son mapas de la misión MESSENGER, publicados por el USGS sin restricciones de acceso y con la petición de citar a sus autores. El original es muy oscuro y se ha aclarado.
 
 - `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/mercury_messenger_mdis_global_basemap_bdr_166m), capa `MESSENGER` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mercury/mercury_simp_cyl.map`, 4096x2048
 - `elevation.tif`: [modelo global de altitudes](https://astrogeology.usgs.gov/search/map/mercury_messenger_global_dem_665m), 23040x11520 (530 MB)
+
+**Venus.** Son mapas de radar de la misión Magellan, publicados por el USGS como dominio público; el de altitudes pide citar a sus autores. Donde faltan altitudes (un 8 % del mapa, sobre todo en los polos), el relieve se deja llano.
+
+- `surface.jpg`: [mosaico con color artificial](https://astrogeology.usgs.gov/search/map/venus_magellan_global_c3_mdir_synthetic_color_mosaic_4641m), capa `MAGELLAN_color` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/venus/venus_simp_cyl.map`, 4096x2048
+- `elevation.tif`: [altitudes](https://astrogeology.usgs.gov/search/map/venus_magellan_global_topography_4641m), archivo `Venus_Magellan_Topography_Global_4641m_v02.tif`, 8192x4096
 
 **Tierra.** Son mapas de NASA Earth Observatory, que [permite su uso educativo](https://www.nasa.gov/nasa-brand-center/images-and-media/) si se cita la fuente. La web muestra los créditos al final de la ficha.
 
@@ -92,3 +97,5 @@ Los cálculos están en `src/data/calculated.test.ts`, que comprueba las cifras 
 **Luna.** La corteza es el punto medio del intervalo de la misión GRAIL (34–43 km). El espesor del manto es el radio medio menos la corteza y el núcleo.
 
 **Mercurio.** El espesor del manto es el radio medio menos la corteza y el núcleo. La densidad del manto es la que publica el estudio para el manto y la corteza juntos. NASA Science da un radio del núcleo algo mayor, unos 2074 km.
+
+**Venus.** La corteza es el punto medio del intervalo publicado (8–25 km). El espesor del manto es el radio medio menos la corteza y el núcleo. El radio del núcleo y la densidad del manto salen de un modelo de dos capas que da por supuesta la densidad del núcleo, así que su confianza es baja. La NASA publica el periodo de rotación en negativo (−5832,6 h) porque Venus gira al revés; la ficha lo da en positivo y lo explica en el nombre.

@@ -52,6 +52,22 @@ export const fr: Translation = {
         'C’est une mosaïque d’images satellite en noir et blanc, éclaircie pour être plus lisible. Près du pôle Sud, il y a des zones sombres, à l’ombre ou sans données. Le relief est exagéré pour être visible.',
       images: { surface: 'Surface : sonde MESSENGER, NASA et USGS', relief: 'Relief : Becker et al. (2016), USGS' },
     },
+    venus: {
+      name: 'Vénus',
+      sceneLabel: 'Modèle 3D de Vénus',
+      scaleNote: 'Couches à l’échelle. La croûte est la fine ligne du bord.',
+      layersNote:
+        'L’intérieur de Vénus est très mal connu : ces chiffres viennent d’un modèle simple à deux couches. Une autre étude situe le rayon du noyau entre 2930 et 4350 km. Il pourrait exister un noyau interne solide, qui n’est pas dessiné ici.',
+      properties: { rotationPeriod: 'Période de rotation (par rapport aux étoiles), en sens inverse de celle de la Terre' },
+      layerProperties: {
+        crust: { thickness: 'Épaisseur moyenne' },
+        mantle: { meanDensity: 'Masse volumique moyenne selon le modèle, croûte comprise' },
+        core: { thickness: 'Rayon approximatif', meanDensity: 'Masse volumique moyenne supposée dans le modèle' },
+      },
+      imagesNote:
+        'Vénus n’a pas cet aspect depuis l’espace : d’épais nuages la recouvrent entièrement. Cette carte a été faite au radar, qui les traverse, et ses couleurs sont artificielles. Il manque des données dans certaines zones, surtout près des pôles. Le relief et l’atmosphère sont exagérés pour être visibles.',
+      images: { surface: 'Surface : radar de la sonde Magellan, NASA et USGS', relief: 'Relief : altimètre de Magellan, Ford et al. (1997), USGS' },
+    },
     earth: {
       name: 'Terre',
       sceneLabel: 'Modèle 3D de la Terre',

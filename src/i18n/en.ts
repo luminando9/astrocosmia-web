@@ -52,6 +52,22 @@ export const en: Translation = {
         'This is a black-and-white mosaic of satellite images, brightened to make it easier to see. Near the south pole there are dark areas, in shadow or without data. The relief is exaggerated to make it visible.',
       images: { surface: 'Surface: MESSENGER spacecraft, NASA and USGS', relief: 'Relief: Becker et al. (2016), USGS' },
     },
+    venus: {
+      name: 'Venus',
+      sceneLabel: '3D model of Venus',
+      scaleNote: 'Layers to scale. The crust is the thin line at the edge.',
+      layersNote:
+        'The interior of Venus is poorly known: these figures come from a simple two-layer model. Another study puts the core radius between 2930 and 4350 km. There could be a solid inner core, which is not drawn here.',
+      properties: { rotationPeriod: 'Rotation period (relative to the stars), in the opposite direction to Earth' },
+      layerProperties: {
+        crust: { thickness: 'Mean thickness' },
+        mantle: { meanDensity: 'Mean density from the model, crust included' },
+        core: { thickness: 'Approximate radius', meanDensity: 'Mean density assumed in the model' },
+      },
+      imagesNote:
+        'Venus does not look like this from space: thick clouds cover it completely. This map was made with radar, which passes through them, and its colours are artificial. Data are missing in some areas, mostly near the poles. The relief and atmosphere are exaggerated to make them visible.',
+      images: { surface: 'Surface: Magellan radar, NASA and USGS', relief: 'Relief: Magellan altimeter, Ford et al. (1997), USGS' },
+    },
     earth: {
       name: 'Earth',
       sceneLabel: '3D model of the Earth',

@@ -37,6 +37,7 @@ const middle = ([low, high]: Range): number => (low + high) / 2;
 const layer = (body: BodyId, id: LayerId) =>
   bodies[body].layers.find((candidate) => candidate.id === id)?.properties;
 
+const VENUS_CRUST: Range = [8, 25]; // km, James et al. (2013)
 const MARS_CRUST: Range = [42, 56]; // km, Kim et al. (2023)
 const MARS_CORE_RADIUS: Range = [1780, 1810]; // km, Irving et al. (2023)
 const MARS_CORE_DENSITY: Range = [6200, 6300]; // kg/m³, Irving et al. (2023)
@@ -44,6 +45,7 @@ const MOON_CRUST: Range = [34, 43]; // km, Wieczorek et al. (2013)
 const MOON_CORE_RADIUS = 240 + 90; // km, NASA Science: núcleo interno y capa líquida
 
 it.each([
+  ['corteza de Venus', layer('venus', 'crust')?.thickness, VENUS_CRUST],
   ['corteza de Marte', layer('mars', 'crust')?.thickness, MARS_CRUST],
   ['radio del núcleo de Marte', layer('mars', 'core')?.thickness, MARS_CORE_RADIUS],
   ['densidad del núcleo de Marte', layer('mars', 'core')?.meanDensity, MARS_CORE_DENSITY],
@@ -57,6 +59,7 @@ it.each([
 it.each([
   ['mars', 3389.5, middle(MARS_CRUST), middle(MARS_CORE_RADIUS)],
   ['mercury', 2439.4, 26, 2020], // Sori (2018) y Hauck et al. (2013)
+  ['venus', 6051.8, middle(VENUS_CRUST), 3500], // Margot et al. (2021)
   ['moon', 1737.4, middle(MOON_CRUST), MOON_CORE_RADIUS],
 ] as const)('el manto de %s ocupa lo que queda entre la corteza y el núcleo', (id, radius, crust, core) => {
   const mantle = layer(id, 'mantle')?.thickness;
