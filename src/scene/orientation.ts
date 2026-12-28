@@ -10,10 +10,15 @@ const LEAN_DIRECTION = new Vector3(1, 0, 0).applyAxisAngle(UP, MathUtils.degToRa
 /**
  * Verdadero si, visto desde el norte de sus mapas, el astro gira al revés que la Tierra. En los planetas
  * con más de 90° de inclinación, ese norte es el polo opuesto al de giro. En los planetas enanos, el
- * norte es siempre el polo de giro (`northIsSpinPole`).
+ * norte es siempre el polo de giro (`northIsSpinPole`). En las lunas que dan vueltas al revés que su
+ * planeta (`retrogradeOrbit`), el giro acompaña a la órbita y también se ve invertido.
  */
-export function spinsWestward(axialTilt: number, northIsSpinPole = false): boolean {
-  return axialTilt > 90 && !northIsSpinPole;
+export function spinsWestward(
+  axialTilt: number,
+  northIsSpinPole = false,
+  retrogradeOrbit = false,
+): boolean {
+  return (axialTilt > 90 && !northIsSpinPole) !== retrogradeOrbit;
 }
 
 /**

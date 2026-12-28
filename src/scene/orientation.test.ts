@@ -35,11 +35,13 @@ describe.each(WITH_TILT)('eje de %s', (bodyId) => {
   });
 });
 
-it('vistos desde el norte de sus mapas, solo Venus y Urano giran al revés', () => {
-  const westward = WITH_TILT.filter((id) =>
-    spinsWestward(tiltOf(id) ?? NaN, PLANET_LOOKS[id].northIsSpinPole),
-  );
-  expect(westward).toEqual(['venus', 'uranus']);
+it('vistos desde el norte de sus mapas, solo Venus, Urano y Tritón giran al revés', () => {
+  // Coincide con el signo de la rotación en los archivos de JPL/NAIF (pck00011), donde Tritón es negativo.
+  const westward = BODY_IDS.filter((id) => {
+    const { northIsSpinPole, retrogradeOrbit } = PLANET_LOOKS[id];
+    return spinsWestward(tiltOf(id) ?? 0, northIsSpinPole, retrogradeOrbit);
+  });
+  expect(westward).toEqual(['venus', 'uranus', 'triton']);
 });
 
 it('el norte de los mapas de Plutón es su polo de giro', () => {

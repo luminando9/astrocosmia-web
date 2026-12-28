@@ -1,7 +1,7 @@
 # Astrocosmia
 
 Web educativa del sistema solar en 3D, en francés, inglés y español.
-Por ahora muestra el Sol, Mercurio, Venus, la Tierra, la Luna, Marte, Júpiter y sus cuatro grandes lunas (Ío, Europa, Ganimedes y Calisto), Saturno y siete de sus lunas (Mimas, Encélado, Tetis, Dione, Rea, Titán y Jápeto), Urano, Neptuno y Plutón con imágenes o mapas de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
+Por ahora muestra el Sol, Mercurio, Venus, la Tierra, la Luna, Marte, Júpiter y sus cuatro grandes lunas (Ío, Europa, Ganimedes y Calisto), Saturno y siete de sus lunas (Mimas, Encélado, Tetis, Dione, Rea, Titán y Jápeto), Urano, Neptuno y su luna Tritón, y Plutón y su luna Caronte con imágenes o mapas de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
 
 Hecha con Astro, TypeScript, Three.js y Vitest. Es una web estática: no necesita servidor propio ni base de datos.
 
@@ -36,7 +36,7 @@ Para añadir un astro: su JSON y su entrada en `src/data`, su aspecto en `src/sc
 
 ## Imágenes
 
-Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|io|europa|ganymede|callisto|saturn|mimas|enceladus|tethys|dione|rhea|titan|iapetus|uranus|neptune|pluto> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
+Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|io|europa|ganymede|callisto|saturn|mimas|enceladus|tethys|dione|rhea|titan|iapetus|uranus|neptune|triton|pluto|charon> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
 
 **Sol.** El mapa se monta con 28 fotos del instrumento HMI del observatorio SDO ("Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams"), que no tienen derechos de autor. De cada una se usa la franja central, según la orientación que da JPL Horizons para cada día. Los originales llevan un naranja artificial y aquí se usan tonos casi blancos.
 
@@ -102,10 +102,19 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 
 - `surface.tif`: [mapa a color de la rotación A](https://archive.stsci.edu/hlsp/opal/opal-neptune-cycle-26), archivo `hlsp_opal_hst_wfc3-uvis_neptune-2019a_f467m-f547m-f657n_v1_globalmap.tif`, 721x361
 
+**Tritón.** Es un mapa de la sonda Voyager 2, de dominio público; pide citar a sus autores. El color está realzado: se conserva una parte y se acerca al de [PIA00317](https://science.nasa.gov/photojournal/global-color-mosaic-of-triton/). Al norte no hay fotos (en el original está en blanco) y se rellena con un tono liso. No tiene relieve.
+
+- `surface.jpg`: [mosaico en color](https://astrogeology.usgs.gov/search/map/triton_voyager_2_global_color_mosaic_600m), capa `TRITON_VOYAGER2` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/neptune/triton_simp_cyl.map`, 4096x2048
+
 **Plutón.** Son mapas de la sonda New Horizons (NASA/JHUAPL/SwRI); el USGS pide citar a sus autores. El color original está realzado y se acerca al de la foto [True Colors of Pluto](https://science.nasa.gov/resource/true-colors-of-pluto/). Al sur de unos 35° S no hay fotos y se rellena con un tono liso. Donde faltan altitudes, el relieve se deja llano.
 
 - `surface.jpg`: [PIA11707](https://science.nasa.gov/photojournal/pluto-color-map/), 5926x2963
 - `elevation.tif`: [altitudes](https://astrogeology.usgs.gov/search/map/pluto_new_horizons_lorri_mvic_global_dem_300m), 24888x12444 (620 MB)
+
+**Caronte.** Son mapas de la sonda New Horizons; el USGS pide citar a sus autores. El de la superficie es en blanco y negro y se le dan tonos ilustrativos, a partir de la descripción de la NASA (gris, con el polo norte oscuro y rojizo). El sur se rellena como en Plutón.
+
+- `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/charon_new_horizons_lorri_mvic_global_mosaic_300m), capa `NEWHORIZONS_CHARON_MOSAIC` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/pluto/charon_simp_cyl.map`, 4096x2048
+- `elevation.tif`: [altitudes](https://astrogeology.usgs.gov/search/map/charon_new_horizons_lorri_mvic_global_dem_300m), 12693x6347 (161 MB)
 
 ## Corte interior
 
@@ -114,6 +123,8 @@ Las capas se dibujan a escala a partir de los espesores de la ficha. Como están
 ## Inclinación del eje
 
 Cada astro se dibuja con la inclinación `axialTilt` de su ficha, medida desde la perpendicular a su órbita (en el Sol, a la de la Tierra). Si pasa de 90°, como en Venus, Urano y Plutón, gira al revés. En Venus y Urano, el norte de los mapas es el polo opuesto al de giro; en Plutón, como en todos los planetas enanos, es el propio polo de giro, así que apunta hacia abajo (`northIsSpinPole` en `src/scene/looks.ts`). El lado hacia el que se inclina es una elección: en la realidad depende del momento de la órbita. La velocidad de giro es ilustrativa. Si la inclinación está pendiente de verificar, el eje se dibuja recto y la web lo indica.
+
+Tritón da vueltas a Neptuno al revés que las demás lunas grandes. El norte de sus mapas es el polo opuesto al de giro, así que visto desde ahí gira al revés (`retrogradeOrbit`).
 
 ## Datos
 
@@ -173,3 +184,7 @@ Los cálculos están en `src/data/calculated.test.ts`, que comprueba las cifras 
 **Neptuno.** Se calcula igual que Urano, con el perfil del mismo estudio para Neptuno y los límites de su tabla 1. Su confianza también es baja.
 
 **Plutón.** El espesor del manto de hielo (unos 300 km) es de Stern et al. (2018), y el radio del núcleo es lo que queda. La densidad del núcleo se calcula con la masa total, suponiendo que el manto es hielo de agua de 917 kg/m³. Todo tiene confianza baja: no hay medidas directas del interior.
+
+**Tritón.** La gravedad y el periodo de rotación se calculan como en las lunas de Júpiter. La inclinación del eje no se ha medido nunca. Las capas son las del modelo de referencia de [He et al. (2026)](https://arxiv.org/abs/2608.29784), con confianza baja; no publica las densidades medias, que quedan pendientes.
+
+**Caronte.** La densidad es la de [Nimmo et al. (2017)](https://arxiv.org/abs/1603.00821), porque la tabla de JPL repite en Caronte la de Plutón. Las capas son los puntos medios de los intervalos de [Bagheri et al. (2022)](https://arxiv.org/abs/2109.13206), con confianza baja. No se ha encontrado una medida de la inclinación del eje: queda pendiente.

@@ -90,7 +90,8 @@ export function startScene(
   new ResizeObserver(resize).observe(container);
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const spinSpeed = spinsWestward(axialTilt, look.northIsSpinPole) ? -SPIN_SPEED : SPIN_SPEED;
+  const westward = spinsWestward(axialTilt, look.northIsSpinPole, look.retrogradeOrbit);
+  const spinSpeed = westward ? -SPIN_SPEED : SPIN_SPEED;
   let cutawayOpen = false;
   let previousTime: number | null = null;
 

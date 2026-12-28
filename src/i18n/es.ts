@@ -433,6 +433,26 @@ export const es: Translation = {
         rings: 'Anillos: medidas de NASA NSSDCA',
       },
     },
+    triton: {
+      name: 'Tritón',
+      sceneLabel: 'Modelo 3D de Tritón',
+      scaleNote: 'Capas a escala, según un modelo del interior.',
+      layersNote:
+        'Solo lo ha visitado una sonda, la Voyager 2, en 1989. Nadie ha confirmado que tenga un océano: estas capas son las de un modelo de 2026 sin núcleo metálico. Si lo tuviera, el océano sería más grueso, según el mismo estudio.',
+      properties: {
+        rotationPeriod: 'Periodo de rotación (igual al orbital: siempre muestra la misma cara a Neptuno), en sentido contrario al de Neptuno',
+        orbitalDistance: 'Distancia media a Neptuno',
+      },
+      layerProperties: {
+        rockyCore: { thickness: 'Radio' },
+      },
+      imagesNote:
+        'Es un mapa de la sonda Voyager 2 con los colores suavizados para acercarlos a los de la foto de la NASA. La parte lisa del norte está rellenada: no se fotografió. El lado opuesto se vio desde más lejos y es más borroso. Tritón da vueltas a Neptuno al revés que las demás lunas grandes, y por eso aquí gira en sentido contrario.',
+      images: {
+        surface: 'Superficie: Voyager 2, Paul Schenk (LPI), NASA y USGS',
+        colour: 'Color: mosaico en color de Voyager 2, NASA',
+      },
+    },
     pluto: {
       name: 'Plutón',
       sceneLabel: 'Modelo 3D de Plutón',
@@ -451,6 +471,27 @@ export const es: Translation = {
       images: {
         surface: 'Superficie: New Horizons, NASA/JHUAPL/SwRI',
         colour: 'Color: foto en tono natural de New Horizons, NASA',
+        relief: 'Relieve: New Horizons, NASA y USGS',
+      },
+    },
+    charon: {
+      name: 'Caronte',
+      sceneLabel: 'Modelo 3D de Caronte',
+      scaleNote: 'Capas a escala, según un modelo del interior.',
+      layersNote:
+        'Solo lo ha visitado una sonda, la New Horizons, en 2015. Se cree que tiene un núcleo de roca bajo un manto de hielo. Pudo tener un océano en el pasado, que según este modelo ya se habría congelado.',
+      properties: {
+        rotationPeriod: 'Periodo de rotación (igual al orbital: siempre muestra la misma cara a Plutón)',
+        orbitalDistance: 'Distancia media a Plutón',
+      },
+      layerProperties: {
+        iceMantle: { thickness: 'Espesor aproximado', meanDensity: 'Densidad del hielo, supuesta en el modelo' },
+        rockyCore: { thickness: 'Radio aproximado', meanDensity: 'Densidad media supuesta en el modelo' },
+      },
+      imagesNote:
+        'Es un mapa en blanco y negro de la sonda New Horizons, al que se han dado tonos ilustrativos: en la realidad, Caronte es gris, con el polo norte oscuro y rojizo. La parte lisa del sur está rellenada: era de noche cuando pasó la sonda. El lado que no se vio de cerca es más borroso. El relieve está exagerado y falta donde no se midió.',
+      images: {
+        surface: 'Superficie: New Horizons, NASA/JHUAPL/SwRI/LPI',
         relief: 'Relieve: New Horizons, NASA y USGS',
       },
     },

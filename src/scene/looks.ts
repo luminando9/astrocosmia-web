@@ -1,5 +1,8 @@
 import callistoSurfaceSmall from '../assets/callisto/surface-2048.webp?url';
 import callistoSurfaceLarge from '../assets/callisto/surface-4096.webp?url';
+import charonNormal from '../assets/charon/normal.webp?url';
+import charonSurfaceSmall from '../assets/charon/surface-2048.webp?url';
+import charonSurfaceLarge from '../assets/charon/surface-4096.webp?url';
 import dioneSurfaceSmall from '../assets/dione/surface-2048.webp?url';
 import dioneSurfaceLarge from '../assets/dione/surface-4096.webp?url';
 import earthClouds from '../assets/earth/clouds.webp?url';
@@ -45,6 +48,8 @@ import tethysSurfaceSmall from '../assets/tethys/surface-2048.webp?url';
 import tethysSurfaceLarge from '../assets/tethys/surface-4096.webp?url';
 import titanSurfaceSmall from '../assets/titan/surface-2048.webp?url';
 import titanSurfaceLarge from '../assets/titan/surface-4096.webp?url';
+import tritonSurfaceSmall from '../assets/triton/surface-2048.webp?url';
+import tritonSurfaceLarge from '../assets/triton/surface-4096.webp?url';
 import uranusRings from '../assets/uranus/rings.webp?url';
 import uranusSurface from '../assets/uranus/surface-2048.webp?url';
 import venusNormal from '../assets/venus/normal.webp?url';
@@ -60,6 +65,8 @@ export interface PlanetLook {
   initialLongitude: number;
   /** Verdadero si el norte de los mapas es el polo de giro, como en los planetas enanos. */
   northIsSpinPole?: boolean;
+  /** Verdadero en una luna que da vueltas al revés que su planeta: el norte de sus mapas es el polo opuesto al de giro. */
+  retrogradeOrbit?: boolean;
   /** Achatamiento: cuánto menor es el radio polar que el ecuatorial. Sin él, es una esfera. */
   flattening?: number;
   images: {
@@ -227,6 +234,12 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     images: { surfaceLarge: neptuneSurface, surfaceSmall: neptuneSurface, rings: neptuneRings },
     rings: { innerRadius: 40000 / 24764, outerRadius: 64000 / 24764 },
   },
+  triton: {
+    baseColor: 0xb5a79c,
+    initialLongitude: -40, // Desde aquí entra en escena el lado que fotografió mejor la Voyager 2
+    retrogradeOrbit: true,
+    images: { surfaceLarge: tritonSurfaceLarge, surfaceSmall: tritonSurfaceSmall },
+  },
   pluto: {
     baseColor: 0xb3a18c,
     initialLongitude: 178, // Sputnik Planitia, el «corazón»
@@ -235,6 +248,15 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
       surfaceLarge: plutoSurfaceLarge,
       surfaceSmall: plutoSurfaceSmall,
       normal: plutoNormal,
+    },
+  },
+  charon: {
+    baseColor: 0x938d87,
+    initialLongitude: 0, // El lado que fotografió mejor la New Horizons
+    images: {
+      surfaceLarge: charonSurfaceLarge,
+      surfaceSmall: charonSurfaceSmall,
+      normal: charonNormal,
     },
   },
 };

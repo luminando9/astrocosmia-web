@@ -64,10 +64,18 @@ export const IMAGE_SOURCES = {
     colour: 'https://doi.org/10.1093/mnras/stad3761',
     rings: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/nepringfact.html',
   },
+  triton: {
+    surface: `${ASTROPEDIA}/triton_voyager_2_global_color_mosaic_600m`,
+    colour: 'https://science.nasa.gov/photojournal/global-color-mosaic-of-triton/',
+  },
   pluto: {
     surface: 'https://science.nasa.gov/photojournal/pluto-color-map/',
     colour: 'https://science.nasa.gov/resource/true-colors-of-pluto/',
     relief: `${ASTROPEDIA}/pluto_new_horizons_lorri_mvic_global_dem_300m`,
+  },
+  charon: {
+    surface: `${ASTROPEDIA}/charon_new_horizons_lorri_mvic_global_mosaic_300m`,
+    relief: `${ASTROPEDIA}/charon_new_horizons_lorri_mvic_global_dem_300m`,
   },
 } satisfies Record<BodyId, Record<string, string>>;
 
@@ -139,4 +147,6 @@ export const LAYERS_NOTE_SOURCES: Partial<Record<BodyId, { label: string; url: s
     url: 'https://arxiv.org/abs/2011.14030',
   },
   neptune: { label: 'Militzer (2024), PNAS', url: 'https://doi.org/10.1073/pnas.2403981121' },
+  triton: { label: 'He et al. (2026)', url: 'https://arxiv.org/abs/2608.29784' },
+  charon: { label: 'Bagheri et al. (2022), Icarus', url: 'https://arxiv.org/abs/2109.13206' },
 };

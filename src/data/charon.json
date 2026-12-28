@@ -1,0 +1,130 @@
+{
+  "id": "charon",
+  "properties": {
+    "meanRadius": {
+      "value": 606,
+      "unit": "km",
+      "uncertainty": 0.5,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "mass": {
+      "value": 1.586e+21,
+      "unit": "kg",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Pluto Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "meanDensity": {
+      "value": 1701,
+      "unit": "kg/m³",
+      "uncertainty": 33,
+      "source": "Nimmo et al. (2017), Icarus",
+      "url": "https://arxiv.org/abs/1603.00821",
+      "date": "2026-12-28",
+      "confidence": "medium"
+    },
+    "surfaceGravity": {
+      "value": 0.2889,
+      "unit": "m/s²",
+      "uncertainty": 0.0008,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high",
+      "calculated": true
+    },
+    "rotationPeriod": {
+      "value": 153.2928,
+      "unit": "h",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Pluto Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+      "date": "2026-12-28",
+      "confidence": "high",
+      "calculated": true
+    },
+    "orbitalPeriod": {
+      "value": 6.3872,
+      "unit": "d",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Pluto Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalDistance": {
+      "value": 19596,
+      "unit": "km",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Pluto Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "axialTilt": {
+      "value": null,
+      "unit": "°",
+      "uncertainty": null,
+      "source": null,
+      "url": null,
+      "date": null,
+      "confidence": null
+    }
+  },
+  "layers": [
+    {
+      "id": "iceMantle",
+      "properties": {
+        "thickness": {
+          "value": 192.5,
+          "unit": "km",
+          "uncertainty": 17.5,
+          "source": "Bagheri et al. (2022), Icarus",
+          "url": "https://arxiv.org/abs/2109.13206",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 920,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Bagheri et al. (2022), Icarus",
+          "url": "https://arxiv.org/abs/2109.13206",
+          "date": "2026-12-28",
+          "confidence": "low"
+        }
+      }
+    },
+    {
+      "id": "rockyCore",
+      "properties": {
+        "thickness": {
+          "value": 412.5,
+          "unit": "km",
+          "uncertainty": 17.5,
+          "source": "Bagheri et al. (2022), Icarus",
+          "url": "https://arxiv.org/abs/2109.13206",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 3300,
+          "unit": "kg/m³",
+          "uncertainty": 300,
+          "source": "Bagheri et al. (2022), Icarus",
+          "url": "https://arxiv.org/abs/2109.13206",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    }
+  ]
+}

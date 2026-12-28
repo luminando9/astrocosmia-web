@@ -433,6 +433,26 @@ export const fr: Translation = {
         rings: 'Anneaux : mesures de NASA NSSDCA',
       },
     },
+    triton: {
+      name: 'Triton',
+      sceneLabel: 'Modèle 3D de Triton',
+      scaleNote: 'Couches à l’échelle, selon un modèle de l’intérieur.',
+      layersNote:
+        'Une seule sonde, Voyager 2, l’a visitée, en 1989. Personne n’a confirmé qu’elle a un océan : ces couches sont celles d’un modèle de 2026 sans noyau métallique. Si elle en avait un, l’océan serait plus épais, selon la même étude.',
+      properties: {
+        rotationPeriod: 'Période de rotation (égale à la période orbitale : elle montre toujours la même face à Neptune), en sens inverse de celle de Neptune',
+        orbitalDistance: 'Distance moyenne à Neptune',
+      },
+      layerProperties: {
+        rockyCore: { thickness: 'Rayon' },
+      },
+      imagesNote:
+        'C’est une carte de la sonde Voyager 2, aux couleurs adoucies pour les rapprocher de celles de la photo de la NASA. La partie lisse du nord a été complétée : elle n’a pas été photographiée. Le côté opposé a été vu de plus loin et il est plus flou. Triton tourne autour de Neptune en sens inverse des autres grandes lunes : c’est pourquoi elle tourne ici dans l’autre sens.',
+      images: {
+        surface: 'Surface : Voyager 2, Paul Schenk (LPI), NASA et USGS',
+        colour: 'Couleur : mosaïque en couleurs de Voyager 2, NASA',
+      },
+    },
     pluto: {
       name: 'Pluton',
       sceneLabel: 'Modèle 3D de Pluton',
@@ -451,6 +471,27 @@ export const fr: Translation = {
       images: {
         surface: 'Surface : New Horizons, NASA/JHUAPL/SwRI',
         colour: 'Couleur : photo en teintes naturelles de New Horizons, NASA',
+        relief: 'Relief : New Horizons, NASA et USGS',
+      },
+    },
+    charon: {
+      name: 'Charon',
+      sceneLabel: 'Modèle 3D de Charon',
+      scaleNote: 'Couches à l’échelle, selon un modèle de l’intérieur.',
+      layersNote:
+        'Une seule sonde, New Horizons, l’a visitée, en 2015. On pense qu’elle a un noyau rocheux sous un manteau de glace. Elle a pu avoir un océan dans le passé, qui selon ce modèle aurait déjà gelé.',
+      properties: {
+        rotationPeriod: 'Période de rotation (égale à la période orbitale : elle montre toujours la même face à Pluton)',
+        orbitalDistance: 'Distance moyenne à Pluton',
+      },
+      layerProperties: {
+        iceMantle: { thickness: 'Épaisseur approximative', meanDensity: 'Densité de la glace, supposée dans le modèle' },
+        rockyCore: { thickness: 'Rayon approximatif', meanDensity: 'Densité moyenne supposée dans le modèle' },
+      },
+      imagesNote:
+        'C’est une carte en noir et blanc de la sonde New Horizons, à laquelle on a donné des teintes illustratives : en réalité, Charon est grise, avec un pôle Nord sombre et rougeâtre. La partie lisse du sud a été complétée : il y faisait nuit au passage de la sonde. Le côté qui n’a pas été vu de près est plus flou. Le relief est exagéré, et absent là où il n’a pas été mesuré.',
+      images: {
+        surface: 'Surface : New Horizons, NASA/JHUAPL/SwRI/LPI',
         relief: 'Relief : New Horizons, NASA et USGS',
       },
     },

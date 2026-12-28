@@ -1,0 +1,150 @@
+{
+  "id": "triton",
+  "properties": {
+    "meanRadius": {
+      "value": 1352.6,
+      "unit": "km",
+      "uncertainty": 2.4,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "mass": {
+      "value": 2.14e+22,
+      "unit": "kg",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Neptunian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptuniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "meanDensity": {
+      "value": 2064.9,
+      "unit": "kg/m³",
+      "uncertainty": 11,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "surfaceGravity": {
+      "value": 0.7808,
+      "unit": "m/s²",
+      "uncertainty": 0.0028,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high",
+      "calculated": true
+    },
+    "rotationPeriod": {
+      "value": 141.0445,
+      "unit": "h",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Neptunian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptuniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high",
+      "calculated": true
+    },
+    "orbitalPeriod": {
+      "value": 5.876854,
+      "unit": "d",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Neptunian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptuniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalDistance": {
+      "value": 354760,
+      "unit": "km",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Neptunian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptuniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "axialTilt": {
+      "value": null,
+      "unit": "°",
+      "uncertainty": null,
+      "source": null,
+      "url": null,
+      "date": null,
+      "confidence": null
+    }
+  },
+  "layers": [
+    {
+      "id": "iceShell",
+      "properties": {
+        "thickness": {
+          "value": 113.75,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "He et al. (2026)",
+          "url": "https://arxiv.org/abs/2608.29784",
+          "date": "2026-12-28",
+          "confidence": "low"
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "ocean",
+      "properties": {
+        "thickness": {
+          "value": 124.8,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "He et al. (2026)",
+          "url": "https://arxiv.org/abs/2608.29784",
+          "date": "2026-12-28",
+          "confidence": "low"
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "rockyCore",
+      "properties": {
+        "thickness": {
+          "value": 1114.05,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "He et al. (2026)",
+          "url": "https://arxiv.org/abs/2608.29784",
+          "date": "2026-12-28",
+          "confidence": "low"
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    }
+  ]
+}

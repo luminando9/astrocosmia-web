@@ -1,5 +1,5 @@
 // Genera las texturas ligeras de src/assets a partir de los mapas originales.
-// Uso: node scripts/prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|io|europa|ganymede|callisto|saturn|mimas|enceladus|tethys|dione|rhea|titan|iapetus|uranus|neptune|pluto> <carpeta con los originales>
+// Uso: node scripts/prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|io|europa|ganymede|callisto|saturn|mimas|enceladus|tethys|dione|rhea|titan|iapetus|uranus|neptune|triton|pluto|charon> <carpeta con los originales>
 // Los archivos necesarios y sus enlaces están en el README. Usa sharp, que se instala con Astro.
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -46,10 +46,23 @@ const generators = {
     writeSurfaces(await tintMap({ dark: [58, 43, 31], bright: [232, 222, 205], range: [66, 185] })),
   uranus: () => Promise.all([prepareUranusClouds(), prepareUranusRings()]),
   neptune: () => Promise.all([prepareNeptuneClouds(), prepareNeptuneRings()]),
+  // El color original está realzado: se conserva una parte y se acerca al de la foto de la NASA (PIA00317).
+  triton: async () =>
+    writeSurfaces(
+      await tintMap({
+        dark: [82, 74, 66],
+        bright: [228, 209, 200],
+        range: [60, 215],
+        ownColour: 0.2,
+        gapTone: 115,
+        whiteGap: 'north',
+      }),
+    ),
   pluto: preparePluto,
+  charon: prepareCharon,
 };
 const generate = generators[planet];
-if (!generate || !source) throw new Error('Uso: prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|io|europa|ganymede|callisto|saturn|mimas|enceladus|tethys|dione|rhea|titan|iapetus|uranus|neptune|pluto> <carpeta>');
+if (!generate || !source) throw new Error('Uso: prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|io|europa|ganymede|callisto|saturn|mimas|enceladus|tethys|dione|rhea|titan|iapetus|uranus|neptune|triton|pluto|charon> <carpeta>');
 const output = fileURLToPath(new URL(`../src/assets/${planet}/`, import.meta.url));
 await generate();
 
@@ -176,7 +189,7 @@ async function prepareMercury() {
   const raw = await readFile(`${source}/elevation.tif`);
   if (raw.length !== HEADER + width * height * 2) throw new Error('elevation.tif está incompleto');
   const elevation = averageElevation(width, height, width / 2, (i) =>
-    raw.readInt16LE(HEADER + i * 2) / 2,
+    raw.readInt16LE(header + i * 2) / 2,
   );
   await Promise.all([writeSurfaces(surface, QUALITY), writeNormals(elevation, 0.0006)]);
 }
@@ -190,7 +203,7 @@ async function prepareVenus() {
   const raw = await readFile(`${source}/elevation.tif`);
   if (raw.length !== HEADER + width * height * 2) throw new Error('elevation.tif está incompleto');
   const elevation = averageElevation(width, height, 0, (i) => {
-    const metres = raw.readInt16LE(HEADER + i * 2);
+    const metres = raw.readInt16LE(header + i * 2);
     return metres === NO_DATA ? NaN : metres;
   });
 
@@ -218,18 +231,31 @@ async function prepareMoon() {
 }
 
 async function preparePluto() {
-  // TIFF sin comprimir: enteros de 16 bits con signo (metros), desde la longitud 0°, tras una cabecera.
-  const width = 24888;
-  const height = 12444;
-  const HEADER = 100199;
+  const elevation = await readNewHorizonsElevation(24888, 12444, 100199, 12444);
+  await Promise.all([writeSurfaces(await naturalPluto(), 75), writeNormals(elevation, 0.0006)]);
+}
+
+async function prepareCharon() {
+  const elevation = await readNewHorizonsElevation(12693, 6347, 51427, 0);
+  // Gris, con el casquete del norte oscuro y algo rojizo. Valores ilustrativos.
+  const surface = await tintMap({
+    dark: [66, 54, 47],
+    bright: [214, 209, 203],
+    range: [20, 215],
+    whiteGap: 'south',
+  });
+  await Promise.all([writeSurfaces(surface, 75), writeNormals(elevation, 0.0006)]);
+}
+
+/** Lee un TIFF sin comprimir: enteros de 16 bits con signo (metros), tras una cabecera. `firstColumn` es la columna de la longitud 180°. */
+async function readNewHorizonsElevation(width, height, header, firstColumn) {
   const NO_DATA = -32768;
   const raw = await readFile(`${source}/elevation.tif`);
-  if (raw.length < HEADER + width * height * 2) throw new Error('elevation.tif está incompleto');
-  const elevation = averageElevation(width, height, width / 2, (i) => {
-    const metres = raw.readInt16LE(HEADER + i * 2);
+  if (raw.length < header + width * height * 2) throw new Error('elevation.tif está incompleto');
+  return averageElevation(width, height, firstColumn, (i) => {
+    const metres = raw.readInt16LE(header + i * 2);
     return metres === NO_DATA ? NaN : metres;
   });
-  await Promise.all([writeSurfaces(await naturalPluto(), 75), writeNormals(elevation, 0.0006)]);
 }
 
 /** Acerca el mapa de color de Plutón a su tono natural y rellena el sur, que no se fotografió. */
@@ -281,8 +307,12 @@ async function naturalPluto() {
   return sharp(map, { raw: { width, height, channels: 3 } }).png().toBuffer();
 }
 
-/** Da color a un mapa en blanco y negro y rellena las zonas sin fotos junto a los polos. */
-async function tintMap({ dark, bright, range: [black, white] }) {
+/**
+ * Da color a un mapa en blanco y negro y rellena las zonas sin fotos, que están en negro junto a los
+ * polos o, con `whiteGap`, en blanco en ese hemisferio. `ownColour` es la parte del color del mapa que
+ * se conserva, y `gapTone`, el brillo del relleno lejos de las fotos (si falta, el medio del mapa).
+ */
+async function tintMap({ dark, bright, range: [black, white], ownColour = 0, whiteGap, gapTone }) {
   const [width, height] = [4096, 2048];
   const grey = await sharp(`${source}/surface.jpg`)
     .resize(width, height, { fit: 'fill' })
@@ -290,11 +320,19 @@ async function tintMap({ dark, bright, range: [black, white] }) {
     .raw()
     .toBuffer();
 
-  // Las zonas sin fotos están en negro, siempre a más de 45° de latitud.
+  const colours = await sharp(`${source}/surface.jpg`).resize(width, height, { fit: 'fill' }).raw().toBuffer();
+
+  // Las zonas sin fotos en negro están siempre a más de 45° de latitud.
   const EMPTY = 14; // más oscuro que cualquier terreno
   const known = Buffer.alloc(width * height, 255);
   grey.forEach((value, i) => {
     const row = Math.floor(i / width);
+    if (whiteGap) {
+      const inGap = whiteGap === 'north' ? row < height / 2 : row >= height / 2;
+      // Un punto blanco aislado es terreno; en un hueco, también lo son los de alrededor.
+      if (inGap && grey[i] > 248 && (grey[i - 8] > 248 || grey[i + 8] > 248)) known[i] = 0;
+      return;
+    }
     if (value < EMPTY && (row < height / 4 || row >= (3 * height) / 4)) known[i] = 0;
   });
   // El mapa continúa por los lados, así que se amplía antes de difuminarlo.
@@ -316,7 +354,7 @@ async function tintMap({ dark, bright, range: [black, white] }) {
     blur(grey.map((value, i) => (known[i] ? value : 0)), 70),
     blur(known, 70),
   ]);
-  const average = grey.reduce((sum, value, i) => sum + (known[i] ? value : 0), 0) / known.filter(Boolean).length;
+  const average = gapTone ?? grey.reduce((sum, value, i) => sum + (known[i] ? value : 0), 0) / known.filter(Boolean).length;
   const map = Buffer.alloc(width * height * 3);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
@@ -328,7 +366,8 @@ async function tintMap({ dark, bright, range: [black, white] }) {
       const value = grey[i] * photo + fill * (1 - photo);
       const tone = Math.max((value - black) / (white - black), -0.3);
       for (let c = 0; c < 3; c++) {
-        const colour = dark[c] + (bright[c] - dark[c]) * tone;
+        const own = (colours[i * 3 + c] - grey[i]) * ownColour * photo;
+        const colour = dark[c] + (bright[c] - dark[c]) * tone + own;
         map[i * 3 + c] = Math.min(Math.max(Math.round(colour), 0), 255);
       }
     }

@@ -207,6 +207,8 @@ const MOONS = [
   ['rhea', 153.94175, 4.5175],
   ['titan', 8978.1371, 15.945421],
   ['iapetus', 120.51511, 79.330183],
+  ['triton', 1428.49546, 5.876854],
+  ['charon', 106.1, 6.3872],
 ] as const;
 
 it.each(MOONS)('la gravedad y la rotación de %s coinciden con el cálculo', (id, gm, period) => {
@@ -300,4 +302,19 @@ it.each([
   expect(bodies[id].layers).toHaveLength(1);
   expect(layer(id, layerId)?.thickness.value).toBe(meanRadius.value);
   expect(layer(id, layerId)?.meanDensity.value).toBe(meanDensity.value);
+});
+
+it('las capas de Caronte son los puntos medios del estudio publicado', () => {
+  // Bagheri et al. (2022): manto de hielo y radio de la parte rocosa (km), y densidad de la roca (kg/m³).
+  const PUBLISHED: [LayerId, 'thickness' | 'meanDensity', Range][] = [
+    ['iceMantle', 'thickness', [175, 210]],
+    ['rockyCore', 'thickness', [395, 430]],
+    ['rockyCore', 'meanDensity', [3000, 3600]],
+  ];
+  for (const [id, key, range] of PUBLISHED) {
+    const measurement = layer('charon', id)?.[key];
+    expect(measurement?.value).toBe(middle(range));
+    expect(measurement?.uncertainty).toBe((range[1] - range[0]) / 2);
+    expect(measurement?.calculated).toBe(true);
+  }
 });

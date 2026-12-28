@@ -1,5 +1,6 @@
 import { parseBody } from '../schema/body';
 import callistoData from './callisto.json';
+import charonData from './charon.json';
 import dioneData from './dione.json';
 import earthData from './earth.json';
 import enceladusData from './enceladus.json';
@@ -19,6 +20,7 @@ import saturnData from './saturn.json';
 import sunData from './sun.json';
 import tethysData from './tethys.json';
 import titanData from './titan.json';
+import tritonData from './triton.json';
 import uranusData from './uranus.json';
 import venusData from './venus.json';
 
@@ -45,7 +47,9 @@ export const bodies = {
   iapetus: parseBody(iapetusData, 'iapetus'),
   uranus: parseBody(uranusData, 'uranus'),
   neptune: parseBody(neptuneData, 'neptune'),
+  triton: parseBody(tritonData, 'triton'),
   pluto: parseBody(plutoData, 'pluto'),
+  charon: parseBody(charonData, 'charon'),
 };
 
 export type BodyId = keyof typeof bodies;
@@ -69,6 +73,8 @@ const MOONS: Partial<Record<BodyId, readonly BodyId[]>> = {
   earth: ['moon'],
   jupiter: ['io', 'europa', 'ganymede', 'callisto'],
   saturn: ['mimas', 'enceladus', 'tethys', 'dione', 'rhea', 'titan', 'iapetus'],
+  neptune: ['triton'],
+  pluto: ['charon'],
 };
 
 /** Astros en el orden en que se muestran, cada uno con sus satélites. */

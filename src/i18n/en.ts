@@ -433,6 +433,26 @@ export const en: Translation = {
         rings: 'Rings: measurements from NASA NSSDCA',
       },
     },
+    triton: {
+      name: 'Triton',
+      sceneLabel: '3D model of Triton',
+      scaleNote: 'Layers to scale, according to a model of the interior.',
+      layersNote:
+        'Only one spacecraft, Voyager 2, has visited it, in 1989. Nobody has confirmed that it has an ocean: these layers come from a 2026 model without a metal core. If it had one, the ocean would be thicker, according to the same study.',
+      properties: {
+        rotationPeriod: 'Rotation period (same as the orbital period: it always shows the same side to Neptune), in the opposite direction to Neptune',
+        orbitalDistance: 'Mean distance from Neptune',
+      },
+      layerProperties: {
+        rockyCore: { thickness: 'Radius' },
+      },
+      imagesNote:
+        'This is a map from the Voyager 2 spacecraft, with the colours softened to bring them closer to those of the NASA picture. The smooth northern part has been filled in: it was not photographed. The opposite side was seen from further away and is blurrier. Triton orbits Neptune in the opposite direction to the other large moons, which is why it spins the other way here.',
+      images: {
+        surface: 'Surface: Voyager 2, Paul Schenk (LPI), NASA and USGS',
+        colour: 'Colour: colour mosaic from Voyager 2, NASA',
+      },
+    },
     pluto: {
       name: 'Pluto',
       sceneLabel: '3D model of Pluto',
@@ -451,6 +471,27 @@ export const en: Translation = {
       images: {
         surface: 'Surface: New Horizons, NASA/JHUAPL/SwRI',
         colour: 'Colour: natural-colour picture from New Horizons, NASA',
+        relief: 'Relief: New Horizons, NASA and USGS',
+      },
+    },
+    charon: {
+      name: 'Charon',
+      sceneLabel: '3D model of Charon',
+      scaleNote: 'Layers to scale, according to a model of the interior.',
+      layersNote:
+        'Only one spacecraft, New Horizons, has visited it, in 2015. It is thought to have a rocky core under a mantle of ice. It may have had an ocean in the past, which according to this model would have frozen by now.',
+      properties: {
+        rotationPeriod: 'Rotation period (same as the orbital period: it always shows the same side to Pluto)',
+        orbitalDistance: 'Mean distance from Pluto',
+      },
+      layerProperties: {
+        iceMantle: { thickness: 'Approximate thickness', meanDensity: 'Density of ice, assumed in the model' },
+        rockyCore: { thickness: 'Approximate radius', meanDensity: 'Mean density assumed in the model' },
+      },
+      imagesNote:
+        'This is a black-and-white map from the New Horizons spacecraft given illustrative tones: in reality, Charon is grey, with a dark, reddish north pole. The smooth southern part has been filled in: it was night there when the spacecraft flew past. The side that was not seen up close is blurrier. The relief is exaggerated, and missing where it was not measured.',
+      images: {
+        surface: 'Surface: New Horizons, NASA/JHUAPL/SwRI/LPI',
         relief: 'Relief: New Horizons, NASA and USGS',
       },
     },
