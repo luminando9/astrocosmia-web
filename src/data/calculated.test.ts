@@ -67,26 +67,42 @@ it.each([
   expect(mantle?.calculated).toBe(true);
 });
 
-// Modelo de referencia de Militzer y Hubbard (2024), archivo out10969_layers. Radio (en radios
-// ecuatoriales de Júpiter) y fracción de masa que encierra, en las presiones límite de su tabla 1.
-const JUPITER_EQUATORIAL_RADIUS = 71492; // km
-const JUPITER_BOUNDARIES = {
-  molecularHydrogen: [0.977645, 1],
-  heliumRain: [0.848316, 0.91266],
-  metallicHydrogen: [0.706743, 0.69322],
-  coreTransition: [0.621077, 0.54191],
-  diluteCore: [0.406248, 0.19993],
+// Radio exterior de cada capa (en radios ecuatoriales del astro) y fracción de masa que encierra,
+// según los perfiles numéricos que publican los autores.
+const LAYER_MODELS = {
+  // Militzer y Hubbard (2024), archivo out10969_layers, en las presiones límite de su tabla 1.
+  jupiter: {
+    equatorialRadius: 71492, // km
+    boundaries: {
+      molecularHydrogen: [0.977645, 1],
+      heliumRain: [0.848316, 0.91266],
+      metallicHydrogen: [0.706743, 0.69322],
+      coreTransition: [0.621077, 0.54191],
+      diluteCore: [0.406248, 0.19993],
+    },
+  },
+  // Militzer (2024), archivo logU2_layers, en los radios límite de su tabla 1.
+  uranus: {
+    equatorialRadius: 25559, // km
+    boundaries: {
+      envelope: [0.99332, 1],
+      waterLayer: [0.811317, 0.957775],
+      carbonLayer: [0.487646, 0.358948],
+      rockyCore: [0.146691, 0.024681],
+    },
+  },
 } as const;
 
-it('las capas de Júpiter coinciden con el modelo publicado', () => {
-  const boundaries = Object.entries(JUPITER_BOUNDARIES);
-  const mass = bodies.jupiter.properties.mass.value ?? NaN;
-  expect(bodies.jupiter.layers.map(({ id }) => id)).toEqual(Object.keys(JUPITER_BOUNDARIES));
+it.each(['jupiter', 'uranus'] as const)('las capas de %s coinciden con el modelo publicado', (id) => {
+  const { equatorialRadius, boundaries } = LAYER_MODELS[id];
+  const limits: (readonly [number, number])[] = Object.values(boundaries);
+  const mass = bodies[id].properties.mass.value ?? NaN;
+  expect(bodies[id].layers.map((candidate) => candidate.id)).toEqual(Object.keys(boundaries));
 
-  bodies.jupiter.layers.forEach(({ properties }, index) => {
-    const [, [outer, outerMass]] = boundaries[index] ?? ['', [NaN, NaN]];
-    const [, [inner, innerMass]] = boundaries[index + 1] ?? ['', [0, 0]];
-    const [top, bottom] = [outer * JUPITER_EQUATORIAL_RADIUS, inner * JUPITER_EQUATORIAL_RADIUS];
+  bodies[id].layers.forEach(({ properties }, index) => {
+    const [outer, outerMass] = limits[index] ?? [NaN, NaN];
+    const [inner, innerMass] = limits[index + 1] ?? [0, 0];
+    const [top, bottom] = [outer * equatorialRadius, inner * equatorialRadius];
     const density = ((outerMass - innerMass) * mass) / ((sphere(top) - sphere(bottom)) * 1e9);
     expect(properties.thickness.value).toBe(Math.round((top - bottom) / 100) * 100);
     expect(properties.meanDensity.value).toBe(Math.round(density / 10) * 10);

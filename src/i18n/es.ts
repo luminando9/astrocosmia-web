@@ -40,6 +40,9 @@ export const es: Translation = {
     coreTransition: 'Transición al núcleo',
     envelope: 'Envoltura de hidrógeno y helio',
     diluteCore: 'Núcleo diluido',
+    waterLayer: 'Agua e hidrógeno',
+    carbonLayer: 'Carbono, nitrógeno e hidrógeno',
+    rockyCore: 'Núcleo rocoso',
   },
   layerProperties: { thickness: 'Espesor', meanDensity: 'Densidad media' },
   bodies: {
@@ -153,6 +156,26 @@ export const es: Translation = {
       images: {
         surface: 'Nubes: telescopio Hubble, programa OPAL (NASA, ESA, STScI)',
         rings: 'Anillos: sonda Cassini, NASA/JPL/Space Science Institute',
+      },
+    },
+    uranus: {
+      name: 'Urano',
+      sceneLabel: 'Modelo 3D de Urano',
+      scaleNote: 'Capas a escala. En la realidad, los límites pueden ser menos nítidos.',
+      layersNote:
+        'El interior de Urano se conoce muy mal: solo lo ha visitado una sonda, la Voyager 2, en 1986. Estas capas son las de un modelo en el que el agua se separa de los compuestos de carbono y nitrógeno, como el aceite del agua. Encaja con la gravedad medida y puede explicar su extraño campo magnético, pero otros modelos proponen otros repartos.',
+      properties: {
+        surfaceGravity: 'Gravedad media (donde la presión es de 1 bar)',
+        rotationPeriod:
+          'Periodo de rotación (medido por su campo magnético), en sentido contrario al de la Tierra',
+      },
+      layerProperties: { rockyCore: { thickness: 'Radio' } },
+      imagesNote:
+        'Las nubes son un mapa de diciembre de 2021 con los tonos ajustados a los que vería el ojo humano. El hemisferio sur no se veía entonces y se ha rellenado con el color del ecuador. Los anillos están a su distancia real, pero se dibujan mucho más anchos y claros: el mayor mide menos de 100 km de ancho. Faltan los dos más lejanos. El eje se dibuja vertical, como en los demás astros; en realidad Urano gira casi tumbado.',
+      images: {
+        surface: 'Nubes: telescopio Hubble, programa OPAL (NASA, ESA, STScI)',
+        colour: 'Color: Irwin et al. (2024), MNRAS',
+        rings: 'Anillos: medidas de NASA NSSDCA',
       },
     },
   },

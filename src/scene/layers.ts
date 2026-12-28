@@ -21,6 +21,9 @@ export const LAYER_COLORS: Record<LayerId, string> = {
   coreTransition: '#b9793f',
   envelope: '#8fb3cc',
   diluteCore: '#f0b04a',
+  waterLayer: '#2f7fb5',
+  carbonLayer: '#c4552f',
+  rockyCore: '#e8d48a',
 };
 
 /**

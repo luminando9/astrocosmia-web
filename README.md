@@ -1,7 +1,7 @@
 # Astrocosmia
 
 Web educativa del sistema solar en 3D, en francés, inglés y español.
-Por ahora muestra Mercurio, Venus, la Tierra, la Luna, Marte, Júpiter y Saturno con imágenes o mapas de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
+Por ahora muestra Mercurio, Venus, la Tierra, la Luna, Marte, Júpiter, Saturno y Urano con imágenes o mapas de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
 
 Hecha con Astro, TypeScript, Three.js y Vitest. Es una web estática: no necesita servidor propio ni base de datos.
 
@@ -34,7 +34,7 @@ Para añadir un astro: su JSON y su entrada en `src/data`, su aspecto en `src/sc
 
 ## Imágenes
 
-Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <mercury|venus|earth|moon|mars|jupiter|saturn> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
+Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <mercury|venus|earth|moon|mars|jupiter|saturn|uranus> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
 
 **Mercurio.** Son mapas de la misión MESSENGER, publicados por el USGS sin restricciones de acceso y con la petición de citar a sus autores. El original es muy oscuro y se ha aclarado.
 
@@ -70,6 +70,10 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 
 - `surface.tif`: [mapa a color de la rotación A](https://archive.stsci.edu/hlsp/opal/opal-saturn-cycle-32), archivo `hlsp_opal_hst_wfc3-uvis_saturn-2025a_f395n-f502n-f631n_v1_globalmap.tif`, 1800x900
 - `rings.jpg`: [PIA11142](https://science.nasa.gov/photojournal/a-full-sweep-of-saturns-rings/), la versión de 1280x151 de su página
+
+**Urano.** Las nubes son un mapa del programa OPAL (diciembre de 2021), con tonos cercanos a los que reconstruyen [Irwin et al. (2024)](https://doi.org/10.1093/mnras/stad3761). El sur no se ve y se rellena. Los anillos se dibujan sin foto, con los radios y las profundidades ópticas de la [ficha de NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranringfact.html), ensanchados y aclarados para que se vean.
+
+- `surface.tif`: [mapa a color de la rotación A](https://archive.stsci.edu/hlsp/opal/opal-uranus-cycle-29), archivo `hlsp_opal_hst_wfc3-uvis_uranus-2021a_f467m-f547m-f657n_v1_globalmap.tif`, 721x361
 
 ## Corte interior
 
@@ -112,3 +116,5 @@ Los cálculos están en `src/data/calculated.test.ts`, que comprueba las cifras 
 **Júpiter.** Los espesores y las densidades de las capas se calculan con el [perfil numérico](https://doi.org/10.5281/zenodo.10471389) del modelo de referencia de Militzer y Hubbard (2024), y se redondean a 100 km y 10 kg/m³. Los límites son las presiones de su tabla 1, donde cambia la composición; las etiquetas de su figura 1 difieren un poco. Su confianza es baja porque otros modelos también encajan con los datos. La gravedad es la media de NSSDCA (25,92 m/s²); JPL da 24,79 m/s² porque usa el radio ecuatorial.
 
 **Saturno.** El radio del núcleo diluido (0,59 ± 0,01 radios de Saturno) y su masa (55,1 masas terrestres) son de Mankovich y Fuller (2021); los espesores y las densidades se calculan con ellos. Su confianza es baja: los autores avisan de que el margen real es mayor, y otros modelos usan un núcleo compacto. El periodo de rotación de NSSDCA y JPL (10,656 h) tampoco es definitivo: el que ese estudio toma de las ondas de los anillos es de 10 h 33 min 38 s (10,56 h).
+
+**Urano.** Los espesores y las densidades se calculan con el [perfil numérico](https://doi.org/10.5281/zenodo.13937364) del modelo de Militzer (2024), con los límites de su tabla 1, y se redondean a 100 km y 10 kg/m³. Su confianza es baja porque hay pocos datos y otros modelos también encajan. La NASA publica el periodo de rotación en negativo (−17,24 h), como el de Venus.

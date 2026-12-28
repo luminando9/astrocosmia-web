@@ -21,13 +21,16 @@ export const LAYER_IDS = [
   'core',
   'outerCore',
   'innerCore',
-  // Gigantes gaseosos
+  // Gigantes gaseosos y helados
   'molecularHydrogen',
   'heliumRain',
   'metallicHydrogen',
   'coreTransition',
   'envelope',
   'diluteCore',
+  'waterLayer',
+  'carbonLayer',
+  'rockyCore',
 ] as const;
 
 export const LAYER_PROPERTY_KEYS = ['thickness', 'meanDensity'] as const;

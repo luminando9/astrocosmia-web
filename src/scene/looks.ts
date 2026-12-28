@@ -16,6 +16,8 @@ import moonSurfaceSmall from '../assets/moon/surface-2048.webp?url';
 import moonSurfaceLarge from '../assets/moon/surface-4096.webp?url';
 import saturnRings from '../assets/saturn/rings.webp?url';
 import saturnSurface from '../assets/saturn/surface-2048.webp?url';
+import uranusRings from '../assets/uranus/rings.webp?url';
+import uranusSurface from '../assets/uranus/surface-2048.webp?url';
 import venusNormal from '../assets/venus/normal.webp?url';
 import venusSurfaceSmall from '../assets/venus/surface-2048.webp?url';
 import venusSurfaceLarge from '../assets/venus/surface-4096.webp?url';
@@ -118,5 +120,13 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     images: { surfaceLarge: saturnSurface, surfaceSmall: saturnSurface, rings: saturnRings },
     // Kilómetros que abarca la tira (ver scripts/prepare-textures.mjs) entre el radio ecuatorial.
     rings: { innerRadius: 74000 / 60268, outerRadius: 140300 / 60268 },
+  },
+  uranus: {
+    baseColor: 0xb2e2e4,
+    initialLongitude: 0,
+    retrograde: true,
+    flattening: 0.02293, // NASA NSSDCA – Uranus Fact Sheet
+    images: { surfaceLarge: uranusSurface, surfaceSmall: uranusSurface, rings: uranusRings },
+    rings: { innerRadius: 41000 / 25559, outerRadius: 52000 / 25559 },
   },
 };

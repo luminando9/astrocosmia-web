@@ -1,0 +1,179 @@
+{
+  "id": "uranus",
+  "properties": {
+    "meanRadius": {
+      "value": 25362,
+      "unit": "km",
+      "uncertainty": 7,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "mass": {
+      "value": 8.68099e+25,
+      "unit": "kg",
+      "uncertainty": 4e+21,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "meanDensity": {
+      "value": 1270,
+      "unit": "kg/m³",
+      "uncertainty": 1,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "surfaceGravity": {
+      "value": 9.01,
+      "unit": "m/s²",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Uranus Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "rotationPeriod": {
+      "value": 17.24,
+      "unit": "h",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Uranus Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalPeriod": {
+      "value": 30685.4,
+      "unit": "d",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Uranus Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalDistance": {
+      "value": 2867043000,
+      "unit": "km",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Uranus Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "axialTilt": {
+      "value": 97.77,
+      "unit": "°",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Uranus Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    }
+  },
+  "layers": [
+    {
+      "id": "envelope",
+      "properties": {
+        "thickness": {
+          "value": 4700,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.5281/zenodo.13937364",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 120,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.5281/zenodo.13937364",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    },
+    {
+      "id": "waterLayer",
+      "properties": {
+        "thickness": {
+          "value": 8300,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.5281/zenodo.13937364",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 1780,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.5281/zenodo.13937364",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    },
+    {
+      "id": "carbonLayer",
+      "properties": {
+        "thickness": {
+          "value": 8700,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.5281/zenodo.13937364",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 3680,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.5281/zenodo.13937364",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    },
+    {
+      "id": "rockyCore",
+      "properties": {
+        "thickness": {
+          "value": 3700,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.5281/zenodo.13937364",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 9710,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.5281/zenodo.13937364",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    }
+  ]
+}

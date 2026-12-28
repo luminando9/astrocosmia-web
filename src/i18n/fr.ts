@@ -40,6 +40,9 @@ export const fr: Translation = {
     coreTransition: 'Transition vers le noyau',
     envelope: 'Enveloppe d’hydrogène et d’hélium',
     diluteCore: 'Noyau dilué',
+    waterLayer: 'Eau et hydrogène',
+    carbonLayer: 'Carbone, azote et hydrogène',
+    rockyCore: 'Noyau rocheux',
   },
   layerProperties: { thickness: 'Épaisseur', meanDensity: 'Masse volumique moyenne' },
   bodies: {
@@ -153,6 +156,26 @@ export const fr: Translation = {
       images: {
         surface: 'Nuages : télescope Hubble, programme OPAL (NASA, ESA, STScI)',
         rings: 'Anneaux : sonde Cassini, NASA/JPL/Space Science Institute',
+      },
+    },
+    uranus: {
+      name: 'Uranus',
+      sceneLabel: 'Modèle 3D d’Uranus',
+      scaleNote: 'Couches à l’échelle. En réalité, les limites sont peut-être moins nettes.',
+      layersNote:
+        'L’intérieur d’Uranus est très mal connu : une seule sonde, Voyager 2, l’a visité, en 1986. Ces couches sont celles d’un modèle où l’eau se sépare des composés de carbone et d’azote, comme l’huile de l’eau. Il est compatible avec la gravité mesurée et pourrait expliquer son étrange champ magnétique, mais d’autres modèles proposent d’autres structures.',
+      properties: {
+        surfaceGravity: 'Gravité moyenne (là où la pression est de 1 bar)',
+        rotationPeriod:
+          'Période de rotation (mesurée grâce à son champ magnétique), en sens inverse de celle de la Terre',
+      },
+      layerProperties: { rockyCore: { thickness: 'Rayon' } },
+      imagesNote:
+        'Les nuages sont une carte de décembre 2021, aux teintes ajustées à celles que verrait l’œil humain. L’hémisphère sud n’était pas visible et a été complété avec la couleur de l’équateur. Les anneaux sont à leur distance réelle, mais dessinés beaucoup plus larges et plus clairs : le plus grand fait moins de 100 km de large. Les deux plus lointains manquent. L’axe est dessiné vertical, comme pour les autres astres ; en réalité, Uranus tourne presque couchée.',
+      images: {
+        surface: 'Nuages : télescope Hubble, programme OPAL (NASA, ESA, STScI)',
+        colour: 'Couleur : Irwin et al. (2024), MNRAS',
+        rings: 'Anneaux : mesures de NASA NSSDCA',
       },
     },
   },

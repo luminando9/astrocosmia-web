@@ -40,6 +40,9 @@ export const en: Translation = {
     coreTransition: 'Core transition',
     envelope: 'Hydrogen and helium envelope',
     diluteCore: 'Dilute core',
+    waterLayer: 'Water and hydrogen',
+    carbonLayer: 'Carbon, nitrogen and hydrogen',
+    rockyCore: 'Rocky core',
   },
   layerProperties: { thickness: 'Thickness', meanDensity: 'Mean density' },
   bodies: {
@@ -153,6 +156,26 @@ export const en: Translation = {
       images: {
         surface: 'Clouds: Hubble telescope, OPAL programme (NASA, ESA, STScI)',
         rings: 'Rings: Cassini spacecraft, NASA/JPL/Space Science Institute',
+      },
+    },
+    uranus: {
+      name: 'Uranus',
+      sceneLabel: '3D model of Uranus',
+      scaleNote: 'Layers to scale. The real boundaries may be less sharp.',
+      layersNote:
+        'The interior of Uranus is poorly known: only one spacecraft, Voyager 2, has visited it, in 1986. These layers come from a model in which water separates from carbon and nitrogen compounds, like oil from water. It fits the measured gravity and could explain the planet’s strange magnetic field, but other models propose different structures.',
+      properties: {
+        surfaceGravity: 'Mean gravity (where the pressure is 1 bar)',
+        rotationPeriod:
+          'Rotation period (measured from its magnetic field), in the opposite direction to Earth',
+      },
+      layerProperties: { rockyCore: { thickness: 'Radius' } },
+      imagesNote:
+        'The clouds are a map from December 2021, with tones adjusted to what the human eye would see. The southern hemisphere was not visible then and has been filled in with the colour of the equator. The rings are at their real distance but drawn much wider and brighter: the largest is less than 100 km wide. The two outermost ones are missing. The axis is drawn upright, as for the other bodies; in reality Uranus spins almost on its side.',
+      images: {
+        surface: 'Clouds: Hubble telescope, OPAL programme (NASA, ESA, STScI)',
+        colour: 'Colour: Irwin et al. (2024), MNRAS',
+        rings: 'Rings: measurements from NASA NSSDCA',
       },
     },
   },

@@ -33,6 +33,11 @@ export const IMAGE_SOURCES = {
     surface: 'https://archive.stsci.edu/hlsp/opal/opal-saturn-cycle-32',
     rings: 'https://science.nasa.gov/photojournal/a-full-sweep-of-saturns-rings/',
   },
+  uranus: {
+    surface: 'https://archive.stsci.edu/hlsp/opal/opal-uranus-cycle-29',
+    colour: 'https://doi.org/10.1093/mnras/stad3761',
+    rings: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranringfact.html',
+  },
 } satisfies Record<BodyId, Record<string, string>>;
 
 /** Estudio que matiza lo que se dibuja en el corte interior. */
@@ -55,4 +60,5 @@ export const LAYERS_NOTE_SOURCES: Partial<Record<BodyId, { label: string; url: s
     label: 'Mankovich & Fuller (2021), Nature Astronomy',
     url: 'https://doi.org/10.1038/s41550-021-01448-3',
   },
+  uranus: { label: 'Militzer (2024), PNAS', url: 'https://doi.org/10.1073/pnas.2403981121' },
 };

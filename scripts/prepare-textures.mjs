@@ -1,5 +1,5 @@
 // Genera las texturas ligeras de src/assets a partir de los mapas originales.
-// Uso: node scripts/prepare-textures.mjs <mercury|venus|earth|moon|mars|jupiter|saturn> <carpeta con los originales>
+// Uso: node scripts/prepare-textures.mjs <mercury|venus|earth|moon|mars|jupiter|saturn|uranus> <carpeta con los originales>
 // Los archivos necesarios y sus enlaces están en el README. Usa sharp, que se instala con Astro.
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -17,9 +17,10 @@ const generators = {
   mars: prepareMars,
   jupiter: () => writeSurfaces(`${source}/surface.tif`),
   saturn: () => Promise.all([prepareSaturnClouds(), prepareSaturnRings()]),
+  uranus: () => Promise.all([prepareUranusClouds(), prepareUranusRings()]),
 };
 const generate = generators[planet];
-if (!generate || !source) throw new Error('Uso: prepare-textures.mjs <mercury|venus|earth|moon|mars|jupiter|saturn> <carpeta>');
+if (!generate || !source) throw new Error('Uso: prepare-textures.mjs <mercury|venus|earth|moon|mars|jupiter|saturn|uranus> <carpeta>');
 const output = fileURLToPath(new URL(`../src/assets/${planet}/`, import.meta.url));
 await generate();
 
@@ -132,15 +133,40 @@ async function prepareMars() {
 
 async function prepareSaturnClouds() {
   // Filas (de 900) con datos fiables: los anillos tapan el ecuador y los polos no se ven bien.
-  const [TOP, GAP_TOP, GAP_BOTTOM, BOTTOM] = [75, 420, 472, 855];
+  const { clouds, raw } = await readHubbleMap({ top: 75, bottom: 855, gap: [420, 472], seamWidth: 60 });
   // El mapa tiene el contraste realzado: se acerca al tono amarillento natural. Valores ilustrativos.
   const SATURATION = 0.45;
   const TINT = [1.1, 0.98, 0.74];
-  // Ancho (en columnas) de las diferencias de tono entre fotos que se igualan.
-  const SEAM_WIDTH = 60;
+  const muted = await sharp(clouds, { raw }).modulate({ saturation: SATURATION }).png().toBuffer();
+  const image = await sharp(muted).linear(TINT, [0, 0, 0]).png().toBuffer();
+  await writeSurfaces(image, 85, [2048]);
+}
 
+async function prepareUranusClouds() {
+  // Filas (de 361) con datos fiables: el hemisferio sur no se ve y se rellena con el tono del ecuador.
+  const { clouds, raw } = await readHubbleMap({ top: 0, bottom: 185, seamWidth: 30 });
+  // El mapa tiene el contraste muy realzado. Se usan tonos cercanos a los que reconstruyen
+  // Irwin et al. (2024), figuras 6 y 8, entre el ecuador y la bruma clara del polo.
+  const EQUATOR = { red: 144, colour: [178, 226, 228] };
+  const POLE = { red: 250, colour: [203, 224, 222] };
+  for (let i = 0; i < clouds.length; i += 3) {
+    const haze = (clouds[i] - EQUATOR.red) / (POLE.red - EQUATOR.red);
+    for (let c = 0; c < 3; c++) {
+      clouds[i + c] = Math.round(EQUATOR.colour[c] + (POLE.colour[c] - EQUATOR.colour[c]) * haze);
+    }
+  }
+  await writeSurfaces(await sharp(clouds, { raw }).png().toBuffer(), 90, [2048]);
+}
+
+/**
+ * Lee un mapa a color del programa OPAL del telescopio Hubble e iguala los tonos entre sus fotos.
+ * Rellena con los tonos vecinos lo que queda fuera de las filas `top` y `bottom` o dentro de `gap`.
+ * `seamWidth` es el ancho, en columnas, de las diferencias que se igualan.
+ */
+async function readHubbleMap({ top, bottom, gap = [bottom, bottom], seamWidth }) {
   const { data, info } = await sharp(`${source}/surface.tif`).raw().toBuffer({ resolveWithObject: true });
   const { width, height, channels } = info;
+  const [gapTop, gapBottom] = gap;
   const clouds = Buffer.alloc(width * height * 3);
   for (let c = 0; c < 3; c++) {
     const rows = [];
@@ -149,30 +175,60 @@ async function prepareSaturnClouds() {
       const mean = row.reduce((sum, value) => sum + value, 0) / width;
       const detail = (x) => {
         let sum = 0;
-        for (let i = -SEAM_WIDTH; i <= SEAM_WIDTH; i++) sum += row[(x + i + width) % width];
-        return row[x] - sum / (2 * SEAM_WIDTH + 1);
+        for (let i = -seamWidth; i <= seamWidth; i++) sum += row[(x + i + width) % width];
+        return row[x] - sum / (2 * seamWidth + 1);
       };
       rows.push({ mean, detail: row.map((_, x) => detail(x)) });
     }
     for (let y = 0; y < height; y++) {
-      const inGap = y > GAP_TOP && y < GAP_BOTTOM;
-      const known = y >= TOP && y <= BOTTOM && !inGap;
-      const mix = (y - GAP_TOP) / (GAP_BOTTOM - GAP_TOP);
+      const inGap = y > gapTop && y < gapBottom;
+      const known = y >= top && y <= bottom && !inGap;
+      const mix = (y - gapTop) / (gapBottom - gapTop);
       const mean = inGap
-        ? rows[GAP_TOP].mean * (1 - mix) + rows[GAP_BOTTOM].mean * mix
-        : rows[Math.min(Math.max(y, TOP), BOTTOM)].mean;
+        ? rows[gapTop].mean * (1 - mix) + rows[gapBottom].mean * mix
+        : rows[Math.min(Math.max(y, top), bottom)].mean;
       for (let x = 0; x < width; x++) {
         const value = mean + (known ? rows[y].detail[x] : 0);
         clouds[(y * width + x) * 3 + c] = Math.min(Math.max(Math.round(value), 0), 255);
       }
     }
   }
-  const muted = await sharp(clouds, { raw: { width, height, channels: 3 } })
-    .modulate({ saturation: SATURATION })
-    .png()
-    .toBuffer();
-  const image = await sharp(muted).linear(TINT, [0, 0, 0]).png().toBuffer();
-  await writeSurfaces(image, 85, [2048]);
+  return { clouds, raw: { width, height, channels: 3 } };
+}
+
+/** Dibuja los anillos en su sitio a partir de sus medidas, sin foto. */
+async function prepareUranusRings() {
+  // Los mismos valores que en src/scene/looks.ts.
+  const [INNER, OUTER] = [41000, 52000]; // km
+  // Radio (km) y profundidad óptica. Fuente: NASA NSSDCA, Uranus Rings Fact Sheet.
+  const RINGS = [
+    [41837, 0.3], // 6
+    [42234, 0.5], // 5
+    [42571, 0.3], // 4
+    [44718, 0.4], // alfa
+    [45661, 0.3], // beta
+    [47176, 0.4], // eta
+    [47627, 0.3], // gamma
+    [48300, 0.5], // delta
+    [50024, 0.1], // lambda
+    [51149, 1.4], // épsilon: de 0,5 a 2,3
+  ];
+  // Miden de 1 a 96 km de ancho y reflejan un 2 % de la luz: así no se verían. Valores ilustrativos.
+  const widthOf = (radius) => (radius === 51149 ? 420 : 170);
+  const GREY = [150, 152, 158];
+
+  const height = 4;
+  const strip = Buffer.alloc(WIDTH * height * 4);
+  for (let x = 0; x < WIDTH; x++) {
+    const distance = INNER + ((x + 0.5) / WIDTH) * (OUTER - INNER);
+    const ring = RINGS.find(([radius]) => Math.abs(distance - radius) <= widthOf(radius) / 2);
+    // Los anillos se miran casi de canto: la luz atraviesa unas cuatro veces más material.
+    const opacity = ring ? 1 - Math.exp(-ring[1] * 4) : 0;
+    for (let y = 0; y < height; y++) {
+      strip.set([...GREY, Math.round(opacity * 255)], (y * WIDTH + x) * 4);
+    }
+  }
+  await writeRings(strip, height);
 }
 
 /** Convierte una foto de los anillos en una tira cuyo eje horizontal es la distancia al centro. */
@@ -224,7 +280,11 @@ async function prepareSaturnRings() {
       rings[i + 3] = Math.round(opacity * 255);
     }
   }
-  await sharp(rings, { raw: { width: WIDTH, height, channels: 4 } })
+  await writeRings(rings, height);
+}
+
+function writeRings(strip, height) {
+  return sharp(strip, { raw: { width: WIDTH, height, channels: 4 } })
     .webp({ quality: 95, alphaQuality: 100 })
     .toFile(`${output}rings.webp`);
 }
