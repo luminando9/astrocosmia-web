@@ -29,6 +29,9 @@ export const es: Translation = {
   },
   layersTitle: 'Capas internas',
   layers: {
+    convectionZone: 'Zona convectiva',
+    radiativeZone: 'Zona radiativa',
+    fusionCore: 'Núcleo',
     crust: 'Corteza',
     mantle: 'Manto',
     core: 'Núcleo',
@@ -46,6 +49,24 @@ export const es: Translation = {
   },
   layerProperties: { thickness: 'Espesor', meanDensity: 'Densidad media' },
   bodies: {
+    sun: {
+      name: 'Sol',
+      sceneLabel: 'Modelo 3D del Sol',
+      scaleNote: 'Capas a escala. La atmósfera del Sol no se dibuja.',
+      layersNote:
+        'El Sol no tiene superficie sólida: lo que se ve es la fotosfera, una capa muy fina de gas. En el núcleo, el hidrógeno se convierte en helio y libera la energía que lo hace brillar. El borde del núcleo no es una línea exacta, y otras fuentes lo sitúan algo más afuera. Las densidades se calculan con un modelo del interior que se contrasta con las vibraciones del Sol.',
+      properties: {
+        surfaceGravity: 'Gravedad en el ecuador',
+        rotationPeriod: 'Periodo de rotación a 16° de latitud (más corto en el ecuador y más largo en los polos)',
+        orbitalPeriod: 'Periodo orbital alrededor del centro de la galaxia, en millones de años (Ma)',
+        orbitalDistance: 'Distancia al centro de la galaxia',
+        axialTilt: 'Inclinación del eje respecto a la órbita de la Tierra',
+      },
+      layerProperties: { fusionCore: { thickness: 'Radio aproximado' } },
+      imagesNote:
+        'Es un mapa hecho con 28 fotos diarias de mayo de 2024, una época de mucha actividad: las manchas oscuras son zonas más frías y cambian en días o semanas. Las fotos llevan un naranja artificial; aquí el Sol se ve casi blanco, como a simple vista desde el espacio. El resplandor es ilustrativo y los polos están rellenados. No mires nunca al Sol sin protección.',
+      images: { surface: 'Superficie: NASA/SDO y el equipo científico de HMI' },
+    },
     mercury: {
       name: 'Mercurio',
       sceneLabel: 'Modelo 3D de Mercurio',

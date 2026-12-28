@@ -18,6 +18,8 @@ import neptuneRings from '../assets/neptune/rings.webp?url';
 import neptuneSurface from '../assets/neptune/surface-2048.webp?url';
 import saturnRings from '../assets/saturn/rings.webp?url';
 import saturnSurface from '../assets/saturn/surface-2048.webp?url';
+import sunSurfaceSmall from '../assets/sun/surface-2048.webp?url';
+import sunSurfaceLarge from '../assets/sun/surface-4096.webp?url';
 import uranusRings from '../assets/uranus/rings.webp?url';
 import uranusSurface from '../assets/uranus/surface-2048.webp?url';
 import venusNormal from '../assets/venus/normal.webp?url';
@@ -52,9 +54,17 @@ export interface PlanetLook {
   atmosphere?: { color: number; intensity: number };
   /** Luz que dispersa la atmósfera sobre el lado iluminado. */
   haze?: number;
+  /** Color del resplandor de una estrella. Con él, el astro brilla con luz propia. */
+  starGlow?: number;
 }
 
 export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
+  sun: {
+    baseColor: 0xe4ded4,
+    initialLongitude: -12, // El gran grupo de manchas de mayo de 2024 (AR 3664)
+    images: { surfaceLarge: sunSurfaceLarge, surfaceSmall: sunSurfaceSmall },
+    starGlow: 0xffd9a0,
+  },
   mercury: {
     baseColor: 0x7d7a77,
     initialLongitude: 160, // La cuenca Caloris

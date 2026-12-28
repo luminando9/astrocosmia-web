@@ -10,6 +10,9 @@ export interface SceneLayer {
 
 /** Colores ilustrativos, no son los reales. */
 export const LAYER_COLORS: Record<LayerId, string> = {
+  convectionZone: '#d9702b',
+  radiativeZone: '#f0a93c',
+  fusionCore: '#fff0b0',
   crust: '#c9a384',
   mantle: '#c2482b',
   core: '#ee922c',

@@ -1,7 +1,7 @@
 # Astrocosmia
 
 Web educativa del sistema solar en 3D, en francés, inglés y español.
-Por ahora muestra Mercurio, Venus, la Tierra, la Luna, Marte, Júpiter, Saturno, Urano y Neptuno con imágenes o mapas de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
+Por ahora muestra el Sol, Mercurio, Venus, la Tierra, la Luna, Marte, Júpiter, Saturno, Urano y Neptuno con imágenes o mapas de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
 
 Hecha con Astro, TypeScript, Three.js y Vitest. Es una web estática: no necesita servidor propio ni base de datos.
 
@@ -34,7 +34,11 @@ Para añadir un astro: su JSON y su entrada en `src/data`, su aspecto en `src/sc
 
 ## Imágenes
 
-Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <mercury|venus|earth|moon|mars|jupiter|saturn|uranus|neptune> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
+Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|saturn|uranus|neptune> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
+
+**Sol.** El mapa se monta con 28 fotos del instrumento HMI del observatorio SDO ("Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams"), que no tienen derechos de autor. De cada una se usa la franja central, según la orientación que da JPL Horizons para cada día. Los originales llevan un naranja artificial y aquí se usan tonos casi blancos.
+
+- `20240501.jpg` a `20240528.jpg`: archivos `AAAAMMDD_000000_2048_HMIIF.jpg` de `https://sdo.gsfc.nasa.gov/assets/img/browse/2024/05/DD/`, 2048x2048. El día 4 falta el de las 0:00 y se usa el de las 0:30
 
 **Mercurio.** Son mapas de la misión MESSENGER, publicados por el USGS sin restricciones de acceso y con la petición de citar a sus autores. El original es muy oscuro y se ha aclarado.
 
@@ -102,6 +106,8 @@ Si hay valor, la fuente, la URL, la fecha y la confianza son obligatorias. Si el
 ### Cifras calculadas
 
 Los cálculos están en `src/data/calculated.test.ts`, que comprueba las cifras de los JSON.
+
+**Sol.** El radio del núcleo es el que da NASA Science; otras fuentes llegan a un cuarto del radio solar. La base de la zona convectiva (0,7133 radios solares) es de [Basu y Antia (2004)](https://doi.org/10.1086/421110). Las densidades salen de sumar la masa de cada capa en el perfil del [modelo S](https://users-phys.au.dk/~jcd/solar_models/) (Christensen-Dalsgaard et al., 1996), con dos cifras significativas. La distancia al centro de la galaxia son los 8275 pársecs de la [colaboración GRAVITY (2021)](https://doi.org/10.1051/0004-6361/202040208) pasados a kilómetros.
 
 **Tierra.** La densidad media del manto y de los núcleos es masa ÷ volumen, con las masas y los radios de JPL Horizons.
 

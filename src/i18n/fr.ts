@@ -29,6 +29,9 @@ export const fr: Translation = {
   },
   layersTitle: 'Couches internes',
   layers: {
+    convectionZone: 'Zone convective',
+    radiativeZone: 'Zone radiative',
+    fusionCore: 'Noyau',
     crust: 'Croûte',
     mantle: 'Manteau',
     core: 'Noyau',
@@ -46,6 +49,24 @@ export const fr: Translation = {
   },
   layerProperties: { thickness: 'Épaisseur', meanDensity: 'Masse volumique moyenne' },
   bodies: {
+    sun: {
+      name: 'Soleil',
+      sceneLabel: 'Modèle 3D du Soleil',
+      scaleNote: 'Couches à l’échelle. L’atmosphère du Soleil n’est pas dessinée.',
+      layersNote:
+        'Le Soleil n’a pas de surface solide : ce que l’on voit est la photosphère, une couche de gaz très fine. Dans le noyau, l’hydrogène se transforme en hélium et libère l’énergie qui le fait briller. Le bord du noyau n’est pas une ligne nette, et d’autres sources le placent un peu plus loin du centre. Les densités sont calculées avec un modèle de l’intérieur que l’on compare aux vibrations du Soleil.',
+      properties: {
+        surfaceGravity: 'Gravité à l’équateur',
+        rotationPeriod: 'Période de rotation à 16° de latitude (plus courte à l’équateur, plus longue aux pôles)',
+        orbitalPeriod: 'Période orbitale autour du centre de la galaxie, en millions d’années (Ma)',
+        orbitalDistance: 'Distance au centre de la galaxie',
+        axialTilt: 'Inclinaison de l’axe par rapport à l’orbite de la Terre',
+      },
+      layerProperties: { fusionCore: { thickness: 'Rayon approximatif' } },
+      imagesNote:
+        'Cette carte est faite de 28 photos quotidiennes de mai 2024, une période très active : les taches sombres sont des zones plus froides qui changent en quelques jours ou semaines. Les photos ont une couleur orange artificielle ; ici, le Soleil paraît presque blanc, comme à l’œil nu depuis l’espace. Le halo est illustratif et les pôles ont été complétés. Ne regardez jamais le Soleil sans protection.',
+      images: { surface: 'Surface : NASA/SDO et l’équipe scientifique de HMI' },
+    },
     mercury: {
       name: 'Mercure',
       sceneLabel: 'Modèle 3D de Mercure',

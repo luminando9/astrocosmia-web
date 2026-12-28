@@ -29,6 +29,9 @@ export const en: Translation = {
   },
   layersTitle: 'Internal layers',
   layers: {
+    convectionZone: 'Convection zone',
+    radiativeZone: 'Radiative zone',
+    fusionCore: 'Core',
     crust: 'Crust',
     mantle: 'Mantle',
     core: 'Core',
@@ -46,6 +49,24 @@ export const en: Translation = {
   },
   layerProperties: { thickness: 'Thickness', meanDensity: 'Mean density' },
   bodies: {
+    sun: {
+      name: 'Sun',
+      sceneLabel: '3D model of the Sun',
+      scaleNote: 'Layers to scale. The Sun’s atmosphere is not drawn.',
+      layersNote:
+        'The Sun has no solid surface: what we see is the photosphere, a very thin layer of gas. In the core, hydrogen turns into helium and releases the energy that makes the Sun shine. The edge of the core is not a sharp line, and other sources place it slightly further out. The densities are calculated with a model of the interior that is checked against the Sun’s vibrations.',
+      properties: {
+        surfaceGravity: 'Gravity at the equator',
+        rotationPeriod: 'Rotation period at 16° latitude (shorter at the equator, longer at the poles)',
+        orbitalPeriod: 'Orbital period around the centre of the galaxy, in millions of years (Ma)',
+        orbitalDistance: 'Distance to the centre of the galaxy',
+        axialTilt: 'Axial tilt relative to Earth’s orbit',
+      },
+      layerProperties: { fusionCore: { thickness: 'Approximate radius' } },
+      imagesNote:
+        'This map is made from 28 daily pictures taken in May 2024, a very active period: the dark spots are cooler areas that change within days or weeks. The pictures have an artificial orange colour; here the Sun looks almost white, as it does to the naked eye from space. The glow is illustrative and the poles have been filled in. Never look at the Sun without protection.',
+      images: { surface: 'Surface: NASA/SDO and the HMI science team' },
+    },
     mercury: {
       name: 'Mercury',
       sceneLabel: '3D model of Mercury',

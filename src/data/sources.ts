@@ -5,6 +5,7 @@ const ASTROPEDIA = 'https://astrogeology.usgs.gov/search/map';
 
 /** Origen de las imágenes de cada astro. */
 export const IMAGE_SOURCES = {
+  sun: { surface: 'https://sdo.gsfc.nasa.gov/data/' },
   mercury: {
     surface: `${ASTROPEDIA}/mercury_messenger_mdis_global_basemap_bdr_166m`,
     relief: `${ASTROPEDIA}/mercury_messenger_global_dem_665m`,
@@ -47,6 +48,10 @@ export const IMAGE_SOURCES = {
 
 /** Estudio que matiza lo que se dibuja en el corte interior. */
 export const LAYERS_NOTE_SOURCES: Partial<Record<BodyId, { label: string; url: string }>> = {
+  sun: {
+    label: 'Christensen-Dalsgaard et al. (1996), Science',
+    url: 'https://doi.org/10.1126/science.272.5266.1286',
+  },
   mercury: {
     label: 'Genova et al. (2019), GRL',
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6662718/',

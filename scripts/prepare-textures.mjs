@@ -1,5 +1,5 @@
 // Genera las texturas ligeras de src/assets a partir de los mapas originales.
-// Uso: node scripts/prepare-textures.mjs <mercury|venus|earth|moon|mars|jupiter|saturn|uranus|neptune> <carpeta con los originales>
+// Uso: node scripts/prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|saturn|uranus|neptune> <carpeta con los originales>
 // Los archivos necesarios y sus enlaces están en el README. Usa sharp, que se instala con Astro.
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +10,7 @@ const WIDTH = 2048;
 const HEIGHT = 1024;
 
 const generators = {
+  sun: prepareSun,
   mercury: prepareMercury,
   venus: prepareVenus,
   earth: prepareEarth,
@@ -21,9 +22,77 @@ const generators = {
   neptune: () => Promise.all([prepareNeptuneClouds(), prepareNeptuneRings()]),
 };
 const generate = generators[planet];
-if (!generate || !source) throw new Error('Uso: prepare-textures.mjs <mercury|venus|earth|moon|mars|jupiter|saturn|uranus|neptune> <carpeta>');
+if (!generate || !source) throw new Error('Uso: prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|saturn|uranus|neptune> <carpeta>');
 const output = fileURLToPath(new URL(`../src/assets/${planet}/`, import.meta.url));
 await generate();
+
+/** Une 28 fotos diarias del Sol en un mapa: de cada una usa la franja central, la que mira a la Tierra. */
+async function prepareSun() {
+  // Punto del Sol que mira a la Tierra a las 0:00 de cada día de mayo de 2024. Fuente: JPL Horizons.
+  const longitudeOn = (day) => 72.555 - 13.2192 * (day - 1);
+  const LATITUDES = [
+    -4.15, -4.05, -3.94, -3.84, -3.74, -3.63, -3.52, -3.42, -3.31, -3.20,
+    -3.09, -2.98, -2.87, -2.75, -2.64, -2.53, -2.41, -2.30, -2.18, -2.07,
+    -1.95, -1.83, -1.71, -1.60, -1.48, -1.36, -1.24, -1.12,
+  ];
+  const DEGREE = Math.PI / 180;
+  const [width, height] = [4096, 2048];
+
+  const photos = await Promise.all(
+    LATITUDES.map(async (latitude, index) => {
+      const file = `${source}/202405${String(index + 1).padStart(2, '0')}.jpg`;
+      const { data, info } = await sharp(file).greyscale().raw().toBuffer({ resolveWithObject: true });
+      if (info.width !== 2048 || info.height !== 2048) throw new Error(`${file} debe medir 2048x2048`);
+      // El disco está centrado: su radio se mide en la fila del medio.
+      const row = data.subarray(1024 * 2048, 1025 * 2048);
+      const radius = (row.findLastIndex((v) => v > 60) - row.findIndex((v) => v > 60) + 1) / 2;
+      const quiet = data.toSorted()[data.length / 2]; // brillo de la superficie sin manchas
+      return { data, radius, quiet, latitude: latitude * DEGREE, longitude: longitudeOn(index + 1) };
+    }),
+  );
+
+  /** Brillo de un punto respecto a la superficie sin manchas, que vale 1. */
+  const brightnessAt = ({ data, radius, quiet, latitude: tilt }, latitude, fromCentre) => {
+    const [sin, cos] = [Math.sin(latitude), Math.cos(latitude)];
+    const facing = Math.sin(tilt) * sin + Math.cos(tilt) * cos * Math.cos(fromCentre);
+    // Los polos no se ven bien: el detalle se apaga poco a poco hasta el tono sin manchas.
+    const detail = Math.min(Math.max((facing - 0.1) / 0.15, 0), 1);
+    if (detail === 0) return 1;
+    const px = 1023.5 + radius * cos * Math.sin(fromCentre);
+    const py = 1023.5 - radius * (Math.cos(tilt) * sin - Math.sin(tilt) * cos * Math.cos(fromCentre));
+    const [x, y] = [Math.floor(px), Math.floor(py)];
+    const at = (dx, dy) => data[(y + dy) * 2048 + x + dx];
+    const top = at(0, 0) + (at(1, 0) - at(0, 0)) * (px - x);
+    const bottom = at(0, 1) + (at(1, 1) - at(0, 1)) * (px - x);
+    return 1 + ((top + (bottom - top) * (py - y)) / quiet - 1) * detail;
+  };
+
+  const map = Buffer.alloc(width * height * 3);
+  for (let x = 0; x < width; x++) {
+    const longitude = ((x + 0.5) / width) * 360 - 180;
+    // Solo cuentan las fotos con este punto cerca del centro; la más centrada domina.
+    const nearby = photos
+      .map((photo) => {
+        const degrees = ((((longitude - photo.longitude) % 360) + 540) % 360) - 180;
+        return { photo, fromCentre: degrees * DEGREE, weight: Math.exp(-(degrees ** 2) / 6) };
+      })
+      .filter(({ fromCentre }) => Math.abs(fromCentre) < 14 * DEGREE);
+    for (let y = 0; y < height; y++) {
+      const latitude = (0.5 - (y + 0.5) / height) * Math.PI;
+      let [sum, total] = [0, 0];
+      for (const { photo, fromCentre, weight } of nearby) {
+        sum += brightnessAt(photo, latitude, fromCentre) * weight;
+        total += weight;
+      }
+      const tone = Math.min(sum / total, 1.12);
+      // Las fotos llevan un naranja artificial. A simple vista, desde el espacio, el Sol es blanco.
+      // Las manchas, más frías, se tiñen un poco. Valores ilustrativos.
+      map.set([228 * tone, 222 * tone ** 1.15, 212 * tone ** 1.35].map(Math.round), (y * width + x) * 3);
+    }
+  }
+  const image = await sharp(map, { raw: { width, height, channels: 3 } }).png().toBuffer();
+  await writeSurfaces(image, 75);
+}
 
 async function prepareEarth() {
   const OCEAN_ROUGHNESS = 108;

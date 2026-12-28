@@ -8,13 +8,17 @@ export const PROPERTY_KEYS = [
   'surfaceGravity',
   'rotationPeriod',
   'orbitalPeriod',
-  /** Distancia media al astro alrededor del que gira. */
+  /** Distancia media al astro alrededor del que gira. En el Sol, al centro de la galaxia. */
   'orbitalDistance',
   'axialTilt',
 ] as const;
 
 /** Capas internas, de fuera hacia dentro. */
 export const LAYER_IDS = [
+  // Estrellas
+  'convectionZone',
+  'radiativeZone',
+  'fusionCore',
   // Astros rocosos. `core` es un núcleo sin dividir.
   'crust',
   'mantle',

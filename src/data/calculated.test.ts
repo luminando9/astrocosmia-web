@@ -120,6 +120,40 @@ it.each(['jupiter', 'uranus', 'neptune'] as const)('las capas de %s coinciden co
   });
 });
 
+it('las capas del Sol coinciden con los estudios publicados', () => {
+  const CORE_RADIUS = 138000; // km, NASA Science
+  const CONVECTION_BASE = 0.7133; // radios solares, Basu y Antia (2004)
+  // Fracción de masa por debajo de esos dos radios, según el perfil de densidad del modelo S.
+  const ENCLOSED_MASS = { fusionCore: 0.33138, radiativeZone: 0.97568 };
+  const radius = bodies.sun.properties.meanRadius.value ?? NaN;
+  const mass = bodies.sun.properties.mass.value ?? NaN;
+  const base = CONVECTION_BASE * radius;
+  const density = (fraction: number, outer: number, inner: number): number =>
+    Number(((fraction * mass) / ((sphere(outer) - sphere(inner)) * 1e9)).toPrecision(2));
+  const thousands = (value: number): number => Math.round(value / 1000) * 1000;
+
+  const convection = layer('sun', 'convectionZone');
+  const radiative = layer('sun', 'radiativeZone');
+  const core = layer('sun', 'fusionCore');
+  expect(core?.thickness.value).toBe(CORE_RADIUS);
+  expect(radiative?.thickness.value).toBe(thousands(base - CORE_RADIUS));
+  expect(convection?.thickness.value).toBe(thousands(radius - base));
+  expect(core?.meanDensity.value).toBe(density(ENCLOSED_MASS.fusionCore, CORE_RADIUS, 0));
+  expect(radiative?.meanDensity.value).toBe(
+    density(ENCLOSED_MASS.radiativeZone - ENCLOSED_MASS.fusionCore, base, CORE_RADIUS),
+  );
+  expect(convection?.meanDensity.value).toBe(density(1 - ENCLOSED_MASS.radiativeZone, radius, base));
+});
+
+it('la distancia del Sol al centro de la galaxia coincide con la publicada en pársecs', () => {
+  const DISTANCE = { value: 8275, uncertainty: Math.hypot(9, 33) }; // pc, GRAVITY Collaboration (2021)
+  const KM_PER_PARSEC = 149597870.7 * ((180 * 3600) / Math.PI); // unidad astronómica: JPL
+  const { value, uncertainty, calculated } = bodies.sun.properties.orbitalDistance;
+  expect(value).toBe(Number((DISTANCE.value * KM_PER_PARSEC).toPrecision(4)));
+  expect(uncertainty).toBe(Number((DISTANCE.uncertainty * KM_PER_PARSEC).toPrecision(1)));
+  expect(calculated).toBe(true);
+});
+
 it('las capas de Saturno coinciden con el estudio publicado', () => {
   // Mankovich y Fuller (2021): radio del núcleo diluido (en radios de Saturno) y su masa.
   const CORE_RADIUS = { value: 0.59, uncertainty: 0.01 };

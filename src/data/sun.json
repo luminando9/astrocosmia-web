@@ -1,0 +1,154 @@
+{
+  "id": "sun",
+  "properties": {
+    "meanRadius": {
+      "value": 695700,
+      "unit": "km",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Sun Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "mass": {
+      "value": 1.9884e+30,
+      "unit": "kg",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Sun Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "meanDensity": {
+      "value": 1408,
+      "unit": "kg/m³",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Sun Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "surfaceGravity": {
+      "value": 274,
+      "unit": "m/s²",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Sun Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "rotationPeriod": {
+      "value": 609.12,
+      "unit": "h",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Sun Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalPeriod": {
+      "value": 230,
+      "unit": "Ma",
+      "uncertainty": null,
+      "source": "NASA Science – Sun: Facts",
+      "url": "https://science.nasa.gov/sun/facts/",
+      "date": "2026-12-28",
+      "confidence": "medium"
+    },
+    "orbitalDistance": {
+      "value": 2.553e+17,
+      "unit": "km",
+      "uncertainty": 1000000000000000.0,
+      "source": "GRAVITY Collaboration (2021), A&A",
+      "url": "https://doi.org/10.1051/0004-6361/202040208",
+      "date": "2026-12-28",
+      "confidence": "medium",
+      "calculated": true
+    },
+    "axialTilt": {
+      "value": 7.25,
+      "unit": "°",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Sun Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    }
+  },
+  "layers": [
+    {
+      "id": "convectionZone",
+      "properties": {
+        "thickness": {
+          "value": 199000,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Basu & Antia (2004), ApJ Letters",
+          "url": "https://doi.org/10.1086/421110",
+          "date": "2026-12-28",
+          "confidence": "medium",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 54,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Christensen-Dalsgaard et al. (1996), Science",
+          "url": "https://users-phys.au.dk/~jcd/solar_models/",
+          "date": "2026-12-28",
+          "confidence": "medium",
+          "calculated": true
+        }
+      }
+    },
+    {
+      "id": "radiativeZone",
+      "properties": {
+        "thickness": {
+          "value": 358000,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Basu & Antia (2004), ApJ Letters",
+          "url": "https://doi.org/10.1086/421110",
+          "date": "2026-12-28",
+          "confidence": "medium",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 2600,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Christensen-Dalsgaard et al. (1996), Science",
+          "url": "https://users-phys.au.dk/~jcd/solar_models/",
+          "date": "2026-12-28",
+          "confidence": "medium",
+          "calculated": true
+        }
+      }
+    },
+    {
+      "id": "fusionCore",
+      "properties": {
+        "thickness": {
+          "value": 138000,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "NASA Science – Sun: Facts",
+          "url": "https://science.nasa.gov/sun/facts/",
+          "date": "2026-12-28",
+          "confidence": "medium"
+        },
+        "meanDensity": {
+          "value": 60000,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Christensen-Dalsgaard et al. (1996), Science",
+          "url": "https://users-phys.au.dk/~jcd/solar_models/",
+          "date": "2026-12-28",
+          "confidence": "medium",
+          "calculated": true
+        }
+      }
+    }
+  ]
+}

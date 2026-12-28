@@ -12,6 +12,7 @@ import { createAtmosphere } from './atmosphere';
 import type { SceneLayer } from './layers';
 import type { PlanetLook } from './looks';
 import { createRings } from './rings';
+import { createStarGlow, createStarSurface } from './star';
 import type { PlanetTextures } from './textures';
 
 /** Radio en unidades de la escena, no es un dato científico. */
@@ -43,6 +44,7 @@ export function createPlanet(
   sunPosition: Vector3,
 ): Planet {
   const surface = new MeshStandardMaterial({ color: look.baseColor, roughness: 0.9 });
+  const star = look.starGlow === undefined ? null : createStarSurface(look.baseColor);
   const clouds = new MeshLambertMaterial({ transparent: true, depthWrite: false, visible: false });
 
   const haze = new MeshLambertMaterial({
@@ -55,7 +57,7 @@ export function createPlanet(
 
   const createShell = (cutAngle: number): Group => {
     const shell = new Group();
-    shell.add(new Mesh(createSphere(PLANET_RADIUS, cutAngle), surface));
+    shell.add(new Mesh(createSphere(PLANET_RADIUS, cutAngle), star?.material ?? surface));
     if (look.haze !== undefined) shell.add(new Mesh(createSphere(HAZE_RADIUS, cutAngle), haze));
     if (look.images.clouds) shell.add(new Mesh(createSphere(CLOUDS_RADIUS, cutAngle), clouds));
     // Las capas transparentes comparten centro: se fija el orden de dentro hacia fuera.
@@ -76,6 +78,7 @@ export function createPlanet(
   const object = new Group();
   object.add(whole, cutaway);
   if (look.atmosphere) object.add(createAtmosphere(PLANET_RADIUS, sunPosition, look.atmosphere));
+  if (look.starGlow !== undefined) object.add(createStarGlow(PLANET_RADIUS, look.starGlow));
   object.scale.y = 1 - (look.flattening ?? 0);
   object.rotation.y = -((look.initialLongitude + 90) * Math.PI) / 180;
 
@@ -89,6 +92,7 @@ export function createPlanet(
       object.rotation.set(0, CUT_FACING_ROTATION, 0);
     },
     setTextures: (textures) => {
+      star?.setTexture(textures.surface);
       surface.color.set(0xffffff);
       surface.map = textures.surface;
       surface.normalMap = textures.normal;
