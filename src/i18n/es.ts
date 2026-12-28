@@ -45,6 +45,7 @@ export const es: Translation = {
     diluteCore: 'Núcleo diluido',
     waterLayer: 'Agua e hidrógeno',
     carbonLayer: 'Carbono, nitrógeno e hidrógeno',
+    iceMantle: 'Manto de hielo de agua',
     rockyCore: 'Núcleo rocoso',
   },
   layerProperties: { thickness: 'Espesor', meanDensity: 'Densidad media' },
@@ -216,6 +217,27 @@ export const es: Translation = {
         surface: 'Nubes: telescopio Hubble, programa OPAL (NASA, ESA, STScI)',
         colour: 'Color: Irwin et al. (2024), MNRAS',
         rings: 'Anillos: medidas de NASA NSSDCA',
+      },
+    },
+    pluto: {
+      name: 'Plutón',
+      sceneLabel: 'Modelo 3D de Plutón',
+      scaleNote: 'Capas a escala. No se dibuja el posible océano interior.',
+      layersNote:
+        'Solo lo ha visitado una sonda, la New Horizons, en 2015. Se cree que tiene un núcleo de roca bajo un manto de hielo de agua, y quizá un océano líquido entre los dos. Nadie lo ha medido directamente: estas cifras son estimaciones, y el núcleo podría contener también mucha materia orgánica.',
+      properties: {
+        rotationPeriod: 'Periodo de rotación (respecto a las estrellas), en sentido contrario al de la Tierra',
+      },
+      layerProperties: {
+        iceMantle: { thickness: 'Espesor aproximado', meanDensity: 'Densidad del hielo, supuesta en el cálculo' },
+        rockyCore: { thickness: 'Radio aproximado' },
+      },
+      imagesNote:
+        'Es un mapa de la sonda New Horizons, con los tonos acercados a los que vería el ojo humano. La parte lisa del sur está rellenada: era de noche cuando pasó la sonda y no se fotografió. El lado opuesto al corazón se vio desde más lejos y es más borroso. El relieve está exagerado y falta donde no se midió. Plutón es un planeta enano y gira muy inclinado: su polo norte apunta hacia abajo.',
+      images: {
+        surface: 'Superficie: New Horizons, NASA/JHUAPL/SwRI',
+        colour: 'Color: foto en tono natural de New Horizons, NASA',
+        relief: 'Relieve: New Horizons, NASA y USGS',
       },
     },
   },

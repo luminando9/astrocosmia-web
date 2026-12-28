@@ -154,6 +154,25 @@ it('la distancia del Sol al centro de la galaxia coincide con la publicada en p�
   expect(calculated).toBe(true);
 });
 
+it('el núcleo de Plutón coincide con el cálculo', () => {
+  // Stern et al. (2018): espesor del manto de hielo. McKinnon et al. (2021): densidad del hielo.
+  const ICE = { thickness: 300, density: 917 }; // km y kg/m³
+  const radius = bodies.pluto.properties.meanRadius.value ?? NaN;
+  const mass = bodies.pluto.properties.mass.value ?? NaN;
+  const coreRadius = radius - ICE.thickness;
+  const iceMass = (sphere(radius) - sphere(coreRadius)) * 1e9 * ICE.density;
+
+  const ice = layer('pluto', 'iceMantle');
+  const core = layer('pluto', 'rockyCore');
+  expect(ice?.thickness.value).toBe(ICE.thickness);
+  expect(ice?.meanDensity.value).toBe(ICE.density);
+  expect(core?.thickness.value).toBe(Math.round(coreRadius / 10) * 10);
+  expect(core?.meanDensity.value).toBe(
+    Math.round((mass - iceMass) / (sphere(coreRadius) * 1e9) / 100) * 100,
+  );
+  expect(core?.thickness.calculated && core.meanDensity.calculated).toBe(true);
+});
+
 it('las capas de Saturno coinciden con el estudio publicado', () => {
   // Mankovich y Fuller (2021): radio del núcleo diluido (en radios de Saturno) y su masa.
   const CORE_RADIUS = { value: 0.59, uncertainty: 0.01 };

@@ -1,5 +1,5 @@
 // Genera las texturas ligeras de src/assets a partir de los mapas originales.
-// Uso: node scripts/prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|saturn|uranus|neptune> <carpeta con los originales>
+// Uso: node scripts/prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|saturn|uranus|neptune|pluto> <carpeta con los originales>
 // Los archivos necesarios y sus enlaces están en el README. Usa sharp, que se instala con Astro.
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -20,9 +20,10 @@ const generators = {
   saturn: () => Promise.all([prepareSaturnClouds(), prepareSaturnRings()]),
   uranus: () => Promise.all([prepareUranusClouds(), prepareUranusRings()]),
   neptune: () => Promise.all([prepareNeptuneClouds(), prepareNeptuneRings()]),
+  pluto: preparePluto,
 };
 const generate = generators[planet];
-if (!generate || !source) throw new Error('Uso: prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|saturn|uranus|neptune> <carpeta>');
+if (!generate || !source) throw new Error('Uso: prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|saturn|uranus|neptune|pluto> <carpeta>');
 const output = fileURLToPath(new URL(`../src/assets/${planet}/`, import.meta.url));
 await generate();
 
@@ -188,6 +189,70 @@ async function prepareMoon() {
   if (halfMetres.length !== WIDTH * HEIGHT) throw new Error('elevation.tif no es de un solo canal');
   const elevation = Float32Array.from(halfMetres, (value) => value / 2);
   await Promise.all([writeSurfaces(`${source}/surface.tif`), writeNormals(elevation, 0.0006)]);
+}
+
+async function preparePluto() {
+  // TIFF sin comprimir: enteros de 16 bits con signo (metros), desde la longitud 0°, tras una cabecera.
+  const width = 24888;
+  const height = 12444;
+  const HEADER = 100199;
+  const NO_DATA = -32768;
+  const raw = await readFile(`${source}/elevation.tif`);
+  if (raw.length < HEADER + width * height * 2) throw new Error('elevation.tif está incompleto');
+  const elevation = averageElevation(width, height, width / 2, (i) => {
+    const metres = raw.readInt16LE(HEADER + i * 2);
+    return metres === NO_DATA ? NaN : metres;
+  });
+  await Promise.all([writeSurfaces(await naturalPluto(), 75), writeNormals(elevation, 0.0006)]);
+}
+
+/** Acerca el mapa de color de Plutón a su tono natural y rellena el sur, que no se fotografió. */
+async function naturalPluto() {
+  const [width, height] = [4096, 2048];
+  const { data } = await sharp(`${source}/surface.jpg`)
+    .resize(width, height, { fit: 'fill' })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  // El mapa tiene el color realzado. Estos tonos se acercan a los de la foto en color natural de la
+  // NASA ("True Colors of Pluto"), de las zonas oscuras a las claras. Valores ilustrativos.
+  const DARK = [66, 49, 33];
+  const BRIGHT = [232, 217, 198];
+  const [BLACK, WHITE] = [30, 200]; // brillo de esas zonas en el mapa
+  const OWN_COLOUR = 0.2; // parte de las diferencias de color del mapa que se conserva
+  const map = Buffer.alloc(width * height * 3);
+  const isEmpty = (x, y) => Math.max(...data.subarray((y * width + x) * 3, (y * width + x) * 3 + 3)) < 14;
+
+  // Fila de cada columna en la que acaban las fotos, suavizada para que el borde no tenga picos.
+  const FIRST_ROW = height / 2 + 200; // las fotos llegan al menos hasta aquí
+  const ends = Array.from({ length: width }, (_, x) => {
+    let y = FIRST_ROW;
+    while (y < height && !(isEmpty(x, y) && isEmpty(x, y + 3))) y++;
+    return y;
+  });
+  const around = (list, x) => Array.from({ length: 121 }, (_, i) => list[(x + i - 60 + width) % width]);
+  const lowest = ends.map((_, x) => Math.min(...around(ends, x)));
+  const edges = lowest.map((_, x) => around(lowest, x).reduce((sum, y) => sum + y, 0) / 121);
+
+  const FADE = 70; // filas en las que la foto se funde con el relleno
+  const FILL = 0.62; // tono del relleno, entre el oscuro y el claro
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 3;
+      const light = 0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2];
+      const tone = Math.max((light - BLACK) / (WHITE - BLACK), 0);
+      const known = Math.min(Math.max((edges[x] - y) / FADE, 0), 1);
+      // El original empieza en la longitud 0°; las texturas, en la 180°.
+      const out = (y * width + ((x + width / 2) % width)) * 3;
+      for (let c = 0; c < 3; c++) {
+        const colour = (t) => DARK[c] + (BRIGHT[c] - DARK[c]) * t;
+        const photo = colour(tone) + (data[i + c] - light) * OWN_COLOUR;
+        const value = photo * known + colour(FILL) * (1 - known);
+        map[out + c] = Math.min(Math.max(Math.round(value), 0), 255);
+      }
+    }
+  }
+  return sharp(map, { raw: { width, height, channels: 3 } }).png().toBuffer();
 }
 
 async function prepareMars() {

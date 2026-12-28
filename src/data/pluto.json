@@ -1,0 +1,127 @@
+{
+  "id": "pluto",
+  "properties": {
+    "meanRadius": {
+      "value": 1188.3,
+      "unit": "km",
+      "uncertainty": 1.6,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "mass": {
+      "value": 1.30246e+22,
+      "unit": "kg",
+      "uncertainty": 6e+18,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "meanDensity": {
+      "value": 1853,
+      "unit": "kg/m³",
+      "uncertainty": 4,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "surfaceGravity": {
+      "value": 0.62,
+      "unit": "m/s²",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Pluto Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "rotationPeriod": {
+      "value": 153.2928,
+      "unit": "h",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Pluto Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalPeriod": {
+      "value": 90560,
+      "unit": "d",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Pluto Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalDistance": {
+      "value": 5869656000,
+      "unit": "km",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Pluto Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "axialTilt": {
+      "value": 119.51,
+      "unit": "°",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Pluto Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    }
+  },
+  "layers": [
+    {
+      "id": "iceMantle",
+      "properties": {
+        "thickness": {
+          "value": 300,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Stern et al. (2018), ARA&A",
+          "url": "https://doi.org/10.1146/annurev-astro-081817-051935",
+          "date": "2026-12-28",
+          "confidence": "low"
+        },
+        "meanDensity": {
+          "value": 917,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "McKinnon et al. (2021), The Pluto System After New Horizons",
+          "url": "https://doi.org/10.2458/azu_uapress_9780816540945-ch022",
+          "date": "2026-12-28",
+          "confidence": "low"
+        }
+      }
+    },
+    {
+      "id": "rockyCore",
+      "properties": {
+        "thickness": {
+          "value": 890,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Stern et al. (2018), ARA&A",
+          "url": "https://doi.org/10.1146/annurev-astro-081817-051935",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 3200,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Stern et al. (2018), ARA&A",
+          "url": "https://doi.org/10.1146/annurev-astro-081817-051935",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    }
+  ]
+}

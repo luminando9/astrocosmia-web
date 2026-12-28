@@ -16,6 +16,9 @@ import moonSurfaceSmall from '../assets/moon/surface-2048.webp?url';
 import moonSurfaceLarge from '../assets/moon/surface-4096.webp?url';
 import neptuneRings from '../assets/neptune/rings.webp?url';
 import neptuneSurface from '../assets/neptune/surface-2048.webp?url';
+import plutoNormal from '../assets/pluto/normal.webp?url';
+import plutoSurfaceSmall from '../assets/pluto/surface-2048.webp?url';
+import plutoSurfaceLarge from '../assets/pluto/surface-4096.webp?url';
 import saturnRings from '../assets/saturn/rings.webp?url';
 import saturnSurface from '../assets/saturn/surface-2048.webp?url';
 import sunSurfaceSmall from '../assets/sun/surface-2048.webp?url';
@@ -33,6 +36,8 @@ export interface PlanetLook {
   baseColor: number;
   /** Longitud (grados este) que se ve al empezar. */
   initialLongitude: number;
+  /** Verdadero si el norte de los mapas es el polo de giro, como en los planetas enanos. */
+  northIsSpinPole?: boolean;
   /** Achatamiento: cuánto menor es el radio polar que el ecuatorial. Sin él, es una esfera. */
   flattening?: number;
   images: {
@@ -143,5 +148,15 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     flattening: 0.01708, // NASA NSSDCA – Neptune Fact Sheet
     images: { surfaceLarge: neptuneSurface, surfaceSmall: neptuneSurface, rings: neptuneRings },
     rings: { innerRadius: 40000 / 24764, outerRadius: 64000 / 24764 },
+  },
+  pluto: {
+    baseColor: 0xb3a18c,
+    initialLongitude: 178, // Sputnik Planitia, el «corazón»
+    northIsSpinPole: true,
+    images: {
+      surfaceLarge: plutoSurfaceLarge,
+      surfaceSmall: plutoSurfaceSmall,
+      normal: plutoNormal,
+    },
   },
 };

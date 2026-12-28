@@ -11,7 +11,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { BodyId } from '../data';
 import type { SceneLayer } from './layers';
 import { PLANET_LOOKS } from './looks';
-import { distanceToFit, isRetrograde, tiltAxis } from './orientation';
+import { distanceToFit, spinsWestward, tiltAxis } from './orientation';
 import { createPlanet, PLANET_RADIUS } from './planet';
 import { enableFreeRotation } from './rotation';
 import { loadTextures } from './textures';
@@ -46,7 +46,7 @@ export function startScene(
   const sunlight = new DirectionalLight(0xffffff, 3);
   sunlight.position.set(-3, 2, 4);
   const look = PLANET_LOOKS[bodyId];
-  const tilt = tiltAxis(axialTilt);
+  const tilt = tiltAxis(axialTilt, look.northIsSpinPole);
   const planet = createPlanet(look, layers, sunlight.position, tilt, CAMERA_POSITION);
   scene.add(planet.object, sunlight, new AmbientLight(0xffffff, 0.35));
 
@@ -90,7 +90,7 @@ export function startScene(
   new ResizeObserver(resize).observe(container);
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const spinSpeed = isRetrograde(axialTilt) ? -SPIN_SPEED : SPIN_SPEED;
+  const spinSpeed = spinsWestward(axialTilt, look.northIsSpinPole) ? -SPIN_SPEED : SPIN_SPEED;
   let cutawayOpen = false;
   let previousTime: number | null = null;
 

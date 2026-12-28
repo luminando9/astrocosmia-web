@@ -1,7 +1,7 @@
 # Astrocosmia
 
 Web educativa del sistema solar en 3D, en francés, inglés y español.
-Por ahora muestra el Sol, Mercurio, Venus, la Tierra, la Luna, Marte, Júpiter, Saturno, Urano y Neptuno con imágenes o mapas de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
+Por ahora muestra el Sol, Mercurio, Venus, la Tierra, la Luna, Marte, Júpiter, Saturno, Urano, Neptuno y Plutón con imágenes o mapas de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
 
 Hecha con Astro, TypeScript, Three.js y Vitest. Es una web estática: no necesita servidor propio ni base de datos.
 
@@ -34,7 +34,7 @@ Para añadir un astro: su JSON y su entrada en `src/data`, su aspecto en `src/sc
 
 ## Imágenes
 
-Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|saturn|uranus|neptune> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
+Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|saturn|uranus|neptune|pluto> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
 
 **Sol.** El mapa se monta con 28 fotos del instrumento HMI del observatorio SDO ("Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams"), que no tienen derechos de autor. De cada una se usa la franja central, según la orientación que da JPL Horizons para cada día. Los originales llevan un naranja artificial y aquí se usan tonos casi blancos.
 
@@ -83,13 +83,18 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 
 - `surface.tif`: [mapa a color de la rotación A](https://archive.stsci.edu/hlsp/opal/opal-neptune-cycle-26), archivo `hlsp_opal_hst_wfc3-uvis_neptune-2019a_f467m-f547m-f657n_v1_globalmap.tif`, 721x361
 
+**Plutón.** Son mapas de la sonda New Horizons (NASA/JHUAPL/SwRI); el USGS pide citar a sus autores. El color original está realzado y se acerca al de la foto [True Colors of Pluto](https://science.nasa.gov/resource/true-colors-of-pluto/). Al sur de unos 35° S no hay fotos y se rellena con un tono liso. Donde faltan altitudes, el relieve se deja llano.
+
+- `surface.jpg`: [PIA11707](https://science.nasa.gov/photojournal/pluto-color-map/), 5926x2963
+- `elevation.tif`: [altitudes](https://astrogeology.usgs.gov/search/map/pluto_new_horizons_lorri_mvic_global_dem_300m), 24888x12444 (620 MB)
+
 ## Corte interior
 
 Las capas se dibujan a escala a partir de los espesores de la ficha. Como están redondeados y no suman exactamente el radio medio (en la Tierra, un 1,4 % más), cada capa ocupa su proporción de la suma. En la Tierra, la corteza usa el espesor medio en los continentes. Los colores están en `src/scene/layers.ts` y son ilustrativos. Los datos de cada capa van en `layers`, dentro del JSON del astro.
 
 ## Inclinación del eje
 
-Cada astro se dibuja con la inclinación `axialTilt` de su ficha, medida desde la perpendicular a su órbita (en el Sol, a la de la Tierra). Si pasa de 90°, como en Venus y Urano, gira al revés. El lado hacia el que se inclina es una elección: en la realidad depende del momento de la órbita. La velocidad de giro es ilustrativa.
+Cada astro se dibuja con la inclinación `axialTilt` de su ficha, medida desde la perpendicular a su órbita (en el Sol, a la de la Tierra). Si pasa de 90°, como en Venus, Urano y Plutón, gira al revés. En Venus y Urano, el norte de los mapas es el polo opuesto al de giro; en Plutón, como en todos los planetas enanos, es el propio polo de giro, así que apunta hacia abajo (`northIsSpinPole` en `src/scene/looks.ts`). El lado hacia el que se inclina es una elección: en la realidad depende del momento de la órbita. La velocidad de giro es ilustrativa.
 
 ## Datos
 
@@ -134,3 +139,5 @@ Los cálculos están en `src/data/calculated.test.ts`, que comprueba las cifras 
 **Urano.** Los espesores y las densidades se calculan con el [perfil numérico](https://doi.org/10.5281/zenodo.13937364) del modelo de Militzer (2024), con los límites de su tabla 1, y se redondean a 100 km y 10 kg/m³. Su confianza es baja porque hay pocos datos y otros modelos también encajan. La NASA publica el periodo de rotación en negativo (−17,24 h), como el de Venus.
 
 **Neptuno.** Se calcula igual que Urano, con el perfil del mismo estudio para Neptuno y los límites de su tabla 1. Su confianza también es baja.
+
+**Plutón.** El espesor del manto de hielo (unos 300 km) es de Stern et al. (2018), y el radio del núcleo es lo que queda. La densidad del núcleo se calcula con la masa total, suponiendo que el manto es hielo de agua de 917 kg/m³. Todo tiene confianza baja: no hay medidas directas del interior.

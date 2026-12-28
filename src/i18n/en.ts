@@ -45,6 +45,7 @@ export const en: Translation = {
     diluteCore: 'Dilute core',
     waterLayer: 'Water and hydrogen',
     carbonLayer: 'Carbon, nitrogen and hydrogen',
+    iceMantle: 'Water-ice mantle',
     rockyCore: 'Rocky core',
   },
   layerProperties: { thickness: 'Thickness', meanDensity: 'Mean density' },
@@ -216,6 +217,27 @@ export const en: Translation = {
         surface: 'Clouds: Hubble telescope, OPAL programme (NASA, ESA, STScI)',
         colour: 'Colour: Irwin et al. (2024), MNRAS',
         rings: 'Rings: measurements from NASA NSSDCA',
+      },
+    },
+    pluto: {
+      name: 'Pluto',
+      sceneLabel: '3D model of Pluto',
+      scaleNote: 'Layers to scale. The possible inner ocean is not drawn.',
+      layersNote:
+        'Only one spacecraft, New Horizons, has visited it, in 2015. Pluto is thought to have a rocky core under a mantle of water ice, and perhaps a liquid ocean between them. Nobody has measured this directly: these figures are estimates, and the core could also contain a lot of organic matter.',
+      properties: {
+        rotationPeriod: 'Rotation period (relative to the stars), in the opposite direction to Earth',
+      },
+      layerProperties: {
+        iceMantle: { thickness: 'Approximate thickness', meanDensity: 'Density of ice, assumed in the calculation' },
+        rockyCore: { thickness: 'Approximate radius' },
+      },
+      imagesNote:
+        'This is a map from the New Horizons spacecraft, with tones brought closer to what the human eye would see. The smooth southern part has been filled in: it was night there when the spacecraft flew past, so it was not photographed. The side opposite the heart was seen from further away and is blurrier. The relief is exaggerated, and missing where it was not measured. Pluto is a dwarf planet and is strongly tilted: its north pole points downwards.',
+      images: {
+        surface: 'Surface: New Horizons, NASA/JHUAPL/SwRI',
+        colour: 'Colour: natural-colour picture from New Horizons, NASA',
+        relief: 'Relief: New Horizons, NASA and USGS',
       },
     },
   },

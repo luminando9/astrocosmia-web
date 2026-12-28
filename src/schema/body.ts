@@ -34,6 +34,8 @@ export const LAYER_IDS = [
   'diluteCore',
   'waterLayer',
   'carbonLayer',
+  // Mundos de hielo
+  'iceMantle',
   'rockyCore',
 ] as const;
 

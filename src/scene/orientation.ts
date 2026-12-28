@@ -7,17 +7,21 @@ const UP = new Vector3(0, 1, 0);
  */
 const LEAN_DIRECTION = new Vector3(1, 0, 0).applyAxisAngle(UP, MathUtils.degToRad(-20));
 
-/** Con más de 90° de inclinación, un astro gira al revés visto desde su norte. */
-export function isRetrograde(axialTilt: number): boolean {
-  return axialTilt > 90;
+/**
+ * Verdadero si, visto desde el norte de sus mapas, el astro gira al revés que la Tierra. En los planetas
+ * con más de 90° de inclinación, ese norte es el polo opuesto al de giro. En los planetas enanos, el
+ * norte es siempre el polo de giro (`northIsSpinPole`).
+ */
+export function spinsWestward(axialTilt: number, northIsSpinPole = false): boolean {
+  return axialTilt > 90 && !northIsSpinPole;
 }
 
 /**
- * Inclinación del eje respecto a la vertical, que es perpendicular a la órbita. `axialTilt` son los
- * grados de la ficha. Si pasa de 90, se refiere al polo opuesto al norte de los mapas.
+ * Inclinación del norte de los mapas respecto a la vertical, que es perpendicular a la órbita.
+ * `axialTilt` son los grados de la ficha, medidos hasta el polo de giro.
  */
-export function tiltAxis(axialTilt: number): Quaternion {
-  const northTilt = isRetrograde(axialTilt) ? 180 - axialTilt : axialTilt;
+export function tiltAxis(axialTilt: number, northIsSpinPole = false): Quaternion {
+  const northTilt = spinsWestward(axialTilt, northIsSpinPole) ? 180 - axialTilt : axialTilt;
   const axis = new Vector3().crossVectors(UP, LEAN_DIRECTION).normalize();
   return new Quaternion().setFromAxisAngle(axis, MathUtils.degToRad(northTilt));
 }

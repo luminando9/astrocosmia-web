@@ -45,6 +45,7 @@ export const fr: Translation = {
     diluteCore: 'Noyau dilué',
     waterLayer: 'Eau et hydrogène',
     carbonLayer: 'Carbone, azote et hydrogène',
+    iceMantle: 'Manteau de glace d’eau',
     rockyCore: 'Noyau rocheux',
   },
   layerProperties: { thickness: 'Épaisseur', meanDensity: 'Masse volumique moyenne' },
@@ -216,6 +217,27 @@ export const fr: Translation = {
         surface: 'Nuages : télescope Hubble, programme OPAL (NASA, ESA, STScI)',
         colour: 'Couleur : Irwin et al. (2024), MNRAS',
         rings: 'Anneaux : mesures de NASA NSSDCA',
+      },
+    },
+    pluto: {
+      name: 'Pluton',
+      sceneLabel: 'Modèle 3D de Pluton',
+      scaleNote: 'Couches à l’échelle. L’éventuel océan intérieur n’est pas dessiné.',
+      layersNote:
+        'Une seule sonde, New Horizons, l’a visitée, en 2015. On pense que Pluton a un noyau rocheux sous un manteau de glace d’eau, et peut-être un océan liquide entre les deux. Personne ne l’a mesuré directement : ces chiffres sont des estimations, et le noyau pourrait aussi contenir beaucoup de matière organique.',
+      properties: {
+        rotationPeriod: 'Période de rotation (par rapport aux étoiles), en sens inverse de celle de la Terre',
+      },
+      layerProperties: {
+        iceMantle: { thickness: 'Épaisseur approximative', meanDensity: 'Densité de la glace, supposée dans le calcul' },
+        rockyCore: { thickness: 'Rayon approximatif' },
+      },
+      imagesNote:
+        'C’est une carte de la sonde New Horizons, aux teintes rapprochées de celles que verrait l’œil humain. La partie lisse du sud a été complétée : il y faisait nuit au passage de la sonde et elle n’a pas été photographiée. Le côté opposé au cœur a été vu de plus loin et il est plus flou. Le relief est exagéré, et absent là où il n’a pas été mesuré. Pluton est une planète naine très inclinée : son pôle Nord pointe vers le bas.',
+      images: {
+        surface: 'Surface : New Horizons, NASA/JHUAPL/SwRI',
+        colour: 'Couleur : photo en teintes naturelles de New Horizons, NASA',
+        relief: 'Relief : New Horizons, NASA et USGS',
       },
     },
   },

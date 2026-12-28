@@ -1,7 +1,8 @@
 import { PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { bodies, BODY_IDS } from '../data';
-import { distanceToFit, faceViewer, isRetrograde, tiltAxis } from './orientation';
+import { PLANET_LOOKS } from './looks';
+import { distanceToFit, faceViewer, spinsWestward, tiltAxis } from './orientation';
 
 const UP = new Vector3(0, 1, 0);
 const VIEWER = new Vector3(0, 1, 4.2);
@@ -9,11 +10,13 @@ const degrees = (radians: number): number => (radians * 180) / Math.PI;
 
 describe.each(BODY_IDS)('eje de %s', (bodyId) => {
   const axialTilt = bodies[bodyId].properties.axialTilt.value ?? NaN;
-  const tilt = tiltAxis(axialTilt);
+  const { northIsSpinPole } = PLANET_LOOKS[bodyId];
+  const tilt = tiltAxis(axialTilt, northIsSpinPole);
 
   it('tiene la inclinación de la ficha', () => {
     // El polo de rotación es aquel desde el que se ve girar en sentido contrario al reloj.
-    const spinPole = new Vector3(0, isRetrograde(axialTilt) ? -1 : 1, 0).applyQuaternion(tilt);
+    const spinPole = new Vector3(0, spinsWestward(axialTilt, northIsSpinPole) ? -1 : 1, 0);
+    spinPole.applyQuaternion(tilt);
     expect(degrees(spinPole.angleTo(UP))).toBeCloseTo(axialTilt, 6);
   });
 
@@ -28,9 +31,28 @@ describe.each(BODY_IDS)('eje de %s', (bodyId) => {
   });
 });
 
-it('solo Venus y Urano giran al revés', () => {
-  const retrograde = BODY_IDS.filter((id) => isRetrograde(bodies[id].properties.axialTilt.value ?? NaN));
-  expect(retrograde).toEqual(['venus', 'uranus']);
+it('vistos desde el norte de sus mapas, solo Venus y Urano giran al revés', () => {
+  const westward = BODY_IDS.filter((id) =>
+    spinsWestward(bodies[id].properties.axialTilt.value ?? NaN, PLANET_LOOKS[id].northIsSpinPole),
+  );
+  expect(westward).toEqual(['venus', 'uranus']);
+});
+
+it('el norte de los mapas de Plutón es su polo de giro', () => {
+  // Polo positivo de Plutón (ascensión recta y declinación), inclinación y nodo de su órbita: NASA NSSDCA.
+  const radians = (value: number): number => (value * Math.PI) / 180;
+  const [ra, dec, inclination, node] = [132.99, -6.16, 17.14175, 110.30347].map(radians) as [
+    number, number, number, number,
+  ];
+  const pole = new Vector3(Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec));
+  pole.applyAxisAngle(new Vector3(1, 0, 0), -radians(23.4393)); // del ecuador terrestre a la eclíptica
+  const orbit = new Vector3(
+    Math.sin(inclination) * Math.sin(node),
+    -Math.sin(inclination) * Math.cos(node),
+    Math.cos(inclination),
+  );
+  const tilt = bodies.pluto.properties.axialTilt.value ?? NaN;
+  expect(Math.abs(degrees(pole.angleTo(orbit)) - tilt)).toBeLessThan(0.2);
 });
 
 it.each([

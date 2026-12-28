@@ -44,6 +44,11 @@ export const IMAGE_SOURCES = {
     colour: 'https://doi.org/10.1093/mnras/stad3761',
     rings: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/nepringfact.html',
   },
+  pluto: {
+    surface: 'https://science.nasa.gov/photojournal/pluto-color-map/',
+    colour: 'https://science.nasa.gov/resource/true-colors-of-pluto/',
+    relief: `${ASTROPEDIA}/pluto_new_horizons_lorri_mvic_global_dem_300m`,
+  },
 } satisfies Record<BodyId, Record<string, string>>;
 
 /** Estudio que matiza lo que se dibuja en el corte interior. */
@@ -71,5 +76,9 @@ export const LAYERS_NOTE_SOURCES: Partial<Record<BodyId, { label: string; url: s
     url: 'https://doi.org/10.1038/s41550-021-01448-3',
   },
   uranus: { label: 'Militzer (2024), PNAS', url: 'https://doi.org/10.1073/pnas.2403981121' },
+  pluto: {
+    label: 'McKinnon et al. (2021)',
+    url: 'https://arxiv.org/abs/2011.14030',
+  },
   neptune: { label: 'Militzer (2024), PNAS', url: 'https://doi.org/10.1073/pnas.2403981121' },
 };
