@@ -1,7 +1,7 @@
 # Astrocosmia
 
 Web educativa del sistema solar en 3D, en francés, inglés y español.
-Por ahora muestra Mercurio, Venus, la Tierra, la Luna, Marte y Júpiter con imágenes o mapas de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
+Por ahora muestra Mercurio, Venus, la Tierra, la Luna, Marte, Júpiter y Saturno con imágenes o mapas de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
 
 Hecha con Astro, TypeScript, Three.js y Vitest. Es una web estática: no necesita servidor propio ni base de datos.
 
@@ -34,7 +34,7 @@ Para añadir un astro: su JSON y su entrada en `src/data`, su aspecto en `src/sc
 
 ## Imágenes
 
-Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <mercury|venus|earth|moon|mars|jupiter> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
+Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <mercury|venus|earth|moon|mars|jupiter|saturn> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
 
 **Mercurio.** Son mapas de la misión MESSENGER, publicados por el USGS sin restricciones de acceso y con la petición de citar a sus autores. El original es muy oscuro y se ha aclarado.
 
@@ -65,6 +65,11 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 **Júpiter.** Es un mapa de NASA/JPL/Space Science Institute, con imágenes de la sonda Cassini de diciembre de 2000. No tiene relieve, porque lo que se ve son nubes.
 
 - `surface.tif`: [PIA07782](https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/), 3601x1801
+
+**Saturno.** Las nubes son un mapa del programa OPAL del telescopio Hubble (agosto de 2025, [doi:10.17909/T9G593](https://doi.org/10.17909/T9G593)). Se rellenan la franja del ecuador que tapan los anillos y los polos, se igualan los tonos entre fotos y se suaviza el color. Los anillos son una foto de Cassini de NASA/JPL/Space Science Institute; se colocan a escala con los radios de la [ficha de anillos de NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html) y su brillo sirve de opacidad aproximada.
+
+- `surface.tif`: [mapa a color de la rotación A](https://archive.stsci.edu/hlsp/opal/opal-saturn-cycle-32), archivo `hlsp_opal_hst_wfc3-uvis_saturn-2025a_f395n-f502n-f631n_v1_globalmap.tif`, 1800x900
+- `rings.jpg`: [PIA11142](https://science.nasa.gov/photojournal/a-full-sweep-of-saturns-rings/), la versión de 1280x151 de su página
 
 ## Corte interior
 
@@ -105,3 +110,5 @@ Los cálculos están en `src/data/calculated.test.ts`, que comprueba las cifras 
 **Venus.** La corteza es el punto medio del intervalo publicado (8–25 km). El espesor del manto es el radio medio menos la corteza y el núcleo. El radio del núcleo y la densidad del manto salen de un modelo de dos capas que da por supuesta la densidad del núcleo, así que su confianza es baja. La NASA publica el periodo de rotación en negativo (−5832,6 h) porque Venus gira al revés; la ficha lo da en positivo y lo explica en el nombre.
 
 **Júpiter.** Los espesores y las densidades de las capas se calculan con el [perfil numérico](https://doi.org/10.5281/zenodo.10471389) del modelo de referencia de Militzer y Hubbard (2024), y se redondean a 100 km y 10 kg/m³. Los límites son las presiones de su tabla 1, donde cambia la composición; las etiquetas de su figura 1 difieren un poco. Su confianza es baja porque otros modelos también encajan con los datos. La gravedad es la media de NSSDCA (25,92 m/s²); JPL da 24,79 m/s² porque usa el radio ecuatorial.
+
+**Saturno.** El radio del núcleo diluido (0,59 ± 0,01 radios de Saturno) y su masa (55,1 masas terrestres) son de Mankovich y Fuller (2021); los espesores y las densidades se calculan con ellos. Su confianza es baja: los autores avisan de que el margen real es mayor, y otros modelos usan un núcleo compacto. El periodo de rotación de NSSDCA y JPL (10,656 h) tampoco es definitivo: el que ese estudio toma de las ondas de los anillos es de 10 h 33 min 38 s (10,56 h).

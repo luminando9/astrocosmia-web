@@ -1,7 +1,8 @@
 ---
 interface Props {
   label: string;
-  links: { text: string; href: string; current: boolean; lang?: string }[];
+  /** `shortText` sustituye al texto en pantallas estrechas. */
+  links: { text: string; shortText?: string; href: string; current: boolean; lang?: string }[];
 }
 
 const { label, links } = Astro.props;
@@ -10,10 +11,11 @@ const { label, links } = Astro.props;
 <nav aria-label={label}>
   <ul>
     {
-      links.map(({ text, href, current, lang }) => (
+      links.map(({ text, shortText, href, current, lang }) => (
         <li>
           <a href={href} lang={lang} hreflang={lang} aria-current={current ? 'page' : undefined}>
-            {text}
+            <span class:list={{ full: shortText }}>{text}</span>
+            {shortText && <span class="short" aria-hidden="true">{shortText}</span>}
           </a>
         </li>
       ))
@@ -21,14 +23,36 @@ const { label, links } = Astro.props;
   </ul>
 </nav>
 
+<script>
+  // En pantallas estrechas el menú se desplaza a los lados: se centra el enlace actual.
+  for (const list of document.querySelectorAll<HTMLElement>('nav ul')) {
+    const current = list.querySelector<HTMLElement>('[aria-current]')?.parentElement;
+    if (current) list.scrollLeft = current.offsetLeft - (list.clientWidth - current.offsetWidth) / 2;
+  }
+</script>
+
 <style>
   ul {
     display: flex;
-    flex-wrap: wrap;
+    position: relative;
+    overflow-x: auto;
+    scrollbar-width: none;
     gap: 0.25rem;
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  li {
+    flex: none;
+  }
+
+  a:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .short {
+    display: none;
   }
 
   a {
@@ -46,5 +70,20 @@ const { label, links } = Astro.props;
   a[aria-current] {
     border-color: var(--accent);
     color: var(--text);
+  }
+
+  @media (max-width: 63.99rem) {
+    .short {
+      display: inline;
+    }
+
+    /* Oculto a la vista, pero no a los lectores de pantalla. */
+    .full {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
   }
 </style>

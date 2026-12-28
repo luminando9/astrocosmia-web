@@ -29,6 +29,10 @@ export const IMAGE_SOURCES = {
   jupiter: {
     surface: 'https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/',
   },
+  saturn: {
+    surface: 'https://archive.stsci.edu/hlsp/opal/opal-saturn-cycle-32',
+    rings: 'https://science.nasa.gov/photojournal/a-full-sweep-of-saturns-rings/',
+  },
 } satisfies Record<BodyId, Record<string, string>>;
 
 /** Estudio que matiza lo que se dibuja en el corte interior. */
@@ -46,5 +50,9 @@ export const LAYERS_NOTE_SOURCES: Partial<Record<BodyId, { label: string; url: s
   jupiter: {
     label: 'Militzer & Hubbard (2024), Icarus',
     url: 'https://doi.org/10.1016/j.icarus.2024.115955',
+  },
+  saturn: {
+    label: 'Mankovich & Fuller (2021), Nature Astronomy',
+    url: 'https://doi.org/10.1038/s41550-021-01448-3',
   },
 };

@@ -4,6 +4,7 @@ import jupiterData from './jupiter.json';
 import marsData from './mars.json';
 import mercuryData from './mercury.json';
 import moonData from './moon.json';
+import saturnData from './saturn.json';
 import venusData from './venus.json';
 
 // Se valida al compilar: un dato incorrecto detiene la compilación.
@@ -14,9 +15,10 @@ export const bodies = {
   moon: parseBody(moonData, 'moon'),
   mars: parseBody(marsData, 'mars'),
   jupiter: parseBody(jupiterData, 'jupiter'),
+  saturn: parseBody(saturnData, 'saturn'),
 };
 
 export type BodyId = keyof typeof bodies;
 
 /** Astros en el orden en que se muestran: por distancia al Sol, y las lunas tras su planeta. */
-export const BODY_IDS: readonly BodyId[] = ['mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter'];
+export const BODY_IDS: readonly BodyId[] = ['mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'saturn'];

@@ -38,6 +38,7 @@ export const fr: Translation = {
     heliumRain: 'Pluie d’hélium',
     metallicHydrogen: 'Hydrogène métallique',
     coreTransition: 'Transition vers le noyau',
+    envelope: 'Enveloppe d’hydrogène et d’hélium',
     diluteCore: 'Noyau dilué',
   },
   layerProperties: { thickness: 'Épaisseur', meanDensity: 'Masse volumique moyenne' },
@@ -135,6 +136,24 @@ export const fr: Translation = {
       imagesNote:
         'Cette carte a été faite avec des images de décembre 2000. Les couleurs sont proches de celles que verrait l’œil humain. Ce que l’on voit, ce sont des nuages, qui changent avec le temps. Il y a moins de détails près des pôles. La planète apparaît aplatie, comme en réalité.',
       images: { surface: 'Nuages : sonde Cassini, NASA/JPL/Space Science Institute' },
+    },
+    saturn: {
+      name: 'Saturne',
+      sceneLabel: 'Modèle 3D de Saturne',
+      scaleNote: 'Couches à l’échelle. En réalité, le noyau s’estompe peu à peu.',
+      layersNote:
+        'Saturne n’a pas de surface solide. Les ondes de ses anneaux indiquent que le noyau est dilué : c’est un mélange de glace, de roche, d’hydrogène et d’hélium qui s’estompe vers 60 % du rayon. Dans l’enveloppe, l’hydrogène devient métallique à une certaine profondeur, qui n’est pas dessinée ici. D’autres modèles proposent un noyau plus petit et compact.',
+      properties: {
+        surfaceGravity: 'Gravité moyenne (là où la pression est de 1 bar)',
+        rotationPeriod: 'Période de rotation (Système III ; la valeur exacte est débattue)',
+      },
+      layerProperties: { diluteCore: { thickness: 'Rayon' } },
+      imagesNote:
+        'Les nuages sont une carte d’août 2025 aux couleurs approximatives. La bande de l’équateur cachée par les anneaux et les pôles ont été complétés avec les teintes voisines. Les anneaux sont une photo de 2008, placée à l’échelle ; leur transparence est approximative et les plus ténus manquent. L’ombre des anneaux sur la planète n’est pas dessinée.',
+      images: {
+        surface: 'Nuages : télescope Hubble, programme OPAL (NASA, ESA, STScI)',
+        rings: 'Anneaux : sonde Cassini, NASA/JPL/Space Science Institute',
+      },
     },
   },
 };

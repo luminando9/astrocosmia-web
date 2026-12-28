@@ -45,19 +45,22 @@ const texts = t.bodies[bodyId];
   <body>
     <header>
       <h1>Astrocosmia</h1>
-      <LinkTabs
-        label={t.chooseBody}
-        links={BODY_IDS.map((id) => ({
-          text: t.bodies[id].name,
-          href: pageUrl(locale, id),
-          current: id === bodyId,
-        }))}
-      />
+      <div class="bodies">
+        <LinkTabs
+          label={t.chooseBody}
+          links={BODY_IDS.map((id) => ({
+            text: t.bodies[id].name,
+            href: pageUrl(locale, id),
+            current: id === bodyId,
+          }))}
+        />
+      </div>
       <div class="languages">
         <LinkTabs
           label={t.chooseLanguage}
           links={LOCALES.map((option) => ({
             text: translations[option].languageName,
+            shortText: option.toUpperCase(),
             href: pageUrl(option, bodyId),
             current: option === locale,
             lang: option,
@@ -206,11 +209,23 @@ const texts = t.bodies[bodyId];
     text-align: center;
   }
 
-  @media (min-width: 48rem) {
-    .languages {
-      margin-left: auto;
-    }
+  .languages {
+    margin-left: auto;
+  }
 
+  .bodies {
+    min-width: 0;
+  }
+
+  /* Título e idiomas en una fila; los astros, en otra que se desplaza a los lados. */
+  @media (max-width: 63.99rem) {
+    .bodies {
+      order: 1;
+      flex-basis: 100%;
+    }
+  }
+
+  @media (min-width: 48rem) {
     body {
       height: 100dvh;
     }

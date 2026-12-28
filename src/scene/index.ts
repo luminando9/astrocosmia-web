@@ -4,6 +4,7 @@ import {
   MathUtils,
   PerspectiveCamera,
   Scene,
+  Vector3,
   WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -18,6 +19,8 @@ const MAX_PIXEL_RATIO = 1.5;
 /** Ancho a partir del cual se usa la imagen más detallada de la superficie. */
 const DETAILED_MIN_WIDTH = 768;
 const FIELD_OF_VIEW = 35;
+/** Posición inicial de la cámara para un astro sin anillos. */
+const CAMERA_POSITION = new Vector3(0, 1, 4.2);
 /** Radianes por segundo. Velocidad elegida para que se vea bien, no es la real. */
 const SPIN_SPEED = 0.12;
 
@@ -48,7 +51,10 @@ export function startScene(
   });
 
   const camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 50);
-  camera.position.set(0, 1, 4.2);
+  // Con anillos, la cámara se aleja lo necesario para que quepan a lo ancho.
+  const sceneRadius = look.rings?.outerRadius ?? PLANET_RADIUS;
+  const widescreen = Math.max(container.clientWidth / container.clientHeight, 1) || 1;
+  camera.position.copy(CAMERA_POSITION).multiplyScalar(Math.max(sceneRadius / widescreen, 1));
 
   // Solo para acercar y alejar: el giro mueve el planeta, no la cámara. Así siempre le da la luz.
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -56,7 +62,7 @@ export function startScene(
   controls.enablePan = false;
   controls.enableRotate = false;
   controls.minDistance = PLANET_RADIUS * 1.6;
-  controls.maxDistance = PLANET_RADIUS * 8;
+  controls.maxDistance = sceneRadius * 8;
 
   const rotation = enableFreeRotation(renderer.domElement, planet.object, camera, PLANET_RADIUS);
 

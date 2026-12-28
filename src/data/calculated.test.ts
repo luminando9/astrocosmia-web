@@ -93,3 +93,24 @@ it('las capas de Júpiter coinciden con el modelo publicado', () => {
     expect(properties.thickness.calculated && properties.meanDensity.calculated).toBe(true);
   });
 });
+
+it('las capas de Saturno coinciden con el estudio publicado', () => {
+  // Mankovich y Fuller (2021): radio del núcleo diluido (en radios de Saturno) y su masa.
+  const CORE_RADIUS = { value: 0.59, uncertainty: 0.01 };
+  const CORE_MASS = 55.1 * 5.9722e24; // kg; masa de la Tierra: NASA NSSDCA
+  const radius = bodies.saturn.properties.meanRadius.value ?? NaN;
+  const mass = bodies.saturn.properties.mass.value ?? NaN;
+  const coreRadius = CORE_RADIUS.value * radius;
+  const coreVolume = sphere(coreRadius) * 1e9;
+
+  const envelope = layer('saturn', 'envelope');
+  const core = layer('saturn', 'diluteCore');
+  const round = (value: number, step: number): number => Math.round(value / step) * step;
+  expect(core?.thickness.value).toBe(round(coreRadius, 100));
+  expect(envelope?.thickness.value).toBe(round(radius - coreRadius, 100));
+  expect(core?.thickness.uncertainty).toBe(round(CORE_RADIUS.uncertainty * radius, 100));
+  expect(core?.meanDensity.value).toBe(round(CORE_MASS / coreVolume, 10));
+  expect(envelope?.meanDensity.value).toBe(
+    round((mass - CORE_MASS) / (sphere(radius) * 1e9 - coreVolume), 10),
+  );
+});

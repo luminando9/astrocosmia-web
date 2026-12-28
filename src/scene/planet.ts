@@ -11,6 +11,7 @@ import {
 import { createAtmosphere } from './atmosphere';
 import type { SceneLayer } from './layers';
 import type { PlanetLook } from './looks';
+import { createRings } from './rings';
 import type { PlanetTextures } from './textures';
 
 /** Radio en unidades de la escena, no es un dato científico. */
@@ -67,6 +68,11 @@ export function createPlanet(
   cutaway.add(...createCutFaces(layers));
   cutaway.visible = false;
 
+  const wholeRings = look.rings && createRings(look.rings, sunPosition, 0);
+  const cutRings = look.rings && createRings(look.rings, sunPosition, CUT_ANGLE);
+  if (wholeRings) whole.add(wholeRings.object);
+  if (cutRings) cutaway.add(cutRings.object);
+
   const object = new Group();
   object.add(whole, cutaway);
   if (look.atmosphere) object.add(createAtmosphere(PLANET_RADIUS, sunPosition, look.atmosphere));
@@ -91,6 +97,10 @@ export function createPlanet(
       surface.needsUpdate = true;
       clouds.alphaMap = textures.clouds;
       haze.visible = true;
+      if (textures.rings) {
+        wholeRings?.setTexture(textures.rings);
+        cutRings?.setTexture(textures.rings);
+      }
       clouds.visible = textures.clouds !== null;
       clouds.needsUpdate = true;
     },

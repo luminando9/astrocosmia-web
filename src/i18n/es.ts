@@ -38,6 +38,7 @@ export const es: Translation = {
     heliumRain: 'Lluvia de helio',
     metallicHydrogen: 'Hidrógeno metálico',
     coreTransition: 'Transición al núcleo',
+    envelope: 'Envoltura de hidrógeno y helio',
     diluteCore: 'Núcleo diluido',
   },
   layerProperties: { thickness: 'Espesor', meanDensity: 'Densidad media' },
@@ -135,6 +136,24 @@ export const es: Translation = {
       imagesNote:
         'Es un mapa hecho con imágenes de diciembre de 2000. Los colores se acercan a los que vería el ojo humano. Lo que se ve son nubes, que cambian con el tiempo. Cerca de los polos hay menos detalle. El planeta aparece achatado, como en la realidad.',
       images: { surface: 'Nubes: sonda Cassini, NASA/JPL/Space Science Institute' },
+    },
+    saturn: {
+      name: 'Saturno',
+      sceneLabel: 'Modelo 3D de Saturno',
+      scaleNote: 'Capas a escala. En realidad el núcleo se difumina poco a poco.',
+      layersNote:
+        'Saturno no tiene una superficie sólida. Las ondas de sus anillos indican que el núcleo está diluido: es una mezcla de hielo, roca, hidrógeno y helio que se difumina hasta cerca del 60 % del radio. En la envoltura, el hidrógeno pasa a ser metálico a cierta profundidad, que aquí no se dibuja. Otros modelos proponen un núcleo más pequeño y compacto.',
+      properties: {
+        surfaceGravity: 'Gravedad media (donde la presión es de 1 bar)',
+        rotationPeriod: 'Periodo de rotación (Sistema III; el valor exacto se discute)',
+      },
+      layerProperties: { diluteCore: { thickness: 'Radio' } },
+      imagesNote:
+        'Las nubes son un mapa de agosto de 2025 con colores aproximados. La franja del ecuador que tapaban los anillos y los polos se han rellenado con los tonos vecinos. Los anillos son una foto de 2008, colocada a escala; su transparencia es aproximada y faltan los más tenues. No se dibuja la sombra de los anillos sobre el planeta.',
+      images: {
+        surface: 'Nubes: telescopio Hubble, programa OPAL (NASA, ESA, STScI)',
+        rings: 'Anillos: sonda Cassini, NASA/JPL/Space Science Institute',
+      },
     },
   },
 };

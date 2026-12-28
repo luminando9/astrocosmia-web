@@ -14,6 +14,8 @@ import mercurySurfaceLarge from '../assets/mercury/surface-4096.webp?url';
 import moonNormal from '../assets/moon/normal.webp?url';
 import moonSurfaceSmall from '../assets/moon/surface-2048.webp?url';
 import moonSurfaceLarge from '../assets/moon/surface-4096.webp?url';
+import saturnRings from '../assets/saturn/rings.webp?url';
+import saturnSurface from '../assets/saturn/surface-2048.webp?url';
 import venusNormal from '../assets/venus/normal.webp?url';
 import venusSurfaceSmall from '../assets/venus/surface-2048.webp?url';
 import venusSurfaceLarge from '../assets/venus/surface-4096.webp?url';
@@ -37,7 +39,11 @@ export interface PlanetLook {
     /** Zonas que brillan, como el mar. Sin él, toda la superficie es mate. */
     roughness?: string;
     clouds?: string;
+    /** Tira con el color y la opacidad de los anillos, del borde interior al exterior. */
+    rings?: string;
   };
+  /** Bordes de la imagen de los anillos, en radios ecuatoriales del planeta. */
+  rings?: { innerRadius: number; outerRadius: number };
   /** Halo en el borde del lado iluminado. Sin él, el astro no tiene atmósfera apreciable. */
   atmosphere?: { color: number; intensity: number };
   /** Luz que dispersa la atmósfera sobre el lado iluminado. */
@@ -103,5 +109,14 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     initialLongitude: -49, // La Gran Mancha Roja, según el mapa (se desplaza con el tiempo)
     flattening: 0.06487, // NASA NSSDCA – Jupiter Fact Sheet
     images: { surfaceLarge: jupiterSurfaceLarge, surfaceSmall: jupiterSurfaceSmall },
+  },
+  saturn: {
+    baseColor: 0xc9b482,
+    initialLongitude: 0,
+    flattening: 0.09796, // NASA NSSDCA – Saturn Fact Sheet
+    // El mapa original mide 1800 píxeles: no hay versión más detallada.
+    images: { surfaceLarge: saturnSurface, surfaceSmall: saturnSurface, rings: saturnRings },
+    // Kilómetros que abarca la tira (ver scripts/prepare-textures.mjs) entre el radio ecuatorial.
+    rings: { innerRadius: 74000 / 60268, outerRadius: 140300 / 60268 },
   },
 };

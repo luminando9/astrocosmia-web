@@ -1,0 +1,129 @@
+{
+  "id": "saturn",
+  "properties": {
+    "meanRadius": {
+      "value": 58232,
+      "unit": "km",
+      "uncertainty": 6,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "mass": {
+      "value": 5.68317e+26,
+      "unit": "kg",
+      "uncertainty": 2.6e+22,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "meanDensity": {
+      "value": 687.1,
+      "unit": "kg/m³",
+      "uncertainty": 0.2,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "surfaceGravity": {
+      "value": 11.19,
+      "unit": "m/s²",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturn Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "rotationPeriod": {
+      "value": 10.656,
+      "unit": "h",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturn Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+      "date": "2026-12-28",
+      "confidence": "low"
+    },
+    "orbitalPeriod": {
+      "value": 10755.699,
+      "unit": "d",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturn Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalDistance": {
+      "value": 1432041000,
+      "unit": "km",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturn Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "axialTilt": {
+      "value": 26.73,
+      "unit": "°",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturn Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    }
+  },
+  "layers": [
+    {
+      "id": "envelope",
+      "properties": {
+        "thickness": {
+          "value": 23900,
+          "unit": "km",
+          "uncertainty": 600,
+          "source": "Mankovich & Fuller (2021), Nature Astronomy – Cassini",
+          "url": "https://doi.org/10.1038/s41550-021-01448-3",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 360,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Mankovich & Fuller (2021), Nature Astronomy – Cassini",
+          "url": "https://doi.org/10.1038/s41550-021-01448-3",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    },
+    {
+      "id": "diluteCore",
+      "properties": {
+        "thickness": {
+          "value": 34400,
+          "unit": "km",
+          "uncertainty": 600,
+          "source": "Mankovich & Fuller (2021), Nature Astronomy – Cassini",
+          "url": "https://doi.org/10.1038/s41550-021-01448-3",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 1940,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Mankovich & Fuller (2021), Nature Astronomy – Cassini",
+          "url": "https://doi.org/10.1038/s41550-021-01448-3",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    }
+  ]
+}

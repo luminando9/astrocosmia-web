@@ -26,6 +26,7 @@ export const LAYER_IDS = [
   'heliumRain',
   'metallicHydrogen',
   'coreTransition',
+  'envelope',
   'diluteCore',
 ] as const;
 

@@ -38,6 +38,7 @@ export const en: Translation = {
     heliumRain: 'Helium rain',
     metallicHydrogen: 'Metallic hydrogen',
     coreTransition: 'Core transition',
+    envelope: 'Hydrogen and helium envelope',
     diluteCore: 'Dilute core',
   },
   layerProperties: { thickness: 'Thickness', meanDensity: 'Mean density' },
@@ -135,6 +136,24 @@ export const en: Translation = {
       imagesNote:
         'This map was made with images from December 2000. The colours are close to what the human eye would see. What you see are clouds, which change over time. There is less detail near the poles. The planet looks flattened, as it really is.',
       images: { surface: 'Clouds: Cassini spacecraft, NASA/JPL/Space Science Institute' },
+    },
+    saturn: {
+      name: 'Saturn',
+      sceneLabel: '3D model of Saturn',
+      scaleNote: 'Layers to scale. In reality the core fades out gradually.',
+      layersNote:
+        'Saturn has no solid surface. Waves in its rings show that the core is dilute: a mixture of ice, rock, hydrogen and helium that fades out at about 60% of the radius. Within the envelope, hydrogen becomes metallic at some depth, which is not drawn here. Other models propose a smaller, compact core.',
+      properties: {
+        surfaceGravity: 'Mean gravity (where the pressure is 1 bar)',
+        rotationPeriod: 'Rotation period (System III; the exact value is debated)',
+      },
+      layerProperties: { diluteCore: { thickness: 'Radius' } },
+      imagesNote:
+        'The clouds are a map from August 2025 with approximate colours. The strip along the equator hidden by the rings and the poles have been filled in with neighbouring tones. The rings are a photo from 2008, placed to scale; their transparency is approximate and the faintest ones are missing. The shadow of the rings on the planet is not drawn.',
+      images: {
+        surface: 'Clouds: Hubble telescope, OPAL programme (NASA, ESA, STScI)',
+        rings: 'Rings: Cassini spacecraft, NASA/JPL/Space Science Institute',
+      },
     },
   },
 };
