@@ -1,5 +1,5 @@
 // Genera las texturas ligeras de src/assets a partir de los mapas originales.
-// Uso: node scripts/prepare-textures.mjs <earth|mars> <carpeta con los originales>
+// Uso: node scripts/prepare-textures.mjs <earth|moon|mars> <carpeta con los originales>
 // Los archivos necesarios y sus enlaces están en el README. Usa sharp, que se instala con Astro.
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -9,9 +9,9 @@ const [planet, source] = process.argv.slice(2);
 const WIDTH = 2048;
 const HEIGHT = 1024;
 
-const generators = { earth: prepareEarth, mars: prepareMars };
+const generators = { earth: prepareEarth, moon: prepareMoon, mars: prepareMars };
 const generate = generators[planet];
-if (!generate || !source) throw new Error('Uso: prepare-textures.mjs <earth|mars> <carpeta>');
+if (!generate || !source) throw new Error('Uso: prepare-textures.mjs <earth|moon|mars> <carpeta>');
 const output = fileURLToPath(new URL(`../src/assets/${planet}/`, import.meta.url));
 await generate();
 
@@ -43,6 +43,19 @@ async function prepareEarth() {
   ]);
 }
 
+async function prepareMoon() {
+  // LOLA: enteros de 16 bits, en medios metros.
+  const { data } = await sharp(`${source}/elevation.tif`)
+    .resize(WIDTH, HEIGHT)
+    .toColourspace('grey16')
+    .raw({ depth: 'ushort' })
+    .toBuffer({ resolveWithObject: true });
+  const halfMetres = new Uint16Array(data.buffer, data.byteOffset, data.length / 2);
+  if (halfMetres.length !== WIDTH * HEIGHT) throw new Error('elevation.tif no es de un solo canal');
+  const elevation = Float32Array.from(halfMetres, (value) => value / 2);
+  await Promise.all([writeSurfaces('surface.tif'), writeNormals(elevation, 0.0006)]);
+}
+
 async function prepareMars() {
   // MOLA: enteros de 16 bits (metros), primero el byte alto, desde la longitud 0° hacia el este.
   const width = 5760;
@@ -68,10 +81,10 @@ async function prepareMars() {
   await Promise.all([writeSurfaces(), writeNormals(elevation, 0.0011)]);
 }
 
-function writeSurfaces() {
+function writeSurfaces(file = 'surface.jpg') {
   return Promise.all(
     [4096, 2048].map((width) =>
-      sharp(`${source}/surface.jpg`)
+      sharp(`${source}/${file}`)
         .resize(width, width / 2)
         .webp({ quality: 80 })
         .toFile(`${output}surface-${width}.webp`),

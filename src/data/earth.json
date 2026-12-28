@@ -55,7 +55,7 @@
       "date": "2026-12-28",
       "confidence": "high"
     },
-    "distanceToSun": {
+    "orbitalDistance": {
       "value": 149598000,
       "unit": "km",
       "uncertainty": null,

@@ -9,6 +9,8 @@ export interface BodyTexts<Id extends BodyId = BodyId> {
   scaleNote: string;
   /** Aclaración sobre el corte interior, si hace falta. */
   layersNote?: string;
+  /** Nombre más preciso de una propiedad en este astro. */
+  properties?: Partial<Record<PropertyKey, string>>;
   /** Nombre más preciso de una propiedad en una capa concreta. */
   layerProperties: Partial<Record<LayerId, Partial<Record<LayerPropertyKey, string>>>>;
   imagesNote: string;

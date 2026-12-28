@@ -1,0 +1,173 @@
+{
+  "id": "moon",
+  "properties": {
+    "meanRadius": {
+      "value": 1737.4,
+      "unit": "km",
+      "uncertainty": 0.1,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "mass": {
+      "value": 7.346e+22,
+      "unit": "kg",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Moon Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "meanDensity": {
+      "value": 3344,
+      "unit": "kg/m³",
+      "uncertainty": 1,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "surfaceGravity": {
+      "value": 1.62,
+      "unit": "m/s²",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Moon Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "rotationPeriod": {
+      "value": 655.72,
+      "unit": "h",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Moon Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalPeriod": {
+      "value": 27.3217,
+      "unit": "d",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Moon Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalDistance": {
+      "value": 384400,
+      "unit": "km",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Moon Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "axialTilt": {
+      "value": 6.68,
+      "unit": "°",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Moon Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    }
+  },
+  "layers": [
+    {
+      "id": "crust",
+      "properties": {
+        "thickness": {
+          "value": 38.5,
+          "unit": "km",
+          "uncertainty": 4.5,
+          "source": "Wieczorek et al. (2013), Science – GRAIL",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6693503/",
+          "date": "2026-12-28",
+          "confidence": "medium",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 2550,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Wieczorek et al. (2013), Science – GRAIL",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6693503/",
+          "date": "2026-12-28",
+          "confidence": "medium"
+        }
+      }
+    },
+    {
+      "id": "mantle",
+      "properties": {
+        "thickness": {
+          "value": 1370,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "NASA Science – Moon Facts",
+          "url": "https://science.nasa.gov/moon/facts/",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "outerCore",
+      "properties": {
+        "thickness": {
+          "value": 90,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "NASA Science – Moon Facts",
+          "url": "https://science.nasa.gov/moon/facts/",
+          "date": "2026-12-28",
+          "confidence": "medium"
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "innerCore",
+      "properties": {
+        "thickness": {
+          "value": 240,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "NASA Science – Moon Facts",
+          "url": "https://science.nasa.gov/moon/facts/",
+          "date": "2026-12-28",
+          "confidence": "medium"
+        },
+        "meanDensity": {
+          "value": 7822,
+          "unit": "kg/m³",
+          "uncertainty": 1615,
+          "source": "Briaud et al. (2023), Nature",
+          "url": "https://doi.org/10.1038/s41586-023-05935-7",
+          "date": "2026-12-28",
+          "confidence": "medium"
+        }
+      }
+    }
+  ]
+}

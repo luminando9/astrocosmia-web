@@ -4,6 +4,7 @@ import { pageUrl } from './index';
 it.each([
   ['es', 'earth', '/'],
   ['es', 'mars', '/mars/'],
+  ['fr', 'moon', '/fr/moon/'],
   ['fr', 'earth', '/fr/'],
   ['en', 'mars', '/en/mars/'],
 ] as const)('%s + %s está en %s', (locale, body, url) => {

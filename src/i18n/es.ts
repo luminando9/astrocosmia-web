@@ -24,7 +24,7 @@ export const es: Translation = {
     surfaceGravity: 'Gravedad en la superficie',
     rotationPeriod: 'Periodo de rotación (respecto a las estrellas)',
     orbitalPeriod: 'Periodo orbital (respecto a las estrellas)',
-    distanceToSun: 'Distancia media al Sol',
+    orbitalDistance: 'Distancia media al Sol',
     axialTilt: 'Inclinación del eje',
   },
   layersTitle: 'Capas internas',
@@ -55,6 +55,21 @@ export const es: Translation = {
         clouds: 'Nubes: Blue Marble, 2002 (NASA)',
         relief: 'Relieve: datos de GEBCO (NASA)',
       },
+    },
+    moon: {
+      name: 'Luna',
+      sceneLabel: 'Modelo 3D de la Luna',
+      scaleNote: 'Capas a escala. La corteza es la línea fina del borde.',
+      layersNote:
+        'Entre el manto y el núcleo puede haber una capa parcialmente fundida, que aquí no se dibuja.',
+      properties: { orbitalDistance: 'Distancia media a la Tierra' },
+      layerProperties: {
+        crust: { thickness: 'Espesor medio', meanDensity: 'Densidad media en las tierras altas' },
+        innerCore: { thickness: 'Radio' },
+      },
+      imagesNote:
+        'Es un mosaico de imágenes de satélite con tonos naturales ajustados. Cerca de los polos, la imagen tiene menos detalle y no tiene color. El relieve está exagerado para que se vea.',
+      images: { surface: 'Superficie: cámara de la sonda LRO, NASA', relief: 'Relieve: altímetro LOLA, NASA' },
     },
     mars: {
       name: 'Marte',

@@ -24,7 +24,7 @@ export const fr: Translation = {
     surfaceGravity: 'Gravité à la surface',
     rotationPeriod: 'Période de rotation (par rapport aux étoiles)',
     orbitalPeriod: 'Période orbitale (par rapport aux étoiles)',
-    distanceToSun: 'Distance moyenne au Soleil',
+    orbitalDistance: 'Distance moyenne au Soleil',
     axialTilt: 'Inclinaison de l’axe',
   },
   layersTitle: 'Couches internes',
@@ -55,6 +55,21 @@ export const fr: Translation = {
         clouds: 'Nuages : Blue Marble, 2002 (NASA)',
         relief: 'Relief : données GEBCO (NASA)',
       },
+    },
+    moon: {
+      name: 'Lune',
+      sceneLabel: 'Modèle 3D de la Lune',
+      scaleNote: 'Couches à l’échelle. La croûte est la fine ligne du bord.',
+      layersNote:
+        'Il pourrait y avoir une couche partiellement fondue entre le manteau et le noyau, qui n’est pas dessinée ici.',
+      properties: { orbitalDistance: 'Distance moyenne à la Terre' },
+      layerProperties: {
+        crust: { thickness: 'Épaisseur moyenne', meanDensity: 'Masse volumique moyenne des hauts plateaux' },
+        innerCore: { thickness: 'Rayon' },
+      },
+      imagesNote:
+        'C’est une mosaïque d’images satellite aux teintes naturelles ajustées. Près des pôles, l’image est moins détaillée et sans couleur. Le relief est exagéré pour être visible.',
+      images: { surface: 'Surface : caméra de la sonde LRO, NASA', relief: 'Relief : altimètre LOLA, NASA' },
     },
     mars: {
       name: 'Mars',

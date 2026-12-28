@@ -5,7 +5,7 @@ import type { PlanetLook } from './looks';
 export function createAtmosphere(
   planetRadius: number,
   sunPosition: Vector3,
-  { color, intensity }: PlanetLook['atmosphere'],
+  { color, intensity }: NonNullable<PlanetLook['atmosphere']>,
 ): Mesh {
   const scale = 1.05;
   return new Mesh(

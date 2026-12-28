@@ -23,7 +23,7 @@ const noteSource = LAYERS_NOTE_SOURCES[bodyId];
   <MeasurementList
     locale={locale}
     items={PROPERTY_KEYS.map((key) => ({
-      label: t.properties[key],
+      label: texts.properties?.[key] ?? t.properties[key],
       measurement: body.properties[key],
     }))}
   />

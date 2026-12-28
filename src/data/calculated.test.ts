@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { bodies } from './index';
+import { expect, it } from 'vitest';
+import type { LayerId } from '../schema/body';
+import { bodies, type BodyId } from './index';
 
 // Datos de partida, consultados el 2026-12-28.
 // JPL Horizons, objeto 399: masas (kg), radios (km) y superficies (km²).
@@ -29,31 +30,35 @@ it.each(['mantle', 'outerCore', 'innerCore'] as const)(
   },
 );
 
-describe('Marte', () => {
-  // Los estudios dan intervalos: se usa su punto medio, con la mitad del ancho como margen.
-  // Consultados el 2026-12-28 en los resúmenes de los artículos citados en mars.json.
-  const CRUST_THICKNESS = [42, 56] as const; // km, Kim et al. (2023)
-  const CORE_RADIUS = [1780, 1810] as const; // km, Irving et al. (2023)
-  const CORE_DENSITY = [6200, 6300] as const; // kg/m³, Irving et al. (2023)
-  const MEAN_RADIUS = 3389.5; // km, JPL
+// Cuando un estudio da un intervalo, se usa su punto medio, con la mitad del ancho como margen.
+// Consultados el 2026-12-28 en los resúmenes de los artículos citados en cada JSON.
+type Range = readonly [number, number];
+const middle = ([low, high]: Range): number => (low + high) / 2;
+const layer = (body: BodyId, id: LayerId) =>
+  bodies[body].layers.find((candidate) => candidate.id === id)?.properties;
 
-  const middle = ([low, high]: readonly [number, number]): number => (low + high) / 2;
-  const properties = (id: string) =>
-    bodies.mars.layers.find((layer) => layer.id === id)?.properties;
+const MARS_CRUST: Range = [42, 56]; // km, Kim et al. (2023)
+const MARS_CORE_RADIUS: Range = [1780, 1810]; // km, Irving et al. (2023)
+const MARS_CORE_DENSITY: Range = [6200, 6300]; // kg/m³, Irving et al. (2023)
+const MOON_CRUST: Range = [34, 43]; // km, Wieczorek et al. (2013)
+const MOON_CORE_RADIUS = 240 + 90; // km, NASA Science: núcleo interno y capa líquida
 
-  it.each([
-    ['corteza', properties('crust')?.thickness, CRUST_THICKNESS],
-    ['radio del núcleo', properties('core')?.thickness, CORE_RADIUS],
-    ['densidad del núcleo', properties('core')?.meanDensity, CORE_DENSITY],
-  ])('%s: coincide con el intervalo publicado', (_name, measurement, range) => {
-    expect(measurement?.value).toBe(middle(range));
-    expect(measurement?.uncertainty).toBe((range[1] - range[0]) / 2);
-    expect(measurement?.calculated).toBe(true);
-  });
+it.each([
+  ['corteza de Marte', layer('mars', 'crust')?.thickness, MARS_CRUST],
+  ['radio del núcleo de Marte', layer('mars', 'core')?.thickness, MARS_CORE_RADIUS],
+  ['densidad del núcleo de Marte', layer('mars', 'core')?.meanDensity, MARS_CORE_DENSITY],
+  ['corteza de la Luna', layer('moon', 'crust')?.thickness, MOON_CRUST],
+] as const)('%s: coincide con el intervalo publicado', (_name, measurement, range) => {
+  expect(measurement?.value).toBe(middle(range));
+  expect(measurement?.uncertainty).toBe((range[1] - range[0]) / 2);
+  expect(measurement?.calculated).toBe(true);
+});
 
-  it('el manto ocupa lo que queda entre la corteza y el núcleo', () => {
-    const thickness = MEAN_RADIUS - middle(CRUST_THICKNESS) - middle(CORE_RADIUS);
-    expect(properties('mantle')?.thickness.value).toBe(Math.round(thickness / 10) * 10);
-    expect(properties('mantle')?.thickness.calculated).toBe(true);
-  });
+it.each([
+  ['mars', 3389.5, middle(MARS_CRUST), middle(MARS_CORE_RADIUS)],
+  ['moon', 1737.4, middle(MOON_CRUST), MOON_CORE_RADIUS],
+] as const)('el manto de %s ocupa lo que queda entre la corteza y el núcleo', (id, radius, crust, core) => {
+  const mantle = layer(id, 'mantle')?.thickness;
+  expect(mantle?.value).toBe(Math.round((radius - crust - core) / 10) * 10);
+  expect(mantle?.calculated).toBe(true);
 });

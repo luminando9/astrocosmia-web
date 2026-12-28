@@ -8,7 +8,8 @@ export const PROPERTY_KEYS = [
   'surfaceGravity',
   'rotationPeriod',
   'orbitalPeriod',
-  'distanceToSun',
+  /** Distancia media al astro alrededor del que gira. */
+  'orbitalDistance',
   'axialTilt',
 ] as const;
 

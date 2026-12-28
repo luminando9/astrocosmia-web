@@ -24,7 +24,7 @@ export const en: Translation = {
     surfaceGravity: 'Surface gravity',
     rotationPeriod: 'Rotation period (relative to the stars)',
     orbitalPeriod: 'Orbital period (relative to the stars)',
-    distanceToSun: 'Mean distance from the Sun',
+    orbitalDistance: 'Mean distance from the Sun',
     axialTilt: 'Axial tilt',
   },
   layersTitle: 'Internal layers',
@@ -55,6 +55,21 @@ export const en: Translation = {
         clouds: 'Clouds: Blue Marble, 2002 (NASA)',
         relief: 'Relief: GEBCO data (NASA)',
       },
+    },
+    moon: {
+      name: 'Moon',
+      sceneLabel: '3D model of the Moon',
+      scaleNote: 'Layers to scale. The crust is the thin line at the edge.',
+      layersNote:
+        'There may be a partially molten layer between the mantle and the core, which is not drawn here.',
+      properties: { orbitalDistance: 'Mean distance from the Earth' },
+      layerProperties: {
+        crust: { thickness: 'Mean thickness', meanDensity: 'Mean density in the highlands' },
+        innerCore: { thickness: 'Radius' },
+      },
+      imagesNote:
+        'This is a mosaic of satellite images with adjusted natural tones. Near the poles, the image has less detail and no colour. The relief is exaggerated to make it visible.',
+      images: { surface: 'Surface: LRO spacecraft camera, NASA', relief: 'Relief: LOLA altimeter, NASA' },
     },
     mars: {
       name: 'Mars',

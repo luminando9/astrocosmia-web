@@ -1,7 +1,7 @@
 # Astrocosmia
 
 Web educativa del sistema solar en 3D, en francés, inglés y español.
-Por ahora muestra la Tierra y Marte con imágenes de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
+Por ahora muestra la Tierra, la Luna y Marte con imágenes de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
 
 Hecha con Astro, TypeScript, Three.js y Vitest. Es una web estática: no necesita servidor propio ni base de datos.
 
@@ -28,19 +28,24 @@ npm run preview  # muestra la versión compilada
 | `src/i18n` | Textos y formato de cifras por idioma |
 | `src/components`, `src/pages` | Interfaz |
 
-El español está en `/`, el francés en `/fr/` y el inglés en `/en/`. Marte está en `/mars/`, `/fr/mars/` y `/en/mars/`.
+El español está en `/`, el francés en `/fr/` y el inglés en `/en/`. Los demás astros añaden su nombre: `/moon/`, `/fr/mars/`...
 
 Para añadir un astro: su JSON y su entrada en `src/data`, su aspecto en `src/scene/looks.ts` y sus textos en `src/i18n`. TypeScript señala lo que falte.
 
 ## Imágenes
 
-Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <earth|mars> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
+Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <earth|moon|mars> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
 
 **Tierra.** Son mapas de NASA Earth Observatory, que [permite su uso educativo](https://www.nasa.gov/nasa-brand-center/images-and-media/) si se cita la fuente. La web muestra los créditos al final de la ficha.
 
 - `surface.jpg`: [Blue Marble, agosto de 2004](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/), 5400x2700
 - `elevation.jpg`: [topografía, con datos de GEBCO](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/topography-bathymetry-maps/), 5400x2700
 - `clouds.jpg`: [nubes de Blue Marble, 2002](https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/), 2048x1024
+
+**Luna.** Son del [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/) de la NASA. El color es la versión de 2025.
+
+- `surface.tif`: `lroc_color_16bit_srgb_4k.tif`, 4096x2048
+- `elevation.tif`: `ldem_16_uint.tif`, 5760x2880
 
 **Marte.** El mosaico es de dominio público y sus colores son artificiales.
 
@@ -78,3 +83,5 @@ Los cálculos están en `src/data/calculated.test.ts`, que comprueba las cifras 
 - La de la corteza no se calcula, porque depende casi por completo de ese espesor aproximado. Se usa la media de la corteza continental que publica el USGS.
 
 **Marte.** Los estudios de InSight dan intervalos: se usa el punto medio, con la mitad del ancho como margen. El espesor del manto es el radio medio menos la corteza y el núcleo. No hay consenso sobre el núcleo: [otro estudio](https://doi.org/10.1038/s41586-023-06586-4) da 1675 ± 30 km, y [uno de 2025](https://doi.org/10.1038/s41586-025-09361-9) detecta un núcleo interno sólido de 613 ± 67 km.
+
+**Luna.** La corteza es el punto medio del intervalo de la misión GRAIL (34–43 km). El espesor del manto es el radio medio menos la corteza y el núcleo.
