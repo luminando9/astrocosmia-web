@@ -1,7 +1,7 @@
 # Astrocosmia
 
 Web educativa del sistema solar en 3D, en francés, inglés y español.
-Por ahora muestra el Sol, Mercurio, Venus, la Tierra, la Luna, Marte, Júpiter, Saturno, Urano, Neptuno y Plutón con imágenes o mapas de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
+Por ahora muestra el Sol, Mercurio, Venus, la Tierra, la Luna, Marte, Júpiter y sus cuatro grandes lunas (Ío, Europa, Ganimedes y Calisto), Saturno, Urano, Neptuno y Plutón con imágenes o mapas de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
 
 Hecha con Astro, TypeScript, Three.js y Vitest. Es una web estática: no necesita servidor propio ni base de datos.
 
@@ -30,11 +30,13 @@ npm run preview  # muestra la versión compilada
 
 El español está en `/`, el francés en `/fr/` y el inglés en `/en/`. Los demás astros añaden su nombre: `/moon/`, `/fr/mars/`...
 
+En el menú, los satélites salen en el desplegable de su planeta, según la lista `MOONS` de `src/data/index.ts`.
+
 Para añadir un astro: su JSON y su entrada en `src/data`, su aspecto en `src/scene/looks.ts` y sus textos en `src/i18n`. TypeScript señala lo que falte.
 
 ## Imágenes
 
-Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|saturn|uranus|neptune|pluto> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
+Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|io|europa|ganymede|callisto|saturn|uranus|neptune|pluto> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
 
 **Sol.** El mapa se monta con 28 fotos del instrumento HMI del observatorio SDO ("Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams"), que no tienen derechos de autor. De cada una se usa la franja central, según la orientación que da JPL Horizons para cada día. Los originales llevan un naranja artificial y aquí se usan tonos casi blancos.
 
@@ -69,6 +71,13 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 **Júpiter.** Es un mapa de NASA/JPL/Space Science Institute, con imágenes de la sonda Cassini de diciembre de 2000. No tiene relieve, porque lo que se ve son nubes.
 
 - `surface.tif`: [PIA07782](https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/), 3601x1801
+
+**Lunas de Júpiter.** Son mosaicos de las sondas Galileo y Voyager, publicados por el USGS como dominio público. Se descargan del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/jupiter/<luna>_simp_cyl.map`, 4096x2048. El de Ío es en color. Los otros son en blanco y negro: se les dan tonos cercanos a los de las fotos en color de Galileo ([Europa](https://science.nasa.gov/photojournal/pj-europa-global-views-in-natural-and-enhanced-colors/), [Ganimedes](https://photojournal.jpl.nasa.gov/catalog/PIA00716) y [Calisto](https://photojournal.jpl.nasa.gov/catalog/PIA01299)), se aclaran y se rellenan las zonas sin fotos junto a los polos. No tienen relieve.
+
+- Ío, `surface.jpg`: [mosaico en color](https://astrogeology.usgs.gov/search/map/io_galileo_ssi_voyager_color_merged_global_mosaic_1km), capa `SSI_VGR_color`
+- Europa, `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/europa_voyager_galileo_ssi_global_mosaic_500m), capa `GALILEO_VOYAGER`
+- Ganimedes, `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/ganymede_voyager_galileo_ssi_global_mosaic_1km), capa `GALILEO_VOYAGER`
+- Calisto, `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/callisto_galileo_voyager_global_mosaic_1km), capa `GALILEO_VOYAGER`
 
 **Saturno.** Las nubes son un mapa del programa OPAL del telescopio Hubble (agosto de 2025, [doi:10.17909/T9G593](https://doi.org/10.17909/T9G593)). Se rellenan la franja del ecuador que tapan los anillos y los polos, se igualan los tonos entre fotos y se suaviza el color. Los anillos son una foto de Cassini de NASA/JPL/Space Science Institute; se colocan a escala con los radios de la [ficha de anillos de NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html) y su brillo sirve de opacidad aproximada.
 
@@ -133,6 +142,12 @@ Los cálculos están en `src/data/calculated.test.ts`, que comprueba las cifras 
 **Venus.** La corteza es el punto medio del intervalo publicado (8–25 km). El espesor del manto es el radio medio menos la corteza y el núcleo. El radio del núcleo y la densidad del manto salen de un modelo de dos capas que da por supuesta la densidad del núcleo, así que su confianza es baja. La NASA publica el periodo de rotación en negativo (−5832,6 h) porque Venus gira al revés; la ficha lo da en positivo y lo explica en el nombre.
 
 **Júpiter.** Los espesores y las densidades de las capas se calculan con el [perfil numérico](https://doi.org/10.5281/zenodo.10471389) del modelo de referencia de Militzer y Hubbard (2024), y se redondean a 100 km y 10 kg/m³. Los límites son las presiones de su tabla 1, donde cambia la composición; las etiquetas de su figura 1 difieren un poco. Su confianza es baja porque otros modelos también encajan con los datos. La gravedad es la media de NSSDCA (25,92 m/s²); JPL da 24,79 m/s² porque usa el radio ecuatorial.
+
+**Lunas de Júpiter.** La gravedad es GM ÷ radio², con los datos de JPL. Como giran una vez por órbita, el periodo de rotación es el orbital de NSSDCA pasado a horas. La inclinación del eje no se ha medido: es el punto medio de los intervalos teóricos de [Baland et al. (2012)](https://arxiv.org/abs/1205.3628); en Ganimedes y Calisto son los del caso sin océano. Todas las capas tienen confianza baja, porque salen de modelos:
+
+- Ío: [Paris et al. (2026)](https://arxiv.org/abs/2603.19095). El manto es lo que queda entre la litosfera y el núcleo.
+- Europa y Ganimedes: [Vance et al. (2018)](https://doi.org/10.1002/2017JE005341), tablas 6 y 5, con agua pura y la capa de hielo más gruesa. El hielo de alta presión de Ganimedes suma los hielos V y VI, y la densidad de su núcleo sale de la fórmula de la tabla 4. El estudio no publica la densidad media del hielo ni la del océano: quedan pendientes.
+- Calisto: puntos medios de los intervalos de [Kuskov y Kronrod (2005)](https://doi.org/10.1016/j.icarus.2005.04.014). Las tablas de Vance et al. no se usan porque suman más masa que la de Calisto. No se dibuja el posible núcleo de roca y hierro, del que solo se da un tamaño máximo.
 
 **Saturno.** El radio del núcleo diluido (0,59 ± 0,01 radios de Saturno) y su masa (55,1 masas terrestres) son de Mankovich y Fuller (2021); los espesores y las densidades se calculan con ellos. Su confianza es baja: los autores avisan de que el margen real es mayor, y otros modelos usan un núcleo compacto. El periodo de rotación de NSSDCA y JPL (10,656 h) tampoco es definitivo: el que ese estudio toma de las ondas de los anillos es de 10 h 33 min 38 s (10,56 h).
 

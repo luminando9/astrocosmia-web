@@ -30,6 +30,19 @@ export const IMAGE_SOURCES = {
   jupiter: {
     surface: 'https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/',
   },
+  io: { surface: `${ASTROPEDIA}/io_galileo_ssi_voyager_color_merged_global_mosaic_1km` },
+  europa: {
+    surface: `${ASTROPEDIA}/europa_voyager_galileo_ssi_global_mosaic_500m`,
+    colour: 'https://science.nasa.gov/photojournal/pj-europa-global-views-in-natural-and-enhanced-colors/',
+  },
+  ganymede: {
+    surface: `${ASTROPEDIA}/ganymede_voyager_galileo_ssi_global_mosaic_1km`,
+    colour: 'https://photojournal.jpl.nasa.gov/catalog/PIA00716',
+  },
+  callisto: {
+    surface: `${ASTROPEDIA}/callisto_galileo_voyager_global_mosaic_1km`,
+    colour: 'https://photojournal.jpl.nasa.gov/catalog/PIA01299',
+  },
   saturn: {
     surface: 'https://archive.stsci.edu/hlsp/opal/opal-saturn-cycle-32',
     rings: 'https://science.nasa.gov/photojournal/a-full-sweep-of-saturns-rings/',
@@ -70,6 +83,16 @@ export const LAYERS_NOTE_SOURCES: Partial<Record<BodyId, { label: string; url: s
   jupiter: {
     label: 'Militzer & Hubbard (2024), Icarus',
     url: 'https://doi.org/10.1016/j.icarus.2024.115955',
+  },
+  io: {
+    label: 'Anderson et al. (2001), JGR Planets',
+    url: 'https://doi.org/10.1029/2000JE001367',
+  },
+  europa: { label: 'Vance et al. (2018), JGR Planets', url: 'https://doi.org/10.1002/2017JE005341' },
+  ganymede: { label: 'Vance et al. (2018), JGR Planets', url: 'https://doi.org/10.1002/2017JE005341' },
+  callisto: {
+    label: 'Kuskov & Kronrod (2005), Icarus',
+    url: 'https://doi.org/10.1016/j.icarus.2005.04.014',
   },
   saturn: {
     label: 'Mankovich & Fuller (2021), Nature Astronomy',

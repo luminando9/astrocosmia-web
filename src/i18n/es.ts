@@ -5,6 +5,7 @@ export const es: Translation = {
   description: 'Explora el sistema solar en 3D.',
   chooseLanguage: 'Idioma',
   chooseBody: 'Astro',
+  moons: 'Satélites',
   sceneHint: 'Arrastra en cualquier dirección para girar. Usa la rueda o pellizca para acercar. La línea marca el eje de giro, con su inclinación real.',
   sceneError: 'No se puede mostrar el modelo 3D. Comprueba que tu navegador tiene WebGL activado.',
   showInterior: 'Ver el interior',
@@ -32,6 +33,10 @@ export const es: Translation = {
     convectionZone: 'Zona convectiva',
     radiativeZone: 'Zona radiativa',
     fusionCore: 'Núcleo',
+    iceShell: 'Capa exterior de hielo',
+    ocean: 'Océano de agua líquida',
+    highPressureIce: 'Hielo de alta presión',
+    lithosphere: 'Litosfera',
     crust: 'Corteza',
     mantle: 'Manto',
     core: 'Núcleo',
@@ -47,6 +52,7 @@ export const es: Translation = {
     carbonLayer: 'Carbono, nitrógeno e hidrógeno',
     iceMantle: 'Manto de hielo de agua',
     rockyCore: 'Núcleo rocoso',
+    iceRockMix: 'Mezcla de roca y hielo',
   },
   layerProperties: { thickness: 'Espesor', meanDensity: 'Densidad media' },
   bodies: {
@@ -161,6 +167,89 @@ export const es: Translation = {
       imagesNote:
         'Es un mapa hecho con imágenes de diciembre de 2000. Los colores se acercan a los que vería el ojo humano. Lo que se ve son nubes, que cambian con el tiempo. Cerca de los polos hay menos detalle. El planeta aparece achatado, como en la realidad.',
       images: { surface: 'Nubes: sonda Cassini, NASA/JPL/Space Science Institute' },
+    },
+    io: {
+      name: 'Ío',
+      sceneLabel: 'Modelo 3D de Ío',
+      scaleNote: 'Capas a escala. La litosfera es la línea fina del borde.',
+      layersNote:
+        'Ío es el lugar con más actividad volcánica del sistema solar. Estas capas son las de un modelo: el tamaño del núcleo depende de su composición, que no se conoce. Otro estudio lo sitúa entre 350 y 900 km de radio.',
+      properties: {
+        rotationPeriod: 'Periodo de rotación (igual al orbital: siempre muestra la misma cara a Júpiter)',
+        orbitalDistance: 'Distancia media a Júpiter',
+        axialTilt: 'Inclinación del eje respecto a su órbita (estimada con modelos)',
+      },
+      layerProperties: {
+        core: { thickness: 'Radio' },
+      },
+      imagesNote:
+        'Es un mosaico de fotos de las sondas Galileo y Voyager. Los colores son aproximados: a simple vista, Ío se vería más pálida y amarillenta. El anillo rojizo rodea el volcán Pele. La superficie cambia con las erupciones, y cerca de los polos hay menos detalle.',
+      images: { surface: 'Superficie: sondas Galileo y Voyager, NASA y USGS' },
+    },
+    europa: {
+      name: 'Europa',
+      sceneLabel: 'Modelo 3D de Europa',
+      scaleNote: 'Capas a escala. El hielo es la línea clara del borde.',
+      layersNote:
+        'Se cree que bajo el hielo hay un océano de agua salada, pero nadie lo ha visto directamente. Estas capas son las de un modelo con 30 km de hielo; el mismo estudio considera también una capa de solo 5 km.',
+      properties: {
+        rotationPeriod: 'Periodo de rotación (igual al orbital: siempre muestra la misma cara a Júpiter)',
+        orbitalDistance: 'Distancia media a Júpiter',
+        axialTilt: 'Inclinación del eje respecto a su órbita (estimada con modelos)',
+      },
+      layerProperties: {
+        core: { thickness: 'Radio' },
+      },
+      imagesNote:
+        'Es un mosaico en blanco y negro al que se han dado tonos cercanos a los de una foto en color natural. Unas zonas se fotografiaron de más cerca que otras, y por eso se notan los bordes entre fotos. Una zona junto al polo sur está rellenada.',
+      images: {
+        surface: 'Superficie: sondas Galileo y Voyager, NASA y USGS',
+        colour: 'Color: foto de la sonda Galileo, NASA',
+      },
+    },
+    ganymede: {
+      name: 'Ganimedes',
+      sceneLabel: 'Modelo 3D de Ganimedes',
+      scaleNote: 'Capas a escala.',
+      layersNote:
+        'Es la mayor luna del sistema solar, más grande que Mercurio. Se cree que tiene un océano entre dos capas de hielo: la de abajo es sólida por la enorme presión. Estas capas son las de un modelo; los espesores cambian según la temperatura y la sal del agua.',
+      properties: {
+        rotationPeriod: 'Periodo de rotación (igual al orbital: siempre muestra la misma cara a Júpiter)',
+        orbitalDistance: 'Distancia media a Júpiter',
+        axialTilt: 'Inclinación del eje respecto a su órbita (estimada con modelos, sin contar el océano)',
+      },
+      layerProperties: {
+        core: { thickness: 'Radio' },
+      },
+      imagesNote:
+        'Es un mosaico en blanco y negro, aclarado, al que se han dado tonos cercanos a los de una foto en color natural. Se notan los bordes entre fotos de distinto detalle. Algunas zonas junto a los polos están rellenadas.',
+      images: {
+        surface: 'Superficie: sondas Galileo y Voyager, NASA y USGS',
+        colour: 'Color: foto de la sonda Galileo, NASA',
+      },
+    },
+    callisto: {
+      name: 'Calisto',
+      sceneLabel: 'Modelo 3D de Calisto',
+      scaleNote: 'Capas a escala, según un modelo del interior.',
+      layersNote:
+        'Su interior parece poco separado en capas: bajo el hielo y un posible océano habría una mezcla de roca y hielo. Podría tener en el centro un núcleo de roca y hierro de hasta 500–700 km de radio, que aquí no se dibuja.',
+      properties: {
+        rotationPeriod: 'Periodo de rotación (igual al orbital: siempre muestra la misma cara a Júpiter)',
+        orbitalDistance: 'Distancia media a Júpiter',
+        axialTilt: 'Inclinación del eje respecto a su órbita (estimada con modelos, sin contar el océano)',
+      },
+      layerProperties: {
+        iceShell: { thickness: 'Espesor aproximado' },
+        ocean: { thickness: 'Espesor aproximado' },
+        iceRockMix: { thickness: 'Radio aproximado' },
+      },
+      imagesNote:
+        'Es un mosaico en blanco y negro al que se han dado tonos ilustrativos. Está muy aclarado: en la realidad, Calisto es la más oscura de las cuatro grandes lunas de Júpiter. Se notan los bordes entre fotos de distinto detalle, y algunas zonas junto a los polos están rellenadas.',
+      images: {
+        surface: 'Superficie: sondas Galileo y Voyager, NASA y USGS',
+        colour: 'Color: foto de la sonda Galileo, NASA',
+      },
     },
     saturn: {
       name: 'Saturno',

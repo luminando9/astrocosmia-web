@@ -193,3 +193,61 @@ it('las capas de Saturno coinciden con el estudio publicado', () => {
     round((mass - CORE_MASS) / (sphere(radius) * 1e9 - coreVolume), 10),
   );
 });
+
+// Lunas de Júpiter.
+const GALILEAN_MOONS = {
+  // GM (km³/s²): JPL. Periodo orbital (días): NASA NSSDCA.
+  // Inclinación (grados): intervalos de Baland et al. (2012).
+  io: { gm: 5959.91547, period: 1.769138, tilt: [0.0015, 0.0027] },
+  europa: { gm: 3202.7121, period: 3.551181, tilt: [0.033, 0.044] },
+  ganymede: { gm: 9887.83275, period: 7.154553, tilt: [0, 0.067] },
+  callisto: { gm: 7179.2834, period: 16.689017, tilt: [0.046, 0.244] },
+} as const;
+
+it.each(['io', 'europa', 'ganymede', 'callisto'] as const)('la ficha de %s coincide con el cálculo', (id) => {
+  const { gm, period, tilt } = GALILEAN_MOONS[id];
+  const { meanRadius, mass, surfaceGravity, rotationPeriod, axialTilt } = bodies[id].properties;
+  const gravity = (gm / (meanRadius.value ?? NaN) ** 2) * 1000; // m/s²
+  expect(surfaceGravity.value).toBeCloseTo(gravity, 3);
+  expect(rotationPeriod.value).toBeCloseTo(period * 24, 4); // gira una vez por órbita
+  expect(axialTilt.value).toBeCloseTo(middle(tilt), 10);
+  expect(axialTilt.uncertainty).toBeCloseTo((tilt[1] - tilt[0]) / 2, 10);
+  expect([surfaceGravity, rotationPeriod, axialTilt].every(({ calculated }) => calculated)).toBe(true);
+  // La masa y GM vienen de fuentes distintas: deben coincidir (G, constante CODATA).
+  expect(((mass.value ?? NaN) * 6.6743e-20) / gm).toBeCloseTo(1, 2);
+});
+
+it.each([
+  ['io', { lithosphere: 50, core: 950 }], // Paris et al. (2026)
+  ['europa', { iceShell: 30, ocean: 83, core: 521 }], // Vance et al. (2018), tabla 6
+  ['ganymede', { iceShell: 134, ocean: 117, highPressureIce: 144 + 452, core: 537 }], // ídem, tabla 5
+] as const)('el manto de %s ocupa lo que dejan las otras capas', (id, others) => {
+  const radius = bodies[id].properties.meanRadius.value ?? NaN;
+  const rest = Object.entries(others).reduce((sum, [name, thickness]) => {
+    expect(layer(id, name as LayerId)?.thickness.value).toBe(thickness);
+    return sum + thickness;
+  }, 0);
+  const mantle = layer(id, 'mantle')?.thickness;
+  // Los modelos usan radios algo distintos (menos de 5 km) de los de JPL.
+  expect(Math.abs((mantle?.value ?? NaN) - (radius - rest))).toBeLessThan(5);
+  expect(mantle?.calculated).toBe(true);
+});
+
+it('las capas de Calisto coinciden con el estudio publicado', () => {
+  // Kuskov y Kronrod (2005): espesores (km) y densidad del manto de roca y hielo (kg/m³).
+  const ICE: Range = [135, 150];
+  const OCEAN: Range = [120, 180];
+  const MIX_DENSITY: Range = [1960, 2500];
+  const radius = bodies.callisto.properties.meanRadius.value ?? NaN;
+  const mix = layer('callisto', 'iceRockMix');
+  expect(layer('callisto', 'iceShell')?.thickness.value).toBe(middle(ICE));
+  expect(layer('callisto', 'ocean')?.thickness.value).toBe(middle(OCEAN));
+  expect(mix?.thickness.value).toBe(Math.round((radius - middle(ICE) - middle(OCEAN)) / 10) * 10);
+  expect(mix?.meanDensity.value).toBe(middle(MIX_DENSITY));
+  expect(mix?.meanDensity.uncertainty).toBe((MIX_DENSITY[1] - MIX_DENSITY[0]) / 2);
+});
+
+it('la densidad del núcleo de Ganimedes coincide con la fórmula del estudio', () => {
+  // Vance et al. (2018), tabla 4: 5150 − (porcentaje − 10) × 50. Su modelo de Ganimedes usa un 20 %.
+  expect(layer('ganymede', 'core')?.meanDensity.value).toBe(5150 - (20 - 10) * 50);
+});

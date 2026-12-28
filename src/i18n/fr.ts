@@ -5,6 +5,7 @@ export const fr: Translation = {
   description: 'Explorez le système solaire en 3D.',
   chooseLanguage: 'Langue',
   chooseBody: 'Astre',
+  moons: 'Satellites',
   sceneHint: 'Faites glisser dans n’importe quel sens pour tourner. Utilisez la molette ou pincez pour zoomer. La ligne marque l’axe de rotation, avec son inclinaison réelle.',
   sceneError: 'Impossible d’afficher le modèle 3D. Vérifiez que WebGL est activé dans votre navigateur.',
   showInterior: 'Voir l’intérieur',
@@ -32,6 +33,10 @@ export const fr: Translation = {
     convectionZone: 'Zone convective',
     radiativeZone: 'Zone radiative',
     fusionCore: 'Noyau',
+    iceShell: 'Couche externe de glace',
+    ocean: 'Océan d’eau liquide',
+    highPressureIce: 'Glace à haute pression',
+    lithosphere: 'Lithosphère',
     crust: 'Croûte',
     mantle: 'Manteau',
     core: 'Noyau',
@@ -47,6 +52,7 @@ export const fr: Translation = {
     carbonLayer: 'Carbone, azote et hydrogène',
     iceMantle: 'Manteau de glace d’eau',
     rockyCore: 'Noyau rocheux',
+    iceRockMix: 'Mélange de roche et de glace',
   },
   layerProperties: { thickness: 'Épaisseur', meanDensity: 'Masse volumique moyenne' },
   bodies: {
@@ -161,6 +167,89 @@ export const fr: Translation = {
       imagesNote:
         'Cette carte a été faite avec des images de décembre 2000. Les couleurs sont proches de celles que verrait l’œil humain. Ce que l’on voit, ce sont des nuages, qui changent avec le temps. Il y a moins de détails près des pôles. La planète apparaît aplatie, comme en réalité.',
       images: { surface: 'Nuages : sonde Cassini, NASA/JPL/Space Science Institute' },
+    },
+    io: {
+      name: 'Io',
+      sceneLabel: 'Modèle 3D d’Io',
+      scaleNote: 'Couches à l’échelle. La lithosphère est la fine ligne du bord.',
+      layersNote:
+        'Io est l’endroit le plus actif du système solaire pour les volcans. Ces couches sont celles d’un modèle : la taille du noyau dépend de sa composition, qui n’est pas connue. Une autre étude situe son rayon entre 350 et 900 km.',
+      properties: {
+        rotationPeriod: 'Période de rotation (égale à la période orbitale : elle montre toujours la même face à Jupiter)',
+        orbitalDistance: 'Distance moyenne à Jupiter',
+        axialTilt: 'Inclinaison de l’axe par rapport à son orbite (estimée par des modèles)',
+      },
+      layerProperties: {
+        core: { thickness: 'Rayon' },
+      },
+      imagesNote:
+        'C’est une mosaïque de photos des sondes Galileo et Voyager. Les couleurs sont approximatives : à l’œil nu, Io paraîtrait plus pâle et plus jaune. L’anneau rougeâtre entoure le volcan Pélé. La surface change avec les éruptions, et il y a moins de détails près des pôles.',
+      images: { surface: 'Surface : sondes Galileo et Voyager, NASA et USGS' },
+    },
+    europa: {
+      name: 'Europe',
+      sceneLabel: 'Modèle 3D d’Europe',
+      scaleNote: 'Couches à l’échelle. La glace est la ligne claire du bord.',
+      layersNote:
+        'On pense qu’un océan d’eau salée se cache sous la glace, mais personne ne l’a vu directement. Ces couches sont celles d’un modèle avec 30 km de glace ; la même étude envisage aussi une couche de seulement 5 km.',
+      properties: {
+        rotationPeriod: 'Période de rotation (égale à la période orbitale : elle montre toujours la même face à Jupiter)',
+        orbitalDistance: 'Distance moyenne à Jupiter',
+        axialTilt: 'Inclinaison de l’axe par rapport à son orbite (estimée par des modèles)',
+      },
+      layerProperties: {
+        core: { thickness: 'Rayon' },
+      },
+      imagesNote:
+        'C’est une mosaïque en noir et blanc à laquelle on a donné des teintes proches de celles d’une photo en couleurs naturelles. Certaines zones ont été photographiées de plus près que d’autres : les bords entre les photos sont donc visibles. Une zone près du pôle Sud a été complétée.',
+      images: {
+        surface: 'Surface : sondes Galileo et Voyager, NASA et USGS',
+        colour: 'Couleur : photo de la sonde Galileo, NASA',
+      },
+    },
+    ganymede: {
+      name: 'Ganymède',
+      sceneLabel: 'Modèle 3D de Ganymède',
+      scaleNote: 'Couches à l’échelle.',
+      layersNote:
+        'C’est la plus grande lune du système solaire, plus grande que Mercure. On pense qu’elle a un océan entre deux couches de glace : celle du dessous est solide à cause de l’énorme pression. Ces couches sont celles d’un modèle ; les épaisseurs changent selon la température et la salinité de l’eau.',
+      properties: {
+        rotationPeriod: 'Période de rotation (égale à la période orbitale : elle montre toujours la même face à Jupiter)',
+        orbitalDistance: 'Distance moyenne à Jupiter',
+        axialTilt: 'Inclinaison de l’axe par rapport à son orbite (estimée par des modèles, sans compter l’océan)',
+      },
+      layerProperties: {
+        core: { thickness: 'Rayon' },
+      },
+      imagesNote:
+        'C’est une mosaïque en noir et blanc, éclaircie, à laquelle on a donné des teintes proches de celles d’une photo en couleurs naturelles. Les bords entre les photos plus ou moins détaillées sont visibles. Certaines zones près des pôles ont été complétées.',
+      images: {
+        surface: 'Surface : sondes Galileo et Voyager, NASA et USGS',
+        colour: 'Couleur : photo de la sonde Galileo, NASA',
+      },
+    },
+    callisto: {
+      name: 'Callisto',
+      sceneLabel: 'Modèle 3D de Callisto',
+      scaleNote: 'Couches à l’échelle, selon un modèle de l’intérieur.',
+      layersNote:
+        'Son intérieur semble peu séparé en couches : sous la glace et un possible océan, il y aurait un mélange de roche et de glace. Au centre, il pourrait y avoir un noyau de roche et de fer de 500 à 700 km de rayon au maximum, qui n’est pas dessiné ici.',
+      properties: {
+        rotationPeriod: 'Période de rotation (égale à la période orbitale : elle montre toujours la même face à Jupiter)',
+        orbitalDistance: 'Distance moyenne à Jupiter',
+        axialTilt: 'Inclinaison de l’axe par rapport à son orbite (estimée par des modèles, sans compter l’océan)',
+      },
+      layerProperties: {
+        iceShell: { thickness: 'Épaisseur approximative' },
+        ocean: { thickness: 'Épaisseur approximative' },
+        iceRockMix: { thickness: 'Rayon approximatif' },
+      },
+      imagesNote:
+        'C’est une mosaïque en noir et blanc à laquelle on a donné des teintes illustratives. Elle est très éclaircie : en réalité, Callisto est la plus sombre des quatre grandes lunes de Jupiter. Les bords entre les photos plus ou moins détaillées sont visibles, et certaines zones près des pôles ont été complétées.',
+      images: {
+        surface: 'Surface : sondes Galileo et Voyager, NASA et USGS',
+        colour: 'Couleur : photo de la sonde Galileo, NASA',
+      },
     },
     saturn: {
       name: 'Saturne',

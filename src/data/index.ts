@@ -1,5 +1,9 @@
 import { parseBody } from '../schema/body';
+import callistoData from './callisto.json';
 import earthData from './earth.json';
+import europaData from './europa.json';
+import ganymedeData from './ganymede.json';
+import ioData from './io.json';
 import jupiterData from './jupiter.json';
 import marsData from './mars.json';
 import mercuryData from './mercury.json';
@@ -20,6 +24,10 @@ export const bodies = {
   moon: parseBody(moonData, 'moon'),
   mars: parseBody(marsData, 'mars'),
   jupiter: parseBody(jupiterData, 'jupiter'),
+  io: parseBody(ioData, 'io'),
+  europa: parseBody(europaData, 'europa'),
+  ganymede: parseBody(ganymedeData, 'ganymede'),
+  callisto: parseBody(callistoData, 'callisto'),
   saturn: parseBody(saturnData, 'saturn'),
   uranus: parseBody(uranusData, 'uranus'),
   neptune: parseBody(neptuneData, 'neptune'),
@@ -28,17 +36,29 @@ export const bodies = {
 
 export type BodyId = keyof typeof bodies;
 
-/** Astros en el orden en que se muestran: el Sol, los planetas por distancia al Sol, y las lunas tras su planeta. */
-export const BODY_IDS: readonly BodyId[] = [
+/** El Sol y los planetas, por distancia al Sol. */
+const SUN_AND_PLANETS = [
   'sun',
   'mercury',
   'venus',
   'earth',
-  'moon',
   'mars',
   'jupiter',
   'saturn',
   'uranus',
   'neptune',
   'pluto',
-];
+] as const satisfies readonly BodyId[];
+
+/** Satélites de cada planeta, del más cercano al más lejano. */
+const MOONS: Partial<Record<BodyId, readonly BodyId[]>> = {
+  earth: ['moon'],
+  jupiter: ['io', 'europa', 'ganymede', 'callisto'],
+};
+
+/** Astros en el orden en que se muestran, cada uno con sus satélites. */
+export const BODY_GROUPS: readonly { id: BodyId; moons: readonly BodyId[] }[] = SUN_AND_PLANETS.map(
+  (id) => ({ id, moons: MOONS[id] ?? [] }),
+);
+
+export const BODY_IDS: readonly BodyId[] = BODY_GROUPS.flatMap(({ id, moons }) => [id, ...moons]);

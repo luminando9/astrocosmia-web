@@ -2,7 +2,7 @@
 import BodyPanel from '../components/BodyPanel.astro';
 import LayerLegend from '../components/LayerLegend.astro';
 import LinkTabs from '../components/LinkTabs.astro';
-import { bodies, BODY_IDS, type BodyId } from '../data';
+import { bodies, BODY_GROUPS, BODY_IDS, type BodyId } from '../data';
 import {
   DEFAULT_BODY,
   LOCALES,
@@ -31,6 +31,11 @@ interface Props {
 const { bodyId, locale } = Astro.props;
 const t = translations[locale];
 const texts = t.bodies[bodyId];
+const linkTo = (id: BodyId) => ({
+  text: t.bodies[id].name,
+  href: pageUrl(locale, id),
+  current: id === bodyId,
+});
 ---
 
 <!doctype html>
@@ -48,10 +53,12 @@ const texts = t.bodies[bodyId];
       <div class="bodies">
         <LinkTabs
           label={t.chooseBody}
-          links={BODY_IDS.map((id) => ({
-            text: t.bodies[id].name,
-            href: pageUrl(locale, id),
-            current: id === bodyId,
+          links={BODY_GROUPS.map(({ id, moons }) => ({
+            ...linkTo(id),
+            submenu:
+              moons.length > 0
+                ? { id: `${id}-moons`, label: `${t.bodies[id].name}: ${t.moons}`, links: moons.map(linkTo) }
+                : undefined,
           }))}
         />
       </div>
@@ -220,7 +227,7 @@ const texts = t.bodies[bodyId];
   }
 
   /* Título e idiomas en una fila; los astros, en otra que se desplaza a los lados. */
-  @media (max-width: 84.99rem) {
+  @media (max-width: 89.99rem) {
     .bodies {
       order: 1;
       flex-basis: 100%;

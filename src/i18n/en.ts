@@ -5,6 +5,7 @@ export const en: Translation = {
   description: 'Explore the solar system in 3D.',
   chooseLanguage: 'Language',
   chooseBody: 'Planet',
+  moons: 'Moons',
   sceneHint: 'Drag in any direction to rotate. Scroll or pinch to zoom. The line marks the rotation axis, at its real tilt.',
   sceneError: 'The 3D model can’t be displayed. Check that WebGL is enabled in your browser.',
   showInterior: 'Show interior',
@@ -32,6 +33,10 @@ export const en: Translation = {
     convectionZone: 'Convection zone',
     radiativeZone: 'Radiative zone',
     fusionCore: 'Core',
+    iceShell: 'Outer ice shell',
+    ocean: 'Liquid water ocean',
+    highPressureIce: 'High-pressure ice',
+    lithosphere: 'Lithosphere',
     crust: 'Crust',
     mantle: 'Mantle',
     core: 'Core',
@@ -47,6 +52,7 @@ export const en: Translation = {
     carbonLayer: 'Carbon, nitrogen and hydrogen',
     iceMantle: 'Water-ice mantle',
     rockyCore: 'Rocky core',
+    iceRockMix: 'Mix of rock and ice',
   },
   layerProperties: { thickness: 'Thickness', meanDensity: 'Mean density' },
   bodies: {
@@ -161,6 +167,89 @@ export const en: Translation = {
       imagesNote:
         'This map was made with images from December 2000. The colours are close to what the human eye would see. What you see are clouds, which change over time. There is less detail near the poles. The planet looks flattened, as it really is.',
       images: { surface: 'Clouds: Cassini spacecraft, NASA/JPL/Space Science Institute' },
+    },
+    io: {
+      name: 'Io',
+      sceneLabel: '3D model of Io',
+      scaleNote: 'Layers to scale. The lithosphere is the thin line at the edge.',
+      layersNote:
+        'Io is the most volcanically active place in the solar system. These layers come from a model: the size of the core depends on its composition, which is not known. Another study puts its radius between 350 and 900 km.',
+      properties: {
+        rotationPeriod: 'Rotation period (same as the orbital period: it always shows the same side to Jupiter)',
+        orbitalDistance: 'Mean distance from Jupiter',
+        axialTilt: 'Axial tilt relative to its orbit (estimated with models)',
+      },
+      layerProperties: {
+        core: { thickness: 'Radius' },
+      },
+      imagesNote:
+        'This is a mosaic of pictures from the Galileo and Voyager spacecraft. The colours are approximate: to the naked eye, Io would look paler and more yellow. The reddish ring surrounds the volcano Pele. The surface changes with the eruptions, and there is less detail near the poles.',
+      images: { surface: 'Surface: Galileo and Voyager spacecraft, NASA and USGS' },
+    },
+    europa: {
+      name: 'Europa',
+      sceneLabel: '3D model of Europa',
+      scaleNote: 'Layers to scale. The ice is the pale line at the edge.',
+      layersNote:
+        'A salty ocean is thought to lie beneath the ice, but nobody has seen it directly. These layers come from a model with 30 km of ice; the same study also considers a shell only 5 km thick.',
+      properties: {
+        rotationPeriod: 'Rotation period (same as the orbital period: it always shows the same side to Jupiter)',
+        orbitalDistance: 'Mean distance from Jupiter',
+        axialTilt: 'Axial tilt relative to its orbit (estimated with models)',
+      },
+      layerProperties: {
+        core: { thickness: 'Radius' },
+      },
+      imagesNote:
+        'This is a black-and-white mosaic given tones close to those of a natural-colour picture. Some areas were photographed from closer than others, so the edges between pictures are visible. An area near the south pole has been filled in.',
+      images: {
+        surface: 'Surface: Galileo and Voyager spacecraft, NASA and USGS',
+        colour: 'Colour: picture from the Galileo spacecraft, NASA',
+      },
+    },
+    ganymede: {
+      name: 'Ganymede',
+      sceneLabel: '3D model of Ganymede',
+      scaleNote: 'Layers to scale.',
+      layersNote:
+        'This is the largest moon in the solar system, bigger than Mercury. It is thought to have an ocean between two layers of ice: the lower one is solid because of the enormous pressure. These layers come from a model; the thicknesses change with the temperature and saltiness of the water.',
+      properties: {
+        rotationPeriod: 'Rotation period (same as the orbital period: it always shows the same side to Jupiter)',
+        orbitalDistance: 'Mean distance from Jupiter',
+        axialTilt: 'Axial tilt relative to its orbit (estimated with models, ignoring the ocean)',
+      },
+      layerProperties: {
+        core: { thickness: 'Radius' },
+      },
+      imagesNote:
+        'This is a black-and-white mosaic, brightened and given tones close to those of a natural-colour picture. The edges between pictures with different detail are visible. Some areas near the poles have been filled in.',
+      images: {
+        surface: 'Surface: Galileo and Voyager spacecraft, NASA and USGS',
+        colour: 'Colour: picture from the Galileo spacecraft, NASA',
+      },
+    },
+    callisto: {
+      name: 'Callisto',
+      sceneLabel: '3D model of Callisto',
+      scaleNote: 'Layers to scale, according to a model of the interior.',
+      layersNote:
+        'Its interior seems to be only partly separated into layers: beneath the ice and a possible ocean there would be a mix of rock and ice. At the centre there could be a core of rock and iron up to 500–700 km in radius, which is not drawn here.',
+      properties: {
+        rotationPeriod: 'Rotation period (same as the orbital period: it always shows the same side to Jupiter)',
+        orbitalDistance: 'Mean distance from Jupiter',
+        axialTilt: 'Axial tilt relative to its orbit (estimated with models, ignoring the ocean)',
+      },
+      layerProperties: {
+        iceShell: { thickness: 'Approximate thickness' },
+        ocean: { thickness: 'Approximate thickness' },
+        iceRockMix: { thickness: 'Approximate radius' },
+      },
+      imagesNote:
+        'This is a black-and-white mosaic given illustrative tones. It has been brightened a lot: in reality, Callisto is the darkest of Jupiter’s four large moons. The edges between pictures with different detail are visible, and some areas near the poles have been filled in.',
+      images: {
+        surface: 'Surface: Galileo and Voyager spacecraft, NASA and USGS',
+        colour: 'Colour: picture from the Galileo spacecraft, NASA',
+      },
     },
     saturn: {
       name: 'Saturn',

@@ -1,0 +1,200 @@
+{
+  "id": "ganymede",
+  "properties": {
+    "meanRadius": {
+      "value": 2631.2,
+      "unit": "km",
+      "uncertainty": 1.7,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "mass": {
+      "value": 1.4819e+23,
+      "unit": "kg",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Jovian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "meanDensity": {
+      "value": 1941.6,
+      "unit": "kg/m³",
+      "uncertainty": 3.8,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "surfaceGravity": {
+      "value": 1.428,
+      "unit": "m/s²",
+      "uncertainty": 0.002,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high",
+      "calculated": true
+    },
+    "rotationPeriod": {
+      "value": 171.7093,
+      "unit": "h",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Jovian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high",
+      "calculated": true
+    },
+    "orbitalPeriod": {
+      "value": 7.154553,
+      "unit": "d",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Jovian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalDistance": {
+      "value": 1070400,
+      "unit": "km",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Jovian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "axialTilt": {
+      "value": 0.0335,
+      "unit": "°",
+      "uncertainty": 0.0335,
+      "source": "Baland et al. (2012), Icarus",
+      "url": "https://arxiv.org/abs/1205.3628",
+      "date": "2026-12-28",
+      "confidence": "low",
+      "calculated": true
+    }
+  },
+  "layers": [
+    {
+      "id": "iceShell",
+      "properties": {
+        "thickness": {
+          "value": 134,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Vance et al. (2018), JGR Planets",
+          "url": "https://doi.org/10.1002/2017JE005341",
+          "date": "2026-12-28",
+          "confidence": "low"
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "ocean",
+      "properties": {
+        "thickness": {
+          "value": 117,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Vance et al. (2018), JGR Planets",
+          "url": "https://doi.org/10.1002/2017JE005341",
+          "date": "2026-12-28",
+          "confidence": "low"
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "highPressureIce",
+      "properties": {
+        "thickness": {
+          "value": 596,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Vance et al. (2018), JGR Planets",
+          "url": "https://doi.org/10.1002/2017JE005341",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "mantle",
+      "properties": {
+        "thickness": {
+          "value": 1250,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Vance et al. (2018), JGR Planets",
+          "url": "https://doi.org/10.1002/2017JE005341",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 3450,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Vance et al. (2018), JGR Planets",
+          "url": "https://doi.org/10.1002/2017JE005341",
+          "date": "2026-12-28",
+          "confidence": "low"
+        }
+      }
+    },
+    {
+      "id": "core",
+      "properties": {
+        "thickness": {
+          "value": 537,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Vance et al. (2018), JGR Planets",
+          "url": "https://doi.org/10.1002/2017JE005341",
+          "date": "2026-12-28",
+          "confidence": "low"
+        },
+        "meanDensity": {
+          "value": 4650,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Vance et al. (2018), JGR Planets",
+          "url": "https://doi.org/10.1002/2017JE005341",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    }
+  ]
+}

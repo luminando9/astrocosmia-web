@@ -13,6 +13,10 @@ export const LAYER_COLORS: Record<LayerId, string> = {
   convectionZone: '#d9702b',
   radiativeZone: '#f0a93c',
   fusionCore: '#fff0b0',
+  iceShell: '#dcebf2',
+  ocean: '#2f7fb5',
+  highPressureIce: '#8fc3dc',
+  lithosphere: '#c9a384',
   crust: '#c9a384',
   mantle: '#c2482b',
   core: '#ee922c',
@@ -28,6 +32,7 @@ export const LAYER_COLORS: Record<LayerId, string> = {
   carbonLayer: '#c4552f',
   iceMantle: '#8fc3dc',
   rockyCore: '#e8d48a',
+  iceRockMix: '#9c8a7c',
 };
 
 /**

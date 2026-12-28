@@ -1,0 +1,155 @@
+{
+  "id": "callisto",
+  "properties": {
+    "meanRadius": {
+      "value": 2410.3,
+      "unit": "km",
+      "uncertainty": 1.5,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "mass": {
+      "value": 1.0759e+23,
+      "unit": "kg",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Jovian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "meanDensity": {
+      "value": 1834,
+      "unit": "kg/m³",
+      "uncertainty": 3.4,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "surfaceGravity": {
+      "value": 1.236,
+      "unit": "m/s²",
+      "uncertainty": 0.002,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high",
+      "calculated": true
+    },
+    "rotationPeriod": {
+      "value": 400.5364,
+      "unit": "h",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Jovian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high",
+      "calculated": true
+    },
+    "orbitalPeriod": {
+      "value": 16.689017,
+      "unit": "d",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Jovian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalDistance": {
+      "value": 1882700,
+      "unit": "km",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Jovian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "axialTilt": {
+      "value": 0.145,
+      "unit": "°",
+      "uncertainty": 0.099,
+      "source": "Baland et al. (2012), Icarus",
+      "url": "https://arxiv.org/abs/1205.3628",
+      "date": "2026-12-28",
+      "confidence": "low",
+      "calculated": true
+    }
+  },
+  "layers": [
+    {
+      "id": "iceShell",
+      "properties": {
+        "thickness": {
+          "value": 142.5,
+          "unit": "km",
+          "uncertainty": 7.5,
+          "source": "Kuskov & Kronrod (2005), Icarus",
+          "url": "https://doi.org/10.1016/j.icarus.2005.04.014",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "ocean",
+      "properties": {
+        "thickness": {
+          "value": 150,
+          "unit": "km",
+          "uncertainty": 30,
+          "source": "Kuskov & Kronrod (2005), Icarus",
+          "url": "https://doi.org/10.1016/j.icarus.2005.04.014",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "iceRockMix",
+      "properties": {
+        "thickness": {
+          "value": 2120,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Kuskov & Kronrod (2005), Icarus",
+          "url": "https://doi.org/10.1016/j.icarus.2005.04.014",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 2230,
+          "unit": "kg/m³",
+          "uncertainty": 270,
+          "source": "Kuskov & Kronrod (2005), Icarus",
+          "url": "https://doi.org/10.1016/j.icarus.2005.04.014",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    }
+  ]
+}

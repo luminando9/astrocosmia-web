@@ -19,6 +19,11 @@ export const LAYER_IDS = [
   'convectionZone',
   'radiativeZone',
   'fusionCore',
+  // Lunas con hielo o volcanes
+  'iceShell',
+  'ocean',
+  'highPressureIce',
+  'lithosphere',
   // Astros rocosos. `core` es un núcleo sin dividir.
   'crust',
   'mantle',
@@ -37,6 +42,7 @@ export const LAYER_IDS = [
   // Mundos de hielo
   'iceMantle',
   'rockyCore',
+  'iceRockMix',
 ] as const;
 
 export const LAYER_PROPERTY_KEYS = ['thickness', 'meanDensity'] as const;

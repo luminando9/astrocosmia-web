@@ -1,5 +1,5 @@
 // Genera las texturas ligeras de src/assets a partir de los mapas originales.
-// Uso: node scripts/prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|saturn|uranus|neptune|pluto> <carpeta con los originales>
+// Uso: node scripts/prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|io|europa|ganymede|callisto|saturn|uranus|neptune|pluto> <carpeta con los originales>
 // Los archivos necesarios y sus enlaces están en el README. Usa sharp, que se instala con Astro.
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -17,13 +17,22 @@ const generators = {
   moon: prepareMoon,
   mars: prepareMars,
   jupiter: () => writeSurfaces(`${source}/surface.tif`),
+  io: () => writeSurfaces(),
+  // Tonos de las zonas oscuras y claras, cercanos a los de las fotos en color natural de la NASA, y
+  // brillo de esas zonas en el mapa, que es en blanco y negro. Valores ilustrativos.
+  europa: async () =>
+    writeSurfaces(await tintMap({ dark: [136, 106, 80], bright: [246, 241, 232], range: [95, 190] })),
+  ganymede: async () =>
+    writeSurfaces(await tintMap({ dark: [70, 52, 38], bright: [218, 203, 187], range: [36, 132] })),
+  callisto: async () =>
+    writeSurfaces(await tintMap({ dark: [52, 43, 37], bright: [214, 199, 182], range: [32, 122] })),
   saturn: () => Promise.all([prepareSaturnClouds(), prepareSaturnRings()]),
   uranus: () => Promise.all([prepareUranusClouds(), prepareUranusRings()]),
   neptune: () => Promise.all([prepareNeptuneClouds(), prepareNeptuneRings()]),
   pluto: preparePluto,
 };
 const generate = generators[planet];
-if (!generate || !source) throw new Error('Uso: prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|saturn|uranus|neptune|pluto> <carpeta>');
+if (!generate || !source) throw new Error('Uso: prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|io|europa|ganymede|callisto|saturn|uranus|neptune|pluto> <carpeta>');
 const output = fileURLToPath(new URL(`../src/assets/${planet}/`, import.meta.url));
 await generate();
 
@@ -249,6 +258,61 @@ async function naturalPluto() {
         const photo = colour(tone) + (data[i + c] - light) * OWN_COLOUR;
         const value = photo * known + colour(FILL) * (1 - known);
         map[out + c] = Math.min(Math.max(Math.round(value), 0), 255);
+      }
+    }
+  }
+  return sharp(map, { raw: { width, height, channels: 3 } }).png().toBuffer();
+}
+
+/** Da color a un mapa en blanco y negro y rellena las zonas sin fotos junto a los polos. */
+async function tintMap({ dark, bright, range: [black, white] }) {
+  const [width, height] = [4096, 2048];
+  const grey = await sharp(`${source}/surface.jpg`)
+    .resize(width, height, { fit: 'fill' })
+    .greyscale()
+    .raw()
+    .toBuffer();
+
+  // Las zonas sin fotos están en negro, siempre a más de 45° de latitud.
+  const EMPTY = 14; // más oscuro que cualquier terreno
+  const known = Buffer.alloc(width * height, 255);
+  grey.forEach((value, i) => {
+    const row = Math.floor(i / width);
+    if (value < EMPTY && (row < height / 4 || row >= (3 * height) / 4)) known[i] = 0;
+  });
+  // El mapa continúa por los lados, así que se amplía antes de difuminarlo.
+  const MARGIN = 256;
+  const blur = async (pixels, sigma) => {
+    const extended = await sharp(pixels, { raw: { width, height, channels: 1 } })
+      .extend({ left: MARGIN, right: MARGIN, extendWith: 'repeat' })
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    return sharp(extended.data, { raw: extended.info })
+      .blur(sigma)
+      .extract({ left: MARGIN, top: 0, width, height })
+      .toColourspace('b-w')
+      .raw()
+      .toBuffer();
+  };
+  const [edge, nearby, nearbyKnown] = await Promise.all([
+    blur(known, 20),
+    blur(grey.map((value, i) => (known[i] ? value : 0)), 70),
+    blur(known, 70),
+  ]);
+  const average = grey.reduce((sum, value, i) => sum + (known[i] ? value : 0), 0) / known.filter(Boolean).length;
+  const map = Buffer.alloc(width * height * 3);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      // La foto se funde poco a poco con el relleno, que toma el tono del terreno vecino.
+      const photo = known[i] ? Math.min(Math.max((edge[i] / 255 - 0.55) / 0.4, 0), 1) : 0;
+      const share = nearbyKnown[i] / 255;
+      const fill = (nearby[i] + average * 0.1) / (share + 0.1);
+      const value = grey[i] * photo + fill * (1 - photo);
+      const tone = Math.max((value - black) / (white - black), -0.3);
+      for (let c = 0; c < 3; c++) {
+        const colour = dark[c] + (bright[c] - dark[c]) * tone;
+        map[i * 3 + c] = Math.min(Math.max(Math.round(colour), 0), 255);
       }
     }
   }

@@ -11,6 +11,8 @@ it.each([
   ['fr', 'earth', '/fr/'],
   ['en', 'mars', '/en/mars/'],
   ['fr', 'jupiter', '/fr/jupiter/'],
+  ['es', 'io', '/io/'],
+  ['fr', 'europa', '/fr/europa/'],
   ['es', 'saturn', '/saturn/'],
   ['en', 'uranus', '/en/uranus/'],
   ['fr', 'neptune', '/fr/neptune/'],

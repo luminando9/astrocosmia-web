@@ -1,8 +1,16 @@
+import callistoSurfaceSmall from '../assets/callisto/surface-2048.webp?url';
+import callistoSurfaceLarge from '../assets/callisto/surface-4096.webp?url';
 import earthClouds from '../assets/earth/clouds.webp?url';
 import earthNormal from '../assets/earth/normal.webp?url';
 import earthRoughness from '../assets/earth/roughness.webp?url';
 import earthSurfaceSmall from '../assets/earth/surface-2048.webp?url';
 import earthSurfaceLarge from '../assets/earth/surface-4096.webp?url';
+import europaSurfaceSmall from '../assets/europa/surface-2048.webp?url';
+import europaSurfaceLarge from '../assets/europa/surface-4096.webp?url';
+import ganymedeSurfaceSmall from '../assets/ganymede/surface-2048.webp?url';
+import ganymedeSurfaceLarge from '../assets/ganymede/surface-4096.webp?url';
+import ioSurfaceSmall from '../assets/io/surface-2048.webp?url';
+import ioSurfaceLarge from '../assets/io/surface-4096.webp?url';
 import jupiterSurfaceSmall from '../assets/jupiter/surface-2048.webp?url';
 import jupiterSurfaceLarge from '../assets/jupiter/surface-4096.webp?url';
 import marsNormal from '../assets/mars/normal.webp?url';
@@ -125,6 +133,26 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     initialLongitude: -49, // La Gran Mancha Roja, según el mapa (se desplaza con el tiempo)
     flattening: 0.06487, // NASA NSSDCA – Jupiter Fact Sheet
     images: { surfaceLarge: jupiterSurfaceLarge, surfaceSmall: jupiterSurfaceSmall },
+  },
+  io: {
+    baseColor: 0xa08a4c,
+    initialLongitude: 100, // Pele, el volcán con un anillo rojizo
+    images: { surfaceLarge: ioSurfaceLarge, surfaceSmall: ioSurfaceSmall },
+  },
+  europa: {
+    baseColor: 0xcfc2b2,
+    initialLongitude: 85, // El cráter Pwyll y las grietas oscuras
+    images: { surfaceLarge: europaSurfaceLarge, surfaceSmall: europaSurfaceSmall },
+  },
+  ganymede: {
+    baseColor: 0x8f7c6b,
+    initialLongitude: -130, // Galileo Regio, la gran zona oscura
+    images: { surfaceLarge: ganymedeSurfaceLarge, surfaceSmall: ganymedeSurfaceSmall },
+  },
+  callisto: {
+    baseColor: 0x5f554d,
+    initialLongitude: -56, // Valhalla, el mayor sistema de anillos
+    images: { surfaceLarge: callistoSurfaceLarge, surfaceSmall: callistoSurfaceSmall },
   },
   saturn: {
     baseColor: 0xc9b482,

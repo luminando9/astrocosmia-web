@@ -23,6 +23,8 @@ export interface Translation {
   description: string;
   chooseLanguage: string;
   chooseBody: string;
+  /** Nombre del desplegable de cada planeta. */
+  moons: string;
   sceneHint: string;
   sceneError: string;
   showInterior: string;

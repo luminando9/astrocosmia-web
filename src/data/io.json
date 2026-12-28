@@ -1,0 +1,152 @@
+{
+  "id": "io",
+  "properties": {
+    "meanRadius": {
+      "value": 1821.49,
+      "unit": "km",
+      "uncertainty": 0.5,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "mass": {
+      "value": 8.932e+22,
+      "unit": "kg",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Jovian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "meanDensity": {
+      "value": 3527.6,
+      "unit": "kg/m³",
+      "uncertainty": 2.9,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "surfaceGravity": {
+      "value": 1.796,
+      "unit": "m/s²",
+      "uncertainty": 0.001,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high",
+      "calculated": true
+    },
+    "rotationPeriod": {
+      "value": 42.4593,
+      "unit": "h",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Jovian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high",
+      "calculated": true
+    },
+    "orbitalPeriod": {
+      "value": 1.769138,
+      "unit": "d",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Jovian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalDistance": {
+      "value": 421800,
+      "unit": "km",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Jovian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "axialTilt": {
+      "value": 0.0021,
+      "unit": "°",
+      "uncertainty": 0.0006,
+      "source": "Baland et al. (2012), Icarus",
+      "url": "https://arxiv.org/abs/1205.3628",
+      "date": "2026-12-28",
+      "confidence": "low",
+      "calculated": true
+    }
+  },
+  "layers": [
+    {
+      "id": "lithosphere",
+      "properties": {
+        "thickness": {
+          "value": 50,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Paris et al. (2026), A&A",
+          "url": "https://arxiv.org/abs/2603.19095",
+          "date": "2026-12-28",
+          "confidence": "low"
+        },
+        "meanDensity": {
+          "value": 3259,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Paris et al. (2026), A&A",
+          "url": "https://arxiv.org/abs/2603.19095",
+          "date": "2026-12-28",
+          "confidence": "low"
+        }
+      }
+    },
+    {
+      "id": "mantle",
+      "properties": {
+        "thickness": {
+          "value": 820,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Paris et al. (2026), A&A",
+          "url": "https://arxiv.org/abs/2603.19095",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 3259,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Paris et al. (2026), A&A",
+          "url": "https://arxiv.org/abs/2603.19095",
+          "date": "2026-12-28",
+          "confidence": "low"
+        }
+      }
+    },
+    {
+      "id": "core",
+      "properties": {
+        "thickness": {
+          "value": 950,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Paris et al. (2026), A&A",
+          "url": "https://arxiv.org/abs/2603.19095",
+          "date": "2026-12-28",
+          "confidence": "low"
+        },
+        "meanDensity": {
+          "value": 5150,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Paris et al. (2026), A&A",
+          "url": "https://arxiv.org/abs/2603.19095",
+          "date": "2026-12-28",
+          "confidence": "low"
+        }
+      }
+    }
+  ]
+}
