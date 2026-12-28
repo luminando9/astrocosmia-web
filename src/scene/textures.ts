@@ -3,7 +3,7 @@ import type { PlanetLook } from './looks';
 
 export interface PlanetTextures {
   surface: Texture;
-  normal: Texture;
+  normal: Texture | null;
   roughness: Texture | null;
   clouds: Texture | null;
 }
@@ -21,7 +21,7 @@ export async function loadTextures(
   };
   const [surface, normal, roughness, clouds] = await Promise.all([
     load(detailed ? images.surfaceLarge : images.surfaceSmall),
-    load(images.normal),
+    images.normal ? load(images.normal) : null,
     images.roughness ? load(images.roughness) : null,
     images.clouds ? load(images.clouds) : null,
   ]);

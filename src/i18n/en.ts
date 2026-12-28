@@ -34,6 +34,11 @@ export const en: Translation = {
     core: 'Core',
     outerCore: 'Outer core',
     innerCore: 'Inner core',
+    molecularHydrogen: 'Molecular hydrogen',
+    heliumRain: 'Helium rain',
+    metallicHydrogen: 'Metallic hydrogen',
+    coreTransition: 'Core transition',
+    diluteCore: 'Dilute core',
   },
   layerProperties: { thickness: 'Thickness', meanDensity: 'Mean density' },
   bodies: {
@@ -115,6 +120,21 @@ export const en: Translation = {
       imagesNote:
         'This is an artificially coloured mosaic of satellite images: the tones are approximate. The relief and atmosphere are exaggerated to make them visible.',
       images: { surface: 'Surface: Viking mosaic, NASA Ames and USGS', relief: 'Relief: MOLA altimeter, NASA' },
+    },
+    jupiter: {
+      name: 'Jupiter',
+      sceneLabel: '3D model of Jupiter',
+      scaleNote: 'Layers to scale, though the real boundaries are not this sharp.',
+      layersNote:
+        'Jupiter has no solid surface: the gas gradually turns into liquid. Its core is dilute, mixed with the hydrogen around it. These layers come from one model that fits the Juno spacecraft’s measurements; other models shift the boundaries or add a small compact core.',
+      properties: {
+        surfaceGravity: 'Mean gravity (where the pressure is 1 bar)',
+        rotationPeriod: 'Rotation period (measured from its magnetic field)',
+      },
+      layerProperties: { diluteCore: { thickness: 'Radius' } },
+      imagesNote:
+        'This map was made with images from December 2000. The colours are close to what the human eye would see. What you see are clouds, which change over time. There is less detail near the poles. The planet looks flattened, as it really is.',
+      images: { surface: 'Clouds: Cassini spacecraft, NASA/JPL/Space Science Institute' },
     },
   },
 };

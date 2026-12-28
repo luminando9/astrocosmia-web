@@ -70,6 +70,7 @@ export function createPlanet(
   const object = new Group();
   object.add(whole, cutaway);
   if (look.atmosphere) object.add(createAtmosphere(PLANET_RADIUS, sunPosition, look.atmosphere));
+  object.scale.y = 1 - (look.flattening ?? 0);
   object.rotation.y = -((look.initialLongitude + 90) * Math.PI) / 180;
 
   return {

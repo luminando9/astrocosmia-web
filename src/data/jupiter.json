@@ -1,0 +1,204 @@
+{
+  "id": "jupiter",
+  "properties": {
+    "meanRadius": {
+      "value": 69911,
+      "unit": "km",
+      "uncertainty": 6,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "mass": {
+      "value": 1.898125e+27,
+      "unit": "kg",
+      "uncertainty": 8.8e+22,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "meanDensity": {
+      "value": 1326.2,
+      "unit": "kg/m³",
+      "uncertainty": 0.3,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "surfaceGravity": {
+      "value": 25.92,
+      "unit": "m/s²",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Jupiter Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "rotationPeriod": {
+      "value": 9.925,
+      "unit": "h",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Jupiter Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalPeriod": {
+      "value": 4332.589,
+      "unit": "d",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Jupiter Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalDistance": {
+      "value": 778479000,
+      "unit": "km",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Jupiter Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "axialTilt": {
+      "value": 3.13,
+      "unit": "°",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Jupiter Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    }
+  },
+  "layers": [
+    {
+      "id": "molecularHydrogen",
+      "properties": {
+        "thickness": {
+          "value": 9200,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Militzer & Hubbard (2024), Icarus – Juno",
+          "url": "https://doi.org/10.5281/zenodo.10471389",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 330,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Militzer & Hubbard (2024), Icarus – Juno",
+          "url": "https://doi.org/10.5281/zenodo.10471389",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    },
+    {
+      "id": "heliumRain",
+      "properties": {
+        "thickness": {
+          "value": 10100,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Militzer & Hubbard (2024), Icarus – Juno",
+          "url": "https://doi.org/10.5281/zenodo.10471389",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 1060,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Militzer & Hubbard (2024), Icarus – Juno",
+          "url": "https://doi.org/10.5281/zenodo.10471389",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    },
+    {
+      "id": "metallicHydrogen",
+      "properties": {
+        "thickness": {
+          "value": 6100,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Militzer & Hubbard (2024), Icarus – Juno",
+          "url": "https://doi.org/10.5281/zenodo.10471389",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 1650,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Militzer & Hubbard (2024), Icarus – Juno",
+          "url": "https://doi.org/10.5281/zenodo.10471389",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    },
+    {
+      "id": "coreTransition",
+      "properties": {
+        "thickness": {
+          "value": 15400,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Militzer & Hubbard (2024), Icarus – Juno",
+          "url": "https://doi.org/10.5281/zenodo.10471389",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 2460,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Militzer & Hubbard (2024), Icarus – Juno",
+          "url": "https://doi.org/10.5281/zenodo.10471389",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    },
+    {
+      "id": "diluteCore",
+      "properties": {
+        "thickness": {
+          "value": 29000,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Militzer & Hubbard (2024), Icarus – Juno",
+          "url": "https://doi.org/10.5281/zenodo.10471389",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 3700,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Militzer & Hubbard (2024), Icarus – Juno",
+          "url": "https://doi.org/10.5281/zenodo.10471389",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    }
+  ]
+}

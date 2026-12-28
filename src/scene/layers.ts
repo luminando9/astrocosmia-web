@@ -15,6 +15,11 @@ export const LAYER_COLORS: Record<LayerId, string> = {
   core: '#ee922c',
   outerCore: '#ee922c',
   innerCore: '#ffe391',
+  molecularHydrogen: '#a9cfe0',
+  heliumRain: '#6f9fc4',
+  metallicHydrogen: '#3f64a0',
+  coreTransition: '#b9793f',
+  diluteCore: '#f0b04a',
 };
 
 /**

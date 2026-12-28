@@ -1,7 +1,7 @@
 # Astrocosmia
 
 Web educativa del sistema solar en 3D, en francés, inglés y español.
-Por ahora muestra Mercurio, Venus, la Tierra, la Luna y Marte con imágenes o mapas de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
+Por ahora muestra Mercurio, Venus, la Tierra, la Luna, Marte y Júpiter con imágenes o mapas de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
 
 Hecha con Astro, TypeScript, Three.js y Vitest. Es una web estática: no necesita servidor propio ni base de datos.
 
@@ -34,7 +34,7 @@ Para añadir un astro: su JSON y su entrada en `src/data`, su aspecto en `src/sc
 
 ## Imágenes
 
-Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <mercury|venus|earth|moon|mars> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
+Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <mercury|venus|earth|moon|mars|jupiter> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
 
 **Mercurio.** Son mapas de la misión MESSENGER, publicados por el USGS sin restricciones de acceso y con la petición de citar a sus autores. El original es muy oscuro y se ha aclarado.
 
@@ -61,6 +61,10 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 
 - `surface.jpg`: [mosaico Viking coloreado](https://astrogeology.usgs.gov/search/map/mars_viking_colorized_global_mosaic_232m), capa `MDIM21_color` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mars/mars_simp_cyl.map`, 4096x2048
 - `elevation.img`: [altitudes de MOLA](https://pds-geosciences.wustl.edu/missions/mgs/megdr.html), archivo `meg016/megt90n000eb.img`, 5760x2880
+
+**Júpiter.** Es un mapa de NASA/JPL/Space Science Institute, con imágenes de la sonda Cassini de diciembre de 2000. No tiene relieve, porque lo que se ve son nubes.
+
+- `surface.tif`: [PIA07782](https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/), 3601x1801
 
 ## Corte interior
 
@@ -99,3 +103,5 @@ Los cálculos están en `src/data/calculated.test.ts`, que comprueba las cifras 
 **Mercurio.** El espesor del manto es el radio medio menos la corteza y el núcleo. La densidad del manto es la que publica el estudio para el manto y la corteza juntos. NASA Science da un radio del núcleo algo mayor, unos 2074 km.
 
 **Venus.** La corteza es el punto medio del intervalo publicado (8–25 km). El espesor del manto es el radio medio menos la corteza y el núcleo. El radio del núcleo y la densidad del manto salen de un modelo de dos capas que da por supuesta la densidad del núcleo, así que su confianza es baja. La NASA publica el periodo de rotación en negativo (−5832,6 h) porque Venus gira al revés; la ficha lo da en positivo y lo explica en el nombre.
+
+**Júpiter.** Los espesores y las densidades de las capas se calculan con el [perfil numérico](https://doi.org/10.5281/zenodo.10471389) del modelo de referencia de Militzer y Hubbard (2024), y se redondean a 100 km y 10 kg/m³. Los límites son las presiones de su tabla 1, donde cambia la composición; las etiquetas de su figura 1 difieren un poco. Su confianza es baja porque otros modelos también encajan con los datos. La gravedad es la media de NSSDCA (25,92 m/s²); JPL da 24,79 m/s² porque usa el radio ecuatorial.

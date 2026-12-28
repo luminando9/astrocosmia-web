@@ -1,5 +1,5 @@
 // Genera las texturas ligeras de src/assets a partir de los mapas originales.
-// Uso: node scripts/prepare-textures.mjs <mercury|venus|earth|moon|mars> <carpeta con los originales>
+// Uso: node scripts/prepare-textures.mjs <mercury|venus|earth|moon|mars|jupiter> <carpeta con los originales>
 // Los archivos necesarios y sus enlaces están en el README. Usa sharp, que se instala con Astro.
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -15,9 +15,10 @@ const generators = {
   earth: prepareEarth,
   moon: prepareMoon,
   mars: prepareMars,
+  jupiter: () => writeSurfaces(`${source}/surface.tif`),
 };
 const generate = generators[planet];
-if (!generate || !source) throw new Error('Uso: prepare-textures.mjs <mercury|venus|earth|moon|mars> <carpeta>');
+if (!generate || !source) throw new Error('Uso: prepare-textures.mjs <mercury|venus|earth|moon|mars|jupiter> <carpeta>');
 const output = fileURLToPath(new URL(`../src/assets/${planet}/`, import.meta.url));
 await generate();
 

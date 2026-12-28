@@ -13,8 +13,21 @@ export const PROPERTY_KEYS = [
   'axialTilt',
 ] as const;
 
-/** Capas internas, de fuera hacia dentro. `core` es un núcleo sin dividir. */
-export const LAYER_IDS = ['crust', 'mantle', 'core', 'outerCore', 'innerCore'] as const;
+/** Capas internas, de fuera hacia dentro. */
+export const LAYER_IDS = [
+  // Astros rocosos. `core` es un núcleo sin dividir.
+  'crust',
+  'mantle',
+  'core',
+  'outerCore',
+  'innerCore',
+  // Gigantes gaseosos
+  'molecularHydrogen',
+  'heliumRain',
+  'metallicHydrogen',
+  'coreTransition',
+  'diluteCore',
+] as const;
 
 export const LAYER_PROPERTY_KEYS = ['thickness', 'meanDensity'] as const;
 

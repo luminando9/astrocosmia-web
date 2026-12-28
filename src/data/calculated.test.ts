@@ -66,3 +66,30 @@ it.each([
   expect(mantle?.value).toBe(Math.round((radius - crust - core) / 10) * 10);
   expect(mantle?.calculated).toBe(true);
 });
+
+// Modelo de referencia de Militzer y Hubbard (2024), archivo out10969_layers. Radio (en radios
+// ecuatoriales de Júpiter) y fracción de masa que encierra, en las presiones límite de su tabla 1.
+const JUPITER_EQUATORIAL_RADIUS = 71492; // km
+const JUPITER_BOUNDARIES = {
+  molecularHydrogen: [0.977645, 1],
+  heliumRain: [0.848316, 0.91266],
+  metallicHydrogen: [0.706743, 0.69322],
+  coreTransition: [0.621077, 0.54191],
+  diluteCore: [0.406248, 0.19993],
+} as const;
+
+it('las capas de Júpiter coinciden con el modelo publicado', () => {
+  const boundaries = Object.entries(JUPITER_BOUNDARIES);
+  const mass = bodies.jupiter.properties.mass.value ?? NaN;
+  expect(bodies.jupiter.layers.map(({ id }) => id)).toEqual(Object.keys(JUPITER_BOUNDARIES));
+
+  bodies.jupiter.layers.forEach(({ properties }, index) => {
+    const [, [outer, outerMass]] = boundaries[index] ?? ['', [NaN, NaN]];
+    const [, [inner, innerMass]] = boundaries[index + 1] ?? ['', [0, 0]];
+    const [top, bottom] = [outer * JUPITER_EQUATORIAL_RADIUS, inner * JUPITER_EQUATORIAL_RADIUS];
+    const density = ((outerMass - innerMass) * mass) / ((sphere(top) - sphere(bottom)) * 1e9);
+    expect(properties.thickness.value).toBe(Math.round((top - bottom) / 100) * 100);
+    expect(properties.meanDensity.value).toBe(Math.round(density / 10) * 10);
+    expect(properties.thickness.calculated && properties.meanDensity.calculated).toBe(true);
+  });
+});

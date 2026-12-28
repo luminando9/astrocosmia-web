@@ -34,6 +34,11 @@ export const es: Translation = {
     core: 'Núcleo',
     outerCore: 'Núcleo externo',
     innerCore: 'Núcleo interno',
+    molecularHydrogen: 'Hidrógeno molecular',
+    heliumRain: 'Lluvia de helio',
+    metallicHydrogen: 'Hidrógeno metálico',
+    coreTransition: 'Transición al núcleo',
+    diluteCore: 'Núcleo diluido',
   },
   layerProperties: { thickness: 'Espesor', meanDensity: 'Densidad media' },
   bodies: {
@@ -115,6 +120,21 @@ export const es: Translation = {
       imagesNote:
         'Es un mosaico de imágenes de satélite coloreado artificialmente: los tonos son aproximados. El relieve y la atmósfera están exagerados para que se vean.',
       images: { surface: 'Superficie: mosaico Viking, NASA Ames y USGS', relief: 'Relieve: altímetro MOLA, NASA' },
+    },
+    jupiter: {
+      name: 'Júpiter',
+      sceneLabel: 'Modelo 3D de Júpiter',
+      scaleNote: 'Capas a escala, pero sin límites tan nítidos en la realidad.',
+      layersNote:
+        'Júpiter no tiene una superficie sólida: el gas se vuelve líquido poco a poco. Su núcleo está diluido, mezclado con el hidrógeno que lo rodea. Estas capas son las de un modelo que encaja con las medidas de la sonda Juno; otros modelos cambian los límites o añaden un pequeño núcleo compacto.',
+      properties: {
+        surfaceGravity: 'Gravedad media (donde la presión es de 1 bar)',
+        rotationPeriod: 'Periodo de rotación (medido por su campo magnético)',
+      },
+      layerProperties: { diluteCore: { thickness: 'Radio' } },
+      imagesNote:
+        'Es un mapa hecho con imágenes de diciembre de 2000. Los colores se acercan a los que vería el ojo humano. Lo que se ve son nubes, que cambian con el tiempo. Cerca de los polos hay menos detalle. El planeta aparece achatado, como en la realidad.',
+      images: { surface: 'Nubes: sonda Cassini, NASA/JPL/Space Science Institute' },
     },
   },
 };

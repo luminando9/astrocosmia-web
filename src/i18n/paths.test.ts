@@ -9,6 +9,7 @@ it.each([
   ['fr', 'moon', '/fr/moon/'],
   ['fr', 'earth', '/fr/'],
   ['en', 'mars', '/en/mars/'],
+  ['fr', 'jupiter', '/fr/jupiter/'],
 ] as const)('%s + %s está en %s', (locale, body, url) => {
   expect(pageUrl(locale, body)).toBe(url);
 });

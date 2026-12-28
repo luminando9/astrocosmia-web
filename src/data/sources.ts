@@ -26,6 +26,9 @@ export const IMAGE_SOURCES = {
     surface: `${ASTROPEDIA}/mars_viking_colorized_global_mosaic_232m`,
     relief: 'https://pds-geosciences.wustl.edu/missions/mgs/megdr.html',
   },
+  jupiter: {
+    surface: 'https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/',
+  },
 } satisfies Record<BodyId, Record<string, string>>;
 
 /** Estudio que matiza lo que se dibuja en el corte interior. */
@@ -40,4 +43,8 @@ export const LAYERS_NOTE_SOURCES: Partial<Record<BodyId, { label: string; url: s
     url: 'https://doi.org/10.1126/science.1199375',
   },
   mars: { label: 'Bi et al. (2025), Nature', url: 'https://doi.org/10.1038/s41586-025-09361-9' },
+  jupiter: {
+    label: 'Militzer & Hubbard (2024), Icarus',
+    url: 'https://doi.org/10.1016/j.icarus.2024.115955',
+  },
 };

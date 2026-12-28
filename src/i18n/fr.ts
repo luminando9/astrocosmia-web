@@ -34,6 +34,11 @@ export const fr: Translation = {
     core: 'Noyau',
     outerCore: 'Noyau externe',
     innerCore: 'Noyau interne',
+    molecularHydrogen: 'Hydrogène moléculaire',
+    heliumRain: 'Pluie d’hélium',
+    metallicHydrogen: 'Hydrogène métallique',
+    coreTransition: 'Transition vers le noyau',
+    diluteCore: 'Noyau dilué',
   },
   layerProperties: { thickness: 'Épaisseur', meanDensity: 'Masse volumique moyenne' },
   bodies: {
@@ -115,6 +120,21 @@ export const fr: Translation = {
       imagesNote:
         'C’est une mosaïque d’images satellite colorée artificiellement : les teintes sont approximatives. Le relief et l’atmosphère sont exagérés pour être visibles.',
       images: { surface: 'Surface : mosaïque Viking, NASA Ames et USGS', relief: 'Relief : altimètre MOLA, NASA' },
+    },
+    jupiter: {
+      name: 'Jupiter',
+      sceneLabel: 'Modèle 3D de Jupiter',
+      scaleNote: 'Couches à l’échelle, mais aux limites moins nettes en réalité.',
+      layersNote:
+        'Jupiter n’a pas de surface solide : le gaz devient peu à peu liquide. Son noyau est dilué, mélangé à l’hydrogène qui l’entoure. Ces couches sont celles d’un modèle compatible avec les mesures de la sonde Juno ; d’autres modèles déplacent les limites ou ajoutent un petit noyau compact.',
+      properties: {
+        surfaceGravity: 'Gravité moyenne (là où la pression est de 1 bar)',
+        rotationPeriod: 'Période de rotation (mesurée grâce à son champ magnétique)',
+      },
+      layerProperties: { diluteCore: { thickness: 'Rayon' } },
+      imagesNote:
+        'Cette carte a été faite avec des images de décembre 2000. Les couleurs sont proches de celles que verrait l’œil humain. Ce que l’on voit, ce sont des nuages, qui changent avec le temps. Il y a moins de détails près des pôles. La planète apparaît aplatie, comme en réalité.',
+      images: { surface: 'Nuages : sonde Cassini, NASA/JPL/Space Science Institute' },
     },
   },
 };

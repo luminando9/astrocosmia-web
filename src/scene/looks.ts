@@ -3,6 +3,8 @@ import earthNormal from '../assets/earth/normal.webp?url';
 import earthRoughness from '../assets/earth/roughness.webp?url';
 import earthSurfaceSmall from '../assets/earth/surface-2048.webp?url';
 import earthSurfaceLarge from '../assets/earth/surface-4096.webp?url';
+import jupiterSurfaceSmall from '../assets/jupiter/surface-2048.webp?url';
+import jupiterSurfaceLarge from '../assets/jupiter/surface-4096.webp?url';
 import marsNormal from '../assets/mars/normal.webp?url';
 import marsSurfaceSmall from '../assets/mars/surface-2048.webp?url';
 import marsSurfaceLarge from '../assets/mars/surface-4096.webp?url';
@@ -25,10 +27,13 @@ export interface PlanetLook {
   initialLongitude: number;
   /** Verdadero si gira hacia el oeste, al revés que la Tierra. */
   retrograde?: boolean;
+  /** Achatamiento: cuánto menor es el radio polar que el ecuatorial. Sin él, es una esfera. */
+  flattening?: number;
   images: {
     surfaceLarge: string;
     surfaceSmall: string;
-    normal: string;
+    /** Relieve. Sin él, la superficie es lisa. */
+    normal?: string;
     /** Zonas que brillan, como el mar. Sin él, toda la superficie es mate. */
     roughness?: string;
     clouds?: string;
@@ -92,5 +97,11 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     },
     // Mucho más tenue que la de la Tierra.
     atmosphere: { color: 0xe0a884, intensity: 0.25 },
+  },
+  jupiter: {
+    baseColor: 0xb8a58e,
+    initialLongitude: -49, // La Gran Mancha Roja, según el mapa (se desplaza con el tiempo)
+    flattening: 0.06487, // NASA NSSDCA – Jupiter Fact Sheet
+    images: { surfaceLarge: jupiterSurfaceLarge, surfaceSmall: jupiterSurfaceSmall },
   },
 };
