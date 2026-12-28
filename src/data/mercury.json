@@ -1,0 +1,149 @@
+{
+  "id": "mercury",
+  "properties": {
+    "meanRadius": {
+      "value": 2439.4,
+      "unit": "km",
+      "uncertainty": 0.1,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "mass": {
+      "value": 3.30103e+23,
+      "unit": "kg",
+      "uncertainty": 2.1e+19,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "meanDensity": {
+      "value": 5428.9,
+      "unit": "kg/m³",
+      "uncertainty": 0.7,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "surfaceGravity": {
+      "value": 3.7,
+      "unit": "m/s²",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Mercury Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "rotationPeriod": {
+      "value": 1407.6,
+      "unit": "h",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Mercury Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalPeriod": {
+      "value": 87.969,
+      "unit": "d",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Mercury Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalDistance": {
+      "value": 57909000,
+      "unit": "km",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Mercury Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "axialTilt": {
+      "value": 0.034,
+      "unit": "°",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Mercury Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    }
+  },
+  "layers": [
+    {
+      "id": "crust",
+      "properties": {
+        "thickness": {
+          "value": 26,
+          "unit": "km",
+          "uncertainty": 11,
+          "source": "Sori (2018), EPSL – MESSENGER",
+          "url": "https://doi.org/10.1016/j.epsl.2018.02.033",
+          "date": "2026-12-28",
+          "confidence": "medium"
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "mantle",
+      "properties": {
+        "thickness": {
+          "value": 390,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Hauck et al. (2013), JGR Planets – MESSENGER",
+          "url": "https://doi.org/10.1002/jgre.20091",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 3380,
+          "unit": "kg/m³",
+          "uncertainty": 200,
+          "source": "Hauck et al. (2013), JGR Planets – MESSENGER",
+          "url": "https://doi.org/10.1002/jgre.20091",
+          "date": "2026-12-28",
+          "confidence": "medium"
+        }
+      }
+    },
+    {
+      "id": "core",
+      "properties": {
+        "thickness": {
+          "value": 2020,
+          "unit": "km",
+          "uncertainty": 30,
+          "source": "Hauck et al. (2013), JGR Planets – MESSENGER",
+          "url": "https://doi.org/10.1002/jgre.20091",
+          "date": "2026-12-28",
+          "confidence": "medium"
+        },
+        "meanDensity": {
+          "value": 6980,
+          "unit": "kg/m³",
+          "uncertainty": 280,
+          "source": "Hauck et al. (2013), JGR Planets – MESSENGER",
+          "url": "https://doi.org/10.1002/jgre.20091",
+          "date": "2026-12-28",
+          "confidence": "medium"
+        }
+      }
+    }
+  ]
+}

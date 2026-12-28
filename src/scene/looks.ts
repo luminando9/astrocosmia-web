@@ -6,6 +6,9 @@ import earthSurfaceLarge from '../assets/earth/surface-4096.webp?url';
 import marsNormal from '../assets/mars/normal.webp?url';
 import marsSurfaceSmall from '../assets/mars/surface-2048.webp?url';
 import marsSurfaceLarge from '../assets/mars/surface-4096.webp?url';
+import mercuryNormal from '../assets/mercury/normal.webp?url';
+import mercurySurfaceSmall from '../assets/mercury/surface-2048.webp?url';
+import mercurySurfaceLarge from '../assets/mercury/surface-4096.webp?url';
 import moonNormal from '../assets/moon/normal.webp?url';
 import moonSurfaceSmall from '../assets/moon/surface-2048.webp?url';
 import moonSurfaceLarge from '../assets/moon/surface-4096.webp?url';
@@ -32,6 +35,15 @@ export interface PlanetLook {
 }
 
 export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
+  mercury: {
+    baseColor: 0x7d7a77,
+    initialLongitude: 160, // La cuenca Caloris
+    images: {
+      surfaceLarge: mercurySurfaceLarge,
+      surfaceSmall: mercurySurfaceSmall,
+      normal: mercuryNormal,
+    },
+  },
   earth: {
     baseColor: 0x2f6fb3,
     initialLongitude: 15, // África y Europa

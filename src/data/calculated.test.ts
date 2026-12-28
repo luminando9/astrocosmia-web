@@ -56,6 +56,7 @@ it.each([
 
 it.each([
   ['mars', 3389.5, middle(MARS_CRUST), middle(MARS_CORE_RADIUS)],
+  ['mercury', 2439.4, 26, 2020], // Sori (2018) y Hauck et al. (2013)
   ['moon', 1737.4, middle(MOON_CRUST), MOON_CORE_RADIUS],
 ] as const)('el manto de %s ocupa lo que queda entre la corteza y el núcleo', (id, radius, crust, core) => {
   const mantle = layer(id, 'mantle')?.thickness;

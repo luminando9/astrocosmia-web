@@ -1,7 +1,7 @@
 # Astrocosmia
 
 Web educativa del sistema solar en 3D, en francés, inglés y español.
-Por ahora muestra la Tierra, la Luna y Marte con imágenes de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
+Por ahora muestra Mercurio, la Tierra, la Luna y Marte con imágenes de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
 
 Hecha con Astro, TypeScript, Three.js y Vitest. Es una web estática: no necesita servidor propio ni base de datos.
 
@@ -34,7 +34,12 @@ Para añadir un astro: su JSON y su entrada en `src/data`, su aspecto en `src/sc
 
 ## Imágenes
 
-Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <earth|moon|mars> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
+Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <mercury|earth|moon|mars> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
+
+**Mercurio.** Son mapas de la misión MESSENGER, publicados por el USGS sin restricciones de acceso y con la petición de citar a sus autores. El original es muy oscuro y se ha aclarado.
+
+- `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/mercury_messenger_mdis_global_basemap_bdr_166m), capa `MESSENGER` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mercury/mercury_simp_cyl.map`, 4096x2048
+- `elevation.tif`: [modelo global de altitudes](https://astrogeology.usgs.gov/search/map/mercury_messenger_global_dem_665m), 23040x11520 (530 MB)
 
 **Tierra.** Son mapas de NASA Earth Observatory, que [permite su uso educativo](https://www.nasa.gov/nasa-brand-center/images-and-media/) si se cita la fuente. La web muestra los créditos al final de la ficha.
 
@@ -85,3 +90,5 @@ Los cálculos están en `src/data/calculated.test.ts`, que comprueba las cifras 
 **Marte.** Los estudios de InSight dan intervalos: se usa el punto medio, con la mitad del ancho como margen. El espesor del manto es el radio medio menos la corteza y el núcleo. No hay consenso sobre el núcleo: [otro estudio](https://doi.org/10.1038/s41586-023-06586-4) da 1675 ± 30 km, y [uno de 2025](https://doi.org/10.1038/s41586-025-09361-9) detecta un núcleo interno sólido de 613 ± 67 km.
 
 **Luna.** La corteza es el punto medio del intervalo de la misión GRAIL (34–43 km). El espesor del manto es el radio medio menos la corteza y el núcleo.
+
+**Mercurio.** El espesor del manto es el radio medio menos la corteza y el núcleo. La densidad del manto es la que publica el estudio para el manto y la corteza juntos. NASA Science da un radio del núcleo algo mayor, unos 2074 km.

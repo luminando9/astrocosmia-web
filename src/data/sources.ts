@@ -1,9 +1,14 @@
 import type { BodyId } from './index';
 
 const EARTH_OBSERVATORY = 'https://science.nasa.gov/earth/earth-observatory';
+const ASTROPEDIA = 'https://astrogeology.usgs.gov/search/map';
 
 /** Origen de las imágenes de cada astro. */
 export const IMAGE_SOURCES = {
+  mercury: {
+    surface: `${ASTROPEDIA}/mercury_messenger_mdis_global_basemap_bdr_166m`,
+    relief: `${ASTROPEDIA}/mercury_messenger_global_dem_665m`,
+  },
   earth: {
     surface: `${EARTH_OBSERVATORY}/blue-marble-next-generation/base-topography-bathymetry/`,
     clouds: `${EARTH_OBSERVATORY}/the-blue-marble-true-color-global-imagery-at-1km-resolution/`,
@@ -14,13 +19,17 @@ export const IMAGE_SOURCES = {
     relief: 'https://svs.gsfc.nasa.gov/4720/',
   },
   mars: {
-    surface: 'https://astrogeology.usgs.gov/search/map/mars_viking_colorized_global_mosaic_232m',
+    surface: `${ASTROPEDIA}/mars_viking_colorized_global_mosaic_232m`,
     relief: 'https://pds-geosciences.wustl.edu/missions/mgs/megdr.html',
   },
 } satisfies Record<BodyId, Record<string, string>>;
 
 /** Estudio que matiza lo que se dibuja en el corte interior. */
 export const LAYERS_NOTE_SOURCES: Partial<Record<BodyId, { label: string; url: string }>> = {
+  mercury: {
+    label: 'Genova et al. (2019), GRL',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6662718/',
+  },
   moon: {
     label: 'Weber et al. (2011), Science',
     url: 'https://doi.org/10.1126/science.1199375',

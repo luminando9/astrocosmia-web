@@ -37,6 +37,21 @@ export const fr: Translation = {
   },
   layerProperties: { thickness: 'Épaisseur', meanDensity: 'Masse volumique moyenne' },
   bodies: {
+    mercury: {
+      name: 'Mercure',
+      sceneLabel: 'Modèle 3D de Mercure',
+      scaleNote: 'Couches à l’échelle. La croûte est la fine ligne du bord.',
+      layersNote:
+        'Le noyau occupe la plus grande partie de la planète. Des indices suggèrent que son centre est solide, mais sa taille est mal connue et il n’est pas dessiné ici.',
+      layerProperties: {
+        crust: { thickness: 'Épaisseur moyenne' },
+        mantle: { meanDensity: 'Masse volumique moyenne, croûte comprise' },
+        core: { thickness: 'Rayon' },
+      },
+      imagesNote:
+        'C’est une mosaïque d’images satellite en noir et blanc, éclaircie pour être plus lisible. Près du pôle Sud, il y a des zones sombres, à l’ombre ou sans données. Le relief est exagéré pour être visible.',
+      images: { surface: 'Surface : sonde MESSENGER, NASA et USGS', relief: 'Relief : Becker et al. (2016), USGS' },
+    },
     earth: {
       name: 'Terre',
       sceneLabel: 'Modèle 3D de la Terre',

@@ -37,6 +37,21 @@ export const es: Translation = {
   },
   layerProperties: { thickness: 'Espesor', meanDensity: 'Densidad media' },
   bodies: {
+    mercury: {
+      name: 'Mercurio',
+      sceneLabel: 'Modelo 3D de Mercurio',
+      scaleNote: 'Capas a escala. La corteza es la línea fina del borde.',
+      layersNote:
+        'El núcleo ocupa la mayor parte del planeta. Hay indicios de que su centro es sólido, pero su tamaño se conoce mal y aquí no se dibuja.',
+      layerProperties: {
+        crust: { thickness: 'Espesor medio' },
+        mantle: { meanDensity: 'Densidad media, corteza incluida' },
+        core: { thickness: 'Radio' },
+      },
+      imagesNote:
+        'Es un mosaico de imágenes de satélite en blanco y negro, aclarado para que se vea mejor. Cerca del polo sur hay zonas oscuras, en sombra o sin datos. El relieve está exagerado para que se vea.',
+      images: { surface: 'Superficie: sonda MESSENGER, NASA y USGS', relief: 'Relieve: Becker et al. (2016), USGS' },
+    },
     earth: {
       name: 'Tierra',
       sceneLabel: 'Modelo 3D de la Tierra',

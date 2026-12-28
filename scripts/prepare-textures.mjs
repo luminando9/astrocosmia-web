@@ -1,5 +1,5 @@
 // Genera las texturas ligeras de src/assets a partir de los mapas originales.
-// Uso: node scripts/prepare-textures.mjs <earth|moon|mars> <carpeta con los originales>
+// Uso: node scripts/prepare-textures.mjs <mercury|earth|moon|mars> <carpeta con los originales>
 // Los archivos necesarios y sus enlaces están en el README. Usa sharp, que se instala con Astro.
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -9,9 +9,14 @@ const [planet, source] = process.argv.slice(2);
 const WIDTH = 2048;
 const HEIGHT = 1024;
 
-const generators = { earth: prepareEarth, moon: prepareMoon, mars: prepareMars };
+const generators = {
+  mercury: prepareMercury,
+  earth: prepareEarth,
+  moon: prepareMoon,
+  mars: prepareMars,
+};
 const generate = generators[planet];
-if (!generate || !source) throw new Error('Uso: prepare-textures.mjs <earth|moon|mars> <carpeta>');
+if (!generate || !source) throw new Error('Uso: prepare-textures.mjs <mercury|earth|moon|mars> <carpeta>');
 const output = fileURLToPath(new URL(`../src/assets/${planet}/`, import.meta.url));
 await generate();
 
@@ -43,6 +48,36 @@ async function prepareEarth() {
   ]);
 }
 
+async function prepareMercury() {
+  // El original es muy oscuro: se aclara. Las primeras filas no tienen datos: se repite la siguiente.
+  const EMPTY_ROWS = 8;
+  const BRIGHTNESS = 1.9;
+  // El mosaico tiene mucho grano: con la calidad habitual pesaría el doble que los demás.
+  const QUALITY = 50;
+  const photo = await sharp(`${source}/surface.jpg`).metadata();
+  const surface = await sharp(`${source}/surface.jpg`)
+    .extract({
+      left: 0,
+      top: EMPTY_ROWS,
+      width: photo.width,
+      height: photo.height - EMPTY_ROWS,
+    })
+    .extend({ top: EMPTY_ROWS, extendWith: 'copy' })
+    .linear(BRIGHTNESS, 0)
+    .png()
+    .toBuffer();
+
+  // TIFF sin comprimir: enteros de 16 bits con signo, en medios metros, tras una cabecera.
+  // Se lee a mano porque sharp convierte en cero las altitudes negativas.
+  const width = 23040;
+  const height = 11520;
+  const HEADER = 92981;
+  const raw = await readFile(`${source}/elevation.tif`);
+  if (raw.length !== HEADER + width * height * 2) throw new Error('elevation.tif está incompleto');
+  const elevation = averageElevation(width, height, (i) => raw.readInt16LE(HEADER + i * 2) / 2);
+  await Promise.all([writeSurfaces(surface, QUALITY), writeNormals(elevation, 0.0006)]);
+}
+
 async function prepareMoon() {
   // LOLA: enteros de 16 bits, en medios metros.
   const { data } = await sharp(`${source}/elevation.tif`)
@@ -53,7 +88,7 @@ async function prepareMoon() {
   const halfMetres = new Uint16Array(data.buffer, data.byteOffset, data.length / 2);
   if (halfMetres.length !== WIDTH * HEIGHT) throw new Error('elevation.tif no es de un solo canal');
   const elevation = Float32Array.from(halfMetres, (value) => value / 2);
-  await Promise.all([writeSurfaces('surface.tif'), writeNormals(elevation, 0.0006)]);
+  await Promise.all([writeSurfaces(`${source}/surface.tif`), writeNormals(elevation, 0.0006)]);
 }
 
 async function prepareMars() {
@@ -63,6 +98,12 @@ async function prepareMars() {
   const raw = await readFile(`${source}/elevation.img`);
   if (raw.length !== width * height * 2) throw new Error('elevation.img está incompleto');
 
+  const elevation = averageElevation(width, height, (i) => raw.readInt16BE(i * 2));
+  await Promise.all([writeSurfaces(), writeNormals(elevation, 0.0011)]);
+}
+
+/** Reduce un mapa de altitudes que empieza en la longitud 0° y lo gira media vuelta, como las fotos. */
+function averageElevation(width, height, valueAt) {
   const elevation = new Float32Array(WIDTH * HEIGHT);
   for (let y = 0; y < HEIGHT; y++) {
     const [top, bottom] = [y, y + 1].map((row) => Math.floor((row * height) / HEIGHT));
@@ -71,22 +112,21 @@ async function prepareMars() {
       let sum = 0;
       for (let row = top; row < bottom; row++) {
         for (let column = left; column < right; column++) {
-          // El mapa de color empieza en 180°: se desplaza media vuelta.
-          sum += raw.readInt16BE((row * width + ((column + width / 2) % width)) * 2);
+          sum += valueAt(row * width + ((column + width / 2) % width));
         }
       }
       elevation[y * WIDTH + x] = sum / ((bottom - top) * (right - left));
     }
   }
-  await Promise.all([writeSurfaces(), writeNormals(elevation, 0.0011)]);
+  return elevation;
 }
 
-function writeSurfaces(file = 'surface.jpg') {
+function writeSurfaces(image = `${source}/surface.jpg`, quality = 80) {
   return Promise.all(
     [4096, 2048].map((width) =>
-      sharp(`${source}/${file}`)
+      sharp(image)
         .resize(width, width / 2)
-        .webp({ quality: 80 })
+        .webp({ quality })
         .toFile(`${output}surface-${width}.webp`),
     ),
   );

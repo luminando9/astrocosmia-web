@@ -3,6 +3,7 @@ import { pageUrl } from './index';
 
 it.each([
   ['es', 'earth', '/'],
+  ['es', 'mercury', '/mercury/'],
   ['es', 'mars', '/mars/'],
   ['fr', 'moon', '/fr/moon/'],
   ['fr', 'earth', '/fr/'],

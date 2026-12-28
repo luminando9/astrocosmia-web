@@ -37,6 +37,21 @@ export const en: Translation = {
   },
   layerProperties: { thickness: 'Thickness', meanDensity: 'Mean density' },
   bodies: {
+    mercury: {
+      name: 'Mercury',
+      sceneLabel: '3D model of Mercury',
+      scaleNote: 'Layers to scale. The crust is the thin line at the edge.',
+      layersNote:
+        'The core takes up most of the planet. There is evidence that its centre is solid, but its size is poorly known and it is not drawn here.',
+      layerProperties: {
+        crust: { thickness: 'Mean thickness' },
+        mantle: { meanDensity: 'Mean density, crust included' },
+        core: { thickness: 'Radius' },
+      },
+      imagesNote:
+        'This is a black-and-white mosaic of satellite images, brightened to make it easier to see. Near the south pole there are dark areas, in shadow or without data. The relief is exaggerated to make it visible.',
+      images: { surface: 'Surface: MESSENGER spacecraft, NASA and USGS', relief: 'Relief: Becker et al. (2016), USGS' },
+    },
     earth: {
       name: 'Earth',
       sceneLabel: '3D model of the Earth',
