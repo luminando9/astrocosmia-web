@@ -11,6 +11,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { BodyId } from '../data';
 import type { SceneLayer } from './layers';
 import { PLANET_LOOKS } from './looks';
+import { distanceToFit, isRetrograde, tiltAxis } from './orientation';
 import { createPlanet, PLANET_RADIUS } from './planet';
 import { enableFreeRotation } from './rotation';
 import { loadTextures } from './textures';
@@ -19,6 +20,8 @@ const MAX_PIXEL_RATIO = 1.5;
 /** Ancho a partir del cual se usa la imagen más detallada de la superficie. */
 const DETAILED_MIN_WIDTH = 768;
 const FIELD_OF_VIEW = 35;
+/** Parte de la pantalla que pueden ocupar los anillos. */
+const RINGS_MARGIN = 0.92;
 /** Posición inicial de la cámara para un astro sin anillos. */
 const CAMERA_POSITION = new Vector3(0, 1, 4.2);
 /** Radianes por segundo. Velocidad elegida para que se vea bien, no es la real. */
@@ -29,11 +32,12 @@ export interface SceneControls {
   setCutaway: (open: boolean) => void;
 }
 
-/** Muestra un astro dentro de `container`. Lanza un error si no hay WebGL. */
+/** Muestra un astro dentro de `container`, con el eje inclinado `axialTilt` grados. Lanza un error si no hay WebGL. */
 export function startScene(
   container: HTMLElement,
   bodyId: BodyId,
   layers: readonly SceneLayer[],
+  axialTilt: number,
 ): SceneControls {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
   container.append(renderer.domElement);
@@ -42,7 +46,8 @@ export function startScene(
   const sunlight = new DirectionalLight(0xffffff, 3);
   sunlight.position.set(-3, 2, 4);
   const look = PLANET_LOOKS[bodyId];
-  const planet = createPlanet(look, layers, sunlight.position);
+  const tilt = tiltAxis(axialTilt);
+  const planet = createPlanet(look, layers, sunlight.position, tilt, CAMERA_POSITION);
   scene.add(planet.object, sunlight, new AmbientLight(0xffffff, 0.35));
 
   const detailed = window.innerWidth >= DETAILED_MIN_WIDTH;
@@ -51,10 +56,16 @@ export function startScene(
   });
 
   const camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 50);
-  // Con anillos, la cámara se aleja lo necesario para que quepan a lo ancho.
+  // Con anillos, la cámara se aleja lo necesario para que quepan a lo ancho y a lo alto.
   const sceneRadius = look.rings?.outerRadius ?? PLANET_RADIUS;
-  const widescreen = Math.max(container.clientWidth / container.clientHeight, 1) || 1;
-  camera.position.copy(CAMERA_POSITION).multiplyScalar(Math.max(sceneRadius / widescreen, 1));
+  camera.position.copy(CAMERA_POSITION);
+  const aspect = container.clientWidth / container.clientHeight || 1;
+  if (look.rings) {
+    const narrowSide = Math.tan(MathUtils.degToRad(FIELD_OF_VIEW / 2)) * RINGS_MARGIN;
+    const halfWidth = narrowSide * Math.max(aspect, 1);
+    const distance = distanceToFit(tilt, sceneRadius, camera.position, halfWidth, halfWidth / aspect);
+    camera.position.setLength(Math.max(distance, camera.position.length()));
+  }
 
   // Solo para acercar y alejar: el giro mueve el planeta, no la cámara. Así siempre le da la luz.
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -79,6 +90,7 @@ export function startScene(
   new ResizeObserver(resize).observe(container);
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const spinSpeed = isRetrograde(axialTilt) ? -SPIN_SPEED : SPIN_SPEED;
   let cutawayOpen = false;
   let previousTime: number | null = null;
 
@@ -87,7 +99,7 @@ export function startScene(
     previousTime = time;
     rotation.update(seconds, !reducedMotion.matches);
     if (!reducedMotion.matches && !cutawayOpen && rotation.isIdle()) {
-      planet.spin((look.retrograde ? -SPIN_SPEED : SPIN_SPEED) * seconds);
+      planet.spin(spinSpeed * seconds);
     }
     controls.update();
     renderer.render(scene, camera);

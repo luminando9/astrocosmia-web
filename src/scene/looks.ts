@@ -33,8 +33,6 @@ export interface PlanetLook {
   baseColor: number;
   /** Longitud (grados este) que se ve al empezar. */
   initialLongitude: number;
-  /** Verdadero si gira hacia el oeste, al revés que la Tierra. */
-  retrograde?: boolean;
   /** Achatamiento: cuánto menor es el radio polar que el ecuatorial. Sin él, es una esfera. */
   flattening?: number;
   images: {
@@ -77,7 +75,6 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
   venus: {
     baseColor: 0xb5652b,
     initialLongitude: 100, // Aphrodite Terra
-    retrograde: true,
     images: {
       surfaceLarge: venusSurfaceLarge,
       surfaceSmall: venusSurfaceSmall,
@@ -136,7 +133,6 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
   uranus: {
     baseColor: 0xb2e2e4,
     initialLongitude: 0,
-    retrograde: true,
     flattening: 0.02293, // NASA NSSDCA – Uranus Fact Sheet
     images: { surfaceLarge: uranusSurface, surfaceSmall: uranusSurface, rings: uranusRings },
     rings: { innerRadius: 41000 / 25559, outerRadius: 52000 / 25559 },

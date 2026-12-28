@@ -5,7 +5,7 @@ export const es: Translation = {
   description: 'Explora el sistema solar en 3D.',
   chooseLanguage: 'Idioma',
   chooseBody: 'Astro',
-  sceneHint: 'Arrastra en cualquier dirección para girar. Usa la rueda o pellizca para acercar.',
+  sceneHint: 'Arrastra en cualquier dirección para girar. Usa la rueda o pellizca para acercar. La línea marca el eje de giro, con su inclinación real.',
   sceneError: 'No se puede mostrar el modelo 3D. Comprueba que tu navegador tiene WebGL activado.',
   showInterior: 'Ver el interior',
   imagesTitle: 'Imágenes',
@@ -192,7 +192,7 @@ export const es: Translation = {
       },
       layerProperties: { rockyCore: { thickness: 'Radio' } },
       imagesNote:
-        'Las nubes son un mapa de diciembre de 2021 con los tonos ajustados a los que vería el ojo humano. El hemisferio sur no se veía entonces y se ha rellenado con el color del ecuador. Los anillos están a su distancia real, pero se dibujan mucho más anchos y claros: el mayor mide menos de 100 km de ancho. Faltan los dos más lejanos. El eje se dibuja vertical, como en los demás astros; en realidad Urano gira casi tumbado.',
+        'Las nubes son un mapa de diciembre de 2021 con los tonos ajustados a los que vería el ojo humano. El hemisferio sur no se veía entonces y se ha rellenado con el color del ecuador. Los anillos están a su distancia real, pero se dibujan mucho más anchos y claros: el mayor mide menos de 100 km de ancho. Faltan los dos más lejanos. Urano gira casi tumbado: por eso sus anillos se ven casi de pie.',
       images: {
         surface: 'Nubes: telescopio Hubble, programa OPAL (NASA, ESA, STScI)',
         colour: 'Color: Irwin et al. (2024), MNRAS',
@@ -211,7 +211,7 @@ export const es: Translation = {
       },
       layerProperties: { rockyCore: { thickness: 'Radio' } },
       imagesNote:
-        'Las nubes son un mapa de septiembre de 2019 con los tonos ajustados a los que vería el ojo humano: el azul intenso de las fotos antiguas se debía al contraste realzado. El extremo norte no se veía entonces y se ha rellenado con el color vecino. Los anillos están a su distancia real, pero en realidad son tan tenues que apenas se verían; los más finos se dibujan también más anchos. No se dibujan los arcos del anillo exterior, donde se acumula más material. El eje se dibuja vertical, como en los demás astros.',
+        'Las nubes son un mapa de septiembre de 2019 con los tonos ajustados a los que vería el ojo humano: el azul intenso de las fotos antiguas se debía al contraste realzado. El extremo norte no se veía entonces y se ha rellenado con el color vecino. Los anillos están a su distancia real, pero en realidad son tan tenues que apenas se verían; los más finos se dibujan también más anchos. No se dibujan los arcos del anillo exterior, donde se acumula más material.',
       images: {
         surface: 'Nubes: telescopio Hubble, programa OPAL (NASA, ESA, STScI)',
         colour: 'Color: Irwin et al. (2024), MNRAS',

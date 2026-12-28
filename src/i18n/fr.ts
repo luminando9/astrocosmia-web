@@ -5,7 +5,7 @@ export const fr: Translation = {
   description: 'Explorez le système solaire en 3D.',
   chooseLanguage: 'Langue',
   chooseBody: 'Astre',
-  sceneHint: 'Faites glisser dans n’importe quel sens pour tourner. Utilisez la molette ou pincez pour zoomer.',
+  sceneHint: 'Faites glisser dans n’importe quel sens pour tourner. Utilisez la molette ou pincez pour zoomer. La ligne marque l’axe de rotation, avec son inclinaison réelle.',
   sceneError: 'Impossible d’afficher le modèle 3D. Vérifiez que WebGL est activé dans votre navigateur.',
   showInterior: 'Voir l’intérieur',
   imagesTitle: 'Images',
@@ -192,7 +192,7 @@ export const fr: Translation = {
       },
       layerProperties: { rockyCore: { thickness: 'Rayon' } },
       imagesNote:
-        'Les nuages sont une carte de décembre 2021, aux teintes ajustées à celles que verrait l’œil humain. L’hémisphère sud n’était pas visible et a été complété avec la couleur de l’équateur. Les anneaux sont à leur distance réelle, mais dessinés beaucoup plus larges et plus clairs : le plus grand fait moins de 100 km de large. Les deux plus lointains manquent. L’axe est dessiné vertical, comme pour les autres astres ; en réalité, Uranus tourne presque couchée.',
+        'Les nuages sont une carte de décembre 2021, aux teintes ajustées à celles que verrait l’œil humain. L’hémisphère sud n’était pas visible et a été complété avec la couleur de l’équateur. Les anneaux sont à leur distance réelle, mais dessinés beaucoup plus larges et plus clairs : le plus grand fait moins de 100 km de large. Les deux plus lointains manquent. Uranus tourne presque couchée : c’est pourquoi ses anneaux paraissent presque debout.',
       images: {
         surface: 'Nuages : télescope Hubble, programme OPAL (NASA, ESA, STScI)',
         colour: 'Couleur : Irwin et al. (2024), MNRAS',
@@ -211,7 +211,7 @@ export const fr: Translation = {
       },
       layerProperties: { rockyCore: { thickness: 'Rayon' } },
       imagesNote:
-        'Les nuages sont une carte de septembre 2019, aux teintes ajustées à celles que verrait l’œil humain : le bleu intense des anciennes photos venait du contraste accentué. L’extrême nord n’était pas visible et a été complété avec la couleur voisine. Les anneaux sont à leur distance réelle, mais en réalité ils sont si ténus qu’on les verrait à peine ; les plus fins sont aussi dessinés plus larges. Les arcs de l’anneau extérieur, où s’accumule plus de matière, ne sont pas dessinés. L’axe est dessiné vertical, comme pour les autres astres.',
+        'Les nuages sont une carte de septembre 2019, aux teintes ajustées à celles que verrait l’œil humain : le bleu intense des anciennes photos venait du contraste accentué. L’extrême nord n’était pas visible et a été complété avec la couleur voisine. Les anneaux sont à leur distance réelle, mais en réalité ils sont si ténus qu’on les verrait à peine ; les plus fins sont aussi dessinés plus larges. Les arcs de l’anneau extérieur, où s’accumule plus de matière, ne sont pas dessinés.',
       images: {
         surface: 'Nuages : télescope Hubble, programme OPAL (NASA, ESA, STScI)',
         colour: 'Couleur : Irwin et al. (2024), MNRAS',

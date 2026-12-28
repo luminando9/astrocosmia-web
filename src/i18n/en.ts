@@ -5,7 +5,7 @@ export const en: Translation = {
   description: 'Explore the solar system in 3D.',
   chooseLanguage: 'Language',
   chooseBody: 'Planet',
-  sceneHint: 'Drag in any direction to rotate. Scroll or pinch to zoom.',
+  sceneHint: 'Drag in any direction to rotate. Scroll or pinch to zoom. The line marks the rotation axis, at its real tilt.',
   sceneError: 'The 3D model can’t be displayed. Check that WebGL is enabled in your browser.',
   showInterior: 'Show interior',
   imagesTitle: 'Images',
@@ -192,7 +192,7 @@ export const en: Translation = {
       },
       layerProperties: { rockyCore: { thickness: 'Radius' } },
       imagesNote:
-        'The clouds are a map from December 2021, with tones adjusted to what the human eye would see. The southern hemisphere was not visible then and has been filled in with the colour of the equator. The rings are at their real distance but drawn much wider and brighter: the largest is less than 100 km wide. The two outermost ones are missing. The axis is drawn upright, as for the other bodies; in reality Uranus spins almost on its side.',
+        'The clouds are a map from December 2021, with tones adjusted to what the human eye would see. The southern hemisphere was not visible then and has been filled in with the colour of the equator. The rings are at their real distance but drawn much wider and brighter: the largest is less than 100 km wide. The two outermost ones are missing. Uranus spins almost on its side, which is why its rings look nearly upright.',
       images: {
         surface: 'Clouds: Hubble telescope, OPAL programme (NASA, ESA, STScI)',
         colour: 'Colour: Irwin et al. (2024), MNRAS',
@@ -211,7 +211,7 @@ export const en: Translation = {
       },
       layerProperties: { rockyCore: { thickness: 'Radius' } },
       imagesNote:
-        'The clouds are a map from September 2019, with tones adjusted to what the human eye would see: the deep blue of older pictures came from enhanced contrast. The far north was not visible then and has been filled in with the neighbouring colour. The rings are at their real distance, but in reality they are so faint that they would hardly be visible; the thinnest ones are also drawn wider. The arcs of the outer ring, where more material gathers, are not drawn. The axis is drawn upright, as for the other bodies.',
+        'The clouds are a map from September 2019, with tones adjusted to what the human eye would see: the deep blue of older pictures came from enhanced contrast. The far north was not visible then and has been filled in with the neighbouring colour. The rings are at their real distance, but in reality they are so faint that they would hardly be visible; the thinnest ones are also drawn wider. The arcs of the outer ring, where more material gathers, are not drawn.',
       images: {
         surface: 'Clouds: Hubble telescope, OPAL programme (NASA, ESA, STScI)',
         colour: 'Colour: Irwin et al. (2024), MNRAS',

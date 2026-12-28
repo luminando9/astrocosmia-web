@@ -73,6 +73,7 @@ const texts = t.bodies[bodyId];
         <div
           id="scene"
           data-body={bodyId}
+          data-axial-tilt={bodies[bodyId].properties.axialTilt.value ?? 0}
           data-layers={JSON.stringify(toSceneLayers(bodies[bodyId].layers))}
         >
         </div>
@@ -99,7 +100,8 @@ const texts = t.bodies[bodyId];
   if (container) {
     try {
       const layers = JSON.parse(container.dataset.layers ?? '[]') as SceneLayer[];
-      const { setCutaway } = startScene(container, container.dataset.body as BodyId, layers);
+      const { body, axialTilt } = container.dataset;
+      const { setCutaway } = startScene(container, body as BodyId, layers, Number(axialTilt));
       const toggle = document.querySelector('#interior-toggle');
       toggle?.addEventListener('click', () => {
         const open = toggle.getAttribute('aria-pressed') !== 'true';

@@ -1,0 +1,58 @@
+import { MathUtils, Quaternion, Vector3 } from 'three';
+
+const UP = new Vector3(0, 1, 0);
+/**
+ * Hacia dónde se inclina el polo norte: a la derecha y un poco hacia la cámara, para que los anillos
+ * de Urano no se vean de canto. En la realidad depende del momento de la órbita.
+ */
+const LEAN_DIRECTION = new Vector3(1, 0, 0).applyAxisAngle(UP, MathUtils.degToRad(-20));
+
+/** Con más de 90° de inclinación, un astro gira al revés visto desde su norte. */
+export function isRetrograde(axialTilt: number): boolean {
+  return axialTilt > 90;
+}
+
+/**
+ * Inclinación del eje respecto a la vertical, que es perpendicular a la órbita. `axialTilt` son los
+ * grados de la ficha. Si pasa de 90, se refiere al polo opuesto al norte de los mapas.
+ */
+export function tiltAxis(axialTilt: number): Quaternion {
+  const northTilt = isRetrograde(axialTilt) ? 180 - axialTilt : axialTilt;
+  const axis = new Vector3().crossVectors(UP, LEAN_DIRECTION).normalize();
+  return new Quaternion().setFromAxisAngle(axis, MathUtils.degToRad(northTilt));
+}
+
+/** Añade a `tilt` el giro sobre el eje que pone de cara a `viewer` lo que con `turn` mira hacia +Z. */
+export function faceViewer(tilt: Quaternion, turn: number, viewer: Vector3): Quaternion {
+  const local = viewer.clone().applyQuaternion(tilt.clone().invert());
+  const towardsViewer = Math.atan2(local.x, local.z);
+  return tilt.clone().multiply(new Quaternion().setFromAxisAngle(UP, turn + towardsViewer));
+}
+
+/**
+ * Distancia a la que una cámara situada hacia `viewer` ve entera una circunferencia en el plano del
+ * ecuador. `halfWidth` y `halfHeight` son la mitad de lo que abarca la cámara a una unidad de distancia.
+ */
+export function distanceToFit(
+  tilt: Quaternion,
+  radius: number,
+  viewer: Vector3,
+  halfWidth: number,
+  halfHeight: number,
+): number {
+  const towards = viewer.clone().normalize();
+  const right = new Vector3().crossVectors(UP, towards).normalize();
+  const up = new Vector3().crossVectors(towards, right);
+  let distance = 0;
+  for (let degrees = 0; degrees < 360; degrees += 3) {
+    const angle = MathUtils.degToRad(degrees);
+    const point = new Vector3(Math.cos(angle), 0, Math.sin(angle))
+      .multiplyScalar(radius)
+      .applyQuaternion(tilt);
+    const sideways = Math.abs(point.dot(right)) / halfWidth;
+    const vertical = Math.abs(point.dot(up)) / halfHeight;
+    // Los puntos más cercanos a la cámara se ven más grandes.
+    distance = Math.max(distance, Math.max(sideways, vertical) + point.dot(towards));
+  }
+  return distance;
+}

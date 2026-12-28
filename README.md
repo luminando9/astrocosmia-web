@@ -87,6 +87,10 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 
 Las capas se dibujan a escala a partir de los espesores de la ficha. Como están redondeados y no suman exactamente el radio medio (en la Tierra, un 1,4 % más), cada capa ocupa su proporción de la suma. En la Tierra, la corteza usa el espesor medio en los continentes. Los colores están en `src/scene/layers.ts` y son ilustrativos. Los datos de cada capa van en `layers`, dentro del JSON del astro.
 
+## Inclinación del eje
+
+Cada astro se dibuja con la inclinación `axialTilt` de su ficha, medida desde la perpendicular a su órbita (en el Sol, a la de la Tierra). Si pasa de 90°, como en Venus y Urano, gira al revés. El lado hacia el que se inclina es una elección: en la realidad depende del momento de la órbita. La velocidad de giro es ilustrativa.
+
 ## Datos
 
 No se escriben cifras de memoria. Un valor sin comprobar es `null` y la web muestra "Pendiente de verificar".

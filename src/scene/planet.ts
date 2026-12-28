@@ -1,16 +1,20 @@
 import {
   AdditiveBlending,
+  CylinderGeometry,
   Group,
   Mesh,
+  MeshBasicMaterial,
   MeshLambertMaterial,
   MeshStandardMaterial,
   RingGeometry,
   SphereGeometry,
+  type Quaternion,
   type Vector3,
 } from 'three';
 import { createAtmosphere } from './atmosphere';
 import type { SceneLayer } from './layers';
 import type { PlanetLook } from './looks';
+import { faceViewer } from './orientation';
 import { createRings } from './rings';
 import { createStarGlow, createStarSurface } from './star';
 import type { PlanetTextures } from './textures';
@@ -23,6 +27,10 @@ const HAZE_RADIUS = PLANET_RADIUS * 1.003;
 /** Cuánto más rápido giran las nubes que la superficie. Valor ilustrativo. */
 const CLOUDS_EXTRA_SPIN = 0.12;
 
+/** Cuánto sobresale por cada polo la línea del eje, y su grosor. */
+const AXIS_LENGTH = 0.2;
+const AXIS_THICKNESS = 0.006;
+
 /** El corte quita un cuarto de esfera, de polo a polo, a partir del meridiano 180°. */
 export const CUT_ANGLE = Math.PI / 2;
 /** Giro que orienta el centro del corte hacia el eje +Z. */
@@ -31,17 +39,20 @@ const CUT_FACING_ROTATION = Math.PI / 2 - CUT_ANGLE / 2;
 export interface Planet {
   object: Group;
   setCutaway: (open: boolean) => void;
-  /** Endereza el planeta y pone el corte de frente. */
+  /** Devuelve el eje a su inclinación y pone el corte de frente. */
   faceCut: () => void;
   setTextures: (textures: PlanetTextures) => void;
   /** Gira el planeta hacia el este sobre su propio eje, en radianes. Negativo: hacia el oeste. */
   spin: (angle: number) => void;
 }
 
+/** `tilt` es la inclinación del eje. Al empezar, la longitud inicial mira a `cameraPosition`. */
 export function createPlanet(
   look: PlanetLook,
   layers: readonly SceneLayer[],
   sunPosition: Vector3,
+  tilt: Quaternion,
+  cameraPosition: Vector3,
 ): Planet {
   const surface = new MeshStandardMaterial({ color: look.baseColor, roughness: 0.9 });
   const star = look.starGlow === undefined ? null : createStarSurface(look.baseColor);
@@ -76,11 +87,14 @@ export function createPlanet(
   if (cutRings) cutaway.add(cutRings.object);
 
   const object = new Group();
-  object.add(whole, cutaway);
+  object.add(whole, cutaway, ...createAxis());
   if (look.atmosphere) object.add(createAtmosphere(PLANET_RADIUS, sunPosition, look.atmosphere));
   if (look.starGlow !== undefined) object.add(createStarGlow(PLANET_RADIUS, look.starGlow));
   object.scale.y = 1 - (look.flattening ?? 0);
-  object.rotation.y = -((look.initialLongitude + 90) * Math.PI) / 180;
+  const orient = (turn: number): void => {
+    object.quaternion.copy(faceViewer(tilt, turn, cameraPosition));
+  };
+  orient(-((look.initialLongitude + 90) * Math.PI) / 180);
 
   return {
     object,
@@ -88,9 +102,7 @@ export function createPlanet(
       whole.visible = !open;
       cutaway.visible = open;
     },
-    faceCut: () => {
-      object.rotation.set(0, CUT_FACING_ROTATION, 0);
-    },
+    faceCut: () => orient(CUT_FACING_ROTATION),
     setTextures: (textures) => {
       star?.setTexture(textures.surface);
       surface.color.set(0xffffff);
@@ -114,6 +126,16 @@ export function createPlanet(
       if (clouds.alphaMap) clouds.alphaMap.offset.x -= (angle * CLOUDS_EXTRA_SPIN) / (2 * Math.PI);
     },
   };
+}
+
+/** Los dos extremos del eje de giro, que asoman por los polos. */
+function createAxis(): Mesh[] {
+  const material = new MeshBasicMaterial({ color: 0x9fb4d0 });
+  return [1, -1].map((pole) => {
+    const line = new Mesh(new CylinderGeometry(AXIS_THICKNESS, AXIS_THICKNESS, AXIS_LENGTH), material);
+    line.position.y = pole * (PLANET_RADIUS + AXIS_LENGTH / 2);
+    return line;
+  });
 }
 
 /** Esfera sin las longitudes entre 0 y `cutAngle`, con cada punto del mapa en su sitio. */
