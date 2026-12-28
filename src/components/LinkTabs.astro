@@ -1,0 +1,49 @@
+---
+interface Props {
+  label: string;
+  links: { text: string; href: string; current: boolean; lang?: string }[];
+}
+
+const { label, links } = Astro.props;
+---
+
+<nav aria-label={label}>
+  <ul>
+    {
+      links.map(({ text, href, current, lang }) => (
+        <li>
+          <a href={href} lang={lang} hreflang={lang} aria-current={current ? 'page' : undefined}>
+            {text}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  ul {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: block;
+    padding: 0.6rem 0.7rem;
+    border-bottom: 2px solid transparent;
+    color: var(--text-soft);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--text);
+  }
+
+  a[aria-current] {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+</style>

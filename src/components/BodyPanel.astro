@@ -1,0 +1,89 @@
+---
+import { bodies, type BodyId } from '../data';
+import { LAYERS_NOTE_SOURCES } from '../data/sources';
+import { translations, type Locale } from '../i18n';
+import { LAYER_PROPERTY_KEYS, PROPERTY_KEYS } from '../schema/body';
+import ImageCredits from './ImageCredits.astro';
+import MeasurementList from './MeasurementList.astro';
+
+interface Props {
+  bodyId: BodyId;
+  locale: Locale;
+}
+
+const { bodyId, locale } = Astro.props;
+const body = bodies[bodyId];
+const t = translations[locale];
+const texts = t.bodies[bodyId];
+const noteSource = LAYERS_NOTE_SOURCES[bodyId];
+---
+
+<aside aria-labelledby="body-name">
+  <h2 id="body-name">{texts.name}</h2>
+  <MeasurementList
+    locale={locale}
+    items={PROPERTY_KEYS.map((key) => ({
+      label: t.properties[key],
+      measurement: body.properties[key],
+    }))}
+  />
+  {
+    body.layers.length > 0 && (
+      <section aria-labelledby="layers-title">
+        <h3 id="layers-title">{t.layersTitle}</h3>
+        {texts.layersNote && (
+          <p>
+            {texts.layersNote} {noteSource && <a href={noteSource.url}>{noteSource.label}</a>}
+          </p>
+        )}
+        {body.layers.map((layer) => (
+          <>
+            <h4>{t.layers[layer.id]}</h4>
+            <MeasurementList
+              locale={locale}
+              items={LAYER_PROPERTY_KEYS.map((key) => ({
+                label: texts.layerProperties[layer.id]?.[key] ?? t.layerProperties[key],
+                measurement: layer.properties[key],
+              }))}
+            />
+          </>
+        ))}
+      </section>
+    )
+  }
+  <ImageCredits bodyId={bodyId} locale={locale} />
+</aside>
+
+<style>
+  aside {
+    padding: 1.5rem;
+    background: var(--surface);
+  }
+
+  h2,
+  h3,
+  h4 {
+    font-weight: 600;
+  }
+
+  h2 {
+    margin: 0 0 1rem;
+    font-size: 1.75rem;
+  }
+
+  h3 {
+    margin: 1.5rem 0 0;
+    font-size: 1.35rem;
+  }
+
+  p {
+    margin: 0.5rem 0 0;
+    color: var(--text-soft);
+    font-size: 0.9rem;
+  }
+
+  h4 {
+    margin: 1rem 0 0.5rem;
+    font-size: 1rem;
+  }
+</style>

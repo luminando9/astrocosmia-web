@@ -1,0 +1,139 @@
+import {
+  AdditiveBlending,
+  Group,
+  Mesh,
+  MeshLambertMaterial,
+  MeshStandardMaterial,
+  RingGeometry,
+  SphereGeometry,
+  type Vector3,
+} from 'three';
+import { createAtmosphere } from './atmosphere';
+import type { SceneLayer } from './layers';
+import type { PlanetLook } from './looks';
+import type { PlanetTextures } from './textures';
+
+/** Radio en unidades de la escena, no es un dato científico. */
+export const PLANET_RADIUS = 1;
+/** Altura de las nubes, exagerada para que no se confundan con la superficie. */
+const CLOUDS_RADIUS = PLANET_RADIUS * 1.006;
+const HAZE_RADIUS = PLANET_RADIUS * 1.003;
+/** Cuánto más rápido giran las nubes que la superficie. Valor ilustrativo. */
+const CLOUDS_EXTRA_SPIN = 0.12;
+
+/** El corte quita un cuarto de esfera, de polo a polo, a partir del meridiano 180°. */
+export const CUT_ANGLE = Math.PI / 2;
+/** Giro que orienta el centro del corte hacia el eje +Z. */
+const CUT_FACING_ROTATION = Math.PI / 2 - CUT_ANGLE / 2;
+
+export interface Planet {
+  object: Group;
+  setCutaway: (open: boolean) => void;
+  /** Endereza el planeta y pone el corte de frente. */
+  faceCut: () => void;
+  setTextures: (textures: PlanetTextures) => void;
+  /** Gira el planeta hacia el este sobre su propio eje, en radianes. */
+  spin: (angle: number) => void;
+}
+
+export function createPlanet(
+  look: PlanetLook,
+  layers: readonly SceneLayer[],
+  sunPosition: Vector3,
+): Planet {
+  const surface = new MeshStandardMaterial({ color: look.baseColor, roughness: 0.9 });
+  const clouds = new MeshLambertMaterial({ transparent: true, depthWrite: false, visible: false });
+
+  const haze = new MeshLambertMaterial({
+    color: look.haze ?? 0x000000,
+    transparent: true,
+    depthWrite: false,
+    blending: AdditiveBlending,
+    visible: false,
+  });
+
+  const createShell = (cutAngle: number): Group => {
+    const shell = new Group();
+    shell.add(new Mesh(createSphere(PLANET_RADIUS, cutAngle), surface));
+    if (look.haze !== undefined) shell.add(new Mesh(createSphere(HAZE_RADIUS, cutAngle), haze));
+    if (look.images.clouds) shell.add(new Mesh(createSphere(CLOUDS_RADIUS, cutAngle), clouds));
+    // Las capas transparentes comparten centro: se fija el orden de dentro hacia fuera.
+    shell.children.forEach((mesh, index) => (mesh.renderOrder = index));
+    return shell;
+  };
+
+  const whole = createShell(0);
+  const cutaway = createShell(CUT_ANGLE);
+  cutaway.add(...createCutFaces(layers));
+  cutaway.visible = false;
+
+  const object = new Group();
+  object.add(whole, cutaway, createAtmosphere(PLANET_RADIUS, sunPosition, look.atmosphere));
+  object.rotation.y = -((look.initialLongitude + 90) * Math.PI) / 180;
+
+  return {
+    object,
+    setCutaway: (open) => {
+      whole.visible = !open;
+      cutaway.visible = open;
+    },
+    faceCut: () => {
+      object.rotation.set(0, CUT_FACING_ROTATION, 0);
+    },
+    setTextures: (textures) => {
+      surface.color.set(0xffffff);
+      surface.map = textures.surface;
+      surface.normalMap = textures.normal;
+      surface.roughnessMap = textures.roughness;
+      surface.roughness = 1;
+      surface.needsUpdate = true;
+      clouds.alphaMap = textures.clouds;
+      haze.visible = true;
+      clouds.visible = textures.clouds !== null;
+      clouds.needsUpdate = true;
+    },
+    spin: (angle) => {
+      object.rotateY(angle);
+      // Se mueve la imagen, no la esfera, para que el hueco del corte no se desplace.
+      if (clouds.alphaMap) clouds.alphaMap.offset.x -= (angle * CLOUDS_EXTRA_SPIN) / (2 * Math.PI);
+    },
+  };
+}
+
+/** Esfera sin las longitudes entre 0 y `cutAngle`, con cada punto del mapa en su sitio. */
+export function createSphere(radius: number, cutAngle: number): SphereGeometry {
+  const kept = 1 - cutAngle / (2 * Math.PI);
+  const geometry = new SphereGeometry(
+    radius,
+    Math.round(96 * kept),
+    64,
+    cutAngle,
+    2 * Math.PI * kept,
+  );
+  // SphereGeometry estira la imagen completa sobre la parte que queda: se corrige aquí.
+  const uv = geometry.getAttribute('uv');
+  for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - kept + uv.getX(i) * kept);
+  return geometry;
+}
+
+/** Las dos paredes planas del corte, con un semianillo por capa. */
+function createCutFaces(layers: readonly SceneLayer[]): Group[] {
+  const left = new Group();
+  const right = new Group();
+  right.rotation.y = -CUT_ANGLE;
+
+  layers.forEach(({ color, outerRadius }, index) => {
+    const outer = outerRadius * PLANET_RADIUS;
+    const inner = (layers[index + 1]?.outerRadius ?? 0) * PLANET_RADIUS;
+    // La luz propia permite distinguir las capas aunque la pared quede en sombra.
+    const material = new MeshStandardMaterial({
+      color,
+      roughness: 0.9,
+      emissive: color,
+      emissiveIntensity: 0.4,
+    });
+    left.add(new Mesh(new RingGeometry(inner, outer, 64, 1, Math.PI / 2, Math.PI), material));
+    right.add(new Mesh(new RingGeometry(inner, outer, 64, 1, -Math.PI / 2, Math.PI), material));
+  });
+  return [left, right];
+}

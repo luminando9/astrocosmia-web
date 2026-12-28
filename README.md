@@ -1,0 +1,80 @@
+# Astrocosmia
+
+Web educativa del sistema solar en 3D, en francés, inglés y español.
+Por ahora muestra la Tierra y Marte con imágenes de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
+
+Hecha con Astro, TypeScript, Three.js y Vitest. Es una web estática: no necesita servidor propio ni base de datos.
+
+## Uso
+
+Requiere Node.js 22.23.4 o posterior.
+
+```sh
+npm install
+npm run dev      # abre http://localhost:4321
+npm test         # tests
+npm run build    # comprueba los tipos y genera dist/
+npm run preview  # muestra la versión compilada
+```
+
+## Estructura
+
+| Carpeta | Contenido |
+| --- | --- |
+| `src/scene` | Código 3D |
+| `src/assets` | Imágenes de los astros |
+| `src/data` | Un JSON por astro |
+| `src/schema` | Tipos y validación de los datos |
+| `src/i18n` | Textos y formato de cifras por idioma |
+| `src/components`, `src/pages` | Interfaz |
+
+El español está en `/`, el francés en `/fr/` y el inglés en `/en/`. Marte está en `/mars/`, `/fr/mars/` y `/en/mars/`.
+
+Para añadir un astro: su JSON y su entrada en `src/data`, su aspecto en `src/scene/looks.ts` y sus textos en `src/i18n`. TypeScript señala lo que falte.
+
+## Imágenes
+
+Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <earth|mars> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
+
+**Tierra.** Son mapas de NASA Earth Observatory, que [permite su uso educativo](https://www.nasa.gov/nasa-brand-center/images-and-media/) si se cita la fuente. La web muestra los créditos al final de la ficha.
+
+- `surface.jpg`: [Blue Marble, agosto de 2004](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/), 5400x2700
+- `elevation.jpg`: [topografía, con datos de GEBCO](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/topography-bathymetry-maps/), 5400x2700
+- `clouds.jpg`: [nubes de Blue Marble, 2002](https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/), 2048x1024
+
+**Marte.** El mosaico es de dominio público y sus colores son artificiales.
+
+- `surface.jpg`: [mosaico Viking coloreado](https://astrogeology.usgs.gov/search/map/mars_viking_colorized_global_mosaic_232m), capa `MDIM21_color` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mars/mars_simp_cyl.map`, 4096x2048
+- `elevation.img`: [altitudes de MOLA](https://pds-geosciences.wustl.edu/missions/mgs/megdr.html), archivo `meg016/megt90n000eb.img`, 5760x2880
+
+## Corte interior
+
+Las capas se dibujan a escala a partir de los espesores de la ficha. Como están redondeados y no suman exactamente el radio medio (en la Tierra, un 1,4 % más), cada capa ocupa su proporción de la suma. En la Tierra, la corteza usa el espesor medio en los continentes. Los colores están en `src/scene/layers.ts` y son ilustrativos. Los datos de cada capa van en `layers`, dentro del JSON del astro.
+
+## Datos
+
+No se escriben cifras de memoria. Un valor sin comprobar es `null` y la web muestra "Pendiente de verificar".
+
+| Campo | Contenido |
+| --- | --- |
+| `value` | Número, o `null` si está pendiente |
+| `unit` | Unidad; siempre obligatoria |
+| `uncertainty` | Margen de error (±) en la misma unidad; `null` si la fuente no lo indica |
+| `source`, `url` | Nombre y enlace de la fuente |
+| `date` | Día en que se comprobó el valor en la fuente (`AAAA-MM-DD`) |
+| `confidence` | `high`: tabla técnica oficial. `medium`: cifra redondeada de una página divulgativa o estimación de un estudio científico. `low`: estimación o fuentes que no coinciden |
+| `calculated` | Opcional. `true` si la cifra se ha calculado con datos de la fuente; la web lo indica |
+
+Si hay valor, la fuente, la URL, la fecha y la confianza son obligatorias. Si el valor es `null`, todos los campos salvo `unit` también deben serlo. Un dato incorrecto detiene la compilación.
+
+### Cifras calculadas
+
+Los cálculos están en `src/data/calculated.test.ts`, que comprueba las cifras de los JSON.
+
+**Tierra.** La densidad media del manto y de los núcleos es masa ÷ volumen, con las masas y los radios de JPL Horizons.
+
+- Se redondean a la centena: las masas de las capas publicadas suman un 0,5 % más que la masa total.
+- Para el manto se descuenta el volumen de la corteza, estimado con sus espesores medios (41,1 km en los continentes, según el USGS, y 5 km bajo el océano, según la NASA). Apenas influye.
+- La de la corteza no se calcula, porque depende casi por completo de ese espesor aproximado. Se usa la media de la corteza continental que publica el USGS.
+
+**Marte.** Los estudios de InSight dan intervalos: se usa el punto medio, con la mitad del ancho como margen. El espesor del manto es el radio medio menos la corteza y el núcleo. No hay consenso sobre el núcleo: [otro estudio](https://doi.org/10.1038/s41586-023-06586-4) da 1675 ± 30 km, y [uno de 2025](https://doi.org/10.1038/s41586-025-09361-9) detecta un núcleo interno sólido de 613 ± 67 km.

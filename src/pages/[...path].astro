@@ -1,0 +1,233 @@
+---
+import BodyPanel from '../components/BodyPanel.astro';
+import LayerLegend from '../components/LayerLegend.astro';
+import LinkTabs from '../components/LinkTabs.astro';
+import { bodies, BODY_IDS, type BodyId } from '../data';
+import {
+  DEFAULT_BODY,
+  LOCALES,
+  pagePath,
+  pageUrl,
+  translations,
+  type Locale,
+} from '../i18n';
+import { toSceneLayers } from '../scene/layers';
+import '../styles/global.css';
+
+export function getStaticPaths() {
+  return LOCALES.flatMap((locale) =>
+    BODY_IDS.map((bodyId) => ({
+      params: { path: pagePath(locale, bodyId) || undefined },
+      props: { locale, bodyId },
+    })),
+  );
+}
+
+interface Props {
+  bodyId: BodyId;
+  locale: Locale;
+}
+
+const { bodyId, locale } = Astro.props;
+const t = translations[locale];
+const texts = t.bodies[bodyId];
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={t.description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{bodyId === DEFAULT_BODY ? 'Astrocosmia' : `${texts.name} – Astrocosmia`}</title>
+  </head>
+  <body>
+    <header>
+      <h1>Astrocosmia</h1>
+      <LinkTabs
+        label={t.chooseBody}
+        links={BODY_IDS.map((id) => ({
+          text: t.bodies[id].name,
+          href: pageUrl(locale, id),
+          current: id === bodyId,
+        }))}
+      />
+      <div class="languages">
+        <LinkTabs
+          label={t.chooseLanguage}
+          links={LOCALES.map((option) => ({
+            text: translations[option].languageName,
+            href: pageUrl(option, bodyId),
+            current: option === locale,
+            lang: option,
+          }))}
+        />
+      </div>
+    </header>
+    <main>
+      <section aria-label={texts.sceneLabel}>
+        <div
+          id="scene"
+          data-body={bodyId}
+          data-layers={JSON.stringify(toSceneLayers(bodies[bodyId].layers))}
+        >
+        </div>
+        <div id="scene-controls">
+          <button id="interior-toggle" type="button" aria-pressed="false">{t.showInterior}</button>
+          <div class="notes">
+            <p id="scene-hint">{t.sceneHint}</p>
+            <div id="layer-legend"><LayerLegend bodyId={bodyId} locale={locale} /></div>
+          </div>
+        </div>
+        <p id="scene-error" role="alert" hidden>{t.sceneError}</p>
+      </section>
+      <BodyPanel bodyId={bodyId} locale={locale} />
+    </main>
+  </body>
+</html>
+
+<script>
+  import type { BodyId } from '../data';
+  import { startScene } from '../scene';
+  import type { SceneLayer } from '../scene/layers';
+
+  const container = document.querySelector<HTMLElement>('#scene');
+  if (container) {
+    try {
+      const layers = JSON.parse(container.dataset.layers ?? '[]') as SceneLayer[];
+      const { setCutaway } = startScene(container, container.dataset.body as BodyId, layers);
+      const toggle = document.querySelector('#interior-toggle');
+      toggle?.addEventListener('click', () => {
+        const open = toggle.getAttribute('aria-pressed') !== 'true';
+        toggle.setAttribute('aria-pressed', String(open));
+        setCutaway(open);
+      });
+    } catch (error) {
+      console.error(error);
+      document.querySelector('#scene-controls')?.setAttribute('hidden', '');
+      document.querySelector('#scene-error')?.removeAttribute('hidden');
+    }
+  }
+</script>
+
+<style>
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.5rem;
+    padding: 0.5rem 1.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .languages {
+    margin-left: auto;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 600;
+  }
+
+  main {
+    flex: 1;
+  }
+
+  section {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 68dvh;
+    min-height: 24rem;
+  }
+
+  #scene {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    cursor: grab;
+  }
+
+  #scene:active {
+    cursor: grabbing;
+  }
+
+  #scene-controls {
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 1.5rem 0.75rem;
+  }
+
+  button {
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border: 1px solid var(--accent);
+    border-radius: 0.4rem;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button[aria-pressed='true'] {
+    background: var(--accent);
+    color: var(--background);
+  }
+
+  /* La ayuda y la leyenda ocupan el mismo hueco para que nada se mueva al alternarlas. */
+  .notes {
+    display: grid;
+    align-items: start;
+    color: var(--text-soft);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+
+  .notes > * {
+    grid-area: 1 / 1;
+    margin: 0;
+  }
+
+  button[aria-pressed='false'] + .notes #layer-legend,
+  button[aria-pressed='true'] + .notes #scene-hint {
+    visibility: hidden;
+  }
+
+  #scene-error {
+    position: absolute;
+    inset: 40% 0 auto;
+    margin: 0;
+    padding: 0 1.5rem;
+    text-align: center;
+  }
+
+  @media (min-width: 48rem) {
+    body {
+      height: 100dvh;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 22rem;
+      min-height: 0;
+    }
+
+    section {
+      height: auto;
+      min-height: 0;
+    }
+
+    main > :global(aside) {
+      overflow-y: auto;
+    }
+  }
+</style>

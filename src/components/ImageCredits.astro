@@ -1,0 +1,49 @@
+---
+import type { BodyId } from '../data';
+import { IMAGE_SOURCES } from '../data/sources';
+import { translations, type Locale } from '../i18n';
+
+interface Props {
+  bodyId: BodyId;
+  locale: Locale;
+}
+
+const { bodyId, locale } = Astro.props;
+const t = translations[locale];
+const { images, imagesNote } = t.bodies[bodyId];
+const urls: Record<string, string> = IMAGE_SOURCES[bodyId];
+---
+
+<section aria-labelledby="images-title">
+  <h3 id="images-title">{t.imagesTitle}</h3>
+  <p>{imagesNote}</p>
+  <ul>
+    {Object.entries(images).map(([id, label]) => <li><a href={urls[id]}>{label}</a></li>)}
+  </ul>
+</section>
+
+<style>
+  section {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    color: var(--text-soft);
+    font-size: 0.85rem;
+  }
+
+  h3 {
+    margin: 0;
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0.5rem 0;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.1rem;
+  }
+</style>

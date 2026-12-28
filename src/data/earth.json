@@ -1,0 +1,174 @@
+{
+  "id": "earth",
+  "properties": {
+    "meanRadius": {
+      "value": 6371.0084,
+      "unit": "km",
+      "uncertainty": 0.0001,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "mass": {
+      "value": 5.97217e+24,
+      "unit": "kg",
+      "uncertainty": 2.8e+20,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "meanDensity": {
+      "value": 5513.4,
+      "unit": "kg/m³",
+      "uncertainty": 0.3,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "surfaceGravity": {
+      "value": 9.82,
+      "unit": "m/s²",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Earth Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "rotationPeriod": {
+      "value": 23.9345,
+      "unit": "h",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Earth Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalPeriod": {
+      "value": 365.256,
+      "unit": "d",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Earth Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "distanceToSun": {
+      "value": 149598000,
+      "unit": "km",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Earth Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "axialTilt": {
+      "value": 23.44,
+      "unit": "°",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Earth Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    }
+  },
+  "layers": [
+    {
+      "id": "crust",
+      "properties": {
+        "thickness": {
+          "value": 41.1,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "USGS – Christensen & Mooney (1995)",
+          "url": "https://pubs.usgs.gov/publication/70210156",
+          "date": "2026-12-28",
+          "confidence": "medium"
+        },
+        "meanDensity": {
+          "value": 2830,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "USGS – Christensen & Mooney (1995)",
+          "url": "https://pubs.usgs.gov/publication/70210156",
+          "date": "2026-12-28",
+          "confidence": "medium"
+        }
+      }
+    },
+    {
+      "id": "mantle",
+      "properties": {
+        "thickness": {
+          "value": 2900,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "NASA Science – Facts About Earth",
+          "url": "https://science.nasa.gov/earth/facts/",
+          "date": "2026-12-28",
+          "confidence": "medium"
+        },
+        "meanDensity": {
+          "value": 4500,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "NASA/JPL Horizons – Earth (399)",
+          "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27399%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27NO%27",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    },
+    {
+      "id": "outerCore",
+      "properties": {
+        "thickness": {
+          "value": 2300,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "NASA Science – Facts About Earth",
+          "url": "https://science.nasa.gov/earth/facts/",
+          "date": "2026-12-28",
+          "confidence": "medium"
+        },
+        "meanDensity": {
+          "value": 10900,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "NASA/JPL Horizons – Earth (399)",
+          "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27399%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27NO%27",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    },
+    {
+      "id": "innerCore",
+      "properties": {
+        "thickness": {
+          "value": 1221,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "NASA Science – Facts About Earth",
+          "url": "https://science.nasa.gov/earth/facts/",
+          "date": "2026-12-28",
+          "confidence": "medium"
+        },
+        "meanDensity": {
+          "value": 12900,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "NASA/JPL Horizons – Earth (399)",
+          "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27399%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27NO%27",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    }
+  ]
+}

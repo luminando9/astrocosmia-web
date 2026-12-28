@@ -1,0 +1,74 @@
+import type { Translation } from './types';
+
+export const en: Translation = {
+  languageName: 'English',
+  description: 'Explore the solar system in 3D.',
+  chooseLanguage: 'Language',
+  chooseBody: 'Planet',
+  sceneHint: 'Drag in any direction to rotate. Scroll or pinch to zoom.',
+  sceneError: 'The 3D model can’t be displayed. Check that WebGL is enabled in your browser.',
+  showInterior: 'Show interior',
+  imagesTitle: 'Images',
+  pending: 'Awaiting verification',
+  uncertaintyUnknown: 'margin of error not stated',
+  calculated: 'Calculated: not a figure published by the source',
+  calculatedFrom: 'Input data',
+  source: 'Source',
+  checkedOn: 'Checked on',
+  confidenceLabel: 'Confidence',
+  confidence: { high: 'high', medium: 'medium', low: 'low' },
+  properties: {
+    meanRadius: 'Mean radius',
+    mass: 'Mass',
+    meanDensity: 'Mean density',
+    surfaceGravity: 'Surface gravity',
+    rotationPeriod: 'Rotation period (relative to the stars)',
+    orbitalPeriod: 'Orbital period (relative to the stars)',
+    distanceToSun: 'Mean distance from the Sun',
+    axialTilt: 'Axial tilt',
+  },
+  layersTitle: 'Internal layers',
+  layers: {
+    crust: 'Crust',
+    mantle: 'Mantle',
+    core: 'Core',
+    outerCore: 'Outer core',
+    innerCore: 'Inner core',
+  },
+  layerProperties: { thickness: 'Thickness', meanDensity: 'Mean density' },
+  bodies: {
+    earth: {
+      name: 'Earth',
+      sceneLabel: '3D model of the Earth',
+      scaleNote: 'Layers to scale. The crust is the thin line at the edge.',
+      layerProperties: {
+        crust: {
+          thickness: 'Mean thickness under the continents',
+          meanDensity: 'Mean density under the continents',
+        },
+        innerCore: { thickness: 'Radius' },
+      },
+      imagesNote:
+        'These are mosaics of satellite images, not a live view. The relief, cloud height and atmosphere are exaggerated to make them visible.',
+      images: {
+        surface: 'Surface: Blue Marble, August 2004 (NASA)',
+        clouds: 'Clouds: Blue Marble, 2002 (NASA)',
+        relief: 'Relief: GEBCO data (NASA)',
+      },
+    },
+    mars: {
+      name: 'Mars',
+      sceneLabel: '3D model of Mars',
+      scaleNote: 'Layers to scale. The crust is the thin line at the edge.',
+      layersNote:
+        'The interior of Mars is still being studied, and studies disagree on the size of the core. One from 2025 also detects a solid inner core about 613 km in radius, which is not drawn here.',
+      layerProperties: {
+        crust: { thickness: 'Mean thickness' },
+        core: { thickness: 'Radius' },
+      },
+      imagesNote:
+        'This is an artificially coloured mosaic of satellite images: the tones are approximate. The relief and atmosphere are exaggerated to make them visible.',
+      images: { surface: 'Surface: Viking mosaic, NASA Ames and USGS', relief: 'Relief: MOLA altimeter, NASA' },
+    },
+  },
+};

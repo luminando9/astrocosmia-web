@@ -1,0 +1,11 @@
+import { expect, it } from 'vitest';
+import { pageUrl } from './index';
+
+it.each([
+  ['es', 'earth', '/'],
+  ['es', 'mars', '/mars/'],
+  ['fr', 'earth', '/fr/'],
+  ['en', 'mars', '/en/mars/'],
+] as const)('%s + %s está en %s', (locale, body, url) => {
+  expect(pageUrl(locale, body)).toBe(url);
+});

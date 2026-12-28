@@ -1,0 +1,152 @@
+{
+  "id": "mars",
+  "properties": {
+    "meanRadius": {
+      "value": 3389.5,
+      "unit": "km",
+      "uncertainty": 0.2,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "mass": {
+      "value": 6.41691e+23,
+      "unit": "kg",
+      "uncertainty": 3e+19,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "meanDensity": {
+      "value": 3934,
+      "unit": "kg/m³",
+      "uncertainty": 0.7,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "surfaceGravity": {
+      "value": 3.73,
+      "unit": "m/s²",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Mars Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "rotationPeriod": {
+      "value": 24.6229,
+      "unit": "h",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Mars Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalPeriod": {
+      "value": 686.98,
+      "unit": "d",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Mars Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "distanceToSun": {
+      "value": 227956000,
+      "unit": "km",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Mars Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "axialTilt": {
+      "value": 25.19,
+      "unit": "°",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Mars Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    }
+  },
+  "layers": [
+    {
+      "id": "crust",
+      "properties": {
+        "thickness": {
+          "value": 49,
+          "unit": "km",
+          "uncertainty": 7,
+          "source": "Kim et al. (2023) – InSight",
+          "url": "https://doi.org/10.22541/essoar.167810298.85030230/v1",
+          "date": "2026-12-28",
+          "confidence": "medium",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "mantle",
+      "properties": {
+        "thickness": {
+          "value": 1550,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Irving et al. (2023), PNAS – InSight",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10161042/",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "core",
+      "properties": {
+        "thickness": {
+          "value": 1795,
+          "unit": "km",
+          "uncertainty": 15,
+          "source": "Irving et al. (2023), PNAS – InSight",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10161042/",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 6250,
+          "unit": "kg/m³",
+          "uncertainty": 50,
+          "source": "Irving et al. (2023), PNAS – InSight",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10161042/",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    }
+  ]
+}

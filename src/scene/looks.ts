@@ -1,0 +1,56 @@
+import earthClouds from '../assets/earth/clouds.webp?url';
+import earthNormal from '../assets/earth/normal.webp?url';
+import earthRoughness from '../assets/earth/roughness.webp?url';
+import earthSurfaceSmall from '../assets/earth/surface-2048.webp?url';
+import earthSurfaceLarge from '../assets/earth/surface-4096.webp?url';
+import marsNormal from '../assets/mars/normal.webp?url';
+import marsSurfaceSmall from '../assets/mars/surface-2048.webp?url';
+import marsSurfaceLarge from '../assets/mars/surface-4096.webp?url';
+import type { BodyId } from '../data';
+
+/** Aspecto de un planeta. Los valores son ilustrativos, salvo las imágenes. */
+export interface PlanetLook {
+  /** Color liso mientras se cargan las imágenes, o si no se pueden cargar. */
+  baseColor: number;
+  /** Longitud (grados este) que se ve al empezar. */
+  initialLongitude: number;
+  images: {
+    surfaceLarge: string;
+    surfaceSmall: string;
+    normal: string;
+    /** Zonas que brillan, como el mar. Sin él, toda la superficie es mate. */
+    roughness?: string;
+    clouds?: string;
+  };
+  /** Halo en el borde del lado iluminado. */
+  atmosphere: { color: number; intensity: number };
+  /** Luz que dispersa la atmósfera sobre el lado iluminado. */
+  haze?: number;
+}
+
+export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
+  earth: {
+    baseColor: 0x2f6fb3,
+    initialLongitude: 15, // África y Europa
+    images: {
+      surfaceLarge: earthSurfaceLarge,
+      surfaceSmall: earthSurfaceSmall,
+      normal: earthNormal,
+      roughness: earthRoughness,
+      clouds: earthClouds,
+    },
+    atmosphere: { color: 0x5fa8ff, intensity: 0.8 },
+    haze: 0x0e2347, // Sin ella, el mar se ve casi negro.
+  },
+  mars: {
+    baseColor: 0xa5623f,
+    initialLongitude: -80, // Valles Marineris y los volcanes de Tharsis
+    images: {
+      surfaceLarge: marsSurfaceLarge,
+      surfaceSmall: marsSurfaceSmall,
+      normal: marsNormal,
+    },
+    // Mucho más tenue que la de la Tierra.
+    atmosphere: { color: 0xe0a884, intensity: 0.25 },
+  },
+};

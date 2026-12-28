@@ -1,0 +1,74 @@
+import type { Translation } from './types';
+
+export const es: Translation = {
+  languageName: 'Español',
+  description: 'Explora el sistema solar en 3D.',
+  chooseLanguage: 'Idioma',
+  chooseBody: 'Astro',
+  sceneHint: 'Arrastra en cualquier dirección para girar. Usa la rueda o pellizca para acercar.',
+  sceneError: 'No se puede mostrar el modelo 3D. Comprueba que tu navegador tiene WebGL activado.',
+  showInterior: 'Ver el interior',
+  imagesTitle: 'Imágenes',
+  pending: 'Pendiente de verificar',
+  uncertaintyUnknown: 'margen de error no indicado',
+  calculated: 'Calculado: no es una cifra publicada por la fuente',
+  calculatedFrom: 'Datos de partida',
+  source: 'Fuente',
+  checkedOn: 'Comprobado el',
+  confidenceLabel: 'Confianza',
+  confidence: { high: 'alta', medium: 'media', low: 'baja' },
+  properties: {
+    meanRadius: 'Radio medio',
+    mass: 'Masa',
+    meanDensity: 'Densidad media',
+    surfaceGravity: 'Gravedad en la superficie',
+    rotationPeriod: 'Periodo de rotación (respecto a las estrellas)',
+    orbitalPeriod: 'Periodo orbital (respecto a las estrellas)',
+    distanceToSun: 'Distancia media al Sol',
+    axialTilt: 'Inclinación del eje',
+  },
+  layersTitle: 'Capas internas',
+  layers: {
+    crust: 'Corteza',
+    mantle: 'Manto',
+    core: 'Núcleo',
+    outerCore: 'Núcleo externo',
+    innerCore: 'Núcleo interno',
+  },
+  layerProperties: { thickness: 'Espesor', meanDensity: 'Densidad media' },
+  bodies: {
+    earth: {
+      name: 'Tierra',
+      sceneLabel: 'Modelo 3D de la Tierra',
+      scaleNote: 'Capas a escala. La corteza es la línea fina del borde.',
+      layerProperties: {
+        crust: {
+          thickness: 'Espesor medio en los continentes',
+          meanDensity: 'Densidad media en los continentes',
+        },
+        innerCore: { thickness: 'Radio' },
+      },
+      imagesNote:
+        'Son mosaicos de imágenes de satélite, no una vista en directo. El relieve, la altura de las nubes y la atmósfera están exagerados para que se vean.',
+      images: {
+        surface: 'Superficie: Blue Marble, agosto de 2004 (NASA)',
+        clouds: 'Nubes: Blue Marble, 2002 (NASA)',
+        relief: 'Relieve: datos de GEBCO (NASA)',
+      },
+    },
+    mars: {
+      name: 'Marte',
+      sceneLabel: 'Modelo 3D de Marte',
+      scaleNote: 'Capas a escala. La corteza es la línea fina del borde.',
+      layersNote:
+        'El interior de Marte aún se investiga y los estudios no coinciden en el tamaño del núcleo. Uno de 2025 detecta además un núcleo interno sólido de unos 613 km de radio, que aquí no se dibuja.',
+      layerProperties: {
+        crust: { thickness: 'Espesor medio' },
+        core: { thickness: 'Radio' },
+      },
+      imagesNote:
+        'Es un mosaico de imágenes de satélite coloreado artificialmente: los tonos son aproximados. El relieve y la atmósfera están exagerados para que se vean.',
+      images: { surface: 'Superficie: mosaico Viking, NASA Ames y USGS', relief: 'Relieve: altímetro MOLA, NASA' },
+    },
+  },
+};

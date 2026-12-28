@@ -1,0 +1,54 @@
+---
+import { translations, type Locale } from '../i18n';
+import { LAYER_COLORS } from '../scene/layers';
+import { bodies, type BodyId } from '../data';
+
+interface Props {
+  bodyId: BodyId;
+  locale: Locale;
+}
+
+const { bodyId, locale } = Astro.props;
+const t = translations[locale];
+---
+
+<ul>
+  {
+    bodies[bodyId].layers.map(({ id }) => (
+      <li>
+        <span style={`background: ${LAYER_COLORS[id]}`} />
+        {t.layers[id]}
+      </li>
+    ))
+  }
+</ul>
+<p>{t.bodies[bodyId].scaleNote}</p>
+
+<style>
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.15rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--text);
+  }
+
+  span {
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+  }
+
+  p {
+    margin: 0.15rem 0 0;
+  }
+</style>

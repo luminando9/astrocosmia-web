@@ -1,0 +1,103 @@
+// Genera las texturas ligeras de src/assets a partir de los mapas originales.
+// Uso: node scripts/prepare-textures.mjs <earth|mars> <carpeta con los originales>
+// Los archivos necesarios y sus enlaces están en el README. Usa sharp, que se instala con Astro.
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
+
+const [planet, source] = process.argv.slice(2);
+const WIDTH = 2048;
+const HEIGHT = 1024;
+
+const generators = { earth: prepareEarth, mars: prepareMars };
+const generate = generators[planet];
+if (!generate || !source) throw new Error('Uso: prepare-textures.mjs <earth|mars> <carpeta>');
+const output = fileURLToPath(new URL(`../src/assets/${planet}/`, import.meta.url));
+await generate();
+
+async function prepareEarth() {
+  const OCEAN_ROUGHNESS = 108;
+  const LAND_ROUGHNESS = 245;
+  const resized = (file) =>
+    sharp(`${source}/${file}`).resize(WIDTH, HEIGHT, { kernel: 'lanczos3' });
+  const [elevation, colour] = await Promise.all([
+    resized('elevation.jpg').greyscale().raw().toBuffer(),
+    resized('surface.jpg').removeAlpha().raw().toBuffer(),
+  ]);
+
+  const roughness = Buffer.alloc(WIDTH * HEIGHT);
+  for (let i = 0; i < roughness.length; i++) {
+    // Mar: altitud cero y color azulado. Así el hielo flotante no brilla como el agua.
+    const isOcean = elevation[i] < 2 && colour[i * 3 + 2] > colour[i * 3] * 1.3;
+    roughness[i] = isOcean ? OCEAN_ROUGHNESS : LAND_ROUGHNESS;
+  }
+
+  await Promise.all([
+    writeSurfaces(),
+    writeNormals(elevation, 0.045),
+    sharp(roughness, { raw: { width: WIDTH, height: HEIGHT, channels: 1 } })
+      .blur(0.6)
+      .webp({ quality: 75 })
+      .toFile(`${output}roughness.webp`),
+    resized('clouds.jpg').greyscale().webp({ quality: 75 }).toFile(`${output}clouds.webp`),
+  ]);
+}
+
+async function prepareMars() {
+  // MOLA: enteros de 16 bits (metros), primero el byte alto, desde la longitud 0° hacia el este.
+  const width = 5760;
+  const height = 2880;
+  const raw = await readFile(`${source}/elevation.img`);
+  if (raw.length !== width * height * 2) throw new Error('elevation.img está incompleto');
+
+  const elevation = new Float32Array(WIDTH * HEIGHT);
+  for (let y = 0; y < HEIGHT; y++) {
+    const [top, bottom] = [y, y + 1].map((row) => Math.floor((row * height) / HEIGHT));
+    for (let x = 0; x < WIDTH; x++) {
+      const [left, right] = [x, x + 1].map((column) => Math.floor((column * width) / WIDTH));
+      let sum = 0;
+      for (let row = top; row < bottom; row++) {
+        for (let column = left; column < right; column++) {
+          // El mapa de color empieza en 180°: se desplaza media vuelta.
+          sum += raw.readInt16BE((row * width + ((column + width / 2) % width)) * 2);
+        }
+      }
+      elevation[y * WIDTH + x] = sum / ((bottom - top) * (right - left));
+    }
+  }
+  await Promise.all([writeSurfaces(), writeNormals(elevation, 0.0011)]);
+}
+
+function writeSurfaces() {
+  return Promise.all(
+    [4096, 2048].map((width) =>
+      sharp(`${source}/surface.jpg`)
+        .resize(width, width / 2)
+        .webp({ quality: 80 })
+        .toFile(`${output}surface-${width}.webp`),
+    ),
+  );
+}
+
+/** Convierte altitudes en un mapa de normales. `relief` exagera las pendientes para que se vean. */
+function writeNormals(elevation, relief) {
+  const heightAt = (x, y) =>
+    elevation[Math.min(Math.max(y, 0), HEIGHT - 1) * WIDTH + ((x + WIDTH) % WIDTH)];
+  const normals = Buffer.alloc(WIDTH * HEIGHT * 3);
+  for (let y = 0; y < HEIGHT; y++) {
+    // Cerca de los polos, cada píxel abarca menos distancia de oeste a este.
+    const latitudeScale = Math.max(Math.sin(((y + 0.5) / HEIGHT) * Math.PI), 0.15);
+    for (let x = 0; x < WIDTH; x++) {
+      const i = (y * WIDTH + x) * 3;
+      const east = (-(heightAt(x + 1, y) - heightAt(x - 1, y)) * relief) / latitudeScale;
+      const north = -(heightAt(x, y - 1) - heightAt(x, y + 1)) * relief;
+      const length = Math.hypot(east, north, 1);
+      normals[i] = Math.round((east / length / 2 + 0.5) * 255);
+      normals[i + 1] = Math.round((north / length / 2 + 0.5) * 255);
+      normals[i + 2] = Math.round((1 / length / 2 + 0.5) * 255);
+    }
+  }
+  return sharp(normals, { raw: { width: WIDTH, height: HEIGHT, channels: 3 } })
+    .webp({ quality: 85, smartSubsample: true })
+    .toFile(`${output}normal.webp`);
+}

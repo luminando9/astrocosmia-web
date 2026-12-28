@@ -1,0 +1,70 @@
+---
+import { translations, type Locale } from '../i18n';
+import { formatMeasurement } from '../i18n/format';
+import type { Measurement } from '../schema/body';
+
+interface Props {
+  items: { label: string; measurement: Measurement }[];
+  locale: Locale;
+}
+
+const { items, locale } = Astro.props;
+const t = translations[locale];
+---
+
+<dl>
+  {
+    items.map(({ label, measurement }) => (
+      <div>
+        <dt>{label}</dt>
+        <dd class:list={{ pending: measurement.value === null }}>
+          {formatMeasurement(measurement, locale)}
+        </dd>
+        {measurement.calculated && <dd class="calculated">{t.calculated}</dd>}
+        {measurement.url && measurement.date && measurement.confidence && (
+          <dd class="details">
+            {measurement.calculated ? t.calculatedFrom : t.source}: <a href={measurement.url}>{measurement.source}</a>
+            <br />
+            {t.checkedOn} <time datetime={measurement.date}>{measurement.date}</time>
+            <br />
+            {t.confidenceLabel}: {t.confidence[measurement.confidence]}
+          </dd>
+        )}
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  dl {
+    margin: 0;
+  }
+
+  dl > div {
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  dt {
+    color: var(--text-soft);
+    font-size: 0.9rem;
+  }
+
+  dd {
+    margin: 0.15rem 0 0;
+  }
+
+  .pending {
+    color: var(--pending);
+  }
+
+  .calculated {
+    color: var(--pending);
+    font-size: 0.85rem;
+  }
+
+  .details {
+    color: var(--text-soft);
+    font-size: 0.85rem;
+  }
+</style>

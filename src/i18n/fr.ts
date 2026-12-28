@@ -1,0 +1,74 @@
+import type { Translation } from './types';
+
+export const fr: Translation = {
+  languageName: 'Français',
+  description: 'Explorez le système solaire en 3D.',
+  chooseLanguage: 'Langue',
+  chooseBody: 'Astre',
+  sceneHint: 'Faites glisser dans n’importe quel sens pour tourner. Utilisez la molette ou pincez pour zoomer.',
+  sceneError: 'Impossible d’afficher le modèle 3D. Vérifiez que WebGL est activé dans votre navigateur.',
+  showInterior: 'Voir l’intérieur',
+  imagesTitle: 'Images',
+  pending: 'À vérifier',
+  uncertaintyUnknown: 'marge d’erreur non indiquée',
+  calculated: 'Calculé : ce chiffre n’est pas publié par la source',
+  calculatedFrom: 'Données de départ',
+  source: 'Source',
+  checkedOn: 'Vérifié le',
+  confidenceLabel: 'Confiance',
+  confidence: { high: 'élevée', medium: 'moyenne', low: 'faible' },
+  properties: {
+    meanRadius: 'Rayon moyen',
+    mass: 'Masse',
+    meanDensity: 'Masse volumique moyenne',
+    surfaceGravity: 'Gravité à la surface',
+    rotationPeriod: 'Période de rotation (par rapport aux étoiles)',
+    orbitalPeriod: 'Période orbitale (par rapport aux étoiles)',
+    distanceToSun: 'Distance moyenne au Soleil',
+    axialTilt: 'Inclinaison de l’axe',
+  },
+  layersTitle: 'Couches internes',
+  layers: {
+    crust: 'Croûte',
+    mantle: 'Manteau',
+    core: 'Noyau',
+    outerCore: 'Noyau externe',
+    innerCore: 'Noyau interne',
+  },
+  layerProperties: { thickness: 'Épaisseur', meanDensity: 'Masse volumique moyenne' },
+  bodies: {
+    earth: {
+      name: 'Terre',
+      sceneLabel: 'Modèle 3D de la Terre',
+      scaleNote: 'Couches à l’échelle. La croûte est la fine ligne du bord.',
+      layerProperties: {
+        crust: {
+          thickness: 'Épaisseur moyenne sous les continents',
+          meanDensity: 'Masse volumique moyenne sous les continents',
+        },
+        innerCore: { thickness: 'Rayon' },
+      },
+      imagesNote:
+        'Ce sont des mosaïques d’images satellite, pas une vue en direct. Le relief, la hauteur des nuages et l’atmosphère sont exagérés pour être visibles.',
+      images: {
+        surface: 'Surface : Blue Marble, août 2004 (NASA)',
+        clouds: 'Nuages : Blue Marble, 2002 (NASA)',
+        relief: 'Relief : données GEBCO (NASA)',
+      },
+    },
+    mars: {
+      name: 'Mars',
+      sceneLabel: 'Modèle 3D de Mars',
+      scaleNote: 'Couches à l’échelle. La croûte est la fine ligne du bord.',
+      layersNote:
+        'L’intérieur de Mars est encore à l’étude et les travaux ne s’accordent pas sur la taille du noyau. Une étude de 2025 détecte aussi un noyau interne solide d’environ 613 km de rayon, qui n’est pas dessiné ici.',
+      layerProperties: {
+        crust: { thickness: 'Épaisseur moyenne' },
+        core: { thickness: 'Rayon' },
+      },
+      imagesNote:
+        'C’est une mosaïque d’images satellite colorée artificiellement : les teintes sont approximatives. Le relief et l’atmosphère sont exagérés pour être visibles.',
+      images: { surface: 'Surface : mosaïque Viking, NASA Ames et USGS', relief: 'Relief : altimètre MOLA, NASA' },
+    },
+  },
+};
