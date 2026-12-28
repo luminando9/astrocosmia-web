@@ -6,7 +6,9 @@ export const fr: Translation = {
   chooseLanguage: 'Langue',
   chooseBody: 'Astre',
   moons: 'Satellites',
-  sceneHint: 'Faites glisser dans n’importe quel sens pour tourner. Utilisez la molette ou pincez pour zoomer. La ligne marque l’axe de rotation, avec son inclinaison réelle.',
+  sceneHint: 'Faites glisser dans n’importe quel sens pour tourner. Utilisez la molette ou pincez pour zoomer.',
+  axisHint: 'La ligne marque l’axe de rotation, avec son inclinaison réelle.',
+  uprightAxisHint: 'La ligne marque l’axe de rotation. Il est dessiné droit car son inclinaison reste à vérifier.',
   sceneError: 'Impossible d’afficher le modèle 3D. Vérifiez que WebGL est activé dans votre navigateur.',
   showInterior: 'Voir l’intérieur',
   imagesTitle: 'Images',
@@ -53,6 +55,7 @@ export const fr: Translation = {
     iceMantle: 'Manteau de glace d’eau',
     rockyCore: 'Noyau rocheux',
     iceRockMix: 'Mélange de roche et de glace',
+    iceInterior: 'Glace d’eau, peut-être avec un peu de roche',
   },
   layerProperties: { thickness: 'Épaisseur', meanDensity: 'Masse volumique moyenne' },
   bodies: {
@@ -268,6 +271,128 @@ export const fr: Translation = {
         surface: 'Nuages : télescope Hubble, programme OPAL (NASA, ESA, STScI)',
         rings: 'Anneaux : sonde Cassini, NASA/JPL/Space Science Institute',
       },
+    },
+    mimas: {
+      name: 'Mimas',
+      sceneLabel: 'Modèle 3D de Mimas',
+      scaleNote: 'Couches à l’échelle, selon un modèle de l’intérieur.',
+      layersNote:
+        'Son balancement indique qu’il y a un océan sous la glace, peut-être très jeune. La taille du noyau est très mal connue : on utilise ici le milieu entre 82 et 181 km, et l’océan occupe ce qui reste.',
+      properties: {
+        rotationPeriod: 'Période de rotation (égale à la période orbitale : elle montre toujours la même face à Saturne)',
+        orbitalDistance: 'Distance moyenne à Saturne',
+        axialTilt: 'Inclinaison de l’axe par rapport à son orbite (estimée par des modèles)',
+      },
+      layerProperties: {
+        rockyCore: { thickness: 'Rayon approximatif' },
+      },
+      imagesNote:
+        'C’est une mosaïque en noir et blanc à laquelle on a donné des teintes illustratives, presque grises. Le grand cratère est Herschel, large de près d’un tiers du diamètre de la lune. Près des pôles, l’image est plus floue.',
+      images: { surface: 'Surface : sonde Cassini, DLR/NASA/JPL/SSI' },
+    },
+    enceladus: {
+      name: 'Encelade',
+      sceneLabel: 'Modèle 3D d’Encelade',
+      scaleNote: 'Couches à l’échelle.',
+      layersNote:
+        'Sous la glace se trouve un océan qui entoure toute la lune. Au pôle Sud, où la couche de glace est bien plus fine, des jets de vapeur d’eau et de grains de glace jaillissent dans l’espace.',
+      properties: {
+        rotationPeriod: 'Période de rotation (égale à la période orbitale : elle montre toujours la même face à Saturne)',
+        orbitalDistance: 'Distance moyenne à Saturne',
+        axialTilt: 'Inclinaison de l’axe par rapport à son orbite (estimée par des modèles)',
+      },
+      layerProperties: {
+        rockyCore: { thickness: 'Rayon' },
+      },
+      imagesNote:
+        'C’est une mosaïque en noir et blanc à laquelle on a donné des teintes illustratives, presque grises. En réalité, Encelade est blanche et très brillante. Les jets du pôle Sud ne sont pas dessinés.',
+      images: { surface: 'Surface : sonde Cassini, Paul Schenk (2024), NASA et USGS' },
+    },
+    tethys: {
+      name: 'Téthys',
+      sceneLabel: 'Modèle 3D de Téthys',
+      scaleNote: 'Dessinée sans division : ses couches ne sont pas connues.',
+      layersNote:
+        'Son intérieur n’est pas connu. Sa densité est presque celle de la glace d’eau : elle doit donc contenir très peu de roche.',
+      properties: {
+        rotationPeriod: 'Période de rotation (égale à la période orbitale : elle montre toujours la même face à Saturne)',
+        orbitalDistance: 'Distance moyenne à Saturne',
+      },
+      layerProperties: {
+        iceInterior: { thickness: 'Rayon (toute la lune)' },
+      },
+      imagesNote:
+        'C’est une mosaïque en noir et blanc à laquelle on a donné des teintes illustratives, presque grises. Le grand cratère est Odysseus. Près des pôles, l’image est plus floue.',
+      images: { surface: 'Surface : sonde Cassini, NASA/JPL/Space Science Institute' },
+    },
+    dione: {
+      name: 'Dioné',
+      sceneLabel: 'Modèle 3D de Dioné',
+      scaleNote: 'Couches à l’échelle.',
+      layersNote:
+        'Sa gravité et sa forme correspondent à un océan sous une épaisse couche de glace, mais les marges sont grandes et il n’y a pas de preuve directe.',
+      properties: {
+        rotationPeriod: 'Période de rotation (égale à la période orbitale : elle montre toujours la même face à Saturne)',
+        orbitalDistance: 'Distance moyenne à Saturne',
+      },
+      layerProperties: {
+        rockyCore: { thickness: 'Rayon' },
+      },
+      imagesNote:
+        'C’est une mosaïque en noir et blanc à laquelle on a donné des teintes illustratives, presque grises. Les lignes claires sont de grandes fissures aux parois de glace. Près des pôles, l’image est plus floue.',
+      images: { surface: 'Surface : sondes Cassini et Voyager, NASA et USGS' },
+    },
+    rhea: {
+      name: 'Rhéa',
+      sceneLabel: 'Modèle 3D de Rhéa',
+      scaleNote: 'Dessinée sans division : elle ne semble pas avoir de couches bien séparées.',
+      layersNote:
+        'Les mesures de la sonde Cassini correspondent à un mélange de glace et de roche peu séparé en couches, mais elles permettent aussi un noyau plus dense. Sa densité indique qu’elle a bien plus de glace que de roche.',
+      properties: {
+        rotationPeriod: 'Période de rotation (égale à la période orbitale : elle montre toujours la même face à Saturne)',
+        orbitalDistance: 'Distance moyenne à Saturne',
+      },
+      layerProperties: {
+        iceRockMix: { thickness: 'Rayon (toute la lune)' },
+      },
+      imagesNote:
+        'C’est une mosaïque en noir et blanc à laquelle on a donné des teintes illustratives, presque grises. La zone du pôle Nord a été vue avec beaucoup moins de détails.',
+      images: { surface: 'Surface : sondes Cassini et Voyager, NASA/JPL/Space Science Institute' },
+    },
+    titan: {
+      name: 'Titan',
+      sceneLabel: 'Modèle 3D de Titan',
+      scaleNote: 'Couches à l’échelle, selon un modèle avec océan.',
+      layersNote:
+        'Il n’est pas certain que Titan ait un océan. Ce modèle, de 2018, en comprend un ; une étude de 2025 utilisant les données de la sonde Cassini conclut qu’il n’y a pas d’océan global, mais de la glace avec des couches de neige fondue et de petites poches d’eau. Il faut d’autres recherches pour trancher.',
+      properties: {
+        rotationPeriod: 'Période de rotation (égale à la période orbitale : elle montre toujours la même face à Saturne)',
+        orbitalDistance: 'Distance moyenne à Saturne',
+        axialTilt: 'Inclinaison de l’axe par rapport à son orbite (mesurée par la sonde Cassini)',
+      },
+      layerProperties: {
+        rockyCore: { thickness: 'Rayon' },
+      },
+      imagesNote:
+        'Titan ne ressemble pas à cela depuis l’espace : une brume orange la couvre entièrement. C’est une carte faite en lumière infrarouge, qui traverse la brume, avec une couleur proche de celle de la brume. Les bords entre les photos sont visibles, surtout au nord. Le halo de l’atmosphère est illustratif.',
+      images: { surface: 'Surface : sonde Cassini, NASA/JPL-Caltech/SSI' },
+    },
+    iapetus: {
+      name: 'Japet',
+      sceneLabel: 'Modèle 3D de Japet',
+      scaleNote: 'Dessinée sans division : ses couches ne sont pas connues.',
+      layersNote:
+        'Son intérieur n’est pas connu. Sa densité indique qu’elle est surtout faite de glace, avec un peu de roche. Elle est plus aplatie que ne l’explique sa rotation actuelle : elle garde la forme qu’elle avait quand elle tournait plus vite.',
+      properties: {
+        rotationPeriod: 'Période de rotation (égale à la période orbitale : elle montre toujours la même face à Saturne)',
+        orbitalDistance: 'Distance moyenne à Saturne',
+      },
+      layerProperties: {
+        iceRockMix: { thickness: 'Rayon (toute la lune)' },
+      },
+      imagesNote:
+        'C’est une mosaïque en noir et blanc à laquelle on a donné des teintes illustratives. Une moitié de Japet est sombre et l’autre est claire ; en réalité, le contraste est encore plus fort. La ligne droite de l’équateur est une chaîne de montagnes. Près des pôles, l’image est plus floue.',
+      images: { surface: 'Surface : sondes Cassini et Voyager, NASA et USGS' },
     },
     uranus: {
       name: 'Uranus',

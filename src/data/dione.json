@@ -1,0 +1,150 @@
+{
+  "id": "dione",
+  "properties": {
+    "meanRadius": {
+      "value": 561.4,
+      "unit": "km",
+      "uncertainty": 0.4,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "mass": {
+      "value": 1.1e+21,
+      "unit": "kg",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturnian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "meanDensity": {
+      "value": 1478.1,
+      "unit": "kg/m³",
+      "uncertainty": 3.2,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "surfaceGravity": {
+      "value": 0.232,
+      "unit": "m/s²",
+      "uncertainty": 0.0003,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high",
+      "calculated": true
+    },
+    "rotationPeriod": {
+      "value": 65.686,
+      "unit": "h",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturnian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high",
+      "calculated": true
+    },
+    "orbitalPeriod": {
+      "value": 2.736915,
+      "unit": "d",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturnian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalDistance": {
+      "value": 377400,
+      "unit": "km",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturnian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "axialTilt": {
+      "value": null,
+      "unit": "°",
+      "uncertainty": null,
+      "source": null,
+      "url": null,
+      "date": null,
+      "confidence": null
+    }
+  },
+  "layers": [
+    {
+      "id": "iceShell",
+      "properties": {
+        "thickness": {
+          "value": 99,
+          "unit": "km",
+          "uncertainty": 23,
+          "source": "Beuthe et al. (2016), GRL",
+          "url": "https://arxiv.org/abs/1610.00548",
+          "date": "2026-12-28",
+          "confidence": "low"
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "ocean",
+      "properties": {
+        "thickness": {
+          "value": 65,
+          "unit": "km",
+          "uncertainty": 30,
+          "source": "Beuthe et al. (2016), GRL",
+          "url": "https://arxiv.org/abs/1610.00548",
+          "date": "2026-12-28",
+          "confidence": "low"
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "rockyCore",
+      "properties": {
+        "thickness": {
+          "value": 398,
+          "unit": "km",
+          "uncertainty": 14,
+          "source": "Beuthe et al. (2016), GRL",
+          "url": "https://arxiv.org/abs/1610.00548",
+          "date": "2026-12-28",
+          "confidence": "low"
+        },
+        "meanDensity": {
+          "value": 2435,
+          "unit": "kg/m³",
+          "uncertainty": 140,
+          "source": "Beuthe et al. (2016), GRL",
+          "url": "https://arxiv.org/abs/1610.00548",
+          "date": "2026-12-28",
+          "confidence": "low"
+        }
+      }
+    }
+  ]
+}

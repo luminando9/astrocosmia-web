@@ -43,6 +43,7 @@ export const LAYER_IDS = [
   'iceMantle',
   'rockyCore',
   'iceRockMix',
+  'iceInterior',
 ] as const;
 
 export const LAYER_PROPERTY_KEYS = ['thickness', 'meanDensity'] as const;

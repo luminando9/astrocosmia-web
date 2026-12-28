@@ -1,0 +1,174 @@
+{
+  "id": "titan",
+  "properties": {
+    "meanRadius": {
+      "value": 2574.76,
+      "unit": "km",
+      "uncertainty": 0.02,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "mass": {
+      "value": 1.3455e+23,
+      "unit": "kg",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturnian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "meanDensity": {
+      "value": 1881.4,
+      "unit": "kg/m³",
+      "uncertainty": 0.1,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "surfaceGravity": {
+      "value": 1.3543,
+      "unit": "m/s²",
+      "uncertainty": 0.0001,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high",
+      "calculated": true
+    },
+    "rotationPeriod": {
+      "value": 382.6901,
+      "unit": "h",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturnian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high",
+      "calculated": true
+    },
+    "orbitalPeriod": {
+      "value": 15.945421,
+      "unit": "d",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturnian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalDistance": {
+      "value": 1221870,
+      "unit": "km",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturnian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "axialTilt": {
+      "value": 0.31,
+      "unit": "°",
+      "uncertainty": 0.05,
+      "source": "Noyelles & Nimmo (2014)",
+      "url": "https://arxiv.org/abs/1403.2276",
+      "date": "2026-12-28",
+      "confidence": "medium"
+    }
+  },
+  "layers": [
+    {
+      "id": "iceShell",
+      "properties": {
+        "thickness": {
+          "value": 141,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Vance et al. (2018), JGR Planets",
+          "url": "https://doi.org/10.1002/2017JE005341",
+          "date": "2026-12-28",
+          "confidence": "low"
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "ocean",
+      "properties": {
+        "thickness": {
+          "value": 130,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Vance et al. (2018), JGR Planets",
+          "url": "https://doi.org/10.1002/2017JE005341",
+          "date": "2026-12-28",
+          "confidence": "low"
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "highPressureIce",
+      "properties": {
+        "thickness": {
+          "value": 207,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Vance et al. (2018), JGR Planets",
+          "url": "https://doi.org/10.1002/2017JE005341",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "rockyCore",
+      "properties": {
+        "thickness": {
+          "value": 2097,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Vance et al. (2018), JGR Planets",
+          "url": "https://doi.org/10.1002/2017JE005341",
+          "date": "2026-12-28",
+          "confidence": "low"
+        },
+        "meanDensity": {
+          "value": 2540,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Vance et al. (2018), JGR Planets",
+          "url": "https://doi.org/10.1002/2017JE005341",
+          "date": "2026-12-28",
+          "confidence": "low"
+        }
+      }
+    }
+  ]
+}

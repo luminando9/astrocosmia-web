@@ -194,27 +194,43 @@ it('las capas de Saturno coinciden con el estudio publicado', () => {
   );
 });
 
-// Lunas de Júpiter.
-const GALILEAN_MOONS = {
-  // GM (km³/s²): JPL. Periodo orbital (días): NASA NSSDCA.
-  // Inclinación (grados): intervalos de Baland et al. (2012).
-  io: { gm: 5959.91547, period: 1.769138, tilt: [0.0015, 0.0027] },
-  europa: { gm: 3202.7121, period: 3.551181, tilt: [0.033, 0.044] },
-  ganymede: { gm: 9887.83275, period: 7.154553, tilt: [0, 0.067] },
-  callisto: { gm: 7179.2834, period: 16.689017, tilt: [0.046, 0.244] },
-} as const;
+// Lunas que giran una vez por órbita. GM (km³/s²): JPL. Periodo orbital (días): NASA NSSDCA.
+const MOONS = [
+  ['io', 5959.91547, 1.769138],
+  ['europa', 3202.7121, 3.551181],
+  ['ganymede', 9887.83275, 7.154553],
+  ['callisto', 7179.2834, 16.689017],
+  ['mimas', 2.50349, 0.9424218],
+  ['enceladus', 7.21037, 1.370218],
+  ['tethys', 41.21353, 1.887802],
+  ['dione', 73.11607, 2.736915],
+  ['rhea', 153.94175, 4.5175],
+  ['titan', 8978.1371, 15.945421],
+  ['iapetus', 120.51511, 79.330183],
+] as const;
 
-it.each(['io', 'europa', 'ganymede', 'callisto'] as const)('la ficha de %s coincide con el cálculo', (id) => {
-  const { gm, period, tilt } = GALILEAN_MOONS[id];
-  const { meanRadius, mass, surfaceGravity, rotationPeriod, axialTilt } = bodies[id].properties;
+it.each(MOONS)('la gravedad y la rotación de %s coinciden con el cálculo', (id, gm, period) => {
+  const { meanRadius, mass, surfaceGravity, rotationPeriod } = bodies[id].properties;
   const gravity = (gm / (meanRadius.value ?? NaN) ** 2) * 1000; // m/s²
   expect(surfaceGravity.value).toBeCloseTo(gravity, 3);
-  expect(rotationPeriod.value).toBeCloseTo(period * 24, 4); // gira una vez por órbita
-  expect(axialTilt.value).toBeCloseTo(middle(tilt), 10);
-  expect(axialTilt.uncertainty).toBeCloseTo((tilt[1] - tilt[0]) / 2, 10);
-  expect([surfaceGravity, rotationPeriod, axialTilt].every(({ calculated }) => calculated)).toBe(true);
-  // La masa y GM vienen de fuentes distintas: deben coincidir (G, constante CODATA).
-  expect(((mass.value ?? NaN) * 6.6743e-20) / gm).toBeCloseTo(1, 2);
+  expect(rotationPeriod.value).toBeCloseTo(period * 24, 4);
+  expect(surfaceGravity.calculated && rotationPeriod.calculated).toBe(true);
+  // La masa y GM vienen de fuentes distintas: difieren como mucho un 1,1 % (Mimas). G: constante CODATA.
+  expect(Math.abs(((mass.value ?? NaN) * 6.6743e-20) / gm - 1)).toBeLessThan(0.011);
+});
+
+it.each([
+  // Grados. Lunas de Júpiter: Baland et al. (2012). Mimas: 2–3 minutos de arco, Noyelles et al. (2011).
+  ['io', [0.0015, 0.0027], 10],
+  ['europa', [0.033, 0.044], 10],
+  ['ganymede', [0, 0.067], 10],
+  ['callisto', [0.046, 0.244], 10],
+  ['mimas', [2 / 60, 3 / 60], 4],
+] as const)('la inclinación de %s es el punto medio del intervalo publicado', (id, tilt, digits) => {
+  const { axialTilt } = bodies[id].properties;
+  expect(axialTilt.value).toBeCloseTo(middle(tilt), digits);
+  expect(axialTilt.uncertainty).toBeCloseTo((tilt[1] - tilt[0]) / 2, digits);
+  expect(axialTilt.calculated).toBe(true);
 });
 
 it.each([
@@ -250,4 +266,38 @@ it('las capas de Calisto coinciden con el estudio publicado', () => {
 it('la densidad del núcleo de Ganimedes coincide con la fórmula del estudio', () => {
   // Vance et al. (2018), tabla 4: 5150 − (porcentaje − 10) × 50. Su modelo de Ganimedes usa un 20 %.
   expect(layer('ganymede', 'core')?.meanDensity.value).toBe(5150 - (20 - 10) * 50);
+});
+
+it('las capas de Mimas coinciden con el cálculo', () => {
+  const ICE: Range = [20, 30]; // km, Lainey et al. (2024)
+  const CORE_RADIUS: Range = [82, 181]; // km, Neveu y Rhoden (2019), tabla 1
+  const ICE_DENSITY = 985; // kg/m³, la que usa esa tabla
+  const radius = bodies.mimas.properties.meanRadius.value ?? NaN;
+  const density = bodies.mimas.properties.meanDensity.value ?? NaN;
+  const core = layer('mimas', 'rockyCore');
+  expect(layer('mimas', 'iceShell')?.thickness.value).toBe(middle(ICE));
+  expect(core?.thickness.value).toBe(middle(CORE_RADIUS));
+  expect(layer('mimas', 'ocean')?.thickness.value).toBe(
+    Math.round(radius - middle(ICE) - middle(CORE_RADIUS)),
+  );
+  // Nota h de la tabla: radio del núcleo = R · ((ρ − ρ hielo) / (ρ núcleo − ρ hielo))^(1/3).
+  const coreDensity = ICE_DENSITY + (density - ICE_DENSITY) * (radius / middle(CORE_RADIUS)) ** 3;
+  expect(core?.meanDensity.value).toBe(Math.round(coreDensity / 10) * 10);
+  expect(core?.meanDensity.calculated).toBe(true);
+});
+
+it('el hielo de alta presión de Titán suma los hielos V y VI del modelo', () => {
+  // Vance et al. (2018), tabla 8, agua pura y la capa de hielo más gruesa.
+  expect(layer('titan', 'highPressureIce')?.thickness.value).toBe(140 + 67);
+});
+
+it.each([
+  ['tethys', 'iceInterior'],
+  ['rhea', 'iceRockMix'],
+  ['iapetus', 'iceRockMix'],
+] as const)('%s se dibuja sin dividir, con su radio y su densidad', (id, layerId) => {
+  const { meanRadius, meanDensity } = bodies[id].properties;
+  expect(bodies[id].layers).toHaveLength(1);
+  expect(layer(id, layerId)?.thickness.value).toBe(meanRadius.value);
+  expect(layer(id, layerId)?.meanDensity.value).toBe(meanDensity.value);
 });

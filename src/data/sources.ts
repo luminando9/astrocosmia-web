@@ -47,6 +47,13 @@ export const IMAGE_SOURCES = {
     surface: 'https://archive.stsci.edu/hlsp/opal/opal-saturn-cycle-32',
     rings: 'https://science.nasa.gov/photojournal/a-full-sweep-of-saturns-rings/',
   },
+  mimas: { surface: 'https://science.nasa.gov/photojournal/mimas-global-map-june-2017/' },
+  enceladus: { surface: `${ASTROPEDIA}/enceladus-cassini-global-mosaic-100m-schenk` },
+  tethys: { surface: `${ASTROPEDIA}/tethys_cassini_global_mosaic_293m` },
+  dione: { surface: `${ASTROPEDIA}/dione_cassini_voyager_global_mosaic_154m` },
+  rhea: { surface: `${ASTROPEDIA}/rhea_cassini_voyager_global_mosaic_417m` },
+  titan: { surface: 'https://science.nasa.gov/photojournal/titan-global-map-june-2015/' },
+  iapetus: { surface: `${ASTROPEDIA}/iapetus_cassini_voyager_global_mosaic_803m` },
   uranus: {
     surface: 'https://archive.stsci.edu/hlsp/opal/opal-uranus-cycle-29',
     colour: 'https://doi.org/10.1093/mnras/stad3761',
@@ -97,6 +104,34 @@ export const LAYERS_NOTE_SOURCES: Partial<Record<BodyId, { label: string; url: s
   saturn: {
     label: 'Mankovich & Fuller (2021), Nature Astronomy',
     url: 'https://doi.org/10.1038/s41550-021-01448-3',
+  },
+  mimas: {
+    label: 'Neveu & Rhoden (2019), Nature Astronomy',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6662725/',
+  },
+  enceladus: {
+    label: 'Beuthe et al. (2016), GRL',
+    url: 'https://arxiv.org/abs/1610.00548',
+  },
+  tethys: {
+    label: 'Neveu & Rhoden (2019), Nature Astronomy',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6662725/',
+  },
+  dione: {
+    label: 'Beuthe et al. (2016), GRL',
+    url: 'https://arxiv.org/abs/1610.00548',
+  },
+  rhea: {
+    label: 'Neveu & Rhoden (2019), Nature Astronomy',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6662725/',
+  },
+  titan: {
+    label: 'Petricca et al. (2025), Nature',
+    url: 'https://doi.org/10.1038/s41586-025-09818-x',
+  },
+  iapetus: {
+    label: 'Castillo-Rogez et al. (2007), Icarus',
+    url: 'https://doi.org/10.1016/j.icarus.2007.02.018',
   },
   uranus: { label: 'Militzer (2024), PNAS', url: 'https://doi.org/10.1073/pnas.2403981121' },
   pluto: {

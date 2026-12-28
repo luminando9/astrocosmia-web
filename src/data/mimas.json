@@ -1,0 +1,155 @@
+{
+  "id": "mimas",
+  "properties": {
+    "meanRadius": {
+      "value": 198.2,
+      "unit": "km",
+      "uncertainty": 0.4,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "mass": {
+      "value": 3.79e+19,
+      "unit": "kg",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturnian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "meanDensity": {
+      "value": 1150.1,
+      "unit": "kg/m³",
+      "uncertainty": 7,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "surfaceGravity": {
+      "value": 0.0637,
+      "unit": "m/s²",
+      "uncertainty": 0.0003,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high",
+      "calculated": true
+    },
+    "rotationPeriod": {
+      "value": 22.6181,
+      "unit": "h",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturnian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high",
+      "calculated": true
+    },
+    "orbitalPeriod": {
+      "value": 0.9424218,
+      "unit": "d",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturnian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalDistance": {
+      "value": 185520,
+      "unit": "km",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturnian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "axialTilt": {
+      "value": 0.0417,
+      "unit": "°",
+      "uncertainty": 0.0083,
+      "source": "Noyelles et al. (2011), A&A",
+      "url": "https://arxiv.org/abs/1109.4867",
+      "date": "2026-12-28",
+      "confidence": "low",
+      "calculated": true
+    }
+  },
+  "layers": [
+    {
+      "id": "iceShell",
+      "properties": {
+        "thickness": {
+          "value": 25,
+          "unit": "km",
+          "uncertainty": 5,
+          "source": "Observatoire de Paris – Lainey et al. (2024), Nature",
+          "url": "https://observatoiredeparis.psl.eu/presence-of-a-young-ocean.html?lang=en",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "ocean",
+      "properties": {
+        "thickness": {
+          "value": 42,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Neveu & Rhoden (2019), Nature Astronomy",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6662725/",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "rockyCore",
+      "properties": {
+        "thickness": {
+          "value": 131.5,
+          "unit": "km",
+          "uncertainty": 49.5,
+          "source": "Neveu & Rhoden (2019), Nature Astronomy",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6662725/",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 1550,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Neveu & Rhoden (2019), Nature Astronomy",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6662725/",
+          "date": "2026-12-28",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    }
+  ]
+}

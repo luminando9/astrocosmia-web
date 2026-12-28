@@ -26,6 +26,9 @@ export interface Translation {
   /** Nombre del desplegable de cada planeta. */
   moons: string;
   sceneHint: string;
+  axisHint: string;
+  /** Sustituye a `axisHint` si la inclinación del eje está pendiente de verificar. */
+  uprightAxisHint: string;
   sceneError: string;
   showInterior: string;
   imagesTitle: string;

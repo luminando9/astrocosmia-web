@@ -1,5 +1,5 @@
 // Genera las texturas ligeras de src/assets a partir de los mapas originales.
-// Uso: node scripts/prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|io|europa|ganymede|callisto|saturn|uranus|neptune|pluto> <carpeta con los originales>
+// Uso: node scripts/prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|io|europa|ganymede|callisto|saturn|mimas|enceladus|tethys|dione|rhea|titan|iapetus|uranus|neptune|pluto> <carpeta con los originales>
 // Los archivos necesarios y sus enlaces están en el README. Usa sharp, que se instala con Astro.
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -27,12 +27,29 @@ const generators = {
   callisto: async () =>
     writeSurfaces(await tintMap({ dark: [52, 43, 37], bright: [214, 199, 182], range: [32, 122] })),
   saturn: () => Promise.all([prepareSaturnClouds(), prepareSaturnRings()]),
+  // Casi grises, como el hielo sucio. Valores ilustrativos.
+  mimas: async () =>
+    writeSurfaces(await tintMap({ dark: [98, 95, 91], bright: [224, 221, 215], range: [43, 194] })),
+  enceladus: async () =>
+    writeSurfaces(await tintMap({ dark: [146, 154, 160], bright: [250, 252, 253], range: [64, 196] })),
+  tethys: async () =>
+    writeSurfaces(await tintMap({ dark: [122, 119, 113], bright: [245, 242, 236], range: [56, 187] })),
+  dione: async () =>
+    writeSurfaces(await tintMap({ dark: [92, 90, 88], bright: [234, 232, 228], range: [53, 204] })),
+  rhea: async () =>
+    writeSurfaces(await tintMap({ dark: [100, 96, 90], bright: [230, 225, 216], range: [66, 169] })),
+  // El mapa es de luz infrarroja, que atraviesa la niebla; el naranja es el de la niebla.
+  titan: async () =>
+    writeSurfaces(await tintMap({ dark: [84, 52, 24], bright: [222, 168, 98], range: [32, 214] })),
+  // El original reduce el contraste entre el lado oscuro y el claro.
+  iapetus: async () =>
+    writeSurfaces(await tintMap({ dark: [58, 43, 31], bright: [232, 222, 205], range: [66, 185] })),
   uranus: () => Promise.all([prepareUranusClouds(), prepareUranusRings()]),
   neptune: () => Promise.all([prepareNeptuneClouds(), prepareNeptuneRings()]),
   pluto: preparePluto,
 };
 const generate = generators[planet];
-if (!generate || !source) throw new Error('Uso: prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|io|europa|ganymede|callisto|saturn|uranus|neptune|pluto> <carpeta>');
+if (!generate || !source) throw new Error('Uso: prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|io|europa|ganymede|callisto|saturn|mimas|enceladus|tethys|dione|rhea|titan|iapetus|uranus|neptune|pluto> <carpeta>');
 const output = fileURLToPath(new URL(`../src/assets/${planet}/`, import.meta.url));
 await generate();
 

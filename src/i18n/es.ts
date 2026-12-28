@@ -6,7 +6,9 @@ export const es: Translation = {
   chooseLanguage: 'Idioma',
   chooseBody: 'Astro',
   moons: 'Satélites',
-  sceneHint: 'Arrastra en cualquier dirección para girar. Usa la rueda o pellizca para acercar. La línea marca el eje de giro, con su inclinación real.',
+  sceneHint: 'Arrastra en cualquier dirección para girar. Usa la rueda o pellizca para acercar.',
+  axisHint: 'La línea marca el eje de giro, con su inclinación real.',
+  uprightAxisHint: 'La línea marca el eje de giro. Se dibuja recto porque su inclinación está pendiente de verificar.',
   sceneError: 'No se puede mostrar el modelo 3D. Comprueba que tu navegador tiene WebGL activado.',
   showInterior: 'Ver el interior',
   imagesTitle: 'Imágenes',
@@ -53,6 +55,7 @@ export const es: Translation = {
     iceMantle: 'Manto de hielo de agua',
     rockyCore: 'Núcleo rocoso',
     iceRockMix: 'Mezcla de roca y hielo',
+    iceInterior: 'Hielo de agua, quizá con algo de roca',
   },
   layerProperties: { thickness: 'Espesor', meanDensity: 'Densidad media' },
   bodies: {
@@ -268,6 +271,128 @@ export const es: Translation = {
         surface: 'Nubes: telescopio Hubble, programa OPAL (NASA, ESA, STScI)',
         rings: 'Anillos: sonda Cassini, NASA/JPL/Space Science Institute',
       },
+    },
+    mimas: {
+      name: 'Mimas',
+      sceneLabel: 'Modelo 3D de Mimas',
+      scaleNote: 'Capas a escala, según un modelo del interior.',
+      layersNote:
+        'Su balanceo indica que bajo el hielo hay un océano, que podría ser muy joven. El tamaño del núcleo se conoce muy mal: aquí se usa el punto medio entre 82 y 181 km, y el océano ocupa lo que queda.',
+      properties: {
+        rotationPeriod: 'Periodo de rotación (igual al orbital: siempre muestra la misma cara a Saturno)',
+        orbitalDistance: 'Distancia media a Saturno',
+        axialTilt: 'Inclinación del eje respecto a su órbita (estimada con modelos)',
+      },
+      layerProperties: {
+        rockyCore: { thickness: 'Radio aproximado' },
+      },
+      imagesNote:
+        'Es un mosaico en blanco y negro al que se han dado tonos ilustrativos, casi grises. El cráter grande es Herschel, de casi un tercio del diámetro de la luna. Cerca de los polos la imagen es más borrosa.',
+      images: { surface: 'Superficie: sonda Cassini, DLR/NASA/JPL/SSI' },
+    },
+    enceladus: {
+      name: 'Encélado',
+      sceneLabel: 'Modelo 3D de Encélado',
+      scaleNote: 'Capas a escala.',
+      layersNote:
+        'Bajo el hielo hay un océano que rodea toda la luna. En el polo sur, donde la capa de hielo es mucho más fina, salen chorros de vapor de agua y granos de hielo al espacio.',
+      properties: {
+        rotationPeriod: 'Periodo de rotación (igual al orbital: siempre muestra la misma cara a Saturno)',
+        orbitalDistance: 'Distancia media a Saturno',
+        axialTilt: 'Inclinación del eje respecto a su órbita (estimada con modelos)',
+      },
+      layerProperties: {
+        rockyCore: { thickness: 'Radio' },
+      },
+      imagesNote:
+        'Es un mosaico en blanco y negro al que se han dado tonos ilustrativos, casi grises. En la realidad, Encélado es blanca y muy brillante. Los chorros del polo sur no se dibujan.',
+      images: { surface: 'Superficie: sonda Cassini, Paul Schenk (2024), NASA y USGS' },
+    },
+    tethys: {
+      name: 'Tetis',
+      sceneLabel: 'Modelo 3D de Tetis',
+      scaleNote: 'Se dibuja sin dividir: no se conocen sus capas.',
+      layersNote:
+        'Su interior no se conoce. Su densidad es casi la del hielo de agua, así que debe de tener muy poca roca.',
+      properties: {
+        rotationPeriod: 'Periodo de rotación (igual al orbital: siempre muestra la misma cara a Saturno)',
+        orbitalDistance: 'Distancia media a Saturno',
+      },
+      layerProperties: {
+        iceInterior: { thickness: 'Radio (toda la luna)' },
+      },
+      imagesNote:
+        'Es un mosaico en blanco y negro al que se han dado tonos ilustrativos, casi grises. El cráter grande es Odiseo. Cerca de los polos la imagen es más borrosa.',
+      images: { surface: 'Superficie: sonda Cassini, NASA/JPL/Space Science Institute' },
+    },
+    dione: {
+      name: 'Dione',
+      sceneLabel: 'Modelo 3D de Dione',
+      scaleNote: 'Capas a escala.',
+      layersNote:
+        'Su gravedad y su forma encajan con un océano bajo una capa gruesa de hielo, pero los márgenes son grandes y no hay una prueba directa.',
+      properties: {
+        rotationPeriod: 'Periodo de rotación (igual al orbital: siempre muestra la misma cara a Saturno)',
+        orbitalDistance: 'Distancia media a Saturno',
+      },
+      layerProperties: {
+        rockyCore: { thickness: 'Radio' },
+      },
+      imagesNote:
+        'Es un mosaico en blanco y negro al que se han dado tonos ilustrativos, casi grises. Las líneas claras son grandes grietas con paredes de hielo. Cerca de los polos la imagen es más borrosa.',
+      images: { surface: 'Superficie: sondas Cassini y Voyager, NASA y USGS' },
+    },
+    rhea: {
+      name: 'Rea',
+      sceneLabel: 'Modelo 3D de Rea',
+      scaleNote: 'Se dibuja sin dividir: parece no tener capas bien separadas.',
+      layersNote:
+        'Las medidas de la sonda Cassini encajan con una mezcla de hielo y roca poco separada en capas, pero también admiten un núcleo más denso. Su densidad indica que tiene mucho más hielo que roca.',
+      properties: {
+        rotationPeriod: 'Periodo de rotación (igual al orbital: siempre muestra la misma cara a Saturno)',
+        orbitalDistance: 'Distancia media a Saturno',
+      },
+      layerProperties: {
+        iceRockMix: { thickness: 'Radio (toda la luna)' },
+      },
+      imagesNote:
+        'Es un mosaico en blanco y negro al que se han dado tonos ilustrativos, casi grises. La zona del polo norte se vio con mucho menos detalle.',
+      images: { surface: 'Superficie: sondas Cassini y Voyager, NASA/JPL/Space Science Institute' },
+    },
+    titan: {
+      name: 'Titán',
+      sceneLabel: 'Modelo 3D de Titán',
+      scaleNote: 'Capas a escala, según un modelo con océano.',
+      layersNote:
+        'No está claro que Titán tenga un océano. Este modelo, de 2018, lo incluye; un estudio de 2025 con datos de la sonda Cassini concluye que no hay un océano global, sino hielo con capas de aguanieve y pequeñas bolsas de agua. Falta más investigación para decidirlo.',
+      properties: {
+        rotationPeriod: 'Periodo de rotación (igual al orbital: siempre muestra la misma cara a Saturno)',
+        orbitalDistance: 'Distancia media a Saturno',
+        axialTilt: 'Inclinación del eje respecto a su órbita (medida por la sonda Cassini)',
+      },
+      layerProperties: {
+        rockyCore: { thickness: 'Radio' },
+      },
+      imagesNote:
+        'Así no se ve Titán desde el espacio: una niebla naranja la cubre por completo. Es un mapa hecho con luz infrarroja, que la atraviesa, con un color parecido al de la niebla. Se notan los bordes entre fotos, sobre todo en el norte. El halo de la atmósfera es ilustrativo.',
+      images: { surface: 'Superficie: sonda Cassini, NASA/JPL-Caltech/SSI' },
+    },
+    iapetus: {
+      name: 'Jápeto',
+      sceneLabel: 'Modelo 3D de Jápeto',
+      scaleNote: 'Se dibuja sin dividir: no se conocen sus capas.',
+      layersNote:
+        'Su interior no se conoce. Su densidad indica que es sobre todo hielo, con algo de roca. Está más achatada de lo que le corresponde por su giro actual: conserva la forma de cuando giraba más rápido.',
+      properties: {
+        rotationPeriod: 'Periodo de rotación (igual al orbital: siempre muestra la misma cara a Saturno)',
+        orbitalDistance: 'Distancia media a Saturno',
+      },
+      layerProperties: {
+        iceRockMix: { thickness: 'Radio (toda la luna)' },
+      },
+      imagesNote:
+        'Es un mosaico en blanco y negro al que se han dado tonos ilustrativos. Una mitad de Jápeto es oscura y la otra, clara; en la realidad el contraste es aún mayor. La línea recta del ecuador es una cordillera. Cerca de los polos la imagen es más borrosa.',
+      images: { surface: 'Superficie: sondas Cassini y Voyager, NASA y USGS' },
     },
     uranus: {
       name: 'Urano',

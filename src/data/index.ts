@@ -1,17 +1,24 @@
 import { parseBody } from '../schema/body';
 import callistoData from './callisto.json';
+import dioneData from './dione.json';
 import earthData from './earth.json';
+import enceladusData from './enceladus.json';
 import europaData from './europa.json';
 import ganymedeData from './ganymede.json';
+import iapetusData from './iapetus.json';
 import ioData from './io.json';
 import jupiterData from './jupiter.json';
 import marsData from './mars.json';
 import mercuryData from './mercury.json';
+import mimasData from './mimas.json';
 import moonData from './moon.json';
 import neptuneData from './neptune.json';
 import plutoData from './pluto.json';
+import rheaData from './rhea.json';
 import saturnData from './saturn.json';
 import sunData from './sun.json';
+import tethysData from './tethys.json';
+import titanData from './titan.json';
 import uranusData from './uranus.json';
 import venusData from './venus.json';
 
@@ -29,6 +36,13 @@ export const bodies = {
   ganymede: parseBody(ganymedeData, 'ganymede'),
   callisto: parseBody(callistoData, 'callisto'),
   saturn: parseBody(saturnData, 'saturn'),
+  mimas: parseBody(mimasData, 'mimas'),
+  enceladus: parseBody(enceladusData, 'enceladus'),
+  tethys: parseBody(tethysData, 'tethys'),
+  dione: parseBody(dioneData, 'dione'),
+  rhea: parseBody(rheaData, 'rhea'),
+  titan: parseBody(titanData, 'titan'),
+  iapetus: parseBody(iapetusData, 'iapetus'),
   uranus: parseBody(uranusData, 'uranus'),
   neptune: parseBody(neptuneData, 'neptune'),
   pluto: parseBody(plutoData, 'pluto'),
@@ -54,6 +68,7 @@ const SUN_AND_PLANETS = [
 const MOONS: Partial<Record<BodyId, readonly BodyId[]>> = {
   earth: ['moon'],
   jupiter: ['io', 'europa', 'ganymede', 'callisto'],
+  saturn: ['mimas', 'enceladus', 'tethys', 'dione', 'rhea', 'titan', 'iapetus'],
 };
 
 /** Astros en el orden en que se muestran, cada uno con sus satélites. */

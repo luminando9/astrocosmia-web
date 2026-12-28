@@ -6,7 +6,9 @@ export const en: Translation = {
   chooseLanguage: 'Language',
   chooseBody: 'Planet',
   moons: 'Moons',
-  sceneHint: 'Drag in any direction to rotate. Scroll or pinch to zoom. The line marks the rotation axis, at its real tilt.',
+  sceneHint: 'Drag in any direction to rotate. Scroll or pinch to zoom.',
+  axisHint: 'The line marks the rotation axis, at its real tilt.',
+  uprightAxisHint: 'The line marks the rotation axis. It is drawn upright because its tilt is still to be verified.',
   sceneError: 'The 3D model can’t be displayed. Check that WebGL is enabled in your browser.',
   showInterior: 'Show interior',
   imagesTitle: 'Images',
@@ -53,6 +55,7 @@ export const en: Translation = {
     iceMantle: 'Water-ice mantle',
     rockyCore: 'Rocky core',
     iceRockMix: 'Mix of rock and ice',
+    iceInterior: 'Water ice, perhaps with some rock',
   },
   layerProperties: { thickness: 'Thickness', meanDensity: 'Mean density' },
   bodies: {
@@ -268,6 +271,128 @@ export const en: Translation = {
         surface: 'Clouds: Hubble telescope, OPAL programme (NASA, ESA, STScI)',
         rings: 'Rings: Cassini spacecraft, NASA/JPL/Space Science Institute',
       },
+    },
+    mimas: {
+      name: 'Mimas',
+      sceneLabel: '3D model of Mimas',
+      scaleNote: 'Layers to scale, according to a model of the interior.',
+      layersNote:
+        'Its wobble shows that there is an ocean beneath the ice, which could be very young. The size of the core is poorly known: the midpoint between 82 and 181 km is used here, and the ocean fills what is left.',
+      properties: {
+        rotationPeriod: 'Rotation period (same as the orbital period: it always shows the same side to Saturn)',
+        orbitalDistance: 'Mean distance from Saturn',
+        axialTilt: 'Axial tilt relative to its orbit (estimated with models)',
+      },
+      layerProperties: {
+        rockyCore: { thickness: 'Approximate radius' },
+      },
+      imagesNote:
+        'This is a black-and-white mosaic given illustrative, almost grey tones. The large crater is Herschel, almost a third of the moon’s diameter. Near the poles the picture is blurrier.',
+      images: { surface: 'Surface: Cassini spacecraft, DLR/NASA/JPL/SSI' },
+    },
+    enceladus: {
+      name: 'Enceladus',
+      sceneLabel: '3D model of Enceladus',
+      scaleNote: 'Layers to scale.',
+      layersNote:
+        'Beneath the ice there is an ocean that surrounds the whole moon. At the south pole, where the ice shell is much thinner, jets of water vapour and ice grains shoot out into space.',
+      properties: {
+        rotationPeriod: 'Rotation period (same as the orbital period: it always shows the same side to Saturn)',
+        orbitalDistance: 'Mean distance from Saturn',
+        axialTilt: 'Axial tilt relative to its orbit (estimated with models)',
+      },
+      layerProperties: {
+        rockyCore: { thickness: 'Radius' },
+      },
+      imagesNote:
+        'This is a black-and-white mosaic given illustrative, almost grey tones. In reality, Enceladus is white and very bright. The jets at the south pole are not drawn.',
+      images: { surface: 'Surface: Cassini spacecraft, Paul Schenk (2024), NASA and USGS' },
+    },
+    tethys: {
+      name: 'Tethys',
+      sceneLabel: '3D model of Tethys',
+      scaleNote: 'Drawn undivided: its layers are not known.',
+      layersNote:
+        'Its interior is not known. Its density is almost that of water ice, so it must contain very little rock.',
+      properties: {
+        rotationPeriod: 'Rotation period (same as the orbital period: it always shows the same side to Saturn)',
+        orbitalDistance: 'Mean distance from Saturn',
+      },
+      layerProperties: {
+        iceInterior: { thickness: 'Radius (whole moon)' },
+      },
+      imagesNote:
+        'This is a black-and-white mosaic given illustrative, almost grey tones. The large crater is Odysseus. Near the poles the picture is blurrier.',
+      images: { surface: 'Surface: Cassini spacecraft, NASA/JPL/Space Science Institute' },
+    },
+    dione: {
+      name: 'Dione',
+      sceneLabel: '3D model of Dione',
+      scaleNote: 'Layers to scale.',
+      layersNote:
+        'Its gravity and shape fit an ocean beneath a thick ice shell, but the margins are large and there is no direct proof.',
+      properties: {
+        rotationPeriod: 'Rotation period (same as the orbital period: it always shows the same side to Saturn)',
+        orbitalDistance: 'Mean distance from Saturn',
+      },
+      layerProperties: {
+        rockyCore: { thickness: 'Radius' },
+      },
+      imagesNote:
+        'This is a black-and-white mosaic given illustrative, almost grey tones. The pale lines are large cracks with walls of ice. Near the poles the picture is blurrier.',
+      images: { surface: 'Surface: Cassini and Voyager spacecraft, NASA and USGS' },
+    },
+    rhea: {
+      name: 'Rhea',
+      sceneLabel: '3D model of Rhea',
+      scaleNote: 'Drawn undivided: it does not seem to have well-separated layers.',
+      layersNote:
+        'Measurements by the Cassini spacecraft fit a mix of ice and rock with little separation into layers, but they also allow a denser core. Its density shows that it has much more ice than rock.',
+      properties: {
+        rotationPeriod: 'Rotation period (same as the orbital period: it always shows the same side to Saturn)',
+        orbitalDistance: 'Mean distance from Saturn',
+      },
+      layerProperties: {
+        iceRockMix: { thickness: 'Radius (whole moon)' },
+      },
+      imagesNote:
+        'This is a black-and-white mosaic given illustrative, almost grey tones. The area around the north pole was seen in much less detail.',
+      images: { surface: 'Surface: Cassini and Voyager spacecraft, NASA/JPL/Space Science Institute' },
+    },
+    titan: {
+      name: 'Titan',
+      sceneLabel: '3D model of Titan',
+      scaleNote: 'Layers to scale, according to a model with an ocean.',
+      layersNote:
+        'It is not clear that Titan has an ocean. This model, from 2018, includes one; a 2025 study using data from the Cassini spacecraft concludes that there is no global ocean, but ice with layers of slush and small pockets of water. More research is needed to settle it.',
+      properties: {
+        rotationPeriod: 'Rotation period (same as the orbital period: it always shows the same side to Saturn)',
+        orbitalDistance: 'Mean distance from Saturn',
+        axialTilt: 'Axial tilt relative to its orbit (measured by the Cassini spacecraft)',
+      },
+      layerProperties: {
+        rockyCore: { thickness: 'Radius' },
+      },
+      imagesNote:
+        'This is not how Titan looks from space: an orange haze covers it completely. This is a map made with infrared light, which passes through the haze, given a colour similar to that of the haze. The edges between pictures are visible, especially in the north. The glow of the atmosphere is illustrative.',
+      images: { surface: 'Surface: Cassini spacecraft, NASA/JPL-Caltech/SSI' },
+    },
+    iapetus: {
+      name: 'Iapetus',
+      sceneLabel: '3D model of Iapetus',
+      scaleNote: 'Drawn undivided: its layers are not known.',
+      layersNote:
+        'Its interior is not known. Its density shows that it is mostly ice, with some rock. It is more flattened than its current spin would explain: it keeps the shape it had when it was spinning faster.',
+      properties: {
+        rotationPeriod: 'Rotation period (same as the orbital period: it always shows the same side to Saturn)',
+        orbitalDistance: 'Mean distance from Saturn',
+      },
+      layerProperties: {
+        iceRockMix: { thickness: 'Radius (whole moon)' },
+      },
+      imagesNote:
+        'This is a black-and-white mosaic given illustrative tones. One half of Iapetus is dark and the other is bright; in reality the contrast is even greater. The straight line along the equator is a mountain ridge. Near the poles the picture is blurrier.',
+      images: { surface: 'Surface: Cassini and Voyager spacecraft, NASA and USGS' },
     },
     uranus: {
       name: 'Uranus',

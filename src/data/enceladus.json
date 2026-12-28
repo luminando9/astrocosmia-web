@@ -1,0 +1,150 @@
+{
+  "id": "enceladus",
+  "properties": {
+    "meanRadius": {
+      "value": 252.1,
+      "unit": "km",
+      "uncertainty": 0.2,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "mass": {
+      "value": 1.08e+20,
+      "unit": "kg",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturnian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "meanDensity": {
+      "value": 1609.7,
+      "unit": "kg/m³",
+      "uncertainty": 3.8,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "surfaceGravity": {
+      "value": 0.1135,
+      "unit": "m/s²",
+      "uncertainty": 0.0002,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high",
+      "calculated": true
+    },
+    "rotationPeriod": {
+      "value": 32.8852,
+      "unit": "h",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturnian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high",
+      "calculated": true
+    },
+    "orbitalPeriod": {
+      "value": 1.370218,
+      "unit": "d",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturnian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalDistance": {
+      "value": 238020,
+      "unit": "km",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturnian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "axialTilt": {
+      "value": 0.00036,
+      "unit": "°",
+      "uncertainty": null,
+      "source": "Baland et al. (2016), Icarus",
+      "url": "https://arxiv.org/abs/1512.00285",
+      "date": "2026-12-28",
+      "confidence": "low"
+    }
+  },
+  "layers": [
+    {
+      "id": "iceShell",
+      "properties": {
+        "thickness": {
+          "value": 23,
+          "unit": "km",
+          "uncertainty": 4,
+          "source": "Beuthe et al. (2016), GRL",
+          "url": "https://arxiv.org/abs/1610.00548",
+          "date": "2026-12-28",
+          "confidence": "low"
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "ocean",
+      "properties": {
+        "thickness": {
+          "value": 38,
+          "unit": "km",
+          "uncertainty": 4,
+          "source": "Beuthe et al. (2016), GRL",
+          "url": "https://arxiv.org/abs/1610.00548",
+          "date": "2026-12-28",
+          "confidence": "low"
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "rockyCore",
+      "properties": {
+        "thickness": {
+          "value": 192,
+          "unit": "km",
+          "uncertainty": 2,
+          "source": "Beuthe et al. (2016), GRL",
+          "url": "https://arxiv.org/abs/1610.00548",
+          "date": "2026-12-28",
+          "confidence": "low"
+        },
+        "meanDensity": {
+          "value": 2422,
+          "unit": "kg/m³",
+          "uncertainty": 46,
+          "source": "Beuthe et al. (2016), GRL",
+          "url": "https://arxiv.org/abs/1610.00548",
+          "date": "2026-12-28",
+          "confidence": "low"
+        }
+      }
+    }
+  ]
+}

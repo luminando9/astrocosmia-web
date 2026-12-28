@@ -1,7 +1,7 @@
 # Astrocosmia
 
 Web educativa del sistema solar en 3D, en francés, inglés y español.
-Por ahora muestra el Sol, Mercurio, Venus, la Tierra, la Luna, Marte, Júpiter y sus cuatro grandes lunas (Ío, Europa, Ganimedes y Calisto), Saturno, Urano, Neptuno y Plutón con imágenes o mapas de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
+Por ahora muestra el Sol, Mercurio, Venus, la Tierra, la Luna, Marte, Júpiter y sus cuatro grandes lunas (Ío, Europa, Ganimedes y Calisto), Saturno y siete de sus lunas (Mimas, Encélado, Tetis, Dione, Rea, Titán y Jápeto), Urano, Neptuno y Plutón con imágenes o mapas de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
 
 Hecha con Astro, TypeScript, Three.js y Vitest. Es una web estática: no necesita servidor propio ni base de datos.
 
@@ -36,7 +36,7 @@ Para añadir un astro: su JSON y su entrada en `src/data`, su aspecto en `src/sc
 
 ## Imágenes
 
-Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|io|europa|ganymede|callisto|saturn|uranus|neptune|pluto> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
+Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|io|europa|ganymede|callisto|saturn|mimas|enceladus|tethys|dione|rhea|titan|iapetus|uranus|neptune|pluto> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
 
 **Sol.** El mapa se monta con 28 fotos del instrumento HMI del observatorio SDO ("Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams"), que no tienen derechos de autor. De cada una se usa la franja central, según la orientación que da JPL Horizons para cada día. Los originales llevan un naranja artificial y aquí se usan tonos casi blancos.
 
@@ -84,6 +84,16 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 - `surface.tif`: [mapa a color de la rotación A](https://archive.stsci.edu/hlsp/opal/opal-saturn-cycle-32), archivo `hlsp_opal_hst_wfc3-uvis_saturn-2025a_f395n-f502n-f631n_v1_globalmap.tif`, 1800x900
 - `rings.jpg`: [PIA11142](https://science.nasa.gov/photojournal/a-full-sweep-of-saturns-rings/), la versión de 1280x151 de su página
 
+**Lunas de Saturno.** Son mosaicos en blanco y negro de las sondas Cassini y Voyager. Se descargan del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/<luna>_simp_cyl.map`, 4096x2048. Los del USGS no tienen restricciones de acceso y piden citar a sus autores. Los tonos son ilustrativos. El mapa de Titán es de luz infrarroja (938 nm), que atraviesa su niebla. No tienen relieve.
+
+- Mimas, `surface.jpg`: [mapa de 2017](https://science.nasa.gov/photojournal/mimas-global-map-june-2017/), capa `CASSINI_MIMAS_MOSAIC`
+- Encélado, `surface.jpg`: [mosaico de Schenk (2024)](https://astrogeology.usgs.gov/search/map/enceladus-cassini-global-mosaic-100m-schenk), capa `CASSINI_100m`
+- Tetis, `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/tethys_cassini_global_mosaic_293m), capa `CASSINI`
+- Dione, `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/dione_cassini_voyager_global_mosaic_154m), capa `CASSINI_VOYAGER`
+- Rea, `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/rhea_cassini_voyager_global_mosaic_417m), capa `CASSINI_VOYAGER`
+- Titán, `surface.jpg`: [mapa de 2015](https://science.nasa.gov/photojournal/titan-global-map-june-2015/), capa `CASSINI`
+- Jápeto, `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/iapetus_cassini_voyager_global_mosaic_803m), capa `CASSINI_VOYAGER`
+
 **Urano.** Las nubes son un mapa del programa OPAL (diciembre de 2021), con tonos cercanos a los que reconstruyen [Irwin et al. (2024)](https://doi.org/10.1093/mnras/stad3761). El sur no se ve y se rellena. Los anillos se dibujan sin foto, con los radios y las profundidades ópticas de la [ficha de NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranringfact.html), ensanchados y aclarados para que se vean.
 
 - `surface.tif`: [mapa a color de la rotación A](https://archive.stsci.edu/hlsp/opal/opal-uranus-cycle-29), archivo `hlsp_opal_hst_wfc3-uvis_uranus-2021a_f467m-f547m-f657n_v1_globalmap.tif`, 721x361
@@ -103,7 +113,7 @@ Las capas se dibujan a escala a partir de los espesores de la ficha. Como están
 
 ## Inclinación del eje
 
-Cada astro se dibuja con la inclinación `axialTilt` de su ficha, medida desde la perpendicular a su órbita (en el Sol, a la de la Tierra). Si pasa de 90°, como en Venus, Urano y Plutón, gira al revés. En Venus y Urano, el norte de los mapas es el polo opuesto al de giro; en Plutón, como en todos los planetas enanos, es el propio polo de giro, así que apunta hacia abajo (`northIsSpinPole` en `src/scene/looks.ts`). El lado hacia el que se inclina es una elección: en la realidad depende del momento de la órbita. La velocidad de giro es ilustrativa.
+Cada astro se dibuja con la inclinación `axialTilt` de su ficha, medida desde la perpendicular a su órbita (en el Sol, a la de la Tierra). Si pasa de 90°, como en Venus, Urano y Plutón, gira al revés. En Venus y Urano, el norte de los mapas es el polo opuesto al de giro; en Plutón, como en todos los planetas enanos, es el propio polo de giro, así que apunta hacia abajo (`northIsSpinPole` en `src/scene/looks.ts`). El lado hacia el que se inclina es una elección: en la realidad depende del momento de la órbita. La velocidad de giro es ilustrativa. Si la inclinación está pendiente de verificar, el eje se dibuja recto y la web lo indica.
 
 ## Datos
 
@@ -150,6 +160,13 @@ Los cálculos están en `src/data/calculated.test.ts`, que comprueba las cifras 
 - Calisto: puntos medios de los intervalos de [Kuskov y Kronrod (2005)](https://doi.org/10.1016/j.icarus.2005.04.014). Las tablas de Vance et al. no se usan porque suman más masa que la de Calisto. No se dibuja el posible núcleo de roca y hierro, del que solo se da un tamaño máximo.
 
 **Saturno.** El radio del núcleo diluido (0,59 ± 0,01 radios de Saturno) y su masa (55,1 masas terrestres) son de Mankovich y Fuller (2021); los espesores y las densidades se calculan con ellos. Su confianza es baja: los autores avisan de que el margen real es mayor, y otros modelos usan un núcleo compacto. El periodo de rotación de NSSDCA y JPL (10,656 h) tampoco es definitivo: el que ese estudio toma de las ondas de los anillos es de 10 h 33 min 38 s (10,56 h).
+
+**Lunas de Saturno.** La gravedad y el periodo de rotación se calculan como en las de Júpiter. La masa de Mimas de NSSDCA es un 1 % mayor que la que sale del GM de JPL. No se han encontrado cifras publicadas de la inclinación de Tetis, Dione, Rea y Jápeto: quedan pendientes. La de Titán está medida, la de Encélado es teórica y la de Mimas es el punto medio de un intervalo teórico. Todas las capas tienen confianza baja:
+
+- Mimas: puntos medios de la capa de hielo (20–30 km, [Lainey et al., 2024](https://doi.org/10.1038/s41586-023-06975-9)) y del radio del núcleo (82–181 km, [Neveu y Rhoden, 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6662725/)). El océano es lo que queda y la densidad del núcleo sale de la fórmula de ese segundo estudio.
+- Encélado y Dione: [Beuthe et al. (2016)](https://arxiv.org/abs/1610.00548).
+- Titán: [Vance et al. (2018)](https://doi.org/10.1002/2017JE005341), tabla 8, con agua pura y la capa de hielo más gruesa. [Petricca et al. (2025)](https://doi.org/10.1038/s41586-025-09818-x) concluyen que no hay un océano global; la ficha lo explica.
+- Tetis, Rea y Jápeto: se dibujan sin dividir, con el radio y la densidad de JPL, porque no se conocen sus capas o parecen poco separadas.
 
 **Urano.** Los espesores y las densidades se calculan con el [perfil numérico](https://doi.org/10.5281/zenodo.13937364) del modelo de Militzer (2024), con los límites de su tabla 1, y se redondean a 100 km y 10 kg/m³. Su confianza es baja porque hay pocos datos y otros modelos también encajan. La NASA publica el periodo de rotación en negativo (−17,24 h), como el de Venus.
 

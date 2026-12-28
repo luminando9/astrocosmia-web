@@ -1,14 +1,20 @@
 import callistoSurfaceSmall from '../assets/callisto/surface-2048.webp?url';
 import callistoSurfaceLarge from '../assets/callisto/surface-4096.webp?url';
+import dioneSurfaceSmall from '../assets/dione/surface-2048.webp?url';
+import dioneSurfaceLarge from '../assets/dione/surface-4096.webp?url';
 import earthClouds from '../assets/earth/clouds.webp?url';
 import earthNormal from '../assets/earth/normal.webp?url';
 import earthRoughness from '../assets/earth/roughness.webp?url';
 import earthSurfaceSmall from '../assets/earth/surface-2048.webp?url';
 import earthSurfaceLarge from '../assets/earth/surface-4096.webp?url';
+import enceladusSurfaceSmall from '../assets/enceladus/surface-2048.webp?url';
+import enceladusSurfaceLarge from '../assets/enceladus/surface-4096.webp?url';
 import europaSurfaceSmall from '../assets/europa/surface-2048.webp?url';
 import europaSurfaceLarge from '../assets/europa/surface-4096.webp?url';
 import ganymedeSurfaceSmall from '../assets/ganymede/surface-2048.webp?url';
 import ganymedeSurfaceLarge from '../assets/ganymede/surface-4096.webp?url';
+import iapetusSurfaceSmall from '../assets/iapetus/surface-2048.webp?url';
+import iapetusSurfaceLarge from '../assets/iapetus/surface-4096.webp?url';
 import ioSurfaceSmall from '../assets/io/surface-2048.webp?url';
 import ioSurfaceLarge from '../assets/io/surface-4096.webp?url';
 import jupiterSurfaceSmall from '../assets/jupiter/surface-2048.webp?url';
@@ -19,6 +25,8 @@ import marsSurfaceLarge from '../assets/mars/surface-4096.webp?url';
 import mercuryNormal from '../assets/mercury/normal.webp?url';
 import mercurySurfaceSmall from '../assets/mercury/surface-2048.webp?url';
 import mercurySurfaceLarge from '../assets/mercury/surface-4096.webp?url';
+import mimasSurfaceSmall from '../assets/mimas/surface-2048.webp?url';
+import mimasSurfaceLarge from '../assets/mimas/surface-4096.webp?url';
 import moonNormal from '../assets/moon/normal.webp?url';
 import moonSurfaceSmall from '../assets/moon/surface-2048.webp?url';
 import moonSurfaceLarge from '../assets/moon/surface-4096.webp?url';
@@ -27,10 +35,16 @@ import neptuneSurface from '../assets/neptune/surface-2048.webp?url';
 import plutoNormal from '../assets/pluto/normal.webp?url';
 import plutoSurfaceSmall from '../assets/pluto/surface-2048.webp?url';
 import plutoSurfaceLarge from '../assets/pluto/surface-4096.webp?url';
+import rheaSurfaceSmall from '../assets/rhea/surface-2048.webp?url';
+import rheaSurfaceLarge from '../assets/rhea/surface-4096.webp?url';
 import saturnRings from '../assets/saturn/rings.webp?url';
 import saturnSurface from '../assets/saturn/surface-2048.webp?url';
 import sunSurfaceSmall from '../assets/sun/surface-2048.webp?url';
 import sunSurfaceLarge from '../assets/sun/surface-4096.webp?url';
+import tethysSurfaceSmall from '../assets/tethys/surface-2048.webp?url';
+import tethysSurfaceLarge from '../assets/tethys/surface-4096.webp?url';
+import titanSurfaceSmall from '../assets/titan/surface-2048.webp?url';
+import titanSurfaceLarge from '../assets/titan/surface-4096.webp?url';
 import uranusRings from '../assets/uranus/rings.webp?url';
 import uranusSurface from '../assets/uranus/surface-2048.webp?url';
 import venusNormal from '../assets/venus/normal.webp?url';
@@ -162,6 +176,42 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     images: { surfaceLarge: saturnSurface, surfaceSmall: saturnSurface, rings: saturnRings },
     // Kilómetros que abarca la tira (ver scripts/prepare-textures.mjs) entre el radio ecuatorial.
     rings: { innerRadius: 74000 / 60268, outerRadius: 140300 / 60268 },
+  },
+  mimas: {
+    baseColor: 0x9c9993,
+    initialLongitude: -105, // El gran cráter Herschel
+    images: { surfaceLarge: mimasSurfaceLarge, surfaceSmall: mimasSurfaceSmall },
+  },
+  enceladus: {
+    baseColor: 0xdde3e7,
+    initialLongitude: 40, // Las grietas del hemisferio que mira a Saturno
+    images: { surfaceLarge: enceladusSurfaceLarge, surfaceSmall: enceladusSurfaceSmall },
+  },
+  tethys: {
+    baseColor: 0xbfbcb5,
+    initialLongitude: -125, // El cráter Odiseo
+    images: { surfaceLarge: tethysSurfaceLarge, surfaceSmall: tethysSurfaceSmall },
+  },
+  dione: {
+    baseColor: 0x9d9b98,
+    initialLongitude: 60, // Las largas grietas brillantes
+    images: { surfaceLarge: dioneSurfaceLarge, surfaceSmall: dioneSurfaceSmall },
+  },
+  rhea: {
+    baseColor: 0xa5a19a,
+    initialLongitude: -60, // El hemisferio que va por delante en su órbita
+    images: { surfaceLarge: rheaSurfaceLarge, surfaceSmall: rheaSurfaceSmall },
+  },
+  titan: {
+    baseColor: 0xb07a3c,
+    initialLongitude: -110, // Xanadú, una gran zona clara
+    images: { surfaceLarge: titanSurfaceLarge, surfaceSmall: titanSurfaceSmall },
+    atmosphere: { color: 0xe9a852, intensity: 0.7 },
+  },
+  iapetus: {
+    baseColor: 0x8b7d6d,
+    initialLongitude: -30, // El límite entre el lado oscuro y el claro
+    images: { surfaceLarge: iapetusSurfaceLarge, surfaceSmall: iapetusSurfaceSmall },
   },
   uranus: {
     baseColor: 0xb2e2e4,

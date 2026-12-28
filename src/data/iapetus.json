@@ -1,0 +1,104 @@
+{
+  "id": "iapetus",
+  "properties": {
+    "meanRadius": {
+      "value": 734.3,
+      "unit": "km",
+      "uncertainty": 2.8,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "mass": {
+      "value": 1.81e+21,
+      "unit": "kg",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturnian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "meanDensity": {
+      "value": 1088.7,
+      "unit": "kg/m³",
+      "uncertainty": 12.5,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "surfaceGravity": {
+      "value": 0.2235,
+      "unit": "m/s²",
+      "uncertainty": 0.0017,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-28",
+      "confidence": "high",
+      "calculated": true
+    },
+    "rotationPeriod": {
+      "value": 1903.9244,
+      "unit": "h",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturnian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high",
+      "calculated": true
+    },
+    "orbitalPeriod": {
+      "value": 79.330183,
+      "unit": "d",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturnian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "orbitalDistance": {
+      "value": 3560850,
+      "unit": "km",
+      "uncertainty": null,
+      "source": "NASA NSSDCA – Saturnian Satellite Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html",
+      "date": "2026-12-28",
+      "confidence": "high"
+    },
+    "axialTilt": {
+      "value": null,
+      "unit": "°",
+      "uncertainty": null,
+      "source": null,
+      "url": null,
+      "date": null,
+      "confidence": null
+    }
+  },
+  "layers": [
+    {
+      "id": "iceRockMix",
+      "properties": {
+        "thickness": {
+          "value": 734.3,
+          "unit": "km",
+          "uncertainty": 2.8,
+          "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+          "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+          "date": "2026-12-28",
+          "confidence": "low"
+        },
+        "meanDensity": {
+          "value": 1088.7,
+          "unit": "kg/m³",
+          "uncertainty": 12.5,
+          "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+          "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+          "date": "2026-12-28",
+          "confidence": "low"
+        }
+      }
+    }
+  ]
+}

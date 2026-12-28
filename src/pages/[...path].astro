@@ -31,6 +31,7 @@ interface Props {
 const { bodyId, locale } = Astro.props;
 const t = translations[locale];
 const texts = t.bodies[bodyId];
+const axialTilt = bodies[bodyId].properties.axialTilt.value;
 const linkTo = (id: BodyId) => ({
   text: t.bodies[id].name,
   href: pageUrl(locale, id),
@@ -80,14 +81,14 @@ const linkTo = (id: BodyId) => ({
         <div
           id="scene"
           data-body={bodyId}
-          data-axial-tilt={bodies[bodyId].properties.axialTilt.value ?? 0}
+          data-axial-tilt={axialTilt ?? 0}
           data-layers={JSON.stringify(toSceneLayers(bodies[bodyId].layers))}
         >
         </div>
         <div id="scene-controls">
           <button id="interior-toggle" type="button" aria-pressed="false">{t.showInterior}</button>
           <div class="notes">
-            <p id="scene-hint">{t.sceneHint}</p>
+            <p id="scene-hint">{t.sceneHint} {axialTilt === null ? t.uprightAxisHint : t.axisHint}</p>
             <div id="layer-legend"><LayerLegend bodyId={bodyId} locale={locale} /></div>
           </div>
         </div>

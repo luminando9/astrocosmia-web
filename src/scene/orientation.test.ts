@@ -1,6 +1,6 @@
 import { PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { bodies, BODY_IDS } from '../data';
+import { bodies, BODY_IDS, type BodyId } from '../data';
 import { PLANET_LOOKS } from './looks';
 import { distanceToFit, faceViewer, spinsWestward, tiltAxis } from './orientation';
 
@@ -8,8 +8,12 @@ const UP = new Vector3(0, 1, 0);
 const VIEWER = new Vector3(0, 1, 4.2);
 const degrees = (radians: number): number => (radians * 180) / Math.PI;
 
-describe.each(BODY_IDS)('eje de %s', (bodyId) => {
-  const axialTilt = bodies[bodyId].properties.axialTilt.value ?? NaN;
+const tiltOf = (id: BodyId): number | null => bodies[id].properties.axialTilt.value;
+/** Los que tienen la inclinación pendiente de verificar se dibujan con el eje recto. */
+const WITH_TILT = BODY_IDS.filter((id) => tiltOf(id) !== null);
+
+describe.each(WITH_TILT)('eje de %s', (bodyId) => {
+  const axialTilt = tiltOf(bodyId) ?? NaN;
   const { northIsSpinPole } = PLANET_LOOKS[bodyId];
   const tilt = tiltAxis(axialTilt, northIsSpinPole);
 
@@ -32,8 +36,8 @@ describe.each(BODY_IDS)('eje de %s', (bodyId) => {
 });
 
 it('vistos desde el norte de sus mapas, solo Venus y Urano giran al revés', () => {
-  const westward = BODY_IDS.filter((id) =>
-    spinsWestward(bodies[id].properties.axialTilt.value ?? NaN, PLANET_LOOKS[id].northIsSpinPole),
+  const westward = WITH_TILT.filter((id) =>
+    spinsWestward(tiltOf(id) ?? NaN, PLANET_LOOKS[id].northIsSpinPole),
   );
   expect(westward).toEqual(['venus', 'uranus']);
 });
