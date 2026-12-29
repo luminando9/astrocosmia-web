@@ -16,7 +16,7 @@ const body = bodies[bodyId];
 const t = translations[locale];
 const texts = t.bodies[bodyId];
 const ui = t.interior;
-// En los satélites: si solo se dibuja una capa, es porque no se sabe cómo están repartidas.
+// Si solo se dibuja una capa, es porque no se sabe cómo están repartidas.
 const estimated = PLANET_LOOKS[bodyId].refined !== undefined && body.layers.length === 1;
 const depths = layerDepths(body);
 const thin = thinLayer(toSceneLayers(body.layers));

@@ -120,7 +120,7 @@ export function startScene(
       planet.setSurface(surfaces.small);
       surfaces.large?.dispose();
       surfaces.large = null;
-    } else if (detailed && !surfaces.large && !surfaces.loading) {
+    } else if (detailed && look.images.surfaceLarge !== look.images.surfaceSmall && !surfaces.large && !surfaces.loading) {
       surfaces.loading = true;
       try {
         surfaces.large = await loadLargeSurface(look.images.surfaceLarge, renderer);

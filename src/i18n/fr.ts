@@ -178,7 +178,7 @@ export const fr: Translation = {
       },
       imagesNote:
         'C’est une mosaïque d’images satellite en noir et blanc, éclaircie pour être plus lisible. Près du pôle Sud, il y a des zones sombres, à l’ombre ou sans données. Le relief est exagéré pour être visible.',
-      images: { surface: 'Surface : sonde MESSENGER, NASA et USGS', relief: 'Relief : Becker et al. (2016), USGS' },
+      images: { surface: 'Surface : sonde MESSENGER, NASA/JHUAPL/Carnegie Science/Arizona State University, Applied Coherent Technology et USGS', relief: 'Relief : Becker et al. (2016), USGS' },
     },
     venus: {
       name: 'Vénus',
@@ -199,7 +199,8 @@ export const fr: Translation = {
       },
       imagesNote:
         'Vénus n’a pas cet aspect depuis l’espace : d’épais nuages la recouvrent entièrement. Cette carte a été faite au radar, qui les traverse, et ses couleurs sont artificielles. Il manque des données dans certaines zones, surtout près des pôles. Le relief et l’atmosphère sont exagérés pour être visibles.',
-      images: { surface: 'Surface : radar de la sonde Magellan, NASA et USGS', relief: 'Relief : altimètre de Magellan, Ford et al. (1997), USGS' },
+      unseenArea: 'certaines zones, surtout près des pôles.',
+      images: { surface: 'Surface : radar de la sonde Magellan, NASA et USGS (domaine public)', relief: 'Relief : altimètre de Magellan, Ford et al. (1997), USGS' },
     },
     earth: {
       name: 'Terre',
@@ -224,6 +225,7 @@ export const fr: Translation = {
         surface: 'Surface : Blue Marble, août 2004 (NASA)',
         clouds: 'Nuages : Blue Marble, 2002 (NASA)',
         relief: 'Relief : données GEBCO (NASA)',
+        licence: 'Conditions d’utilisation des contenus de la NASA',
       },
     },
     moon: {
@@ -269,7 +271,7 @@ export const fr: Translation = {
         'C’est une mosaïque d’images satellite colorée artificiellement : les teintes sont approximatives. Le relief et l’atmosphère sont exagérés pour être visibles.',
       satellitesNote:
         'Phobos et Déimos sont dessinés comme des sphères, alors qu’ils sont irréguliers. Les teintes sont illustratives et une zone sans images de Déimos a été comblée.',
-      images: { surface: 'Surface : mosaïque Viking, NASA Ames et USGS', relief: 'Relief : altimètre MOLA, NASA' },
+      images: { surface: 'Surface : mosaïque Viking, NASA Ames et USGS (domaine public)', relief: 'Relief : altimètre MOLA, NASA' },
     },
     phobos: {
       name: 'Phobos',
@@ -342,7 +344,10 @@ export const fr: Translation = {
       layerProperties: { diluteCore: { thickness: 'Rayon' } },
       imagesNote:
         'Cette carte a été faite avec des images de décembre 2000. Les couleurs sont proches de celles que verrait l’œil humain. Ce que l’on voit, ce sont des nuages, qui changent avec le temps. Il y a moins de détails près des pôles. La planète apparaît aplatie, comme en réalité.',
-      images: { surface: 'Nuages : sonde Cassini, NASA/JPL/Space Science Institute' },
+      images: {
+        surface: 'Nuages : sonde Cassini, NASA/JPL/Space Science Institute',
+        licence: 'Conditions d’utilisation des images du JPL',
+      },
     },
     io: {
       name: 'Io',
@@ -467,9 +472,11 @@ export const fr: Translation = {
       layerProperties: { diluteCore: { thickness: 'Rayon' } },
       imagesNote:
         'Les nuages sont une carte d’août 2025 aux couleurs approximatives. La bande de l’équateur cachée par les anneaux et les pôles ont été complétés avec les teintes voisines. Les anneaux sont une photo de 2008, placée à l’échelle ; leur transparence est approximative et les plus ténus manquent. L’ombre des anneaux sur la planète n’est pas dessinée.',
+      unseenArea: 'la bande de l’équateur cachée par les anneaux, et les pôles. Ces zones ont été comblées avec les teintes voisines.',
       images: {
         surface: 'Nuages : télescope Hubble, programme OPAL (NASA, ESA, STScI)',
         rings: 'Anneaux : sonde Cassini, NASA/JPL/Space Science Institute',
+        licence: 'Licence des nuages : CC BY 4.0',
       },
     },
     mimas: {
@@ -647,10 +654,12 @@ export const fr: Translation = {
         'Les nuages sont une carte de décembre 2021, aux teintes ajustées à celles que verrait l’œil humain. L’hémisphère sud n’était pas visible et a été complété avec la couleur de l’équateur. Les anneaux sont à leur distance réelle, mais dessinés beaucoup plus larges et plus clairs : le plus grand fait moins de 100 km de large. Les deux plus lointains manquent. Uranus tourne presque couchée : c’est pourquoi ses anneaux paraissent presque debout.',
       satellitesNote:
         'Seule Voyager 2 a visité ces satellites et elle n’a presque photographié que le sud : le nord a été comblé par une teinte unie. Les teintes sont illustratives.',
+      unseenArea: 'l’hémisphère sud, qui n’était pas visible alors. Il a été comblé avec la couleur de l’équateur.',
       images: {
         surface: 'Nuages : télescope Hubble, programme OPAL (NASA, ESA, STScI)',
         colour: 'Couleur : Irwin et al. (2024), MNRAS',
         rings: 'Anneaux : mesures de NASA NSSDCA',
+        licence: 'Licence des nuages : CC BY 4.0',
       },
     },
     miranda: {
@@ -801,10 +810,12 @@ export const fr: Translation = {
       layerProperties: { rockyCore: { thickness: 'Rayon' } },
       imagesNote:
         'Les nuages sont une carte de septembre 2019, aux teintes ajustées à celles que verrait l’œil humain : le bleu intense des anciennes photos venait du contraste accentué. L’extrême nord n’était pas visible et a été complété avec la couleur voisine. Les anneaux sont à leur distance réelle, mais en réalité ils sont si ténus qu’on les verrait à peine ; les plus fins sont aussi dessinés plus larges. Les arcs de l’anneau extérieur, où s’accumule plus de matière, ne sont pas dessinés.',
+      unseenArea: 'l’extrême nord, qui n’était pas visible alors. Il a été comblé avec la couleur voisine.',
       images: {
         surface: 'Nuages : télescope Hubble, programme OPAL (NASA, ESA, STScI)',
         colour: 'Couleur : Irwin et al. (2024), MNRAS',
         rings: 'Anneaux : mesures de NASA NSSDCA',
+        licence: 'Licence des nuages : CC BY 4.0',
       },
     },
     triton: {
@@ -851,10 +862,13 @@ export const fr: Translation = {
       },
       imagesNote:
         'C’est une carte de la sonde New Horizons, aux teintes rapprochées de celles que verrait l’œil humain. La partie lisse du sud a été complétée : il y faisait nuit au passage de la sonde et elle n’a pas été photographiée. Le côté opposé au cœur a été vu de plus loin et il est plus flou. Le relief est exagéré, et absent là où il n’a pas été mesuré. Pluton est une planète naine très inclinée : son pôle Nord pointe vers le bas.',
+      unseenArea: 'le sud, plongé dans l’obscurité au passage de New Horizons. Il a été comblé par une teinte unie.',
       images: {
         surface: 'Surface : New Horizons, NASA/JHUAPL/SwRI',
+        detail: 'Détail : mosaïque de New Horizons, NASA/JHUAPL/SwRI/LPI et USGS',
         colour: 'Couleur : photo en teintes naturelles de New Horizons, NASA',
         relief: 'Relief : New Horizons, NASA et USGS',
+        licence: 'Conditions d’utilisation des contenus de la NASA',
       },
     },
     charon: {

@@ -67,7 +67,7 @@ export const reliefShader = /* glsl */ `
 
 /**
  * Materiales del corte con grano, fragmentos, grietas y vetas. Cada uno deja en `slope` la pendiente
- * de su relieve. Solo los usan los astros con `refined` en src/scene/looks.ts: los satélites.
+ * de su relieve. Los usan los astros con `refined` en src/scene/looks.ts: todos menos el Sol.
  */
 export const refinedMaterialsShader = /* glsl */ `
   vec3 slope;
@@ -306,6 +306,37 @@ export const refinedMaterialsShader = /* glsl */ `
     float thread = 1.0 - smoothstep(0.0, 0.10, abs(current.x + 0.4 * bend.x));
     slope = 0.07 * current.yzw;
     return Look(base * mix(0.68, 1.14, bright) + vec3(0.06, 0.09, 0.10) * thread * bright, 0.0, 0.35);
+  }
+
+  // Gas en bandas que siguen la forma del astro, con filamentos estirados a lo largo de ellas.
+  Look gas(vec3 p, float r, vec3 base, float t) {
+    vec3 up = vPoint / max(r, 1e-4);
+    float across = max(length(up.xz), 1e-3);
+    vec3 along = vec3(-up.x * up.y / across, across, -up.z * up.y / across);
+    // Coordenadas del dibujo: a lo largo de la banda (encogida, para que el ruido se estire) y hacia fuera.
+    const float STRETCH = 0.16;
+    vec3 q = vec3(STRETCH * atan(up.y, across) + 0.05 * t, r, 0.12 * up.z) + 0.1 * (p - vPoint);
+    vec4 wave = layered(q, 7.0, 0.55, 3);
+    vec4 thread = layered(q + vec3(0.0, 0.05 * wave.x, 0.0), 22.0, 0.60, octaves);
+    float phase = r * 46.0 + 9.0 * wave.x;
+    float band = 0.5 + 0.5 * sin(phase);
+    float light = 0.90 + 0.16 * band + 0.30 * wave.x + 0.42 * thread.x;
+    vec3 warm = mix(vec3(0.97, 0.99, 1.03), vec3(1.03, 1.0, 0.96), band);
+    // La pendiente se pasa de esas coordenadas a las del corte.
+    vec3 steep = 0.010 * thread.yzw + 0.012 * wave.yzw;
+    slope = steep.y * up + STRETCH * steep.x / max(r, 0.1) * along;
+    return Look(base * light * warm, 0.0, 0.05);
+  }
+
+  // Hidrógeno tan comprimido que conduce como un metal: pliegues sedosos, con brillo.
+  Look metallicHydrogen(vec3 p, vec3 base, float t) {
+    vec4 bend = layered(p + vec3(0.0, 0.0, t), 1.7, 0.5, 2);
+    vec4 silk = layered(p + 0.09 * bend.yzw + vec3(0.0, 0.06 * t, 0.0), 2.9, 0.36, octaves);
+    float fold = silk.x + 0.5 * bend.x;
+    float bright = clamp(0.5 + 1.1 * fold, 0.0, 1.0);
+    float crest = 1.0 - smoothstep(0.0, 0.11, abs(fold));
+    slope = 0.09 * silk.yzw + 0.03 * bend.yzw;
+    return Look(base * mix(0.70, 1.12, bright) + vec3(0.10, 0.12, 0.16) * crest * bright, 0.0, 0.5);
   }
 
   Look liquidMetal(vec3 p, vec3 base, float t) {

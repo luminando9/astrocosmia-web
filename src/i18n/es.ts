@@ -178,7 +178,7 @@ export const es: Translation = {
       },
       imagesNote:
         'Es un mosaico de imágenes de satélite en blanco y negro, aclarado para que se vea mejor. Cerca del polo sur hay zonas oscuras, en sombra o sin datos. El relieve está exagerado para que se vea.',
-      images: { surface: 'Superficie: sonda MESSENGER, NASA y USGS', relief: 'Relieve: Becker et al. (2016), USGS' },
+      images: { surface: 'Superficie: sonda MESSENGER, NASA/JHUAPL/Carnegie Science/Arizona State University, Applied Coherent Technology y USGS', relief: 'Relieve: Becker et al. (2016), USGS' },
     },
     venus: {
       name: 'Venus',
@@ -199,7 +199,8 @@ export const es: Translation = {
       },
       imagesNote:
         'Así no se ve Venus desde el espacio: unas nubes espesas lo cubren por completo. Es un mapa hecho con radar, que las atraviesa, y sus colores son artificiales. Faltan datos en algunas zonas, sobre todo cerca de los polos. El relieve y la atmósfera están exagerados para que se vean.',
-      images: { surface: 'Superficie: radar de la sonda Magellan, NASA y USGS', relief: 'Relieve: altímetro de Magellan, Ford et al. (1997), USGS' },
+      unseenArea: 'algunas zonas, sobre todo cerca de los polos.',
+      images: { surface: 'Superficie: radar de la sonda Magellan, NASA y USGS (dominio público)', relief: 'Relieve: altímetro de Magellan, Ford et al. (1997), USGS' },
     },
     earth: {
       name: 'Tierra',
@@ -224,6 +225,7 @@ export const es: Translation = {
         surface: 'Superficie: Blue Marble, agosto de 2004 (NASA)',
         clouds: 'Nubes: Blue Marble, 2002 (NASA)',
         relief: 'Relieve: datos de GEBCO (NASA)',
+        licence: 'Condiciones de uso de los contenidos de la NASA',
       },
     },
     moon: {
@@ -269,7 +271,7 @@ export const es: Translation = {
         'Es un mosaico de imágenes de satélite coloreado artificialmente: los tonos son aproximados. El relieve y la atmósfera están exagerados para que se vean.',
       satellitesNote:
         'Fobos y Deimos se dibujan como esferas, aunque en realidad son irregulares. Los tonos son ilustrativos y en Deimos se ha rellenado una zona sin fotos.',
-      images: { surface: 'Superficie: mosaico Viking, NASA Ames y USGS', relief: 'Relieve: altímetro MOLA, NASA' },
+      images: { surface: 'Superficie: mosaico Viking, NASA Ames y USGS (dominio público)', relief: 'Relieve: altímetro MOLA, NASA' },
     },
     phobos: {
       name: 'Fobos',
@@ -342,7 +344,10 @@ export const es: Translation = {
       layerProperties: { diluteCore: { thickness: 'Radio' } },
       imagesNote:
         'Es un mapa hecho con imágenes de diciembre de 2000. Los colores se acercan a los que vería el ojo humano. Lo que se ve son nubes, que cambian con el tiempo. Cerca de los polos hay menos detalle. El planeta aparece achatado, como en la realidad.',
-      images: { surface: 'Nubes: sonda Cassini, NASA/JPL/Space Science Institute' },
+      images: {
+        surface: 'Nubes: sonda Cassini, NASA/JPL/Space Science Institute',
+        licence: 'Condiciones de uso de las imágenes de JPL',
+      },
     },
     io: {
       name: 'Ío',
@@ -467,9 +472,11 @@ export const es: Translation = {
       layerProperties: { diluteCore: { thickness: 'Radio' } },
       imagesNote:
         'Las nubes son un mapa de agosto de 2025 con colores aproximados. La franja del ecuador que tapaban los anillos y los polos se han rellenado con los tonos vecinos. Los anillos son una foto de 2008, colocada a escala; su transparencia es aproximada y faltan los más tenues. No se dibuja la sombra de los anillos sobre el planeta.',
+      unseenArea: 'la franja del ecuador que tapaban los anillos y los polos. Se han rellenado con los tonos vecinos.',
       images: {
         surface: 'Nubes: telescopio Hubble, programa OPAL (NASA, ESA, STScI)',
         rings: 'Anillos: sonda Cassini, NASA/JPL/Space Science Institute',
+        licence: 'Licencia de las nubes: CC BY 4.0',
       },
     },
     mimas: {
@@ -647,10 +654,12 @@ export const es: Translation = {
         'Las nubes son un mapa de diciembre de 2021 con los tonos ajustados a los que vería el ojo humano. El hemisferio sur no se veía entonces y se ha rellenado con el color del ecuador. Los anillos están a su distancia real, pero se dibujan mucho más anchos y claros: el mayor mide menos de 100 km de ancho. Faltan los dos más lejanos. Urano gira casi tumbado: por eso sus anillos se ven casi de pie.',
       satellitesNote:
         'Solo la Voyager 2 ha visitado estos satélites y casi solo fotografió el sur: el norte se ha rellenado con un tono liso. Los tonos son ilustrativos.',
+      unseenArea: 'el hemisferio sur, que no se veía entonces. Se ha rellenado con el color del ecuador.',
       images: {
         surface: 'Nubes: telescopio Hubble, programa OPAL (NASA, ESA, STScI)',
         colour: 'Color: Irwin et al. (2024), MNRAS',
         rings: 'Anillos: medidas de NASA NSSDCA',
+        licence: 'Licencia de las nubes: CC BY 4.0',
       },
     },
     miranda: {
@@ -801,10 +810,12 @@ export const es: Translation = {
       layerProperties: { rockyCore: { thickness: 'Radio' } },
       imagesNote:
         'Las nubes son un mapa de septiembre de 2019 con los tonos ajustados a los que vería el ojo humano: el azul intenso de las fotos antiguas se debía al contraste realzado. El extremo norte no se veía entonces y se ha rellenado con el color vecino. Los anillos están a su distancia real, pero en realidad son tan tenues que apenas se verían; los más finos se dibujan también más anchos. No se dibujan los arcos del anillo exterior, donde se acumula más material.',
+      unseenArea: 'el extremo norte, que no se veía entonces. Se ha rellenado con el color vecino.',
       images: {
         surface: 'Nubes: telescopio Hubble, programa OPAL (NASA, ESA, STScI)',
         colour: 'Color: Irwin et al. (2024), MNRAS',
         rings: 'Anillos: medidas de NASA NSSDCA',
+        licence: 'Licencia de las nubes: CC BY 4.0',
       },
     },
     triton: {
@@ -851,10 +862,13 @@ export const es: Translation = {
       },
       imagesNote:
         'Es un mapa de la sonda New Horizons, con los tonos acercados a los que vería el ojo humano. La parte lisa del sur está rellenada: era de noche cuando pasó la sonda y no se fotografió. El lado opuesto al corazón se vio desde más lejos y es más borroso. El relieve está exagerado y falta donde no se midió. Plutón es un planeta enano y gira muy inclinado: su polo norte apunta hacia abajo.',
+      unseenArea: 'el sur, que quedó a oscuras cuando pasó la New Horizons. Se ha rellenado con un tono liso.',
       images: {
         surface: 'Superficie: New Horizons, NASA/JHUAPL/SwRI',
+        detail: 'Detalle: mosaico de New Horizons, NASA/JHUAPL/SwRI/LPI y USGS',
         colour: 'Color: foto en tono natural de New Horizons, NASA',
         relief: 'Relieve: New Horizons, NASA y USGS',
+        licence: 'Condiciones de uso de los contenidos de la NASA',
       },
     },
     charon: {

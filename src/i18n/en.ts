@@ -178,7 +178,7 @@ export const en: Translation = {
       },
       imagesNote:
         'This is a black-and-white mosaic of satellite images, brightened to make it easier to see. Near the south pole there are dark areas, in shadow or without data. The relief is exaggerated to make it visible.',
-      images: { surface: 'Surface: MESSENGER spacecraft, NASA and USGS', relief: 'Relief: Becker et al. (2016), USGS' },
+      images: { surface: 'Surface: MESSENGER spacecraft, NASA/JHUAPL/Carnegie Science/Arizona State University, Applied Coherent Technology and USGS', relief: 'Relief: Becker et al. (2016), USGS' },
     },
     venus: {
       name: 'Venus',
@@ -199,7 +199,8 @@ export const en: Translation = {
       },
       imagesNote:
         'Venus does not look like this from space: thick clouds cover it completely. This map was made with radar, which passes through them, and its colours are artificial. Data are missing in some areas, mostly near the poles. The relief and atmosphere are exaggerated to make them visible.',
-      images: { surface: 'Surface: Magellan radar, NASA and USGS', relief: 'Relief: Magellan altimeter, Ford et al. (1997), USGS' },
+      unseenArea: 'some areas, mostly near the poles.',
+      images: { surface: 'Surface: Magellan radar, NASA and USGS (public domain)', relief: 'Relief: Magellan altimeter, Ford et al. (1997), USGS' },
     },
     earth: {
       name: 'Earth',
@@ -224,6 +225,7 @@ export const en: Translation = {
         surface: 'Surface: Blue Marble, August 2004 (NASA)',
         clouds: 'Clouds: Blue Marble, 2002 (NASA)',
         relief: 'Relief: GEBCO data (NASA)',
+        licence: 'NASA media use conditions',
       },
     },
     moon: {
@@ -269,7 +271,7 @@ export const en: Translation = {
         'This is an artificially coloured mosaic of satellite images: the tones are approximate. The relief and atmosphere are exaggerated to make them visible.',
       satellitesNote:
         'Phobos and Deimos are drawn as spheres, although they are really irregular. The tones are illustrative, and an area of Deimos without images has been filled in.',
-      images: { surface: 'Surface: Viking mosaic, NASA Ames and USGS', relief: 'Relief: MOLA altimeter, NASA' },
+      images: { surface: 'Surface: Viking mosaic, NASA Ames and USGS (public domain)', relief: 'Relief: MOLA altimeter, NASA' },
     },
     phobos: {
       name: 'Phobos',
@@ -342,7 +344,10 @@ export const en: Translation = {
       layerProperties: { diluteCore: { thickness: 'Radius' } },
       imagesNote:
         'This map was made with images from December 2000. The colours are close to what the human eye would see. What you see are clouds, which change over time. There is less detail near the poles. The planet looks flattened, as it really is.',
-      images: { surface: 'Clouds: Cassini spacecraft, NASA/JPL/Space Science Institute' },
+      images: {
+        surface: 'Clouds: Cassini spacecraft, NASA/JPL/Space Science Institute',
+        licence: 'JPL image use conditions',
+      },
     },
     io: {
       name: 'Io',
@@ -467,9 +472,11 @@ export const en: Translation = {
       layerProperties: { diluteCore: { thickness: 'Radius' } },
       imagesNote:
         'The clouds are a map from August 2025 with approximate colours. The strip along the equator hidden by the rings and the poles have been filled in with neighbouring tones. The rings are a photo from 2008, placed to scale; their transparency is approximate and the faintest ones are missing. The shadow of the rings on the planet is not drawn.',
+      unseenArea: 'the strip along the equator hidden by the rings, and the poles. They have been filled with neighbouring tones.',
       images: {
         surface: 'Clouds: Hubble telescope, OPAL programme (NASA, ESA, STScI)',
         rings: 'Rings: Cassini spacecraft, NASA/JPL/Space Science Institute',
+        licence: 'Licence of the clouds: CC BY 4.0',
       },
     },
     mimas: {
@@ -647,10 +654,12 @@ export const en: Translation = {
         'The clouds are a map from December 2021, with tones adjusted to what the human eye would see. The southern hemisphere was not visible then and has been filled in with the colour of the equator. The rings are at their real distance but drawn much wider and brighter: the largest is less than 100 km wide. The two outermost ones are missing. Uranus spins almost on its side, which is why its rings look nearly upright.',
       satellitesNote:
         'Only Voyager 2 has visited these moons, and it photographed little beyond the south: the north has been filled with a plain tone. The tones are illustrative.',
+      unseenArea: 'the southern hemisphere, which was not visible then. It has been filled with the colour of the equator.',
       images: {
         surface: 'Clouds: Hubble telescope, OPAL programme (NASA, ESA, STScI)',
         colour: 'Colour: Irwin et al. (2024), MNRAS',
         rings: 'Rings: measurements from NASA NSSDCA',
+        licence: 'Licence of the clouds: CC BY 4.0',
       },
     },
     miranda: {
@@ -801,10 +810,12 @@ export const en: Translation = {
       layerProperties: { rockyCore: { thickness: 'Radius' } },
       imagesNote:
         'The clouds are a map from September 2019, with tones adjusted to what the human eye would see: the deep blue of older pictures came from enhanced contrast. The far north was not visible then and has been filled in with the neighbouring colour. The rings are at their real distance, but in reality they are so faint that they would hardly be visible; the thinnest ones are also drawn wider. The arcs of the outer ring, where more material gathers, are not drawn.',
+      unseenArea: 'the far north, which was not visible then. It has been filled with the neighbouring colour.',
       images: {
         surface: 'Clouds: Hubble telescope, OPAL programme (NASA, ESA, STScI)',
         colour: 'Colour: Irwin et al. (2024), MNRAS',
         rings: 'Rings: measurements from NASA NSSDCA',
+        licence: 'Licence of the clouds: CC BY 4.0',
       },
     },
     triton: {
@@ -851,10 +862,13 @@ export const en: Translation = {
       },
       imagesNote:
         'This is a map from the New Horizons spacecraft, with tones brought closer to what the human eye would see. The smooth southern part has been filled in: it was night there when the spacecraft flew past, so it was not photographed. The side opposite the heart was seen from further away and is blurrier. The relief is exaggerated, and missing where it was not measured. Pluto is a dwarf planet and is strongly tilted: its north pole points downwards.',
+      unseenArea: 'the south, which was in darkness when New Horizons flew past. It has been filled with a plain tone.',
       images: {
         surface: 'Surface: New Horizons, NASA/JHUAPL/SwRI',
+        detail: 'Detail: New Horizons mosaic, NASA/JHUAPL/SwRI/LPI and USGS',
         colour: 'Colour: natural-colour picture from New Horizons, NASA',
         relief: 'Relief: New Horizons, NASA and USGS',
+        licence: 'NASA media use conditions',
       },
     },
     charon: {

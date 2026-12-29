@@ -49,19 +49,19 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 
 **Mercurio.** Son mapas de la misión MESSENGER, publicados por el USGS sin restricciones de acceso y con la petición de citar a sus autores. El original es muy oscuro y se ha aclarado.
 
-- `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/mercury_messenger_mdis_global_basemap_bdr_166m), capa `MESSENGER` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mercury/mercury_simp_cyl.map`, 4096x2048
+- `nw.png`, `ne.png`, `sw.png` y `se.png`: cuatro cuartos del [mosaico global](https://astrogeology.usgs.gov/search/map/mercury_messenger_mdis_global_basemap_bdr_166m), capa `MESSENGER` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mercury/mercury_simp_cyl.map`, 4096x2048 cada uno. `nw` va de -180 a 0 y de 0 a 90; el resto, igual
 - `elevation.tif`: [modelo global de altitudes](https://astrogeology.usgs.gov/search/map/mercury_messenger_global_dem_665m), 23040x11520 (530 MB)
 
 **Venus.** Son mapas de radar de la misión Magellan, publicados por el USGS como dominio público; el de altitudes pide citar a sus autores. Donde faltan altitudes (un 8 % del mapa, sobre todo en los polos), el relieve se deja llano.
 
-- `surface.jpg`: [mosaico con color artificial](https://astrogeology.usgs.gov/search/map/venus_magellan_global_c3_mdir_synthetic_color_mosaic_4641m), capa `MAGELLAN_color` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/venus/venus_simp_cyl.map`, 4096x2048
+- `surface.tif`: [mosaico con color artificial](https://astrogeology.usgs.gov/search/map/venus_magellan_global_c3_mdir_synthetic_color_mosaic_4641m), archivo `Venus_Magellan_C3-MDIR_Colorized_Global_Mosaic_4641m.tif`, 8192x4096
 - `elevation.tif`: [altitudes](https://astrogeology.usgs.gov/search/map/venus_magellan_global_topography_4641m), archivo `Venus_Magellan_Topography_Global_4641m_v02.tif`, 8192x4096
 
 **Tierra.** Son mapas de NASA Earth Observatory, que [permite su uso educativo](https://www.nasa.gov/nasa-brand-center/images-and-media/) si se cita la fuente. La web muestra los créditos al final de la ficha.
 
-- `surface.jpg`: [Blue Marble, agosto de 2004](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/), 5400x2700
+- `surface.jpg`: [Blue Marble, agosto de 2004](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/), archivo `world.topo.bathy.200408.3x21600x10800.jpg`, 21600x10800
 - `elevation.jpg`: [topografía, con datos de GEBCO](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/topography-bathymetry-maps/), 5400x2700
-- `clouds.jpg`: [nubes de Blue Marble, 2002](https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/), 2048x1024
+- `clouds.jpg`: [nubes de Blue Marble, 2002](https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/), 2048x1024. No se ha encontrado una versión mayor
 
 **Luna.** Son del [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/) de la NASA. El color es la versión de 2025.
 
@@ -70,7 +70,7 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 
 **Marte.** El mosaico es de dominio público y sus colores son artificiales.
 
-- `surface.jpg`: [mosaico Viking coloreado](https://astrogeology.usgs.gov/search/map/mars_viking_colorized_global_mosaic_232m), capa `MDIM21_color` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mars/mars_simp_cyl.map`, 4096x2048
+- `nw.png`, `ne.png`, `sw.png` y `se.png`: cuatro cuartos del [mosaico Viking coloreado](https://astrogeology.usgs.gov/search/map/mars_viking_colorized_global_mosaic_232m), capa `MDIM21_color` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mars/mars_simp_cyl.map`, 4096x2048 cada uno. `nw` va de -180 a 0 y de 0 a 90; el resto, igual
 - `elevation.img`: [altitudes de MOLA](https://pds-geosciences.wustl.edu/missions/mgs/megdr.html), archivo `meg016/megt90n000eb.img`, 5760x2880
 
 **Lunas de Marte.** Son mosaicos en blanco y negro hechos sobre todo con fotos de las sondas Viking. Los tonos son ilustrativos. El mapa de Deimos empieza en el meridiano 0. Se ha comprobado comparándolo con el modelo de su forma y con el mapa de JPL: las crestas y los cráteres coinciden al girarlo media vuelta.
@@ -124,7 +124,8 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 
 **Plutón.** Son mapas de la sonda New Horizons (NASA/JHUAPL/SwRI); el USGS pide citar a sus autores. El color original está realzado y se acerca al de la foto [True Colors of Pluto](https://science.nasa.gov/resource/true-colors-of-pluto/). Al sur de unos 35° S no hay fotos y se rellena con un tono liso. Donde faltan altitudes, el relieve se deja llano.
 
-- `surface.jpg`: [PIA11707](https://science.nasa.gov/photojournal/pluto-color-map/), 5926x2963
+- `surface.jpg`: [PIA11707](https://science.nasa.gov/photojournal/pluto-color-map/), 5926x2963. Pone los tonos
+- `mosaic.tif`: [mosaico en grises](https://astrogeology.usgs.gov/search/map/pluto_new_horizons_lorri_mvic_global_mosaic_300m), archivo `Pluto_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif`, 24888x12444 (310 MB). Pone el detalle fino
 - `elevation.tif`: [altitudes](https://astrogeology.usgs.gov/search/map/pluto_new_horizons_lorri_mvic_global_dem_300m), 24888x12444 (620 MB)
 
 **Caronte.** Son mapas de la sonda New Horizons; el USGS pide citar a sus autores. El de la superficie es en blanco y negro y se le dan tonos ilustrativos, a partir de la descripción de la NASA (gris, con el polo norte oscuro y rojizo). El sur se rellena como en Plutón.
@@ -141,7 +142,7 @@ Las capas se dibujan a escala a partir de los espesores de la ficha. Como están
 Todos los astros tienen además `interior` en cada capa: material, si fluye, estado, composición, temperatura y presión en sus límites y tipo de paso desde la capa de fuera. Las aclaraciones van en `interiorNotes`. Un astro nuevo sin esos datos en todas sus capas se dibuja con colores lisos.
 
 - **Materiales:** plasma, metal líquido, metal sólido, roca, hielo, gas, hidrógeno metálico, fluido, roca con hielo, fragmentos sueltos y roca fracturada. Son funciones de `src/scene/layer-shader.ts`, sin imágenes. Dependen de los datos de la capa, no del astro. El fluido es para los océanos y para el agua y los compuestos de carbono de Urano y Neptuno, que están demasiado calientes para ser hielo. La roca con hielo es para las lunas en las que no se han separado.
-- **Materiales de los satélites:** los astros con `refined` en `src/scene/looks.ts` (todos los satélites) usan los de `src/scene/relief-shader.ts`. Tienen grano, fragmentos, grietas y vetas, un dibujo propio de cada astro (`seed`) y un relieve calculado en cada píxel. Lo que mediría menos de un par de píxeles se apaga, para que no parpadee. Deimos usa `rubble`, fragmentos con huecos, por la porosidad del estudio que cita su ficha; el tamaño de los fragmentos es ilustrativo. Fobos usa `fracturedRock`, una roca de una pieza con grietas abiertas, porque su estudio le atribuye menos huecos. En `icyRock`, la proporción de roca y hielo es ilustrativa.
+- **Materiales con relieve:** los astros con `refined` en `src/scene/looks.ts` (todos menos el Sol) usan los de `src/scene/relief-shader.ts`. Tienen grano, fragmentos, grietas y vetas, un dibujo propio de cada astro (`seed`) y un relieve calculado en cada píxel. Lo que mediría menos de un par de píxeles se apaga, para que no parpadee. Deimos usa `rubble`, fragmentos con huecos, por la porosidad del estudio que cita su ficha; el tamaño de los fragmentos es ilustrativo. Fobos usa `fracturedRock`, una roca de una pieza con grietas abiertas, porque su estudio le atribuye menos huecos. En `icyRock`, la proporción de roca y hielo es ilustrativa. El gas y el hidrógeno metálico de los planetas gigantes llevan bandas suaves, sin grietas ni fragmentos; su dibujo también es ilustrativo.
 - **Movimiento:** solo en las capas con `flows`. El esquema rechaza un sólido que fluya. No se mueven la zona radiativa ni el núcleo del Sol, donde no hay convección, ni la transición al núcleo de Júpiter, que es estable según el modelo. Tampoco el núcleo diluido de Saturno ni la capa de carbono de Urano y Neptuno, por lo mismo, ni los núcleos de Venus, Marte y la Luna, que no generan un campo magnético global, ni los de Ío y Europa, de los que no se sabe. Los océanos sí se mueven. Se detiene si el sistema pide menos movimiento.
 - **Brillo:** sigue el logaritmo de la temperatura, porque va de cientos a millones de grados. Si falta un dato, se dibuja con el de la capa vecina o con uno intermedio entre los conocidos, y la ficha lo muestra como pendiente.
 - **Pasos graduales:** si la fuente no da su anchura, se dibuja una ilustrativa (`UNKNOWN_EDGE` en `src/scene/layers.ts`).

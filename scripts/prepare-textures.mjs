@@ -10,6 +10,7 @@ import sharp from 'sharp';
 const [planet, source] = process.argv.slice(2);
 const WIDTH = 2048;
 const HEIGHT = 1024;
+const QUARTERS = { width: 8192, height: 4096, channels: 3 };
 
 const generators = {
   sun: prepareSun,
@@ -151,7 +152,7 @@ async function prepareEarth() {
   }
 
   await Promise.all([
-    writeSurfaces(),
+    writeSurfaces(undefined, 80, [8192, 2048]),
     writeNormals(elevation, 0.045),
     sharp(roughness, { raw: { width: WIDTH, height: HEIGHT, channels: 1 } })
       .blur(0.6)
@@ -162,22 +163,17 @@ async function prepareEarth() {
 }
 
 async function prepareMercury() {
-  // El original es muy oscuro: se aclara. Las primeras filas no tienen datos: se repite la siguiente.
-  const EMPTY_ROWS = 8;
+  // El original es muy oscuro: se aclara. Las primeras filas y la última no tienen datos: se repite la vecina.
+  const EMPTY_ROWS = 16;
   const BRIGHTNESS = 1.9;
   // El mosaico tiene mucho grano: con la calidad habitual pesaría el doble que los demás.
   const QUALITY = 50;
-  const photo = await sharp(`${source}/surface.jpg`).metadata();
-  const surface = await sharp(`${source}/surface.jpg`)
-    .extract({
-      left: 0,
-      top: EMPTY_ROWS,
-      width: photo.width,
-      height: photo.height - EMPTY_ROWS,
-    })
-    .extend({ top: EMPTY_ROWS, extendWith: 'copy' })
+  const photo = sharp(await joinQuarters(), { raw: QUARTERS });
+  const surface = await photo
+    .extract({ left: 0, top: EMPTY_ROWS, width: QUARTERS.width, height: QUARTERS.height - EMPTY_ROWS - 1 })
+    .extend({ top: EMPTY_ROWS, bottom: 1, extendWith: 'copy' })
     .linear(BRIGHTNESS, 0)
-    .png()
+    .png({ compressionLevel: 1 })
     .toBuffer();
 
   // TIFF sin comprimir: enteros de 16 bits con signo, en medios metros, tras una cabecera.
@@ -188,9 +184,20 @@ async function prepareMercury() {
   const raw = await readFile(`${source}/elevation.tif`);
   if (raw.length !== HEADER + width * height * 2) throw new Error('elevation.tif está incompleto');
   const elevation = averageElevation(width, height, width / 2, (i) =>
-    raw.readInt16LE(header + i * 2) / 2,
+    raw.readInt16LE(HEADER + i * 2) / 2,
   );
-  await Promise.all([writeSurfaces(surface, QUALITY), writeNormals(elevation, 0.0006)]);
+  await Promise.all([writeSurfaces(surface, QUALITY, [8192, 2048]), writeNormals(elevation, 0.0006)]);
+}
+
+/** Une los cuatro cuartos (`nw.png`, `ne.png`, `sw.png` y `se.png`) de un mapa demasiado grande para bajarlo entero. */
+async function joinQuarters() {
+  const { width, height, channels } = QUARTERS;
+  const parts = ['nw', 'ne', 'sw', 'se'].map((name, i) => ({
+    input: `${source}/${name}.png`,
+    left: ((i % 2) * width) / 2,
+    top: (Math.floor(i / 2) * height) / 2,
+  }));
+  return sharp({ create: { width, height, channels, background: '#000' } }).composite(parts).removeAlpha().raw().toBuffer();
 }
 
 async function prepareVenus() {
@@ -202,18 +209,11 @@ async function prepareVenus() {
   const raw = await readFile(`${source}/elevation.tif`);
   if (raw.length !== HEADER + width * height * 2) throw new Error('elevation.tif está incompleto');
   const elevation = averageElevation(width, height, 0, (i) => {
-    const metres = raw.readInt16LE(header + i * 2);
+    const metres = raw.readInt16LE(HEADER + i * 2);
     return metres === NO_DATA ? NaN : metres;
   });
 
-  // El original tiene un borde oscuro de un píxel, que se vería como una raya de polo a polo.
-  const photo = await sharp(`${source}/surface.jpg`).metadata();
-  const surface = await sharp(`${source}/surface.jpg`)
-    .extract({ left: 1, top: 1, width: photo.width - 2, height: photo.height - 2 })
-    .extend({ top: 1, bottom: 1, left: 1, right: 1, extendWith: 'copy' })
-    .png()
-    .toBuffer();
-  await Promise.all([writeSurfaces(surface, 70), writeNormals(elevation, 0.0006)]);
+  await Promise.all([writeSurfaces(`${source}/surface.tif`, 70, [8192, 2048]), writeNormals(elevation, 0.0006)]);
 }
 
 async function prepareMoon() {
@@ -232,7 +232,7 @@ async function prepareMoon() {
 
 async function preparePluto() {
   const elevation = await readNewHorizonsElevation(24888, 12444, 100199, 12444);
-  await Promise.all([writeSurfaces(await naturalPluto(), 75), writeNormals(elevation, 0.0006)]);
+  await Promise.all([writeSurfaces(await naturalPluto(), 75, [8192, 2048]), writeNormals(elevation, 0.0006)]);
 }
 
 async function prepareCharon() {
@@ -263,11 +263,21 @@ async function readNewHorizonsElevation(width, height, header, firstColumn) {
 
 /** Acerca el mapa de color de Plutón a su tono natural y rellena el sur, que no se fotografió. */
 async function naturalPluto() {
-  const [width, height] = [4096, 2048];
-  const { data } = await sharp(`${source}/surface.jpg`)
-    .resize(width, height, { fit: 'fill' })
-    .raw()
-    .toBuffer({ resolveWithObject: true });
+  const [width, height] = [8192, 4096];
+  // El mapa en color (surface.jpg) pone los tonos y el mosaico en grises (mosaic.tif), más nítido,
+  // el detalle fino. Los dos encajan sin mover nada.
+  const COARSE = 12; // píxeles: lo más fino que esto sale del mosaico
+  const read = (file, channels, blur) => {
+    let image = sharp(`${source}/${file}`, { limitInputPixels: false }).resize(width, height, { fit: 'fill' });
+    if (blur) image = image.blur(blur);
+    if (channels === 1) image = image.toColourspace('b-w');
+    return image.raw().toBuffer();
+  };
+  const data = await read('surface.jpg', 3);
+  const soft = await read('surface.jpg', 3, COARSE);
+  const mosaic = await read('mosaic.tif', 1);
+  const softMosaic = await read('mosaic.tif', 1, COARSE);
+  if (mosaic.length !== width * height || softMosaic.length !== mosaic.length) throw new Error('mosaic.tif no está en grises');
 
   // El mapa tiene el color realzado. Estos tonos se acercan a los de la foto en color natural de la
   // NASA ("True Colors of Pluto"), de las zonas oscuras a las claras. Valores ilustrativos.
@@ -275,33 +285,46 @@ async function naturalPluto() {
   const BRIGHT = [232, 217, 198];
   const [BLACK, WHITE] = [30, 200]; // brillo de esas zonas en el mapa
   const OWN_COLOUR = 0.2; // parte de las diferencias de color del mapa que se conserva
+  const MOSAIC_GAIN = 0.64; // iguala el contraste del mosaico al del mapa en color (medido)
   const map = Buffer.alloc(width * height * 3);
-  const isEmpty = (x, y) => Math.max(...data.subarray((y * width + x) * 3, (y * width + x) * 3 + 3)) < 14;
+  const colourEmpty = (x, y) => {
+    const i = (y * width + x) * 3;
+    return Math.max(data[i], data[i + 1], data[i + 2]) < 14;
+  };
+  const mosaicEmpty = (x, y) => mosaic[y * width + x] < 4;
 
   // Fila de cada columna en la que acaban las fotos, suavizada para que el borde no tenga picos.
-  const FIRST_ROW = height / 2 + 200; // las fotos llegan al menos hasta aquí
-  const ends = Array.from({ length: width }, (_, x) => {
-    let y = FIRST_ROW;
-    while (y < height && !(isEmpty(x, y) && isEmpty(x, y + 3))) y++;
-    return y;
-  });
-  const around = (list, x) => Array.from({ length: 121 }, (_, i) => list[(x + i - 60 + width) % width]);
-  const lowest = ends.map((_, x) => Math.min(...around(ends, x)));
-  const edges = lowest.map((_, x) => around(lowest, x).reduce((sum, y) => sum + y, 0) / 121);
+  const FIRST_ROW = height / 2 + 400; // las fotos llegan al menos hasta aquí
+  const around = (list, x) => Array.from({ length: 241 }, (_, i) => list[(x + i - 120 + width) % width]);
+  const findEdges = (isEmpty) => {
+    const ends = Array.from({ length: width }, (_, x) => {
+      let y = FIRST_ROW;
+      while (y < height && !(isEmpty(x, y) && isEmpty(x, y + 6))) y++;
+      return y;
+    });
+    const lowest = ends.map((_, x) => Math.min(...around(ends, x)));
+    return lowest.map((_, x) => around(lowest, x).reduce((sum, y) => sum + y, 0) / 241);
+  };
+  const edges = findEdges(colourEmpty);
+  const mosaicEdges = findEdges(mosaicEmpty);
 
-  const FADE = 70; // filas en las que la foto se funde con el relleno
+  const FADE = 140; // filas en las que la foto se funde con el relleno
   const FILL = 0.62; // tono del relleno, entre el oscuro y el claro
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = (y * width + x) * 3;
-      const light = 0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2];
-      const tone = Math.max((light - BLACK) / (WHITE - BLACK), 0);
       const known = Math.min(Math.max((edges[x] - y) / FADE, 0), 1);
+      // Cerca del borde del mosaico (el desenfoque ya mezcla el negro) manda el mapa en color.
+      const fine = Math.min(Math.max((mosaicEdges[x] - 3 * COARSE - y) / FADE, 0), 1);
+      const own = 0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2];
+      const light = 0.3 * soft[i] + 0.59 * soft[i + 1] + 0.11 * soft[i + 2];
+      const detail = (mosaic[y * width + x] - softMosaic[y * width + x]) * MOSAIC_GAIN * fine + (own - light) * (1 - fine);
+      const tone = Math.max((light + detail - BLACK) / (WHITE - BLACK), 0);
       // El original empieza en la longitud 0°; las texturas, en la 180°.
       const out = (y * width + ((x + width / 2) % width)) * 3;
       for (let c = 0; c < 3; c++) {
         const colour = (t) => DARK[c] + (BRIGHT[c] - DARK[c]) * t;
-        const photo = colour(tone) + (data[i + c] - light) * OWN_COLOUR;
+        const photo = colour(tone) + (soft[i + c] - light) * OWN_COLOUR;
         const value = photo * known + colour(FILL) * (1 - known);
         map[out + c] = Math.min(Math.max(Math.round(value), 0), 255);
       }
@@ -417,7 +440,8 @@ async function prepareMars() {
   if (raw.length !== width * height * 2) throw new Error('elevation.img está incompleto');
 
   const elevation = averageElevation(width, height, width / 2, (i) => raw.readInt16BE(i * 2));
-  await Promise.all([writeSurfaces(), writeNormals(elevation, 0.0011)]);
+  const surface = await sharp(await joinQuarters(), { raw: QUARTERS }).png({ compressionLevel: 1 }).toBuffer();
+  await Promise.all([writeSurfaces(surface, 80, [8192, 2048]), writeNormals(elevation, 0.0011)]);
 }
 
 async function prepareSaturnClouds() {

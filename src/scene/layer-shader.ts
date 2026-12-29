@@ -168,7 +168,6 @@ export const layerFragmentShader = /* glsl */ `
     vec3 rocky = base * mix(0.45, 0.75, noise(p * 45.0));
     return Look(mix(frozen, rocky, stone), stone * 0.5 + lumps * 0.4, 0.35 * (1.0 - stone));
   }
-  #endif
 
   Look gas(vec3 p, float r, vec3 base, float t) {
     // Bandas que siguen la forma del astro, onduladas.
@@ -182,6 +181,7 @@ export const layerFragmentShader = /* glsl */ `
     float sheen = smoothstep(0.35, 0.75, silk);
     return Look(base * mix(0.68, 1.12, silk) + vec3(0.13, 0.16, 0.22) * sheen, silk * 0.6, 0.45);
   }
+  #endif
 
   Look layerLook(int i, float r) {
     float inner = i + 1 < count ? outer[i + 1] : 0.0;

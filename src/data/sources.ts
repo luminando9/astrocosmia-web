@@ -5,6 +5,7 @@ const ASTROPEDIA = 'https://astrogeology.usgs.gov/search/map';
 const JPL_MAPS = 'https://space.jpl.nasa.gov/tmaps';
 const NASA_IMAGE_POLICY = 'https://www.nasa.gov/nasa-brand-center/images-and-media/';
 const JPL_IMAGE_POLICY = 'https://www.jpl.nasa.gov/jpl-image-use-policy/';
+const CC_BY = 'https://creativecommons.org/licenses/by/4.0/';
 
 /** Origen de las imágenes de cada astro. `licence` son sus condiciones de uso, si hay que enlazarlas. */
 export const IMAGE_SOURCES = {
@@ -21,6 +22,7 @@ export const IMAGE_SOURCES = {
     surface: `${EARTH_OBSERVATORY}/blue-marble-next-generation/base-topography-bathymetry/`,
     clouds: `${EARTH_OBSERVATORY}/the-blue-marble-true-color-global-imagery-at-1km-resolution/`,
     relief: `${EARTH_OBSERVATORY}/blue-marble-next-generation/topography-bathymetry-maps/`,
+    licence: NASA_IMAGE_POLICY,
   },
   moon: {
     surface: 'https://svs.gsfc.nasa.gov/4720/',
@@ -44,6 +46,7 @@ export const IMAGE_SOURCES = {
   },
   jupiter: {
     surface: 'https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/',
+    licence: JPL_IMAGE_POLICY,
   },
   io: { surface: `${ASTROPEDIA}/io_galileo_ssi_voyager_color_merged_global_mosaic_1km` },
   europa: {
@@ -61,6 +64,7 @@ export const IMAGE_SOURCES = {
   saturn: {
     surface: 'https://archive.stsci.edu/hlsp/opal/opal-saturn-cycle-32',
     rings: 'https://science.nasa.gov/photojournal/a-full-sweep-of-saturns-rings/',
+    licence: CC_BY,
   },
   mimas: {
     surface: 'https://science.nasa.gov/photojournal/mimas-global-map-june-2017/',
@@ -79,6 +83,7 @@ export const IMAGE_SOURCES = {
     surface: 'https://archive.stsci.edu/hlsp/opal/opal-uranus-cycle-29',
     colour: 'https://doi.org/10.1093/mnras/stad3761',
     rings: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranringfact.html',
+    licence: CC_BY,
   },
   miranda: { surface: `${JPL_MAPS}/uranus.html`, licence: JPL_IMAGE_POLICY },
   ariel: { surface: `${JPL_MAPS}/uranus.html`, licence: JPL_IMAGE_POLICY },
@@ -89,6 +94,7 @@ export const IMAGE_SOURCES = {
     surface: 'https://archive.stsci.edu/hlsp/opal/opal-neptune-cycle-26',
     colour: 'https://doi.org/10.1093/mnras/stad3761',
     rings: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/nepringfact.html',
+    licence: CC_BY,
   },
   triton: {
     surface: `${ASTROPEDIA}/triton_voyager_2_global_color_mosaic_600m`,
@@ -96,8 +102,10 @@ export const IMAGE_SOURCES = {
   },
   pluto: {
     surface: 'https://science.nasa.gov/photojournal/pluto-color-map/',
+    detail: `${ASTROPEDIA}/pluto_new_horizons_lorri_mvic_global_mosaic_300m`,
     colour: 'https://science.nasa.gov/resource/true-colors-of-pluto/',
     relief: `${ASTROPEDIA}/pluto_new_horizons_lorri_mvic_global_dem_300m`,
+    licence: NASA_IMAGE_POLICY,
   },
   charon: {
     surface: `${ASTROPEDIA}/charon_new_horizons_lorri_mvic_global_mosaic_300m`,

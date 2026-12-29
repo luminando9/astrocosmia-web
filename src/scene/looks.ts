@@ -14,7 +14,7 @@ import earthClouds from '../assets/earth/clouds.webp?url';
 import earthNormal from '../assets/earth/normal.webp?url';
 import earthRoughness from '../assets/earth/roughness.webp?url';
 import earthSurfaceSmall from '../assets/earth/surface-2048.webp?url';
-import earthSurfaceLarge from '../assets/earth/surface-4096.webp?url';
+import earthSurfaceLarge from '../assets/earth/surface-8192.webp?url';
 import enceladusSurfaceSmall from '../assets/enceladus/surface-2048.webp?url';
 import enceladusSurfaceLarge from '../assets/enceladus/surface-8192.webp?url';
 import europaSurfaceSmall from '../assets/europa/surface-2048.webp?url';
@@ -29,10 +29,10 @@ import jupiterSurfaceSmall from '../assets/jupiter/surface-2048.webp?url';
 import jupiterSurfaceLarge from '../assets/jupiter/surface-4096.webp?url';
 import marsNormal from '../assets/mars/normal.webp?url';
 import marsSurfaceSmall from '../assets/mars/surface-2048.webp?url';
-import marsSurfaceLarge from '../assets/mars/surface-4096.webp?url';
+import marsSurfaceLarge from '../assets/mars/surface-8192.webp?url';
 import mercuryNormal from '../assets/mercury/normal.webp?url';
 import mercurySurfaceSmall from '../assets/mercury/surface-2048.webp?url';
-import mercurySurfaceLarge from '../assets/mercury/surface-4096.webp?url';
+import mercurySurfaceLarge from '../assets/mercury/surface-8192.webp?url';
 import mimasSurfaceSmall from '../assets/mimas/surface-2048.webp?url';
 import mimasSurfaceLarge from '../assets/mimas/surface-5760.webp?url';
 import mirandaSurfaceSmall from '../assets/miranda/surface-1024.webp?url';
@@ -49,7 +49,7 @@ import phobosSurfaceSmall from '../assets/phobos/surface-2048.webp?url';
 import phobosSurfaceLarge from '../assets/phobos/surface-8192.webp?url';
 import plutoNormal from '../assets/pluto/normal.webp?url';
 import plutoSurfaceSmall from '../assets/pluto/surface-2048.webp?url';
-import plutoSurfaceLarge from '../assets/pluto/surface-4096.webp?url';
+import plutoSurfaceLarge from '../assets/pluto/surface-8192.webp?url';
 import rheaSurfaceSmall from '../assets/rhea/surface-2048.webp?url';
 import rheaSurfaceLarge from '../assets/rhea/surface-8192.webp?url';
 import saturnRings from '../assets/saturn/rings.webp?url';
@@ -70,7 +70,7 @@ import uranusRings from '../assets/uranus/rings.webp?url';
 import uranusSurface from '../assets/uranus/surface-2048.webp?url';
 import venusNormal from '../assets/venus/normal.webp?url';
 import venusSurfaceSmall from '../assets/venus/surface-2048.webp?url';
-import venusSurfaceLarge from '../assets/venus/surface-4096.webp?url';
+import venusSurfaceLarge from '../assets/venus/surface-8192.webp?url';
 import type { BodyId } from '../data';
 import type { AxisConvention } from './orientation';
 
@@ -95,7 +95,7 @@ export interface PlanetLook extends AxisConvention {
   };
   /** Modelo de su forma irregular (ver src/scene/shape.ts). Sin él, es una esfera. */
   shape?: string;
-  /** Superficie y corte con más detalle. Lo tienen todos los satélites. */
+  /** Superficie y corte con más detalle. Lo tienen todos los astros menos el Sol. */
   refined?: {
     /** Hace que el dibujo de sus materiales sea distinto del de los demás. */
     seed: number;
@@ -127,6 +127,7 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
       surfaceSmall: mercurySurfaceSmall,
       normal: mercuryNormal,
     },
+    refined: { seed: 22 },
   },
   venus: {
     baseColor: 0xb5652b,
@@ -137,6 +138,7 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
       normal: venusNormal,
     },
     atmosphere: { color: 0xf0d9a0, intensity: 0.7 },
+    refined: { seed: 23 },
   },
   earth: {
     baseColor: 0x2f6fb3,
@@ -150,6 +152,7 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     },
     atmosphere: { color: 0x5fa8ff, intensity: 0.8 },
     haze: 0x0e2347, // Sin ella, el mar se ve casi negro.
+    refined: { seed: 24 },
   },
   moon: {
     baseColor: 0x8c8984,
@@ -171,6 +174,7 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     },
     // Mucho más tenue que la de la Tierra.
     atmosphere: { color: 0xe0a884, intensity: 0.25 },
+    refined: { seed: 25 },
   },
   phobos: {
     baseColor: 0x7d7067,
@@ -191,6 +195,7 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     initialLongitude: -49, // La Gran Mancha Roja, según el mapa (se desplaza con el tiempo)
     flattening: 0.06487, // NASA NSSDCA – Jupiter Fact Sheet
     images: { surfaceLarge: jupiterSurfaceLarge, surfaceSmall: jupiterSurfaceSmall },
+    refined: { seed: 26 },
   },
   io: {
     baseColor: 0xa08a4c,
@@ -224,6 +229,7 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     images: { surfaceLarge: saturnSurface, surfaceSmall: saturnSurface, rings: saturnRings },
     // Kilómetros que abarca la tira (ver scripts/prepare-textures.mjs) entre el radio ecuatorial.
     rings: { innerRadius: 74000 / 60268, outerRadius: 140300 / 60268 },
+    refined: { seed: 27 },
   },
   mimas: {
     baseColor: 0x9c9993,
@@ -274,6 +280,7 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     flattening: 0.02293, // NASA NSSDCA – Uranus Fact Sheet
     images: { surfaceLarge: uranusSurface, surfaceSmall: uranusSurface, rings: uranusRings },
     rings: { innerRadius: 41000 / 25559, outerRadius: 52000 / 25559 },
+    refined: { seed: 28 },
   },
   miranda: {
     baseColor: 0x929292,
@@ -316,6 +323,7 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     flattening: 0.01708, // NASA NSSDCA – Neptune Fact Sheet
     images: { surfaceLarge: neptuneSurface, surfaceSmall: neptuneSurface, rings: neptuneRings },
     rings: { innerRadius: 40000 / 24764, outerRadius: 64000 / 24764 },
+    refined: { seed: 29 },
   },
   triton: {
     baseColor: 0xb5a79c,
@@ -333,6 +341,7 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
       surfaceSmall: plutoSurfaceSmall,
       normal: plutoNormal,
     },
+    refined: { seed: 30 },
   },
   charon: {
     baseColor: 0x938d87,
