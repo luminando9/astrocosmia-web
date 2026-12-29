@@ -72,7 +72,7 @@ export function createPlanet(
   cameraPosition: Vector3,
 ): Planet {
   const surface = new MeshStandardMaterial({ color: look.baseColor, roughness: 0.9 });
-  if (look.refined?.microRelief) addMicroRelief(surface);
+  if (look.refined.microRelief) addMicroRelief(surface);
   // Una forma irregular necesita más puntos que una esfera.
   const segments = look.shape ? 2 : 1;
   const star = look.starGlow === undefined ? null : createStarSurface(look.baseColor);
@@ -99,7 +99,7 @@ export function createPlanet(
   const whole = createShell(0);
   const cutaway = createShell(CUT_ANGLE);
   const cutSurface = cutaway.children[0] as Object3D;
-  const interior = createInterior(layers, sunPosition, CUT_ANGLE, look.refined?.seed);
+  const interior = createInterior(layers, sunPosition, CUT_ANGLE, look.refined.seed);
   const flatWalls = createCutFaces(layers);
   // Los materiales tardan en compilarse: hasta entonces se ven los colores lisos.
   cutaway.add(...flatWalls);
@@ -141,6 +141,7 @@ export function createPlanet(
     },
     faceCut: () => orient(CUT_FACING_ROTATION),
     setSurface: (texture) => {
+      star?.setTexture(texture);
       surface.map = texture;
     },
     setShape: (shape) => {

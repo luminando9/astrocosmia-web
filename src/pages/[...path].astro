@@ -125,7 +125,7 @@ const detailedInterior = layers.length > 0 && layers.every(({ interior }) => int
           <div class="notes">
             <p id="scene-hint">
               {t.sceneHint} {axialTilt === null ? t.uprightAxisHint : t.axisHint}{' '}
-              {PLANET_LOOKS[bodyId].refined?.microRelief && <strong>{t.approximateSurface}.</strong>}
+              {PLANET_LOOKS[bodyId].refined.microRelief && <strong>{t.approximateSurface}.</strong>}
             </p>
             <div id="layer-legend"><LayerLegend bodyId={bodyId} locale={locale} /></div>
             {sceneMoons.length > 0 && <p id="moons-hint">{t.moonsHint}</p>}

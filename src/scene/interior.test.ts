@@ -9,12 +9,12 @@ import { heatOf, layerDepths, thinLayer, toSceneLayers } from './layers';
 
 const SUN = new Vector3(-3, 2, 4);
 const create = (id: BodyId) =>
-  createInterior(toSceneLayers(bodies[id].layers), SUN, Math.PI / 2);
+  createInterior(toSceneLayers(bodies[id].layers), SUN, Math.PI / 2, 1);
 
 it('un astro sin datos detallados tendría el corte de colores lisos', () => {
   const plain = toSceneLayers(bodies.moon.layers.map(({ id, properties }) => ({ id, properties })));
   expect(plain.every((layer) => !('detail' in layer))).toBe(true);
-  expect(createInterior(plain, SUN, Math.PI / 2)).toBeNull();
+  expect(createInterior(plain, SUN, Math.PI / 2, 1)).toBeNull();
 });
 
 it('cada material tiene su parte en el shader', () => {
@@ -94,8 +94,6 @@ describe('vista ampliada', () => {
   });
 });
 
-it('todos los astros menos el Sol usan los materiales y mapas mejorados, cada uno con su dibujo', () => {
-  const refined = BODY_IDS.filter((id) => PLANET_LOOKS[id].refined);
-  expect(refined).toEqual(BODY_IDS.filter((id) => id !== 'sun'));
-  expect(new Set(refined.map((id) => PLANET_LOOKS[id].refined?.seed)).size).toBe(refined.length);
+it('cada astro tiene un dibujo propio en los materiales del corte', () => {
+  expect(new Set(BODY_IDS.map((id) => PLANET_LOOKS[id].refined.seed)).size).toBe(BODY_IDS.length);
 });

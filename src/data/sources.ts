@@ -9,7 +9,7 @@ const CC_BY = 'https://creativecommons.org/licenses/by/4.0/';
 
 /** Origen de las imágenes de cada astro. `licence` son sus condiciones de uso, si hay que enlazarlas. */
 export const IMAGE_SOURCES = {
-  sun: { surface: 'https://sdo.gsfc.nasa.gov/data/' },
+  sun: { surface: 'https://sdo.gsfc.nasa.gov/data/', licence: 'https://sdo.gsfc.nasa.gov/data/rules.php' },
   mercury: {
     surface: `${ASTROPEDIA}/mercury_messenger_mdis_global_basemap_bdr_166m`,
     relief: `${ASTROPEDIA}/mercury_messenger_global_dem_665m`,

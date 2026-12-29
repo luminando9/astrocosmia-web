@@ -16,11 +16,8 @@ export interface PlanetTextures {
   rings: Texture | null;
 }
 
-/** `detailed` elige la superficie grande en lugar de la de 2048 píxeles. */
-export async function loadTextures(
-  images: PlanetLook['images'],
-  detailed: boolean,
-): Promise<PlanetTextures> {
+/** Carga las imágenes de un astro, con la superficie de 2048 píxeles. */
+export async function loadTextures(images: PlanetLook['images']): Promise<PlanetTextures> {
   const loader = new TextureLoader();
   const load = async (url: string): Promise<Texture> => {
     const texture = await loader.loadAsync(url);
@@ -28,7 +25,7 @@ export async function loadTextures(
     return texture;
   };
   const [surface, normal, roughness, clouds, rings] = await Promise.all([
-    load(detailed ? images.surfaceLarge : images.surfaceSmall),
+    load(images.surfaceSmall),
     images.normal ? load(images.normal) : null,
     images.roughness ? load(images.roughness) : null,
     images.clouds ? load(images.clouds) : null,

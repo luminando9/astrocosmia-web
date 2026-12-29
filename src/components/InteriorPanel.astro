@@ -3,7 +3,6 @@ import { bodies, type BodyId } from '../data';
 import { translations, type Locale } from '../i18n';
 import { formatDepths, formatMeasurement, formatShare } from '../i18n/format';
 import { CONFIDENCE_LEVELS, type Confidence, type LayerInterior, type Measurement } from '../schema/body';
-import { PLANET_LOOKS } from '../scene/looks';
 import { layerDepths, thinLayer, toSceneLayers } from '../scene/layers';
 
 interface Props {
@@ -17,7 +16,7 @@ const t = translations[locale];
 const texts = t.bodies[bodyId];
 const ui = t.interior;
 // Si solo se dibuja una capa, es porque no se sabe cómo están repartidas.
-const estimated = PLANET_LOOKS[bodyId].refined !== undefined && body.layers.length === 1;
+const estimated = body.layers.length === 1;
 const depths = layerDepths(body);
 const thin = thinLayer(toSceneLayers(body.layers));
 const thinId = thin === null ? undefined : body.layers[thin]?.id;

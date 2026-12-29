@@ -26,7 +26,7 @@ const satellites = moonsOf(bodyId).map((id) => {
   <p>{imagesNote}</p>
   {unseenArea && <p><strong>{t.unseenArea}:</strong> {unseenArea}</p>}
   {
-    PLANET_LOOKS[bodyId].refined?.microRelief && (
+    PLANET_LOOKS[bodyId].refined.microRelief && (
       <p><strong>{t.approximateSurface}:</strong> {t.approximateSurfaceNote}</p>
     )
   }

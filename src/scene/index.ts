@@ -108,14 +108,14 @@ export function startScene(
 
   const detailed = window.innerWidth >= DETAILED_MIN_WIDTH;
   let quality: Quality = 'high';
-  /** Superficie de 2048 píxeles de un astro `refined`, y la grande que la sustituye en calidad alta. */
+  /** Superficie de 2048 píxeles y la grande que la sustituye en calidad alta. */
   const surfaces: { small: Texture | null; large: Texture | null; loading: boolean } = {
     small: null,
     large: null,
     loading: false,
   };
   const updateSurface = async (): Promise<void> => {
-    if (!look.refined || !surfaces.small) return;
+    if (!surfaces.small) return;
     if (quality === 'low') {
       planet.setSurface(surfaces.small);
       surfaces.large?.dispose();
@@ -133,10 +133,9 @@ export function startScene(
       if ((quality as Quality) === 'low') void updateSurface();
     }
   };
-  loadTextures(look.images, detailed && !look.refined).then(
+  loadTextures(look.images).then(
     (textures) => {
       planet.setTextures(textures);
-      if (!look.refined) return;
       surfaces.small = textures.surface;
       surfaces.small.anisotropy = renderer.capabilities.getMaxAnisotropy();
       void updateSurface();

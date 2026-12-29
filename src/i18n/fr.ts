@@ -158,7 +158,8 @@ export const fr: Translation = {
       layerProperties: { fusionCore: { thickness: 'Rayon approximatif' } },
       imagesNote:
         'Cette carte est faite de 28 photos quotidiennes de mai 2024, une période très active : les taches sombres sont des zones plus froides qui changent en quelques jours ou semaines. Les photos ont une couleur orange artificielle ; ici, le Soleil paraît presque blanc, comme à l’œil nu depuis l’espace. Le halo est illustratif et les pôles ont été complétés. Ne regardez jamais le Soleil sans protection.',
-      images: { surface: 'Surface : NASA/SDO et l’équipe scientifique de HMI' },
+      unseenArea: 'les pôles, vus presque de profil depuis la Terre. Ils ont été comblés par une teinte unie.',
+      images: { surface: 'Surface : NASA/SDO et l’équipe scientifique de HMI', licence: 'Conditions d’utilisation des images de SDO' },
     },
     mercury: {
       name: 'Mercure',

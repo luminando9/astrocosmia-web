@@ -55,7 +55,7 @@ import rheaSurfaceLarge from '../assets/rhea/surface-8192.webp?url';
 import saturnRings from '../assets/saturn/rings.webp?url';
 import saturnSurface from '../assets/saturn/surface-2048.webp?url';
 import sunSurfaceSmall from '../assets/sun/surface-2048.webp?url';
-import sunSurfaceLarge from '../assets/sun/surface-4096.webp?url';
+import sunSurfaceLarge from '../assets/sun/surface-8192.webp?url';
 import tethysSurfaceSmall from '../assets/tethys/surface-2048.webp?url';
 import tethysSurfaceLarge from '../assets/tethys/surface-8192.webp?url';
 import titanSurfaceSmall from '../assets/titan/surface-2048.webp?url';
@@ -95,8 +95,8 @@ export interface PlanetLook extends AxisConvention {
   };
   /** Modelo de su forma irregular (ver src/scene/shape.ts). Sin él, es una esfera. */
   shape?: string;
-  /** Superficie y corte con más detalle. Lo tienen todos los astros menos el Sol. */
-  refined?: {
+  /** Detalle propio de la superficie y del corte. */
+  refined: {
     /** Hace que el dibujo de sus materiales sea distinto del de los demás. */
     seed: number;
     /** Añade a la superficie un grano inventado y muy fino, si el mapa no llega a ese detalle. */
@@ -118,6 +118,7 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     initialLongitude: -12, // El gran grupo de manchas de mayo de 2024 (AR 3664)
     images: { surfaceLarge: sunSurfaceLarge, surfaceSmall: sunSurfaceSmall },
     starGlow: 0xffd9a0,
+    refined: { seed: 31 },
   },
   mercury: {
     baseColor: 0x7d7a77,

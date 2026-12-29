@@ -158,7 +158,8 @@ export const es: Translation = {
       layerProperties: { fusionCore: { thickness: 'Radio aproximado' } },
       imagesNote:
         'Es un mapa hecho con 28 fotos diarias de mayo de 2024, una época de mucha actividad: las manchas oscuras son zonas más frías y cambian en días o semanas. Las fotos llevan un naranja artificial; aquí el Sol se ve casi blanco, como a simple vista desde el espacio. El resplandor es ilustrativo y los polos están rellenados. No mires nunca al Sol sin protección.',
-      images: { surface: 'Superficie: NASA/SDO y el equipo científico de HMI' },
+      unseenArea: 'los polos, que desde la Tierra se ven muy de lado. Se han rellenado con un tono liso.',
+      images: { surface: 'Superficie: NASA/SDO y el equipo científico de HMI', licence: 'Condiciones de uso de las imágenes de SDO' },
     },
     mercury: {
       name: 'Mercurio',

@@ -76,15 +76,16 @@ async function prepareSun() {
     -1.95, -1.83, -1.71, -1.60, -1.48, -1.36, -1.24, -1.12,
   ];
   const DEGREE = Math.PI / 180;
-  const [width, height] = [4096, 2048];
+  const [width, height] = [8192, 4096];
+  const SIDE = 4096; // lado de cada foto
 
   const photos = await Promise.all(
     LATITUDES.map(async (latitude, index) => {
       const file = `${source}/202405${String(index + 1).padStart(2, '0')}.jpg`;
       const { data, info } = await sharp(file).greyscale().raw().toBuffer({ resolveWithObject: true });
-      if (info.width !== 2048 || info.height !== 2048) throw new Error(`${file} debe medir 2048x2048`);
+      if (info.width !== SIDE || info.height !== SIDE) throw new Error(`${file} debe medir ${SIDE}x${SIDE}`);
       // El disco está centrado: su radio se mide en la fila del medio.
-      const row = data.subarray(1024 * 2048, 1025 * 2048);
+      const row = data.subarray((SIDE / 2) * SIDE, (SIDE / 2 + 1) * SIDE);
       const radius = (row.findLastIndex((v) => v > 60) - row.findIndex((v) => v > 60) + 1) / 2;
       const quiet = data.toSorted()[data.length / 2]; // brillo de la superficie sin manchas
       return { data, radius, quiet, latitude: latitude * DEGREE, longitude: longitudeOn(index + 1) };
@@ -98,10 +99,10 @@ async function prepareSun() {
     // Los polos no se ven bien: el detalle se apaga poco a poco hasta el tono sin manchas.
     const detail = Math.min(Math.max((facing - 0.1) / 0.15, 0), 1);
     if (detail === 0) return 1;
-    const px = 1023.5 + radius * cos * Math.sin(fromCentre);
-    const py = 1023.5 - radius * (Math.cos(tilt) * sin - Math.sin(tilt) * cos * Math.cos(fromCentre));
+    const px = (SIDE - 1) / 2 + radius * cos * Math.sin(fromCentre);
+    const py = (SIDE - 1) / 2 - radius * (Math.cos(tilt) * sin - Math.sin(tilt) * cos * Math.cos(fromCentre));
     const [x, y] = [Math.floor(px), Math.floor(py)];
-    const at = (dx, dy) => data[(y + dy) * 2048 + x + dx];
+    const at = (dx, dy) => data[(y + dy) * SIDE + x + dx];
     const top = at(0, 0) + (at(1, 0) - at(0, 0)) * (px - x);
     const bottom = at(0, 1) + (at(1, 1) - at(0, 1)) * (px - x);
     return 1 + ((top + (bottom - top) * (py - y)) / quiet - 1) * detail;
@@ -131,7 +132,7 @@ async function prepareSun() {
     }
   }
   const image = await sharp(map, { raw: { width, height, channels: 3 } }).png().toBuffer();
-  await writeSurfaces(image, 75);
+  await writeSurfaces(image, 75, [8192, 2048]);
 }
 
 async function prepareEarth() {

@@ -158,7 +158,8 @@ export const en: Translation = {
       layerProperties: { fusionCore: { thickness: 'Approximate radius' } },
       imagesNote:
         'This map is made from 28 daily pictures taken in May 2024, a very active period: the dark spots are cooler areas that change within days or weeks. The pictures have an artificial orange colour; here the Sun looks almost white, as it does to the naked eye from space. The glow is illustrative and the poles have been filled in. Never look at the Sun without protection.',
-      images: { surface: 'Surface: NASA/SDO and the HMI science team' },
+      unseenArea: 'the poles, which are seen almost edge-on from Earth. They have been filled with a plain tone.',
+      images: { surface: 'Surface: NASA/SDO and the HMI science team', licence: 'SDO image use conditions' },
     },
     mercury: {
       name: 'Mercury',

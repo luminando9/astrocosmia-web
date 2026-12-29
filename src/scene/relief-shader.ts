@@ -67,7 +67,7 @@ export const reliefShader = /* glsl */ `
 
 /**
  * Materiales del corte con grano, fragmentos, grietas y vetas. Cada uno deja en `slope` la pendiente
- * de su relieve. Los usan los astros con `refined` en src/scene/looks.ts: todos menos el Sol.
+ * de su relieve.
  */
 export const refinedMaterialsShader = /* glsl */ `
   vec3 slope;
@@ -152,7 +152,7 @@ export const refinedMaterialsShader = /* glsl */ `
     float smallRim = step(0.55, small.id.x) * smallEdge * (1.0 - smallEdge) * (1.0 - isLarge) * resolved(27.0);
     slope += 1.5 * largeRim * large.away + 1.1 * smallRim * small.away;
     slope += 0.35 * (large.id - 0.5) * isLarge + 0.3 * (small.id - 0.5) * isSmall;
-    return Look(color, 0.0, 0.05);
+    return Look(color, 0.05);
   }
 
   Look ice(vec3 p, vec3 base) {
@@ -179,7 +179,7 @@ export const refinedMaterialsShader = /* glsl */ `
     color += vec3(0.10, 0.12, 0.13) * hair;
 
     slope = 0.011 * grain.yzw + 0.04 * cloudy.yzw + 0.30 * (crystal.id - 0.5);
-    return Look(color, 0.0, 0.75);
+    return Look(color, 0.75);
   }
 
   // Fragmentos poco unidos, con huecos entre ellos.
@@ -216,7 +216,7 @@ export const refinedMaterialsShader = /* glsl */ `
     float dust = 1.0 + 0.30 * broad.x + 0.95 * grain.x;
     dust += resolved(140.0) * (0.30 * smoothstep(0.72, 0.9, speck) - 0.24 * smoothstep(0.28, 0.1, speck));
     slope = relief + 0.035 * grain.yzw * (1.0 - left);
-    return Look(base * 1.12 * color * dust, 0.0, 0.02);
+    return Look(base * 1.12 * color * dust, 0.02);
   }
 
   // Roca de una pieza, atravesada por grietas abiertas que dejan huecos.
@@ -280,7 +280,7 @@ export const refinedMaterialsShader = /* glsl */ `
     frozen = mix(frozen, base * vec3(0.62, 0.86, 1.02), 0.7 * crack);
 
     slope = rim + 0.03 * grain.yzw * stone + (1.0 - stone) * (0.012 * grain.yzw + 0.035 * cloudy.yzw);
-    return Look(frozen * (1.0 - stone) + rocky, 0.0, 0.6 * (1.0 - stone));
+    return Look(frozen * (1.0 - stone) + rocky, 0.6 * (1.0 - stone));
   }
 
   // Cristales de metal encajados: cada uno refleja la luz de una manera, con un rayado muy fino.
@@ -295,7 +295,7 @@ export const refinedMaterialsShader = /* glsl */ `
     vec3 color = base * (0.92 + 0.26 * (crystal.id.y - 0.5) + 0.20 * broad.x + 0.34 * grain.x + 0.16 * brushed);
     color *= 1.0 - 0.22 * joint;
     slope = 0.42 * (crystal.id - 0.5) + 0.010 * grain.yzw + 0.10 * brushed * along;
-    return Look(color, 0.0, 0.6);
+    return Look(color, 0.6);
   }
 
   // Agua: corrientes anchas con hilos finos, sin grietas ni brillo de metal.
@@ -305,7 +305,7 @@ export const refinedMaterialsShader = /* glsl */ `
     float bright = clamp(0.5 + 1.2 * current.x, 0.0, 1.0);
     float thread = 1.0 - smoothstep(0.0, 0.10, abs(current.x + 0.4 * bend.x));
     slope = 0.07 * current.yzw;
-    return Look(base * mix(0.68, 1.14, bright) + vec3(0.06, 0.09, 0.10) * thread * bright, 0.0, 0.35);
+    return Look(base * mix(0.68, 1.14, bright) + vec3(0.06, 0.09, 0.10) * thread * bright, 0.35);
   }
 
   // Gas en bandas que siguen la forma del astro, con filamentos estirados a lo largo de ellas.
@@ -325,7 +325,7 @@ export const refinedMaterialsShader = /* glsl */ `
     // La pendiente se pasa de esas coordenadas a las del corte.
     vec3 steep = 0.010 * thread.yzw + 0.012 * wave.yzw;
     slope = steep.y * up + STRETCH * steep.x / max(r, 0.1) * along;
-    return Look(base * light * warm, 0.0, 0.05);
+    return Look(base * light * warm, 0.05);
   }
 
   // Hidrógeno tan comprimido que conduce como un metal: pliegues sedosos, con brillo.
@@ -336,7 +336,7 @@ export const refinedMaterialsShader = /* glsl */ `
     float bright = clamp(0.5 + 1.1 * fold, 0.0, 1.0);
     float crest = 1.0 - smoothstep(0.0, 0.11, abs(fold));
     slope = 0.09 * silk.yzw + 0.03 * bend.yzw;
-    return Look(base * mix(0.70, 1.12, bright) + vec3(0.10, 0.12, 0.16) * crest * bright, 0.0, 0.5);
+    return Look(base * mix(0.70, 1.12, bright) + vec3(0.10, 0.12, 0.16) * crest * bright, 0.5);
   }
 
   Look liquidMetal(vec3 p, vec3 base, float t) {
@@ -345,6 +345,28 @@ export const refinedMaterialsShader = /* glsl */ `
     float bright = clamp(0.5 + 1.25 * flowing.x, 0.0, 1.0);
     float crest = 1.0 - smoothstep(0.0, 0.16, abs(flowing.x));
     slope = 0.10 * flowing.yzw;
-    return Look(base * mix(0.62, 1.12, bright) + vec3(0.36, 0.23, 0.10) * crest * crest * 0.45, 0.0, 0.7);
+    return Look(base * mix(0.62, 1.12, bright) + vec3(0.36, 0.23, 0.10) * crest * crest * 0.45, 0.7);
+  }
+
+  Look plasma(vec3 p, vec3 base, float t, float moving) {
+    if (moving == 0.0) {
+      // Sin convección, un resplandor casi liso, de grano muy fino.
+      vec4 glow = layered(p, 6.0, 0.72, octaves);
+      slope = 0.004 * glow.yzw;
+      return Look(base * (0.90 + 0.42 * glow.x) + vec3(0.05, 0.025, 0.0), 0.0);
+    }
+    // Con convección, células: el plasma caliente sube por el centro, ancho y claro, y el frío baja
+    // por los bordes, estrechos y oscuros.
+    vec4 bend = layered(p + vec3(0.0, 0.0, 0.6 * t), 3.1, 0.5, 3);
+    vec4 wisp = layered(p + 0.02 * bend.yzw + vec3(0.0, 0.5 * t, 0.0), 11.0, 0.60, octaves);
+    vec3 bent = p + 0.012 * bend.yzw + 0.05 * wisp.x + vec3(0.0, 0.0, 0.35 * t);
+    Piece large = pieces(bent * 6.0);
+    Piece small = pieces(bent * 15.0 + 5.0);
+    float rising = smoothstep(-0.12, 0.62, large.gap);
+    float bubbling = mix(0.6, smoothstep(-0.15, 0.6, small.gap), resolved(15.0));
+    float bright = 0.6 * rising + 0.4 * bubbling;
+    vec3 color = base * (mix(0.62, 1.20, bright) + 0.55 * wisp.x + 0.35 * bend.x);
+    slope = 0.012 * wisp.yzw + 0.012 * bend.yzw;
+    return Look(color + vec3(0.14, 0.07, 0.0) * bright * bright, 0.0);
   }
 `;
