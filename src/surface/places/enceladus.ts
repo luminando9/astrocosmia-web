@@ -25,6 +25,13 @@ export const place: Place = {
   gravity: enceladus.properties.surfaceGravity.value,
   radius: enceladus.properties.meanRadius.value * 1000,
   terrain: { ...info, heights },
+  location: {
+    region: null,
+    feature: { name: 'Shiraz Sulcus', id: 14637, near: true },
+    // Un punto del relieve medido con el que se encajó la foto.
+    margin: { metres: 200, basis: 'estimated' },
+    altitude: { from: 'ellipsoid', step: 10 },
+  },
   distance: { ...distanceInfo, heights: distance },
   photo: { whole: photo, closer: { ...info.closerPhoto, url: closerPhoto }, far: { ...info.farPhoto, url: farPhoto } },
   view: { yaw: -0.75, pitch: 0.12 },

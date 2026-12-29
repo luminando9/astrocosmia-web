@@ -25,6 +25,14 @@ export const place: Place = {
   gravity: charon.properties.surfaceGravity.value,
   radius: charon.properties.meanRadius.value * 1000,
   terrain: { ...info, heights },
+  location: {
+    region: null,
+    feature: null,
+    informal: 'Vulcan Planitia',
+    // Un punto del relieve medido con el que se encajó la foto.
+    margin: { metres: 300, basis: 'estimated' },
+    altitude: { from: 'start', step: 1 },
+  },
   distance: { ...distanceInfo, heights: distance },
   photo: { whole: photo, closer: { ...info.closerPhoto, url: closerPhoto }, far: { ...info.farPhoto, url: farPhoto } },
   view: { yaw: 3.1, pitch: -0.04 },

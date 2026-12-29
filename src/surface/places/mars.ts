@@ -29,6 +29,15 @@ export const place: Place = {
   /** El de la proyección de los mapas. */
   radius: 3396190,
   terrain: { ...info, heights },
+  location: {
+    region: { name: 'Gale', id: 2071 },
+    feature: { name: 'Aeolis Mons', id: 15000 },
+    informal: 'Murray Buttes',
+    // La de MOLA, a la que está ajustado el relieve según el USGS.
+    margin: { metres: 100, basis: 'published' },
+    altitude: { from: 'mola', step: 1 },
+    shape: 'cylindrical',
+  },
   distance: { ...distanceInfo, heights: distance },
   photo: { whole: photo, closer: { ...info.closerPhoto, url: closerPhoto } },
   // Una de las colinas, al suroeste.

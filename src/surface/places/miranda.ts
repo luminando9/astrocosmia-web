@@ -25,6 +25,13 @@ export const place: Place = {
   gravity: miranda.properties.surfaceGravity.value,
   radius: miranda.properties.meanRadius.value * 1000,
   terrain: { ...info, heights },
+  location: {
+    region: null,
+    feature: { name: 'Argier Rupes', id: 365, near: true },
+    // Un píxel de la foto.
+    margin: { metres: 280, basis: 'estimated' },
+    altitude: { from: 'start', step: 1 },
+  },
   distance: { ...distanceInfo, heights: distance },
   photo: { whole: photo, closer: { ...info.closerPhoto, url: closerPhoto }, far: { ...info.farPhoto, url: farPhoto } },
   view: { yaw: -1.0, pitch: 0.1 },

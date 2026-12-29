@@ -25,6 +25,13 @@ export const place: Place = {
   gravity: mimas.properties.surfaceGravity.value,
   radius: mimas.properties.meanRadius.value * 1000,
   terrain: { ...info, heights },
+  location: {
+    region: null,
+    feature: null,
+    // Un punto del modelo medido con el que se encajó la foto.
+    margin: { metres: 500, basis: 'estimated' },
+    altitude: { from: 'start', step: 1 },
+  },
   distance: { ...distanceInfo, heights: distance },
   photo: { whole: photo, closer: { ...info.closerPhoto, url: closerPhoto }, far: { ...info.farPhoto, url: farPhoto } },
   view: { yaw: -1.45, pitch: 0.12 },

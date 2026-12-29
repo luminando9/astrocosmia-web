@@ -32,6 +32,13 @@ export const place: Place = {
   gravity: moon.properties.surfaceGravity.value,
   radius: moon.properties.meanRadius.value * 1000,
   terrain: { ...info, heights },
+  location: {
+    region: { name: 'Montes Apenninus', id: 4004 },
+    feature: { name: 'Rima Hadley', id: 5064, near: true },
+    // Un punto del relieve.
+    margin: { metres: 2, basis: 'estimated' },
+    altitude: { from: { radius: 1737400 }, step: 1 },
+  },
   distance: { ...distanceInfo, heights: distance },
   photo: { whole: photo, closer: { ...info.closerPhoto, url: closerPhoto }, far: { ...info.farPhoto, url: farPhoto } },
   // La grieta, al noroeste.

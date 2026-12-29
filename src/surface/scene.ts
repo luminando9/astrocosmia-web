@@ -64,6 +64,7 @@ const LOWEST_RESOLUTION = 0.6;
 const OBSTACLE_SECONDS = 1.5;
 
 export interface SurfaceControls {
+  terrain: Terrain;
   setQuality: (quality: Quality) => void;
   /** Con false se deja de mover: el ratón vuelve a la página. */
   setActive: (active: boolean) => void;
@@ -93,6 +94,8 @@ export interface StopView {
 export interface SurfaceEvents {
   /** En cada fotograma del paseo, si hay paradas. */
   onStops: (stops: readonly StopView[]) => void;
+  /** Dónde se está y hacia dónde se mira, en cada fotograma. */
+  onMove: (standing: { x: number; y: number; z: number; yaw: number }) => void;
   onObstacle: (obstacle: Obstacle | null) => void;
   onSlow: () => void;
   onFrames?: (perSecond: number) => void;
@@ -103,7 +106,7 @@ export async function startSurface(
   container: HTMLElement,
   place: Place,
   initialQuality: Quality,
-  { onObstacle, onSlow, onFrames, onStops }: SurfaceEvents,
+  { onMove, onObstacle, onSlow, onFrames, onStops }: SurfaceEvents,
 ): Promise<SurfaceControls> {
   const renderer = new WebGLRenderer({ antialias: true });
   const scene = new Scene();
@@ -299,6 +302,7 @@ export async function startSurface(
     updateShadow();
     render();
     showStops();
+    onMove({ x: walker.x, y: walker.y, z: walker.z, yaw });
   };
 
   // Ya se puede caminar: lo demás aparece según se carga. Si algo falla, queda la foto.
@@ -358,6 +362,7 @@ export async function startSurface(
   updateAnimation();
 
   return {
+    terrain,
     setQuality: (value) => {
       if (value === quality) return;
       quality = value;

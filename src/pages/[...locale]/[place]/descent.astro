@@ -5,7 +5,9 @@ import { loadPlanet, PLANET_IDS, type PlanetId } from '../../../descent/planets/
 import { createProfile } from '../../../descent/profile';
 import { DEFAULT_LOCALE, LOCALES, pageUrl, translations, type Locale } from '../../../i18n';
 import { descentTexts, descentUrl } from '../../../i18n/descent';
+import { positionTexts } from '../../../i18n/position';
 import { surfaceTexts } from '../../../i18n/surface';
+import { writtenLatitude, writtenLongitude, type WrittenAngle } from '../../../surface/location';
 import '../../../styles/global.css';
 
 export function getStaticPaths() {
@@ -38,6 +40,12 @@ const bands = planet.clouds.map((cloud) => {
 });
 const measuredTo = placeOf(profile.altitudeOf(planet.profile.measuredTo));
 const gravity = planet.profile.gravity.toLocaleString(locale, { maximumFractionDigits: 2 });
+const position = positionTexts[locale];
+const written = ({ value, side }: WrittenAngle) =>
+  `${value.toLocaleString(locale, { minimumFractionDigits: planet.decimals, maximumFractionDigits: planet.decimals })}°${side ? ` ${position.words.sides[side]}` : ''}`;
+const longitude = planet.longitude === null
+  ? position.descent.pending
+  : `${written(writtenLongitude(planet.longitude, planet.decimals, 'sides'))} (${position.descent.systemThree})`;
 const air = `rgb(${planet.air.deep.join(' ')})`;
 ---
 
@@ -84,7 +92,11 @@ const air = `rgb(${planet.air.deep.join(' ')})`;
       </div>
       <section id="panel" aria-label={texts.panel}>
         <dl>
-          <div><dt>{texts.altitude}</dt><dd><span id="altitude"></span> <small>{texts.altitudeNote}</small></dd></div>
+          <div class="roomy"><dt>{position.descent.planet}</dt><dd>{t.bodies[id].name}</dd></div>
+          <div><dt>{position.latitude}</dt><dd>{written(writtenLatitude(planet.latitude, planet.decimals))}</dd></div>
+          <div><dt>{position.longitude}</dt><dd>{longitude}</dd></div>
+          <div class="wide"><dt>{position.descent.depth}</dt><dd id="depth" data-below={position.descent.below('#')} data-above={position.descent.above('#')}></dd></div>
+          <div class="roomy"><dt>{texts.altitude}</dt><dd><span id="altitude"></span> <small>{texts.altitudeNote}</small></dd></div>
           <div><dt>{texts.pressure}</dt><dd id="pressure"></dd></div>
           <div><dt>{texts.temperature}</dt><dd id="temperature"></dd></div>
           <div><dt>{texts.speed}</dt><dd><span id="speed"></span> <small id="sense"></small></dd></div>
@@ -580,6 +592,11 @@ const air = `rgb(${planet.air.deep.join(' ')})`;
       display: block;
     }
 
+    /* El planeta ya está arriba, y la profundidad dice lo mismo que la altitud. */
+    dl .roomy {
+      display: none;
+    }
+
     dl .wide {
       grid-column: 1 / -1;
     }
@@ -598,7 +615,7 @@ const air = `rgb(${planet.air.deep.join(' ')})`;
     }
 
     #gauge {
-      top: 19rem;
+      top: 22rem;
       bottom: 14rem;
     }
 

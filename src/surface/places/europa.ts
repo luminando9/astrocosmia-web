@@ -27,6 +27,13 @@ export const place: Place = {
   gravity: europa.properties.surfaceGravity.value,
   radius: europa.properties.meanRadius.value * 1000,
   terrain: { ...info, heights },
+  location: {
+    region: { name: 'Argadnel Regio', id: 361 },
+    feature: { name: 'Yelland Linea', id: 6651, near: true },
+    // La del ajuste del USGS con el que se colocaron las fotos: https://pubs.usgs.gov/publication/70230971
+    margin: { metres: 250, basis: 'published' },
+    altitude: { from: 'start', step: 1 },
+  },
   distance: { ...distanceInfo, heights: distance },
   photo: { whole: photo, closer: { ...info.closerPhoto, url: closerPhoto }, far: { ...info.farPhoto, url: farPhoto } },
   view: { yaw: 1.2, pitch: -0.12 },

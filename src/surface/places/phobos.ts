@@ -26,6 +26,14 @@ export const place: Place = {
   movement: 'fly',
   radius: phobos.properties.meanRadius.value * 1000,
   terrain: { ...info, heights },
+  location: {
+    region: null,
+    feature: { name: 'Stickney', id: 5707, near: true },
+    // Lo que hubo que mover el mapa para que coincidiera con el modelo de la forma.
+    margin: { metres: 400, basis: 'estimated' },
+    altitude: { from: 'start', step: 1 },
+    siteRadius: 12091.5,
+  },
   distance: { ...distanceInfo, heights: distance },
   photo: { whole: photo, closer: { ...info.closerPhoto, url: closerPhoto }, far: { ...info.farPhoto, url: farPhoto } },
   view: { yaw: -1.5, pitch: 0.02 },

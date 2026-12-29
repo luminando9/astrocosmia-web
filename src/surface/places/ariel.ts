@@ -25,6 +25,13 @@ export const place: Place = {
   gravity: ariel.properties.surfaceGravity.value,
   radius: ariel.properties.meanRadius.value * 1000,
   terrain: { ...info, heights },
+  location: {
+    region: null,
+    feature: { name: 'Korrigan Chasma', id: 3093 },
+    // Un píxel de la foto.
+    margin: { metres: 1200, basis: 'estimated' },
+    altitude: { from: 'start', step: 1 },
+  },
   distance: { ...distanceInfo, heights: distance },
   photo: { whole: photo, closer: { ...info.closerPhoto, url: closerPhoto }, far: { ...info.farPhoto, url: farPhoto } },
   view: { yaw: 0.3, pitch: 0.08 },

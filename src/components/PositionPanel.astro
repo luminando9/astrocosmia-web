@@ -1,0 +1,371 @@
+---
+import { translations, type Locale } from '../i18n';
+import { positionTexts, siteName } from '../i18n/position';
+import { PLANET_LOOKS } from '../scene/looks';
+import { isRough } from '../surface/location';
+import type { PlaceId } from '../surface/places/load';
+import type { OfficialName, Place } from '../surface/places/place';
+
+/** Dónde se está. Lo que cambia al caminar lo escribe src/surface/position-panel.ts. */
+interface Props {
+  locale: Locale;
+  id: PlaceId;
+  place: Place;
+}
+
+const { locale, id, place } = Astro.props;
+const t = positionTexts[locale];
+const { location, terrain } = place;
+const name = siteName(place.texts[locale].title);
+const official = (named: OfficialName | null) => (!named ? null : named.near ? t.near(named.name) : named.name);
+const [region, feature] = [official(location.region), official(location.feature)];
+const earth = location.earth?.[locale];
+const rows = earth
+  ? [[t.continent, earth.continent], [t.country, earth.country], [t.region, earth.region], [t.site, name]]
+  : [
+      ...(region ? [[t.region, region]] : []),
+      ...(feature ? [[t.feature, feature]] : []),
+      ...(region || feature ? [] : [[t.feature, t.unnamed]]),
+      [t.hemisphere, terrain.centre.latitude < 0 ? t.south : t.north],
+    ];
+const { from } = location.altitude;
+const reference = typeof from === 'string' ? t.from[from] : t.from.radius((from.radius / 1000).toLocaleString(locale));
+const { metres, basis } = location.margin;
+const margin = metres < 1000 ? `${metres.toLocaleString(locale)} m` : `${(metres / 1000).toLocaleString(locale)} km`;
+---
+
+<section
+  id="position"
+  aria-label={t.title}
+  data-place={id}
+  data-name={`${name}, ${translations[locale].bodies[id].name}`}
+  data-globe={PLANET_LOOKS[id].images.surfaceSmall}
+  data-words={JSON.stringify(t.words)}
+  hidden
+>
+  <header>
+    <div>
+      <h2>{name}</h2>
+      <p class="brief"></p>
+    </div>
+    <button type="button" class="toggle" aria-expanded="true"></button>
+  </header>
+  <div class="body">
+    <dl>
+      {rows.map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+      <div><dt>{t.latitude}</dt><dd class="latitude"></dd></div>
+      <div><dt>{t.longitude}</dt><dd class="longitude"></dd></div>
+      <div><dt>{t.altitude}</dt><dd><span class="altitude"></span> <small>{reference}</small></dd></div>
+      <div><dt>{t.heading}</dt><dd class="heading"></dd></div>
+      <div><dt>{t.start}</dt><dd class="from-start"></dd></div>
+    </dl>
+    <p class="precision">
+      {isRough(place) && <strong>{t.rough}. </strong>}{t.margin(margin, basis === 'estimated')}.
+      {location.informal && <> {t.informal(location.informal)}</>}
+    </p>
+    <div class="maps">
+      <div class="side">
+        <div class="globe" role="img" aria-label={t.globe}><canvas width="176" height="176"></canvas><span class="dot" hidden></span></div>
+        <div class="compass" aria-hidden="true"><div class="dial">{t.words.points.map((point, i) => i % 2 === 0 && <span class:list={{ first: i === 0 }}>{point}</span>)}</div></div>
+      </div>
+      <div class="map" role="img" aria-label={t.map}>
+        <canvas width="280" height="280"></canvas>
+        <span class="mark" data-x={terrain.start.x} data-z={terrain.start.z}><small>{t.mapStart}</small></span>
+        {place.stops.map(({ x, z }) => <span class="mark" data-x={x} data-z={z}><small>{t.mapStop}</small></span>)}
+        <div class="here"><svg viewBox="-10 -10 20 20" width="20" height="20"><path d="M0-9 6 7 0 3.5-6 7Z" /></svg></div>
+        <span class="north">{t.words.points[0]}</span>
+      </div>
+    </div>
+    <button type="button" class="copy">{t.copy}</button>
+  </div>
+  <p class="copy-status" role="status"></p>
+</section>
+
+<style>
+  section {
+    position: absolute;
+    top: 4.5rem;
+    left: 1rem;
+    contain: layout paint;
+    width: 17rem;
+    max-height: calc(100dvh - 8rem);
+    overflow-y: auto;
+    padding: 0.6rem 0.8rem;
+    border-radius: 0.4rem;
+    background: color-mix(in srgb, var(--background) 86%, transparent);
+    font-size: 0.85rem;
+  }
+
+  [hidden] {
+    display: none;
+  }
+
+  header {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .brief {
+    display: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-folded] .brief {
+    display: block;
+  }
+
+  .toggle {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -0.4rem -0.6rem -0.4rem 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .toggle::before {
+    content: '';
+    display: block;
+    width: 0.55rem;
+    height: 0.55rem;
+    margin: 0.25rem auto 0;
+    border: solid var(--accent);
+    border-width: 2px 0 0 2px;
+    rotate: 45deg;
+  }
+
+  [data-folded] .toggle::before {
+    margin-top: -0.25rem;
+    rotate: 225deg;
+  }
+
+  dl {
+    display: grid;
+    gap: 0.2rem;
+    margin: 0.5rem 0;
+  }
+
+  dl div {
+    display: grid;
+    grid-template-columns: 5.25rem 1fr;
+    gap: 0.5rem;
+  }
+
+  dt,
+  dd small,
+  .precision {
+    color: var(--text-soft);
+  }
+
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  dd small {
+    display: block;
+    line-height: 1.2;
+  }
+
+  .precision strong {
+    color: var(--pending);
+    font-weight: 600;
+  }
+
+  .maps {
+    display: flex;
+    gap: 0.6rem;
+    margin: 0.6rem 0;
+  }
+
+  .side {
+    display: grid;
+    align-content: space-between;
+    justify-items: center;
+  }
+
+  .globe,
+  .map {
+    position: relative;
+  }
+
+  .globe {
+    width: 5.5rem;
+    height: 5.5rem;
+  }
+
+  .map {
+    width: 9.25rem;
+    height: 9.25rem;
+    overflow: hidden;
+    border-radius: 0.3rem;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .dot {
+    position: absolute;
+    width: 0.7rem;
+    height: 0.7rem;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #e5484d;
+    box-shadow: 0 0 0 1px var(--background);
+    translate: -50% -50%;
+  }
+
+  .compass {
+    position: relative;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--background);
+  }
+
+  /* Hacia dónde se mira, siempre arriba. */
+  .compass::before {
+    content: '';
+    position: absolute;
+    top: -0.2rem;
+    left: 50%;
+    border: 0.25rem solid transparent;
+    border-top: 0.4rem solid var(--accent);
+    translate: -50%;
+  }
+
+  .dial {
+    position: absolute;
+    inset: 0.2rem;
+  }
+
+  .dial span {
+    position: absolute;
+    inset: 0;
+    font-size: 0.7rem;
+    line-height: 1;
+    text-align: center;
+    color: var(--text-soft);
+  }
+
+  .dial .first {
+    color: var(--pending);
+    font-weight: 600;
+  }
+
+  .dial span:nth-child(2) {
+    rotate: 90deg;
+  }
+
+  .dial span:nth-child(3) {
+    rotate: 180deg;
+  }
+
+  .dial span:nth-child(4) {
+    rotate: 270deg;
+  }
+
+  .mark {
+    position: absolute;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--background);
+    translate: -50% -50%;
+  }
+
+  .mark small {
+    position: absolute;
+    top: 0.4rem;
+    left: 50%;
+    font-size: 0.65rem;
+    line-height: 1.1;
+    text-shadow: 0 0 3px var(--background), 0 0 3px var(--background);
+    translate: -50%;
+  }
+
+  .here {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .here svg {
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    fill: #e5484d;
+    stroke: #fff;
+    stroke-width: 1.5;
+  }
+
+  .north {
+    position: absolute;
+    top: 0.1rem;
+    right: 0.3rem;
+    color: var(--pending);
+    font-weight: 600;
+  }
+
+  .copy {
+    min-height: 2.75rem;
+    width: 100%;
+    border: 1px solid var(--accent);
+    border-radius: 0.4rem;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .copy-status:not(:empty) {
+    margin-top: 0.35rem;
+    text-align: center;
+  }
+
+  /* En un móvil, lo justo: sin globo ni brújula, y al desplegarlo no llega a la palanca. */
+  @media (max-width: 48rem), (max-height: 34rem) {
+    section {
+      top: 4.25rem;
+      width: min(17rem, calc(100vw - 8.5rem));
+      max-height: calc(100dvh - 17.5rem);
+      padding: 0.4rem 0.7rem;
+      /* Puede tapar un botón, que no debe verse a través. */
+      background: var(--background);
+    }
+
+    .side {
+      display: none;
+    }
+
+    dl div {
+      grid-template-columns: 4.5rem 1fr;
+    }
+  }
+
+  @media (max-height: 34rem) {
+    section {
+      max-height: calc(100dvh - 7.5rem);
+      left: 10.5rem;
+    }
+  }
+</style>

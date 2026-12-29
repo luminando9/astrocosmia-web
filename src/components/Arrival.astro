@@ -1,0 +1,121 @@
+---
+import { translations, type Locale } from '../i18n';
+import { positionTexts, siteName } from '../i18n/position';
+import { PLANET_LOOKS } from '../scene/looks';
+import type { PlaceId } from '../surface/places/load';
+import type { Place } from '../surface/places/place';
+
+/** Al entrar, el globo del astro se acerca al lugar. La pone en marcha src/surface/arrival.ts. */
+interface Props {
+  locale: Locale;
+  id: PlaceId;
+  place: Place;
+}
+
+const { locale, id, place } = Astro.props;
+const t = positionTexts[locale];
+const { latitude, longitude } = place.terrain.centre;
+---
+
+<div id="arrival" data-globe={PLANET_LOOKS[id].images.surfaceSmall} data-latitude={latitude} data-longitude={longitude}>
+  <div class="globe" aria-hidden="true"><canvas width="640" height="640"></canvas></div>
+  <span class="ring" aria-hidden="true"></span>
+  <p>{t.arriving} <strong>{siteName(place.texts[locale].title)}</strong><br />{translations[locale].bodies[id].name}</p>
+  <button type="button">{t.skip}</button>
+</div>
+
+<style>
+  div#arrival {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: #05070c;
+  }
+
+  div#arrival[hidden] {
+    display: none;
+  }
+
+  div#arrival[data-ready] {
+    animation: leave 4.2s forwards;
+  }
+
+  .globe {
+    width: min(70vmin, 40rem);
+    opacity: 0;
+    will-change: transform;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+  }
+
+  [data-ready] .globe {
+    animation: approach 4.2s cubic-bezier(0.6, 0, 0.7, 0.4) forwards;
+  }
+
+  .ring {
+    position: absolute;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px #05070c, inset 0 0 0 1px #05070c;
+    opacity: 0;
+  }
+
+  [data-ready] .ring {
+    opacity: 1;
+  }
+
+  p {
+    position: absolute;
+    bottom: 5rem;
+    left: 1rem;
+    right: 1rem;
+    margin: 0;
+    font-size: 1.1rem;
+    text-align: center;
+    text-shadow: 0 0 6px #05070c, 0 0 6px #05070c;
+  }
+
+  button {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    min-height: 2.75rem;
+    padding: 0 1.5rem;
+    border: 1px solid var(--accent);
+    border-radius: 0.4rem;
+    background: var(--background);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  @keyframes approach {
+    0% { opacity: 0; transform: scale(0.75); }
+    12% { opacity: 1; }
+    100% { opacity: 1; transform: scale(5); }
+  }
+
+  @keyframes leave {
+    0%, 82% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  @keyframes appear {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-ready] .globe {
+      animation: appear 0.4s forwards;
+    }
+  }
+</style>

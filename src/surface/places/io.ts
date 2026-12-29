@@ -24,6 +24,13 @@ export const place: Place = {
   gravity: io.properties.surfaceGravity.value,
   radius: io.properties.meanRadius.value * 1000,
   terrain: { ...info, heights },
+  location: {
+    region: { name: 'Bulicame Regio', id: 916 },
+    feature: null,
+    // Posición de la etiqueta de la foto. En Europa, algunas de Galileo estaban a más de 100 km: https://pubs.usgs.gov/publication/70230971
+    margin: { metres: 100000, basis: 'estimated' },
+    altitude: { from: 'start', step: 1 },
+  },
   distance: { ...distanceInfo, heights: distance },
   photo: { whole: photo, closer: { ...info.closerPhoto, url: closerPhoto }, far: { ...info.farPhoto, url: farPhoto } },
   view: { yaw: -1.2, pitch: -0.1 },

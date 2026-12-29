@@ -39,7 +39,7 @@ export async function connectDescent(page: HTMLElement): Promise<void> {
     };
   };
   const show = {
-    altitude: write('#altitude'), pressure: write('#pressure'), temperature: write('#temperature'), speed: write('#speed'),
+    altitude: write('#altitude'), depth: write('#depth'), pressure: write('#pressure'), temperature: write('#temperature'), speed: write('#speed'),
     sense: write('#sense'), layer: write('#layer'), note: write('#layer-note'), source: write('#source'), wind: write('#wind'), elapsed: write('#elapsed'),
     pace: write('#pace-value'),
   };
@@ -75,8 +75,10 @@ export async function connectDescent(page: HTMLElement): Promise<void> {
     const { profile } = descent;
     const words = page.dataset;
     const [marker, windRow, elapsedRow] = [find('#gauge-marker'), find('#wind-row'), find('#elapsed-row')];
+    const depth = find('#depth').dataset;
     onState = ({ altitude, pressure, temperature, speed, wind, measured, elapsed }) => {
       show.altitude(`${written(altitude, 1)} km`);
+      show.depth(((altitude < 0 ? depth.below : depth.above) ?? '').replace('#', written(Math.abs(altitude), 1)));
       // Tres cifras, sea mucha o poca presión.
       show.pressure(`${written(pressure, Math.max(0, Math.min(4, 2 - Math.floor(Math.log10(pressure)))))} bar`);
       show.temperature(`${written(temperature)} K (${written(temperature - 273.15)} °C)`);

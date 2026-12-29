@@ -22,6 +22,13 @@ export const place: Place = {
   gravity: venus.properties.surfaceGravity.value,
   radius: venus.properties.meanRadius.value * 1000,
   terrain: { ...info, heights },
+  location: {
+    region: { name: 'Navka Planitia', id: 4170, near: true },
+    feature: { name: 'Panina Patera', id: 4579, near: true },
+    // El margen con el que se conoce el aterrizaje de Venera 14: https://arxiv.org/abs/1703.09010
+    margin: { metres: 150000, basis: 'published' },
+    altitude: { from: { radius: 6051000 }, step: 100 },
+  },
   distance: { ...distanceInfo, heights: distance },
   // No es una foto: son tonos inventados, porque no hay ninguna desde arriba.
   photo: { whole: photo, closer: { ...info.closerPhoto, url: closerPhoto } },

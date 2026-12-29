@@ -1,8 +1,12 @@
 ---
+import Arrival from '../../../components/Arrival.astro';
 import LinkTabs from '../../../components/LinkTabs.astro';
+import PositionPanel from '../../../components/PositionPanel.astro';
 import { bodies } from '../../../data';
 import { DEFAULT_LOCALE, LOCALES, pageUrl, translations, type Locale } from '../../../i18n';
+import { positionTexts } from '../../../i18n/position';
 import { surfaceTexts, surfaceUrl } from '../../../i18n/surface';
+import { decimalsOf, writtenLatitude, writtenLongitude, type WrittenAngle } from '../../../surface/location';
 import { loadPlace, PLACE_IDS, type PlaceId } from '../../../surface/places/load';
 import '../../../styles/global.css';
 
@@ -28,9 +32,12 @@ const own = place.texts[locale];
 const fidelity = texts.fidelity[place.fidelity];
 const { surfaceGravity } = bodies[id].properties;
 const { latitude, longitude } = place.terrain.centre;
-const number = (value: number, digits: number) =>
-  Math.abs(value).toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
-const coordinates = `${number(latitude, 3)}° ${latitude < 0 ? 'S' : 'N'}, ${number(longitude, 3)}° E`;
+const position = positionTexts[locale];
+const decimals = decimalsOf(place);
+const written = ({ value, side }: WrittenAngle) =>
+  `${value.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}°${side ? ` ${position.words.sides[side]}` : ''}`;
+const coordinates = `${written(writtenLatitude(latitude, decimals))}, ${written(writtenLongitude(longitude, decimals, id === 'earth' ? 'sides' : 'east360'))}`;
+const officialNames = [place.location.region, place.location.feature].filter((named) => named !== null);
 const [where, ...about] = own.about;
 const flying = place.movement === 'fly' ? texts.fly : null;
 const moving = {
@@ -83,7 +90,7 @@ const moving = {
         <p id="stop-status" role="status" data-loading={texts.stop.loading} data-error={texts.stop.error}></p>
         <h2>{texts.controls}</h2>
         <ul class="keys">
-          {moving.keys.map((text) => <li>{text}</li>)}
+          {[...moving.keys, ...position.keys].map((text) => <li>{text}</li>)}
         </ul>
         <ul class="touch">{moving.touch.map((text) => <li>{text}</li>)}</ul>
         <p class="gravity">
@@ -99,6 +106,12 @@ const moving = {
         <details>
           <summary>{texts.credits}</summary>
           <p>{where} ({coordinates})</p>
+          {officialNames.length > 0 && (
+            <p>
+              {position.names}{' '}
+              {officialNames.map(({ name, id: feature }, i) => <>{i > 0 && ', '}<a href={`https://planetarynames.wr.usgs.gov/Feature/${feature}`}>{name}</a></>)}.
+            </p>
+          )}
           {about.map((text) => <p>{text}</p>)}
           <ul>{own.sources.map((text, i) => <li><a href={place.sources[i]}>{text}</a></li>)}</ul>
           <p>
@@ -127,19 +140,24 @@ const moving = {
           <p class="touch-look">{texts.stop.touchLook}</p>
         </section>
       ))}
+      <PositionPanel {locale} {id} {place} />
       <div id="stick" role="img" aria-label={moving.stick}><span></span></div>
       <button type="button" id="jump">{moving.up}</button>
       {flying && <button type="button" id="descend">{flying.downButton}</button>}
       <button type="button" id="pause">{texts.pause}</button>
       <p id="notice"><strong>{fidelity.name}.</strong> {own.notice}</p>
       {import.meta.env.DEV && <p id="frames" data-unit={texts.framesPerSecond}></p>}
+      <Arrival {locale} {id} {place} />
     </main>
   </body>
 </html>
 
 <script>
+  import { playArrival } from '../../../surface/arrival';
   import { connectSurface } from '../../../surface/controls';
 
+  const arrival = document.querySelector<HTMLElement>('#arrival');
+  if (arrival) playArrival(arrival);
   const page = document.querySelector<HTMLElement>('#surface');
   if (page) void connectSurface(page);
 </script>
@@ -340,8 +358,15 @@ const moving = {
   }
 
   [data-state='walking'] #menu,
-  [data-state='photo'] :is(#menu, #notice, #obstacle, .marker, #frames) {
+  [data-state='photo'] :is(#menu, #notice, #obstacle, .marker, #frames, :global(#position)) {
     display: none;
+  }
+
+  /* Donde no caben los dos, en pausa manda el menú. */
+  @media (max-width: 68rem), (max-height: 34rem) {
+    [data-state='paused'] :global(#position) {
+      display: none;
+    }
   }
 
   .open-stop,

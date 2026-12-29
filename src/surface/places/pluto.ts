@@ -23,6 +23,13 @@ export const place: Place = {
   gravity: pluto.properties.surfaceGravity.value,
   radius: pluto.properties.meanRadius.value * 1000,
   terrain: { ...info, heights },
+  location: {
+    region: { name: 'Tombaugh Regio', id: 15668 },
+    feature: { name: 'Sputnik Planitia', id: 15669 },
+    // Lo que estaba movida la foto de Caronte, colocada con el mismo método.
+    margin: { metres: 27000, basis: 'estimated' },
+    altitude: { from: 'start', step: 1 },
+  },
   distance: { ...distanceInfo, heights: distance },
   photo: { whole: photo, closer: { ...info.closerPhoto, url: closerPhoto }, far: { ...info.farPhoto, url: farPhoto } },
   view: { yaw: 1.5, pitch: -0.02 },

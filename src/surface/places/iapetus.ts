@@ -24,6 +24,13 @@ export const place: Place = {
   gravity: iapetus.properties.surfaceGravity.value,
   radius: iapetus.properties.meanRadius.value * 1000,
   terrain: { ...info, heights },
+  location: {
+    region: null,
+    feature: { name: 'Valterne Mons', id: 14498, near: true },
+    // Lo que estaba movida la foto de Mimas, colocada con el mismo método y comprobada después.
+    margin: { metres: 5800, basis: 'estimated' },
+    altitude: { from: 'start', step: 1 },
+  },
   distance: { ...distanceInfo, heights: distance },
   photo: { whole: photo, closer: { ...info.closerPhoto, url: closerPhoto }, far: { ...info.farPhoto, url: farPhoto } },
   view: { yaw: -1.2, pitch: 0.02 },

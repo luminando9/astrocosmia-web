@@ -26,6 +26,14 @@ export const place: Place = {
   movement: 'fly',
   radius: deimos.properties.meanRadius.value * 1000,
   terrain: { ...info, heights },
+  location: {
+    region: null,
+    feature: null,
+    // La distancia entre dos puntos del modelo de la forma.
+    margin: { metres: 500, basis: 'estimated' },
+    altitude: { from: 'start', step: 1 },
+    siteRadius: 6886.1,
+  },
   distance: { ...distanceInfo, heights: distance },
   photo: { whole: photo, closer: { ...info.closerPhoto, url: closerPhoto }, far: { ...info.farPhoto, url: farPhoto } },
   view: { yaw: -1.5, pitch: 0.12 },

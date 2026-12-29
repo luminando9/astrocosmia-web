@@ -29,6 +29,19 @@ export const place: Place = {
   gravity: earth.properties.surfaceGravity.value,
   radius: earth.properties.meanRadius.value * 1000,
   terrain: { ...info, heights },
+  location: {
+    region: null,
+    feature: null,
+    earth: {
+      es: { continent: 'América del Norte', country: 'Estados Unidos', region: 'Arizona' },
+      en: { continent: 'North America', country: 'United States', region: 'Arizona' },
+      fr: { continent: 'Amérique du Nord', country: 'États-Unis', region: 'Arizona' },
+    },
+    // Un punto del relieve.
+    margin: { metres: 1, basis: 'estimated' },
+    altitude: { from: 'sea', step: 1 },
+    shape: 'ellipsoid',
+  },
   distance: { ...distanceInfo, heights: distance },
   photo: { whole: photo, colour: true, closer: { ...info.closerPhoto, url: closerPhoto }, far: { ...info.farPhoto, url: farPhoto } },
   // El cráter, al norte.

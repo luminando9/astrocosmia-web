@@ -29,6 +29,13 @@ export const place: Place = {
   gravity: mercury.properties.surfaceGravity.value,
   radius: mercury.properties.meanRadius.value * 1000,
   terrain: { ...info, heights },
+  location: {
+    region: null,
+    feature: { name: 'Sholem Aleichem', id: 5495 },
+    // Un píxel del mapa global con el que se comparó. El error de la foto no está verificado.
+    margin: { metres: 665, basis: 'estimated' },
+    altitude: { from: { radius: 2439400 }, step: 10 },
+  },
   distance: { ...distanceInfo, heights: distance },
   photo: { whole: photo, closer: { ...info.closerPhoto, url: closerPhoto }, far: { ...info.farPhoto, url: farPhoto } },
   // La hondonada, al oeste.

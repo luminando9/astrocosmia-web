@@ -55,6 +55,10 @@ export interface Planet {
   fidelity: Fidelity;
   /** Dónde se tomaron las medidas: grados de latitud, norte positivo. */
   latitude: number;
+  /** Longitud este, de 0 a 360, en el sistema III. Null si está pendiente de verificar. */
+  longitude: number | null;
+  /** Decimales con que se saben las dos. */
+  decimals: 0 | 1;
   profile: ProfileData;
   /** La tabla no son lecturas sueltas, sino una curva ajustada a ellas. */
   fitted?: true;

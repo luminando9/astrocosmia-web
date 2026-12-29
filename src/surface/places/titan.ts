@@ -24,6 +24,13 @@ export const place: Place = {
   gravity: titan.properties.surfaceGravity.value,
   radius: titan.properties.meanRadius.value * 1000,
   terrain: { ...info, heights },
+  location: {
+    region: null,
+    feature: null,
+    // 0,3 grados, lo que cambió la latitud al corregir el polo de Titán: https://meetingorganizer.copernicus.org/EGU2015/EGU2015-162-2.pdf
+    margin: { metres: 13500, basis: 'published' },
+    altitude: { from: 'start', step: 1 },
+  },
   distance: { ...distanceInfo, heights: distance },
   photo: { whole: photo, closer: { ...info.closerPhoto, url: closerPhoto }, far: { ...info.farPhoto, url: farPhoto } },
   view: { yaw: 0, pitch: -0.14 },

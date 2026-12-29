@@ -1,4 +1,5 @@
 import { loadPlace, type PlaceId } from './places/load';
+import { connectPosition } from './position-panel';
 import { startSurface, type Quality, type StopView, type SurfaceControls } from './scene';
 
 const QUALITY_KEY = 'surface-quality';
@@ -56,8 +57,11 @@ export async function connectSurface(page: HTMLElement): Promise<void> {
   };
 
   let surface: SurfaceControls;
+  let onMove: ReturnType<typeof connectPosition> = () => {};
   try {
-    surface = await startSurface(view, await loadPlace(page.dataset.place as PlaceId), stored ?? 'high', {
+    const place = await loadPlace(page.dataset.place as PlaceId);
+    surface = await startSurface(view, place, stored ?? 'high', {
+      onMove: (standing) => onMove(standing),
       onStops: showStops,
       onObstacle: (met) => {
         obstacle.textContent = met === null ? '' : (obstacle.dataset[met] ?? '');
@@ -74,6 +78,7 @@ export async function connectSurface(page: HTMLElement): Promise<void> {
         },
       }),
     });
+    onMove = connectPosition(find('#position'), place, surface.terrain);
   } catch (error) {
     console.error(error);
     find('#loading').hidden = true;

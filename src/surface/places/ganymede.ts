@@ -25,6 +25,13 @@ export const place: Place = {
   gravity: ganymede.properties.surfaceGravity.value,
   radius: ganymede.properties.meanRadius.value * 1000,
   terrain: { ...info, heights },
+  location: {
+    region: null,
+    feature: { name: 'Harpagia Sulcus', id: 2371 },
+    // Posición de la etiqueta de la foto. En Europa, algunas de Galileo estaban a más de 100 km: https://pubs.usgs.gov/publication/70230971
+    margin: { metres: 100000, basis: 'estimated' },
+    altitude: { from: 'start', step: 1 },
+  },
   distance: { ...distanceInfo, heights: distance },
   photo: { whole: photo, closer: { ...info.closerPhoto, url: closerPhoto }, far: { ...info.farPhoto, url: farPhoto } },
   view: { yaw: -1.6, pitch: -0.12 },

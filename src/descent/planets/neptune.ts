@@ -9,6 +9,8 @@ import type { Planet } from './planet';
 export const planet: Planet = {
   fidelity: 'partial',
   latitude: 60,
+  longitude: null,
+  decimals: 0,
   profile,
   // La de la sonda Galileo: aquí no ha bajado ninguna.
   dragLoad: galileo.dragLoad,

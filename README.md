@@ -167,6 +167,40 @@ Cada astro con superficie explorable tiene una página `/<astro>/surface/` (tamb
 - **Piedras:** `src/surface/stone-shape.ts` define seis modelos irregulares, con cuatro niveles de detalle. Todo el contorno de su base queda bajo el suelo, así que ninguna flota, tampoco en cuesta ni donde el terreno se dibuja con menos puntos; hay un test que lo comprueba con las mallas y los relieves reales. Cada una lleva una sombra de contacto, y más allá de las sombras calculadas (32 m), o en calidad baja, también una mancha con la dirección del sol
 - **Paradas:** `stops` sitúa fotos de las misiones donde se tomaron. Cada una indica qué parte del horizonte ocupa, en grados, y se abre alrededor de quien mira con su orientación real (`src/surface/panorama.ts`). Lo que falta no se rellena
 - **Pantallas táctiles:** palanca para caminar, botón para saltar y arrastrar para mirar
+- **Dónde se está:** cada lugar declara en `location` sus nombres oficiales, el margen de su posición y desde dónde se cuentan sus alturas. Ver [Panel de posición](#panel-de-posición)
+
+### Panel de posición
+
+Dice dónde se está: nombre, latitud y longitud, altitud, rumbo y distancia al inicio, con un globo y un mapa de la zona. Se pliega con M y las coordenadas se copian con K. En un móvil empieza plegado y no lleva globo ni brújula. Al entrar, el globo del astro se acerca al lugar unos segundos; se salta con el botón o con Escape.
+
+El cálculo está en `src/surface/location.ts`; el panel, en `position-panel.ts` y `src/components/PositionPanel.astro`; la llegada, en `arrival.ts` y `Arrival.astro`, y los textos, en `src/i18n/position.ts`.
+
+- **Ejes:** en todos los lugares +x es el este y −z el norte. `terrain.centre` es el centro de la zona transitable, que en Mercurio, la Tierra, la Luna y Marte no es el origen de la escena
+- **De metros a grados:** como en una esfera, con tres excepciones. En Marte el mapa estira el este-oeste. En la Tierra se usa el elipsoide GRS80 con la escala de UTM. En Fobos y Deimos el suelo está medido desde un plano inclinado, y se calcula en tres dimensiones. En Marte, la parada de Curiosity cae a menos de un metro de donde la sitúa la NASA
+- **Longitud:** de 0 a 360 hacia el este, como la da la UAI; en la Tierra, de 0 a 180 hacia cada lado
+- **Decimales:** el último cambia más o menos lo mismo que el margen. Por eso en muchas lunas las coordenadas no cambian al caminar; la distancia al inicio y el mapa, sí
+- **«Posición orientativa»:** en los lugares recreados y donde el margen es mayor que la zona
+- **Nombres:** del [Gazetteer of Planetary Nomenclature](https://planetarynames.wr.usgs.gov/) de la UAI y el USGS, consultado el 29 de diciembre de 2026. «Cerca de» indica que el sitio no está dentro. «Murray Buttes» y «Vulcan Planitia» no son oficiales, y el panel lo dice
+
+| Margen | Lugares | De dónde sale |
+| --- | --- | --- |
+| 1 y 2 m | Tierra y Luna | Estimado: un punto del relieve |
+| 100 m | Marte | El de MOLA, al que está ajustado el [relieve](https://astrogeology.usgs.gov/search/map/mars_msl_gale_merged_dem_1m) |
+| 250 m | Europa | Ajuste de las fotos de [Bland y otros (2021)](https://pubs.usgs.gov/publication/70230971) |
+| 200, 300 y 500 m | Encélado, Caronte, Mimas y Deimos | Estimado: un punto del relieve o de la forma medida |
+| 400 m | Fobos | Estimado: lo que hubo que mover el mapa para que encajara con la forma |
+| 665 m | Mercurio | Estimado: un píxel del mapa global. El error de la foto está pendiente de verificar |
+| 280 m a 6 km | Miranda, Ariel, Titania, Umbriel y Oberón | Estimado: un píxel de la foto |
+| 5,8 km | Tetis, Dione, Rea y Jápeto | Estimado: lo que estaba movida la foto de Mimas, colocada igual |
+| 13,5 km | Titán | 0,3°, lo que cambió la latitud al [corregir el polo](https://meetingorganizer.copernicus.org/EGU2015/EGU2015-162-2.pdf) |
+| 27 km | Plutón | Estimado: lo que estaba movida la foto de Caronte, colocada igual |
+| 47 km | Tritón | Estimado: dos grados |
+| 100 km | Ío, Ganímedes y Calisto | Estimado: en Europa, algunas fotos de Galileo estaban a [más de 100 km](https://pubs.usgs.gov/publication/70230971) de su sitio |
+| 150 km | Venus | [Ghail y otros (2017)](https://arxiv.org/abs/1703.09010) |
+
+Las alturas se cuentan desde el mar (NAVD88) en la Tierra, el nivel de MOLA en Marte, una esfera en la Luna (1737,4 km), Mercurio (2439,4) y Venus (6051), y el elipsoide de su mapa en Encélado. En los demás no hay referencia global y se cuentan desde el inicio.
+
+En los descensos, el panel da la latitud del perfil. La longitud solo se conoce en Júpiter: 0,9° O en el sistema III, donde acaba la entrada de Galileo según `upperatm.tab`. En los otros tres está pendiente de verificar.
 
 ### Marte: Murray Buttes
 

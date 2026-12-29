@@ -8,6 +8,9 @@ import type { Planet } from './planet';
 export const planet: Planet = {
   fidelity: 'partial',
   latitude: 6.4,
+  // La NASA la da hacia el oeste: 0,9 al acabar la entrada, según upperatm.tab. La sonda entró a 4,4.
+  longitude: 359.1,
+  decimals: 1,
   profile,
   fitted: true,
   // Sale de las medidas de Galileo.

@@ -25,6 +25,13 @@ export const place: Place = {
   gravity: triton.properties.surfaceGravity.value,
   radius: triton.properties.meanRadius.value * 1000,
   terrain: { ...info, heights },
+  location: {
+    region: null,
+    feature: null,
+    // Dos grados: la orientación de la foto es aproximada.
+    margin: { metres: 47000, basis: 'estimated' },
+    altitude: { from: 'start', step: 1 },
+  },
   distance: { ...distanceInfo, heights: distance },
   photo: { whole: photo, closer: { ...info.closerPhoto, url: closerPhoto }, far: { ...info.farPhoto, url: farPhoto } },
   view: { yaw: -2.2, pitch: 0.0 },

@@ -119,6 +119,35 @@ export interface PlaceTexts {
   stops: readonly StopTexts[];
 }
 
+/** Un nombre de la UAI, con su número en https://planetarynames.wr.usgs.gov/Feature/. */
+export interface OfficialName {
+  name: string;
+  id: number;
+  /** El sitio no está dentro, sino cerca. */
+  near?: true;
+}
+
+/** Dónde está el lugar y con qué margen se sabe. */
+export interface PlaceLocation {
+  /** Nombres oficiales. Null si ninguno cubre el sitio. En la Tierra no hay: usa `earth`. */
+  region: OfficialName | null;
+  feature: OfficialName | null;
+  earth?: Record<Locale, { continent: string; country: string; region: string }>;
+  /** El nombre propio del título se usa mucho, pero la UAI no lo ha aprobado. */
+  informal?: string;
+  /**
+   * Metros que puede estar movido el sitio en el mapa del astro. `published`: lo dice la fuente de los datos.
+   * `estimated`: estimación propia; el README explica cada una.
+   */
+  margin: { metres: number; basis: 'published' | 'estimated' };
+  /** Desde dónde se cuentan las alturas del relieve, y a cuántos metros se redondean. */
+  altitude: { from: 'sea' | 'mola' | 'ellipsoid' | 'start' | { radius: number }; step: 1 | 10 | 100 };
+  /** Cómo se pasa de metros a grados. Sin decirlo, como en una esfera. */
+  shape?: 'cylindrical' | 'ellipsoid';
+  /** Fobos y Deimos: metros del centro del astro al sitio, según el modelo de su forma. */
+  siteRadius?: number;
+}
+
 /** Todo lo que define un lugar. Añadir uno es escribir un archivo como mars.ts o moon.ts. */
 export interface Place {
   fidelity: Fidelity;
@@ -132,10 +161,14 @@ export interface Place {
     heights: string;
     walkable: Bounds;
     start: { x: number; z: number };
+    /** Coordenadas del centro de la zona transitable, no del origen de la escena. */
     centre: { latitude: number; longitude: number };
+    /** La vertical del sitio, si no es la de una esfera. */
+    up?: { latitude: number; longitude: number };
     /** Día en que se consultaron las fuentes. */
     checked: string;
   };
+  location: PlaceLocation;
   distance: DistanceInfo & { heights: string };
   photo: {
     whole: string;
