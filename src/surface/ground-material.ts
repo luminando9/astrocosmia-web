@@ -8,6 +8,7 @@ import {
   Vector3,
   type Texture,
 } from 'three';
+import type { Atmosphere } from './atmosphere';
 
 export const GROUND_KINDS = ['sand', 'gravel', 'rock'] as const;
 export type GroundKind = (typeof GROUND_KINDS)[number];
@@ -24,11 +25,23 @@ export const GROUND_COLOURS: Record<GroundKind, [number, number, number]> = {
  * Son los de la arena y la roca en la panorámica PIA20840 de Curiosity, con el color ajustado por la NASA.
  */
 export const PHOTO_TONES = [
-  { at: 0, colour: [30, 23, 21] },
+  { at: 0, colour: [44, 35, 31] },
   { at: 0.3, colour: [62, 48, 42] },
   { at: 0.65, colour: [139, 98, 82] },
   { at: 1, colour: [205, 158, 138] },
 ] as const;
+/** Brillo que se da al relieve lejano, del que no hay foto. */
+export const DISTANT_TONE = 0.6;
+
+/** Color que corresponde a un brillo de la foto, el mismo que calcula el material. */
+export function toneColour(tone: number): Color {
+  const colour = linear(PHOTO_TONES[0].colour);
+  PHOTO_TONES.forEach(({ at, colour: next }, i) => {
+    const before = PHOTO_TONES[i - 1]?.at ?? -1;
+    colour.lerp(linear(next), Math.min(1, Math.max(0, (tone - before) / (at - before))));
+  });
+  return colour;
+}
 
 export interface GroundMaterial {
   material: MeshLambertMaterial;
@@ -62,7 +75,7 @@ function createNoise(): DataTexture {
   return texture;
 }
 
-const linear = ([red, green, blue]: readonly [number, number, number]): Color =>
+export const linear = ([red, green, blue]: readonly [number, number, number]): Color =>
   new Color().setRGB(red / 255, green / 255, blue / 255, SRGBColorSpace);
 
 /**
@@ -74,6 +87,8 @@ const linear = ([red, green, blue]: readonly [number, number, number]): Color =>
  */
 export function createGroundMaterial(
   photo: Texture,
+  size: number,
+  atmosphere: Atmosphere,
   closer: { minX: number; minZ: number; size: number },
 ): GroundMaterial {
   const uniforms: Record<string, { value: unknown }> = {
@@ -83,6 +98,7 @@ export function createGroundMaterial(
     detailAmount: { value: 0 },
     reliefAmount: { value: 0 },
     noiseMap: { value: createNoise() },
+    groundSize: { value: size },
     toneAt: { value: PHOTO_TONES.map(({ at }) => at) },
     toneColour: { value: PHOTO_TONES.map(({ colour }) => linear(colour)) },
   };
@@ -103,6 +119,7 @@ export function createGroundMaterial(
       .replace('void main() {', `${groundFunctions}\nvoid main() {`)
       .replace('#include <map_fragment>', groundColour)
       .replace('#include <normal_fragment_maps>', groundNormal);
+    atmosphere.addHaze(shader);
   };
 
   const targets: Record<string, number> = {};
@@ -137,6 +154,7 @@ varying vec3 vUpward;
 uniform sampler2D closerPhoto, sandMap, gravelMap, rockMap, sandNormal, gravelNormal, rockNormal;
 uniform vec3 closerFrame, sandMean, gravelMean, rockMean;
 uniform sampler2D noiseMap;
+uniform float groundSize;
 uniform float closerAmount, detailAmount, reliefAmount;
 uniform float toneAt[4];
 uniform vec3 toneColour[4];
@@ -249,6 +267,9 @@ vec3 groundTilt = vec3(0.0);
       }
     }
   #endif
+  // La foto se acaba en el borde: antes se va igualando al tono del relieve lejano, que no tiene foto.
+  float rim = groundSize * 0.5 - max(abs(vGround.x), abs(vGround.z));
+  photoTone = mix(${DISTANT_TONE}, photoTone, smoothstep(4.0, 90.0, rim));
   diffuseColor.rgb *= photoColour(photoTone);
   float presence = detailAmount * (1.0 - smoothstep(60.0, 160.0, distance));
   if (presence > 0.0) {
@@ -299,10 +320,10 @@ vec3 groundTilt = vec3(0.0);
       float wide = presence * smoothstep(4.0, 14.0, distance);
       if (wide > 0.0) {
         float place = 8.0 * groundNoise(vGround.xz * 0.07 + 17.0).x;
-        if (sand > 0.01) addGround(sandMap, sandNormal, sandMean, plane, 0.09, sand, 0.7 * wide, place, detail, groundTilt);
-        if (gravel > 0.01) addGround(sandMap, sandNormal, sandMean, plane, 0.09, gravel, 0.7 * wide, place, detail, groundTilt);
-        if (rock > 0.01) addGround(rockMap, rockNormal, rockMean, wall, 0.09, rock, 0.7 * wide, place, detail, groundTilt);
-        diffuseColor.rgb *= mix(vec3(1.0), detail, 0.8 * wide);
+        if (sand > 0.01) addGround(sandMap, sandNormal, sandMean, plane, 0.09, sand, 0.0, place, detail, groundTilt);
+        if (gravel > 0.01) addGround(sandMap, sandNormal, sandMean, plane, 0.09, gravel, 0.0, place, detail, groundTilt);
+        if (rock > 0.01) addGround(rockMap, rockNormal, rockMean, wall, 0.09, rock, 0.0, place, detail, groundTilt);
+        diffuseColor.rgb *= mix(vec3(1.0), detail, wide);
       }
     #endif
   }
@@ -313,6 +334,8 @@ const groundNormal = /* glsl */ `
 #include <normal_fragment_maps>
 {
   vec3 tilt = (viewMatrix * vec4(groundTilt, 0.0)).xyz;
+  // La foto ya tiene las luces y sombras de las laderas: el sol solo añade la mitad.
+  normal = normalize(normal + viewMatrix[1].xyz);
   normal = normalize(normal + tilt - dot(tilt, normal) * normal);
 }
 `;

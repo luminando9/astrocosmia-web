@@ -1,10 +1,14 @@
-import { ShaderLib, Texture, type WebGLProgramParametersWithUniforms, type WebGLRenderer } from 'three';
+import { ShaderLib, Texture, Vector3, type WebGLProgramParametersWithUniforms, type WebGLRenderer } from 'three';
 import { describe, expect, it } from 'vitest';
 import script from '../../scripts/prepare-mars-ground.mjs?raw';
 import info from '../assets/gale/terrain.json';
 import { LOCALES } from '../i18n';
 import { surfaceTexts, surfaceUrl } from '../i18n/surface';
-import { createGroundMaterial, GROUND_COLOURS, GROUND_KINDS, PHOTO_TONES, type GroundKind } from './ground-material';
+import distanceInfo from '../assets/gale/distance.json';
+import { createAtmosphere } from './atmosphere';
+import { buildDistance } from './distance';
+import { createGroundMaterial, GROUND_COLOURS, GROUND_KINDS, PHOTO_TONES, toneColour, type GroundKind } from './ground-material';
+import { createStones, SOLID_SIZE, STONE_CLASSES, STONE_SHAPES } from './stones';
 import { buildChunk, CHUNK_CELLS, chunkIndex, createTerrain, LEVEL_STEPS, levelFor } from './terrain';
 import { heading, MAX_SLOPE, walk, type Bounds } from './walk';
 
@@ -65,7 +69,7 @@ describe('terreno', () => {
 
 describe('suelo cercano', () => {
   const create = () => {
-    const ground = createGroundMaterial(new Texture(), info.closerPhoto);
+    const ground = createGroundMaterial(new Texture(), 1024, createAtmosphere(new Vector3(0, 1, 0)), info.closerPhoto);
     const { uniforms, vertexShader, fragmentShader } = ShaderLib.lambert;
     const shader = { uniforms: { ...uniforms }, vertexShader, fragmentShader } as WebGLProgramParametersWithUniforms;
     ground.material.onBeforeCompile(shader, null as unknown as WebGLRenderer);
@@ -112,6 +116,8 @@ describe('suelo cercano', () => {
     expect(PHOTO_TONES.map(({ at }) => at)).toEqual([0, 0.3, 0.65, 1]);
     expect(PHOTO_TONES[1].colour).toEqual(GROUND_COLOURS.sand);
     expect(PHOTO_TONES[2].colour).toEqual(GROUND_COLOURS.rock);
+    expect(toneColour(0.65).getHexString()).toBe('8b6252');
+    expect(toneColour(0).getHexString()).toBe('2c231f');
   });
 
   it('la foto detallada cubre lo transitable con margen', () => {
@@ -166,6 +172,87 @@ describe('movimiento', () => {
     const trapped = { x: 15, z: 0 };
     walk(cliff, trapped, [1, 0], 30, bounds);
     expect(trapped.x).toBeGreaterThan(25);
+  });
+});
+
+describe('piedras', () => {
+  const tones = { values: new Uint8Array(32 ** 2).fill(160), points: 32, spacing: 4 };
+  const flat = create(() => 5);
+  const clear = { x: 0, z: 0 };
+  const stones = createStones(flat, tones, clear);
+  const all = STONE_CLASSES.map((_, kind) => stones.around(kind, 0, 0, 40));
+
+  it('están siempre en el mismo sitio y dentro de sus límites', () => {
+    expect(createStones(flat, tones, clear).around(1, 0, 0, 40)).toEqual(all[1]);
+    all.forEach((found, kind) => {
+      const { smallest = 0, largest = 0 } = STONE_CLASSES[kind] ?? {};
+      expect(found.length).toBeGreaterThan(5);
+      for (const { size, shape, x, z } of found) {
+        expect(size).toBeGreaterThanOrEqual(smallest);
+        expect(size).toBeLessThanOrEqual(largest);
+        expect(shape).toBeLessThan(STONE_SHAPES);
+        expect(Math.hypot(x, z)).toBeLessThan(40);
+      }
+    });
+  });
+
+  it('hay más pequeñas que grandes, más en la roca que en la arena y ninguna en las paredes', () => {
+    const sizes = (all[2] ?? []).map(({ size }) => size);
+    expect(sizes.filter((size) => size < 0.9).length).toBeGreaterThan(sizes.length / 2);
+    const sand = createStones(flat, { ...tones, values: new Uint8Array(32 ** 2).fill(40) }, clear);
+    expect(sand.around(1, 0, 0, 40).length).toBeLessThan((all[1]?.length ?? 0) / 2);
+    const wall = createStones(create((x) => 32 + Math.max(-30, Math.min(30, x * 1.5))), tones, clear);
+    expect(wall.around(1, 0, 0, 10)).toEqual([]);
+  });
+
+  it('dejan libre el punto de partida', () => {
+    for (const { x, z, size } of all.flat()) if (size >= SOLID_SIZE) expect(Math.hypot(x, z)).toBeGreaterThanOrEqual(4);
+    expect(stones.touching(0, 0)).toBeNull();
+  });
+
+  it('las grandes cierran el paso de frente, y de lado se rodean', () => {
+    const rock = { x: 5, z: 0 };
+    const blocker = (x: number, z: number) => (Math.hypot(x - rock.x, z - rock.z) < 1 ? rock : null);
+    const front = { x: 0, z: 0 };
+    expect(walk(flat, front, [1, 0], 10, bounds, blocker)).toBe('stone');
+    expect(front.x).toBeLessThanOrEqual(4.01);
+    const side = { x: 0, z: 0.5 };
+    walk(flat, side, [1, 0], 14, bounds, blocker);
+    expect(side.x).toBeGreaterThan(6);
+    // Quien ya está dentro puede salir.
+    const inside = { x: 4.5, z: 0 };
+    walk(flat, inside, [-1, 0], 2, bounds, blocker);
+    expect(inside.x).toBeLessThan(3);
+  });
+});
+
+describe('relieve lejano', () => {
+  const layer = { spacing: 16, west: -64, north: -64, width: 9, height: 9 };
+  const build = (values: Uint16Array) => buildDistance({ base: 0, step: 1, layers: [layer] }, values, 64)[0];
+
+  it('rodea el terreno cercano sin taparlo y no dibuja donde faltan datos', () => {
+    const values = new Uint16Array(81).fill(10);
+    const built = build(values);
+    expect(built?.positions[1]).toBeCloseTo(10, 2);
+    // 64 celdas menos las 4 que quedan bien dentro del terreno cercano.
+    expect(built?.index.length).toBe((64 - 4) * 6);
+    values[0] = 0;
+    expect(build(values)?.index.length).toBe((64 - 5) * 6);
+  });
+
+  it('baja con la curvatura de Marte y comprueba el tamaño de los datos', () => {
+    const far = { spacing: 10000, west: -10000, north: -10000, width: 3, height: 3 };
+    const [built] = buildDistance({ base: 0, step: 1, layers: [far] }, new Uint16Array(9).fill(100), 1024);
+    expect(100 - (built?.positions[3 * 3 + 1] ?? 0)).toBeCloseTo(1e8 / (2 * 3396190), 1);
+    expect(() => build(new Uint16Array(3))).toThrow();
+  });
+
+  it('encaja con el terreno cercano y va de más fino a más basto', () => {
+    expect(distanceInfo.layers.map(({ spacing }) => spacing)).toEqual([16, 64, 192]);
+    for (const { spacing, west, north } of distanceInfo.layers) {
+      expect(Math.abs(west % spacing) + Math.abs(north % spacing)).toBe(0);
+      expect(west).toBeLessThan(-512);
+    }
   });
 });
 

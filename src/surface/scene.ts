@@ -1,12 +1,11 @@
 import {
   BufferAttribute,
   BufferGeometry,
-  Color,
   DirectionalLight,
-  Fog,
   Group,
   HemisphereLight,
   Mesh,
+  MeshLambertMaterial,
   PerspectiveCamera,
   Scene,
   Vector3,
@@ -15,6 +14,8 @@ import {
   type Texture,
 } from 'three';
 import heightsUrl from '../assets/gale/heights.bin?url';
+import distanceUrl from '../assets/gale/distance.bin?url';
+import distanceInfo from '../assets/gale/distance.json';
 import closerPhotoUrl from '../assets/gale/photo-closer.ktx2?url';
 import photoUrl from '../assets/gale/photo.ktx2?url';
 import gravelUrl from '../assets/gale/gravel.ktx2?url';
@@ -24,7 +25,12 @@ import rockNormalUrl from '../assets/gale/rock-normal.ktx2?url';
 import sandUrl from '../assets/gale/sand.ktx2?url';
 import sandNormalUrl from '../assets/gale/sand-normal.ktx2?url';
 import info from '../assets/gale/terrain.json';
-import { createGroundMaterial, GROUND_KINDS, type GroundKind } from './ground-material';
+import toneUrl from '../assets/gale/tone.bin?url';
+import { createAtmosphere, type Atmosphere } from './atmosphere';
+import { buildDistance } from './distance';
+import { createGroundMaterial, DISTANT_TONE, GROUND_KINDS, toneColour, type GroundKind } from './ground-material';
+import { createStones, type Stones } from './stones';
+import { createStonesView, type StonesView } from './stones-view';
 import { buildChunk, CHUNK_CELLS, chunkIndex, createTerrain, LEVEL_STEPS, levelFor, type Terrain } from './terrain';
 import { createTextureLoading } from './textures';
 import { EYE_HEIGHT, heading, RUN_SPEED, walk, WALK_SPEED, type Obstacle } from './walk';
@@ -45,24 +51,30 @@ const SETTINGS: Record<Quality, Settings> = {
 const COLOURS: Record<GroundKind, string> = { sand: sandUrl, gravel: gravelUrl, rock: rockUrl };
 const NORMALS: Record<GroundKind, string> = { sand: sandNormalUrl, gravel: gravelNormalUrl, rock: rockNormalUrl };
 
-/** Cielo provisional, de un color neutro: no representa el de Marte. */
-const SKY = 0xb9b4ad;
 /**
  * De dónde viene el sol, en grados desde el norte hacia el este: el mismo lado que en la foto, estimado
  * con el brillo de sus laderas. La altura es ilustrativa.
  */
 const SUN_AZIMUTH = 299;
-const SUN_HEIGHT = 45;
+const SUN_HEIGHT = 36;
+/** Las piedras dan sombra hasta estos metros, y se recalcula cada pocos pasos. */
+const SHADOW_REACH = 32;
+const SHADOW_STEP = 4;
 const FIELD_OF_VIEW = 65;
 const LOOK_SPEED = 0.0022;
 const MAX_PITCH = 1.45;
 /** Hacia dónde se mira al empezar: una de las colinas, al suroeste. */
 const START_YAW = 2.67;
 const START_PITCH = -0.03;
-/** Al empezar a caminar se mide la fluidez: fotogramas que se descartan y los que cuentan. */
+/**
+ * Mientras se camina se mide la fluidez. Si es poca, se baja la resolución por pasos y, si no basta, se
+ * avisa. Tras cada cambio se descartan unos fotogramas.
+ */
 const WARM_UP_FRAMES = 20;
-const MEASURED_FRAMES = 90;
-const SLOW_FRAME = 1 / 30;
+const MEASURED_FRAMES = 45;
+const SLOW_FRAME = 1 / 31;
+const RESOLUTION_STEP = 0.85;
+const LOWEST_RESOLUTION = 0.6;
 /** Segundos que sigue el aviso de un obstáculo cuando ya no frena, para que no parpadee. */
 const OBSTACLE_SECONDS = 1.5;
 
@@ -89,19 +101,29 @@ export async function startSurface(
 ): Promise<SurfaceControls> {
   const renderer = new WebGLRenderer({ antialias: true });
   const scene = new Scene();
-  scene.background = new Color(SKY);
-  // Una bruma suave, también neutra, disimula dónde acaban los datos.
-  scene.fog = new Fog(SKY, 150, 1100);
-  // La foto ya tiene luces y sombras: el sol solo refuerza el relieve.
-  scene.add(new HemisphereLight(0xffffff, 0xb08a72, 1.9));
-  const sun = new DirectionalLight(0xffffff, 1.7);
+  // Lo lejano se dibuja aparte: con una sola cámara de 10 cm a 60 km, unas montañas se verían a través
+  // de otras.
+  const distant = new Scene();
+  renderer.autoClear = false;
   const [azimuth, altitude] = [(SUN_AZIMUTH * Math.PI) / 180, (SUN_HEIGHT * Math.PI) / 180];
-  sun.position.set(
+  const towardsSun = new Vector3(
     Math.sin(azimuth) * Math.cos(altitude),
     Math.sin(altitude),
     -Math.cos(azimuth) * Math.cos(altitude),
   );
-  scene.add(sun);
+  const atmosphere = createAtmosphere(towardsSun);
+  distant.add(atmosphere.sky, ...createLights(towardsSun).all);
+  const { sun, all: lights } = createLights(towardsSun);
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, {
+    left: -SHADOW_REACH, right: SHADOW_REACH, top: SHADOW_REACH, bottom: -SHADOW_REACH, near: 1, far: 200,
+  });
+  sun.shadow.radius = 1.6;
+  sun.shadow.normalBias = 0.02;
+  sun.shadow.bias = -0.0001;
+  sun.shadow.autoUpdate = false;
+  renderer.shadowMap.enabled = true;
+  scene.add(...lights, sun.target);
 
   let quality = initialQuality;
   const { load } = createTextureLoading(renderer);
@@ -109,37 +131,72 @@ export async function startSurface(
     const textures = await Promise.all(GROUND_KINDS.map((kind) => load(urls[kind], { repeat: true, anisotropy: 4 })));
     return Object.fromEntries(GROUND_KINDS.map((kind, i) => [kind, textures[i]])) as Record<GroundKind, Texture>;
   };
-  const [heights, photo] = await Promise.all([loadHeights(), load(photoUrl, { anisotropy: 8 })]);
-  const terrain = createTerrain(info, heights);
-  const surface = createGroundMaterial(photo, info.closerPhoto);
+  const [heights, photo] = await Promise.all([loadData(heightsUrl), load(photoUrl, { anisotropy: 8 })]);
+  const terrain = createTerrain(info, new Uint16Array(heights));
+  const surface = createGroundMaterial(photo, terrain.size, atmosphere, info.closerPhoto);
   surface.setHigh(quality === 'high');
+  const setShadows = (): void => {
+    sun.castShadow = quality === 'high';
+    sun.shadow.needsUpdate = true;
+  };
+  setShadows();
   const ground = createGround(terrain, surface.material);
   scene.add(ground.object);
 
   const walker = { ...info.start };
   const camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 1600);
-  camera.rotation.order = 'YXZ';
+  const distantCamera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 60, 60000);
+  camera.rotation.order = distantCamera.rotation.order = 'YXZ';
+  let stones: { all: Stones; view: StonesView } | null = null;
+  const shadowAt = new Vector3(Infinity, 0, 0);
   let [yaw, pitch] = [START_YAW, START_PITCH];
   let move = { forward: 0, right: 0, run: false };
   let active = false;
   let obstacle: Obstacle | null = null;
   let sinceObstacle = 0;
-  let speedTest: { frames: number; seconds: number } | null = { frames: 0, seconds: 0 };
+  let speedTest = { frames: 0, seconds: 0 };
+  let resolution = 1;
   let counter = { frames: 0, seconds: 0 };
 
   const placeCamera = (): void => {
     camera.position.set(walker.x, terrain.heightAt(walker.x, walker.z) + EYE_HEIGHT, walker.z);
     camera.rotation.set(pitch, yaw, 0);
+    distantCamera.position.copy(camera.position);
+    distantCamera.rotation.copy(camera.rotation);
+  };
+  const updateShadow = (): void => {
+    if (Math.hypot(shadowAt.x - camera.position.x, shadowAt.z - camera.position.z) < SHADOW_STEP) return;
+    shadowAt.copy(camera.position);
+    sun.target.position.copy(shadowAt);
+    sun.position.copy(shadowAt).addScaledVector(towardsSun, 100);
+    sun.shadow.needsUpdate = true;
+  };
+  const gl = renderer.getContext();
+  // Es lo primero que se dibuja, después del mapa de sombras, que necesita el tramo completo.
+  const narrowDepth = new Mesh(new BufferGeometry(), new MeshLambertMaterial());
+  narrowDepth.frustumCulled = false;
+  narrowDepth.renderOrder = -1;
+  narrowDepth.onBeforeRender = () => gl.depthRange(0, 0.9);
+  scene.add(narrowDepth);
+  const render = (): void => {
+    renderer.clear();
+    // Cada parte tiene su tramo de profundidad: lo lejano solo se calcula donde no lo tapa lo cercano.
+    // Lo cercano usa del 0 al 0,9 (ver `narrowDepth`).
+    renderer.render(scene, camera);
+    gl.depthRange(0.9, 1);
+    renderer.render(distant, distantCamera);
+    gl.depthRange(0, 1);
   };
   const updateGround = (): void => ground.update(camera.position, SETTINGS[quality].levels);
   const resize = (): void => {
     const { clientWidth: width, clientHeight: height } = container;
     if (width === 0 || height === 0) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, SETTINGS[quality].maxPixelRatio));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, SETTINGS[quality].maxPixelRatio) * resolution);
     renderer.setSize(width, height);
-    camera.aspect = width / height;
+    camera.aspect = distantCamera.aspect = width / height;
     camera.updateProjectionMatrix();
-    renderer.render(scene, camera);
+    distantCamera.updateProjectionMatrix();
+    render();
   };
 
   const measure = (seconds: number): void => {
@@ -150,13 +207,18 @@ export async function startSurface(
       onFrames?.(counter.frames / counter.seconds);
       counter = { frames: 0, seconds: 0 };
     }
-    if (!active || !speedTest) return;
+    if (!active || quality !== 'high') return;
     speedTest.frames += 1;
     if (speedTest.frames <= WARM_UP_FRAMES) return;
     speedTest.seconds += seconds;
     if (speedTest.frames < WARM_UP_FRAMES + MEASURED_FRAMES) return;
-    if (speedTest.seconds / MEASURED_FRAMES > SLOW_FRAME && quality === 'high') onSlow();
-    speedTest = null;
+    const slow = speedTest.seconds / MEASURED_FRAMES > SLOW_FRAME;
+    // Sin cambios no hace falta descartar nada.
+    speedTest = { frames: slow ? 0 : WARM_UP_FRAMES, seconds: 0 };
+    if (!slow) return;
+    if (resolution * RESOLUTION_STEP < LOWEST_RESOLUTION) return onSlow();
+    resolution *= RESOLUTION_STEP;
+    resize();
   };
 
   let previous: number | null = null;
@@ -170,18 +232,36 @@ export async function startSurface(
     if (direction) {
       // Tras una pausa larga no se da un salto.
       const distance = Math.min(seconds, 0.1) * (move.run ? RUN_SPEED : WALK_SPEED);
-      met = walk(terrain, walker, direction, distance, info.walkable);
+      met = walk(terrain, walker, direction, distance, info.walkable, stones?.all.touching);
     }
     sinceObstacle = met ? 0 : sinceObstacle + seconds;
     if (met !== obstacle && (met || sinceObstacle > OBSTACLE_SECONDS)) onObstacle((obstacle = met));
     placeCamera();
     updateGround();
-    renderer.render(scene, camera);
+    stones?.view.update(walker.x, walker.z);
+    updateShadow();
+    render();
   };
 
   // Ya se puede caminar: lo demás aparece según se carga. Si algo falla, queda la foto.
   const warn = (error: unknown): void => console.warn('No se ha podido cargar una textura del suelo', error);
-  loadKinds(COLOURS).then(surface.setDetail, warn);
+  const rock = loadKinds(COLOURS).then((textures) => {
+    surface.setDetail(textures);
+    return textures.rock;
+  });
+  rock.catch(warn);
+  loadData(distanceUrl).then((data) => distant.add(...createDistance(data, terrain.size, atmosphere)), warn);
+  Promise.all([loadData(toneUrl), rock]).then(([data, texture]) => {
+    const values = new Uint8Array(data);
+    const points = Math.sqrt(values.length);
+    const all = createStones(terrain, { values, points, spacing: terrain.size / points }, info.start);
+    const view = createStonesView(all, terrain, atmosphere);
+    view.setHigh(quality === 'high');
+    view.setTexture(texture);
+    scene.add(view.object);
+    stones = { all, view };
+    shadowAt.x = Infinity;
+  }, warn);
   let highRequested = false;
   const loadHigh = (): void => {
     if (highRequested || quality !== 'high') return;
@@ -206,8 +286,12 @@ export async function startSurface(
     setQuality: (value) => {
       if (value === quality) return;
       quality = value;
+      resolution = 1;
+      speedTest = { frames: 0, seconds: 0 };
       resize();
       surface.setHigh(value === 'high');
+      stones?.view.setHigh(value === 'high');
+      setShadows();
       loadHigh();
     },
     setActive: (value) => {
@@ -223,10 +307,30 @@ export async function startSurface(
   };
 }
 
-async function loadHeights(): Promise<Uint16Array> {
-  const response = await fetch(heightsUrl);
-  if (!response.ok) throw new Error(`No se han podido cargar las alturas: ${response.status}`);
-  return new Uint16Array(await response.arrayBuffer());
+async function loadData(url: string): Promise<ArrayBuffer> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`No se han podido cargar los datos del terreno: ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/** El sol y la luz que reparte el polvo del cielo. */
+function createLights(towardsSun: Vector3) {
+  const sun = new DirectionalLight(0xfffaf3, 3);
+  sun.position.copy(towardsSun);
+  return { sun, all: [sun, new HemisphereLight(0xf6ece4, 0xa07a66, 1.35)] };
+}
+
+/** El relieve lejano, de un solo color: no hay foto de él. */
+function createDistance(data: ArrayBuffer, inner: number, atmosphere: Atmosphere): Mesh[] {
+  const material = new MeshLambertMaterial({ color: toneColour(DISTANT_TONE) });
+  material.onBeforeCompile = atmosphere.addHaze;
+  return buildDistance(distanceInfo, new Uint16Array(data), inner).map(({ positions, normals, index }) => {
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(positions, 3));
+    geometry.setAttribute('normal', new BufferAttribute(normals, 3));
+    geometry.setIndex(new BufferAttribute(index, 1));
+    return new Mesh(geometry, material);
+  });
 }
 
 /** El terreno en bloques. Cada nivel de detalle de un bloque se crea la primera vez que hace falta. */
@@ -250,6 +354,7 @@ function createGround(terrain: Terrain, material: Material) {
     const [chunkX, chunkZ] = [i % across, Math.floor(i / across)];
     const mesh = new Mesh(undefined, material);
     mesh.matrixAutoUpdate = false;
+    mesh.receiveShadow = true;
     object.add(mesh);
     return {
       mesh,

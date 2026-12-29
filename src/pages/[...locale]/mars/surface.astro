@@ -52,7 +52,7 @@ const degrees = (value: number) =>
           />
         </div>
       </div>
-      <p id="obstacle" role="status" data-edge={texts.edge} data-steep={texts.steep}></p>
+      <p id="obstacle" role="status" data-edge={texts.edge} data-steep={texts.steep} data-stone={texts.stone}></p>
       <div id="menu">
         <h1>{texts.title}</h1>
         <p id="loading">{texts.loading}</p>
@@ -76,6 +76,7 @@ const degrees = (value: number) =>
           <p>{texts.place} ({degrees(latitude)}° S, {degrees(longitude)}° E)</p>
           <p>{texts.resolution}</p>
           <p>{texts.closeUp}</p>
+          <p>{texts.surroundings}</p>
           <p>{texts.illustrative}</p>
           <ul>
             <li><a href={SURFACE_SOURCES.elevation}>{texts.elevation}</a></li>

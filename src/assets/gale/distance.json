@@ -1,0 +1,27 @@
+{
+  "base": -4624.1073,
+  "step": 0.0652629724,
+  "layers": [
+    {
+      "spacing": 16,
+      "west": -1536,
+      "north": -1536,
+      "width": 193,
+      "height": 193
+    },
+    {
+      "spacing": 64,
+      "west": -6144,
+      "north": -6144,
+      "width": 193,
+      "height": 193
+    },
+    {
+      "spacing": 192,
+      "west": -13440,
+      "north": -33408,
+      "width": 172,
+      "height": 299
+    }
+  ]
+}

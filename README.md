@@ -152,18 +152,20 @@ Todos los astros tienen además `interior` en cada capa: material, si fluye, est
 
 ## Caminar por Marte
 
-Prototipo en `/mars/surface/` (también en `/fr/` y `/en/`), con un botón en la ficha de Marte. Muestra Murray Buttes, en el cráter Gale, por donde pasó Curiosity. Su código está en `src/surface`, sus textos en `src/i18n/surface.ts` y sus datos en `src/assets/gale` (6,1 MB), que solo se cargan en esa página.
+Prototipo en `/mars/surface/` (también en `/fr/` y `/en/`), con un botón en la ficha de Marte. Muestra Murray Buttes, en el cráter Gale, por donde pasó Curiosity. Su código está en `src/surface`, sus textos en `src/i18n/surface.ts` y sus datos en `src/assets/gale` (6,4 MB), que solo se cargan en esa página.
 
 Para rehacer los datos:
 
 ```sh
 node scripts/download-mars-surface.mjs   # unos 113 MB, en data-originals/gale (git la ignora)
 node scripts/prepare-mars-surface.mjs    # relieve y foto orbital; unos 3 minutos
+node scripts/download-mars-distance.mjs  # relieve lejano, unos 43 MB más en data-originals/gale
+node scripts/prepare-mars-surroundings.mjs  # relieve lejano y brillo que reparte las piedras
 node scripts/download-curiosity.mjs      # dos fotos, en data-originals/curiosity (git la ignora)
 node scripts/prepare-mars-ground.mjs     # texturas del suelo cercano; unos 3 minutos
 ```
 
-La descarga pide al servidor solo las filas y teselas de la zona: los dos mosaicos completos ocupan 28 GB. El recorrido de Curiosity (`MSL_waypoints.json`) solo se usó para elegir la zona y el punto de partida.
+Las descargas piden al servidor solo las filas y teselas de la zona: los dos mosaicos completos ocupan 28 GB. El recorrido de Curiosity (`MSL_waypoints.json`) solo se usó para elegir la zona y el punto de partida.
 
 - **Relieve:** [MSL Gale Merged DEM 1m](https://astrogeology.usgs.gov/search/map/mars_msl_gale_merged_dem_1m), de Parker y Calef (2016)
 - **Foto:** [MSL Gale Merged Orthophoto Mosaic 25cm](https://astrogeology.usgs.gov/search/map/mars_msl_gale_merged_orthophoto_mosaic_25cm), de Calef y Parker (2016). Los dos, sin restricciones de uso; piden citar a sus autores
@@ -176,7 +178,11 @@ La descarga pide al servidor solo las filas y teselas de la zona: los dos mosaic
 - **Cambios en los datos:** en la foto orbital se corrigen unas motas blancas en las sombras negras, y se guarda en gris. El color se le da al dibujarla, con los tonos de la panorámica, que la NASA ajustó a la luz de la Tierra. El relieve no se toca
 - **Qué está recreado:** las texturas de arena, grava y roca se hacen recosiendo trozos del autorretrato, y su relieve se estima con el brillo. `src/surface/ground-material.ts` elige una u otra según la pendiente y el brillo de la foto orbital. La forma de las placas de roca y sus grietas es inventada
 - **Texturas:** KTX2 (ETC1S), creadas con `ktx2-encoder`, que solo se usa en los guiones. El navegador las lee con el descompresor que trae Three.js. Primero se cargan el relieve y la foto entera a 0,5 m por píxel; después, el suelo cercano y, en calidad alta, su relieve y la foto a 0,25 m por píxel de los alrededores de la zona transitable
-- **Escena:** bloques de 64 m con puntos cada 1, 2 o 4 m según la distancia. No se sube a pendientes de más de 35°. El sol viene del mismo lado que en la foto, estimado con el brillo de las laderas; su altura, el cielo y la bruma son ilustrativos
+- **Escena:** bloques de 64 m con puntos cada 1, 2 o 4 m según la distancia. No se sube a pendientes de más de 35°. El sol viene del mismo lado que en la foto, estimado con el brillo de las laderas; su altura es ilustrativa
+- **Relieve lejano:** filas sueltas del mismo mosaico, con un punto cada 16 m hasta 1,5 km, cada 64 m hasta 6 km y cada 192 m en el resto (hasta 33 km). Baja según la curvatura de Marte y tiene un solo color. Donde el mosaico no tiene datos no se dibuja nada
+- **Cielo y bruma:** colores medidos en la panorámica, que llega a unos 25° de altura; por encima se recrean. `src/surface/atmosphere.ts` usa el mismo color para los dos, así que lo lejano se funde con el cielo
+- **Piedras:** `src/surface/stones.ts` las reparte siempre igual, con más donde la foto orbital es clara y al pie de las laderas. Las de más de 50 cm cierran el paso
+- **Calidad:** la alta añade el relieve de las texturas, la foto detallada y las sombras de las piedras. Si al caminar baja de unas 30 imágenes por segundo, reduce la resolución por pasos hasta un 60 % y, si no basta, pasa a la baja. La elección manual manda sobre ese último cambio
 
 ## Inclinación del eje
 

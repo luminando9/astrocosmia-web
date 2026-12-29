@@ -9,7 +9,10 @@ export const MAX_SLOPE = Math.tan((35 * Math.PI) / 180);
 /** Tramo más largo de un paso, para no saltarse una pendiente si un fotograma tarda mucho. */
 const LONGEST_STEP = 0.25;
 
-export type Obstacle = 'edge' | 'steep';
+export type Obstacle = 'edge' | 'steep' | 'stone';
+
+/** Lo que ocupa una piedra grande en un punto, si hay una: su centro. */
+export type Blocker = (x: number, z: number) => { x: number; z: number } | null;
 
 /** Límites de la zona transitable. */
 export interface Bounds {
@@ -34,6 +37,7 @@ export function walk(
   direction: readonly [number, number],
   distance: number,
   bounds: Bounds,
+  blocker: Blocker = () => null,
 ): Obstacle | null {
   let obstacle: Obstacle | null = null;
   const steps = Math.ceil(distance / LONGEST_STEP);
@@ -42,15 +46,32 @@ export function walk(
     // La distancia se mide sobre el suelo: cuesta arriba se avanza menos en el mapa.
     const climb = slopeX * direction[0] + slopeZ * direction[1];
     const length = distance / steps / Math.hypot(1, climb);
-    obstacle = step(terrain, walker, direction[0] * length, direction[1] * length, bounds) ?? obstacle;
+    obstacle = step(terrain, walker, direction[0] * length, direction[1] * length, bounds, blocker) ?? obstacle;
   }
   return obstacle;
 }
 
-function step(terrain: Terrain, walker: Walker, dx: number, dz: number, bounds: Bounds): Obstacle | null {
+function step(
+  terrain: Terrain, walker: Walker, dx: number, dz: number, bounds: Bounds, blocker: Blocker,
+): Obstacle | null {
   const clampX = (value: number): number => Math.min(bounds.maxX, Math.max(bounds.minX, value));
   const clampZ = (value: number): number => Math.min(bounds.maxZ, Math.max(bounds.minZ, value));
   const [x, z] = [clampX(walker.x + dx), clampZ(walker.z + dz)];
+  const stone = blocker(x, z);
+  // Quien ya está dentro, por ejemplo al empezar, puede salir.
+  const leaving = stone && Math.hypot(x - stone.x, z - stone.z) > Math.hypot(walker.x - stone.x, walker.z - stone.z);
+  if (stone && !leaving) {
+    // Se rodea: solo cuenta la parte del paso que no va hacia el centro de la piedra.
+    const [awayX, awayZ] = [walker.x - stone.x, walker.z - stone.z];
+    const away = Math.hypot(awayX, awayZ) || 1;
+    const along = (-dx * awayZ + dz * awayX) / away;
+    // Un poco hacia fuera, para no volver a chocar por la curva.
+    const sideX = clampX(walker.x - (along * awayZ) / away + (0.02 * awayX) / away);
+    const sideZ = clampZ(walker.z + (along * awayX) / away + (0.02 * awayZ) / away);
+    if (canStand(terrain, walker, sideX, sideZ) && !blocker(sideX, sideZ)) Object.assign(walker, { x: sideX, z: sideZ });
+    // Solo se avisa si cierra el paso de frente.
+    return Math.abs(along) < 0.35 * Math.hypot(dx, dz) ? 'stone' : null;
+  }
   const edge = x !== walker.x + dx || z !== walker.z + dz;
   if (canStand(terrain, walker, x, z)) {
     Object.assign(walker, { x, z });
@@ -62,7 +83,7 @@ function step(terrain: Terrain, walker: Walker, dx: number, dz: number, bounds: 
   const [levelX, levelZ] = [-slopeZ / steepness, slopeX / steepness];
   const along = dx * levelX + dz * levelZ;
   const [sideX, sideZ] = [clampX(walker.x + along * levelX), clampZ(walker.z + along * levelZ)];
-  if (canStand(terrain, walker, sideX, sideZ)) Object.assign(walker, { x: sideX, z: sideZ });
+  if (canStand(terrain, walker, sideX, sideZ) && !blocker(sideX, sideZ)) Object.assign(walker, { x: sideX, z: sideZ });
   return 'steep';
 }
 
