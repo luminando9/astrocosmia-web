@@ -2,8 +2,10 @@
 import { bodies, type BodyId } from '../data';
 import { LAYERS_NOTE_SOURCES } from '../data/sources';
 import { translations, type Locale } from '../i18n';
+import { descentTexts, descentUrl, SUN_SOURCE } from '../i18n/descent';
 import { surfaceTexts, surfaceUrl } from '../i18n/surface';
 import { LAYER_PROPERTY_KEYS, PROPERTY_KEYS } from '../schema/body';
+import { isDescent } from '../descent/planets/load';
 import { isPlace } from '../surface/places/load';
 import ImageCredits from './ImageCredits.astro';
 import MeasurementList from './MeasurementList.astro';
@@ -23,6 +25,13 @@ const noteSource = LAYERS_NOTE_SOURCES[bodyId];
 <aside aria-labelledby="body-name">
   <h2 id="body-name">{texts.name}</h2>
   {isPlace(bodyId) && <a class="surface" href={surfaceUrl(locale, bodyId)}>{surfaceTexts[locale].enter}</a>}
+  {isDescent(bodyId) && <a class="surface" href={descentUrl(locale, bodyId)}>{descentTexts[locale].enter}</a>}
+  {bodyId === 'sun' && (
+    <section class="no-surface">
+      <h3>{descentTexts[locale].sun.title}</h3>
+      <p>{descentTexts[locale].sun.text} <a href={SUN_SOURCE}>{descentTexts[locale].sun.source}</a></p>
+    </section>
+  )}
   <MeasurementList
     locale={locale}
     items={PROPERTY_KEYS.map((key) => ({
@@ -85,6 +94,18 @@ const noteSource = LAYERS_NOTE_SOURCES[bodyId];
   .surface:hover {
     background: var(--accent);
     color: var(--background);
+  }
+
+  .no-surface {
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.4rem;
+  }
+
+  .no-surface h3 {
+    margin: 0;
+    font-size: 1rem;
   }
 
   aside {

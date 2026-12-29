@@ -27,6 +27,8 @@ npm run preview  # muestra la versión compilada
 | `src/schema` | Tipos y validación de los datos |
 | `src/i18n` | Textos y formato de cifras por idioma |
 | `src/navigation` | Árbol de astros |
+| `src/surface` | Exploración de superficies |
+| `src/descent` | Descensos a las atmósferas |
 | `src/components`, `src/pages` | Interfaz |
 
 El español está en `/`, el francés en `/fr/` y el inglés en `/en/`. Los demás astros añaden su nombre: `/moon/`, `/fr/mars/`...
@@ -332,6 +334,37 @@ Los datos quedan en `src/assets/<astro>-ground`. Coordenadas de latitud y longit
 - **Aire de Tritón y Plutón:** muy tenue y con [algo de bruma](https://arxiv.org/abs/2411.12031). No se dibuja: cuánto se vería desde el suelo está pendiente de verificar
 - **Colores:** ilustrativos, como en las demás lunas
 - **Cielo:** Júpiter solo se ve desde Ganímedes, como un borde fino, y Saturno, desde Encélado. Los otros sitios de las lunas de Júpiter están en la cara opuesta. Los anillos de Saturno no se dibujan: desde Encélado se ven de canto
+
+## Descender a las atmósferas
+
+Júpiter, Saturno, Urano y Neptuno no tienen suelo. En lugar de superficie tienen una página `/<planeta>/descent/` (también en `/fr/` y `/en/`) y un botón en su ficha. El Sol no lleva botón: su ficha explica por qué. El código está en `src/descent`, y los textos comunes, en `src/i18n/descent.ts`.
+
+**Añadir un planeta** es escribir un archivo en `src/descent/planets`, como `jupiter.ts`, y nombrarlo en `load.ts`. El tipo `Planet`, en `planet.ts`, explica cada campo. `descent.test.ts` comprueba todos.
+
+```sh
+node scripts/download-descents.mjs  # menos de 1 MB, en data-originals (git la ignora)
+node scripts/prepare-descents.mjs   # un profile.json por planeta, en src/assets/<planeta>-descent
+```
+
+- **Modo Exploración:** se sube, se baja y se para, entre 50 m/s y 10 km/s. Las velocidades son elegidas
+- **Modo Realista:** una sonda como la de Galileo cae con la gravedad del sitio y la resistencia del aire (`src/descent/motion.ts`). Su masa entre superficie de frenado, 21,5 kg/m², es la mediana de lo que sale de las velocidades y densidades que midió Galileo. Con ella, la bajada de 1 a 21,9 bar tarda lo que tardó la sonda, con menos de un 5 % de diferencia; hay un test. El tiempo se puede acelerar 10 o 60 veces
+- **Fidelidad:** «Parcial» en los cuatro. El panel dice en cada momento si la presión y la temperatura están medidas, ajustadas a medidas o modeladas, y la regla de alturas raya lo modelado
+- **Nubes:** las alturas siguen modelos publicados; el aspecto, el grosor, los colores y la luz son inventados. Se dibujan sin imágenes, con un patrón que crea el navegador (`cloud-noise.ts` y `sky.ts`)
+
+| Planeta | Medido | Nubes, en bar |
+| --- | --- | --- |
+| Júpiter | [Sonda Galileo](https://pds-atmospheres.nmsu.edu/PDS/data/gp_0001/), 6° N, hasta 22 bar. Es una curva ajustada a las lecturas | [Atreya (2003)](https://public.websites.umich.edu/~atreya/Proceds/2003_Composition_Clouds.pdf): 0,45–0,84, 1,5–2,6 y 4–7,2 |
+| Saturno | [Voyager 2](https://atmos.nmsu.edu/planetary_datasets/saturn_temppres.html), 36° N, hasta 1,3 bar | Atreya (2003) y [Fletcher y otros (2015)](https://arxiv.org/abs/1510.05690): 1–1,8, 3,8–5,7 y 12–20 |
+| Urano | [Voyager 2](https://atmos.nmsu.edu/planetary_datasets/uranus_temppres.html), 2–6° S, hasta 2,3 bar | [Irwin y otros (2022)](https://arxiv.org/abs/2201.04516): 1–2 y 4–7 |
+| Neptuno | [Voyager 2](https://atmos.nmsu.edu/planetary_datasets/neptune_temppres.html), 60° N, hasta 6,3 bar | Irwin y otros (2022): 0,16–0,25, 1–2 y 4–7 |
+
+- **De ahí a 20 bar:** cálculo propio, sin revisar por nadie. La temperatura sube con la presión al ritmo que midió Galileo en Júpiter a esa temperatura, y la altitud sale del peso del gas. Supone que la composición no cambia
+- **Gravedad:** en Saturno (9,97 m/s²) y Urano (8,62) sale de las altitudes de la tabla. En Neptuno la tabla no trae altitudes, y se calculan con la gravedad de la ficha
+- **Cambios en los datos:** en la tabla de Galileo, la fila de 0,514 bar trae la densidad a cero, y se usa el punto medio de sus vecinas. Entre 0,35 y 0,47 bar no hay datos y se unen los dos tramos
+- **Lo que encontró Galileo:** cayó en una zona seca y solo vio [velos muy finos](https://ntrs.nasa.gov/citations/19980019300). Las nubes dibujadas son las que se esperan en otros sitios
+- **Licencia:** las páginas de las tablas no indican ninguna; se cita a los autores
+- **Descargado y sin usar en la web:** el perfil de Júpiter de las Voyager, las tablas del nefelómetro de Galileo y las fotos PIA24298, PIA21617 y PIA00058, que solo sirvieron para orientar formas y colores
+- **No se dibuja:** los anillos, ni el movimiento de las nubes con el viento
 
 ## Inclinación del eje
 
