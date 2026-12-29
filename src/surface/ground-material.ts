@@ -402,6 +402,19 @@ vec2 groundCraters(vec2 at, float cell, float depth) {
     groundTilt.xz -= bowls * detailAmount;
 `,
   },
+  ice: {
+    functions: '',
+    shares: /* glsl */ `
+    float uneven = 0.5 * broad.x + 0.35 * groundNoise(vGround.xz * 2.1).y + 0.15 * small.x;
+    float edge = clamp(0.5 * max(length(dx), length(dy)), 0.05, 0.3);
+    float bare = 0.55 * uneven + 0.9 * (tone - 0.3) + 0.45 * smoothstep(0.3, 0.8, steep);
+    float rock = smoothstep(0.72 - edge, 0.72 + edge, bare);
+    // Los trozos sueltos se juntan al pie del hielo.
+    float coarse = (1.0 - rock) * smoothstep(0.56 - edge, 0.56 + edge, bare + 0.12 * (small.y - 0.5));
+    float fine = 1.0 - rock - coarse;
+    float foot = 0.0;
+`,
+  },
   desert: {
     functions: '',
     shares: /* glsl */ `

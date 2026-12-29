@@ -45,6 +45,8 @@ vec3 skyColour(vec3 direction) {
 }
 `;
   const radius = Math.sin((sunSize / 2) * RADIAN);
+  // Desde Urano y más allá, el disco cabe en un píxel: solo se ve el brillo, como el de una estrella.
+  const isPoint = sunSize < 0.04;
   const sky = new Mesh(
     new PlaneGeometry(2, 2),
     new ShaderMaterial({
@@ -67,7 +69,7 @@ void main() {
   // El disco del sol, con el tamaño con que se ve desde ese astro.
   float off = towards > 0.0 ? length(cross(direction, SUN)) : 1.0;
   ${hazy ? '' : `// Un halo mínimo, el de cualquier cámara: sin aire, el cielo es negro hasta el borde.
-  colour += vec3(0.5) * exp(-max(off - ${radius.toFixed(6)}, 0.0) / ${(radius * 0.7).toFixed(6)});`}
+  colour += vec3(${(isPoint ? 1 : 0.5).toFixed(1)}) * exp(-max(off - ${radius.toFixed(6)}, 0.0) / ${(isPoint ? 0.0015 : radius * 0.7).toFixed(6)});`}
   ${hazy?.overcast ? '' : `colour = mix(vec3(1.0), colour, smoothstep(${(radius * 0.9).toFixed(6)}, ${(radius * 1.1).toFixed(6)}, off));`}
   ${hazy ? `// Un poco de ruido evita escalones en los degradados.
   colour += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;` : ''}
@@ -106,10 +108,10 @@ const SKY_DISTANCE = 55000;
  * mantiene a la misma distancia de quien mira.
  */
 export function createSkyBody(
-  { azimuth, height, size }: Omit<SkyBody, 'texture'>, texture: Texture, sun: Vector3,
+  { azimuth, height, size, latitude, brightness = 7 }: Omit<SkyBody, 'texture'>, texture: Texture, sun: Vector3,
 ): { mesh: Mesh; follow: (from: Vector3) => void } {
   const mesh = new Mesh(
-    new SphereGeometry(SKY_DISTANCE * Math.sin((size / 2) * RADIAN), 32, 24),
+    new SphereGeometry(SKY_DISTANCE * Math.sin((size / 2) * RADIAN), 64, 48),
     new ShaderMaterial({
       uniforms: { map: { value: texture }, sun: { value: sun } },
       vertexShader: /* glsl */ `
@@ -126,12 +128,14 @@ uniform vec3 sun;
 varying vec2 vUv;
 varying vec3 vNormal;
 void main() {
-  gl_FragColor = vec4(texture2D(map, vUv).rgb * 7.0 * max(dot(normalize(vNormal), sun), 0.0), 1.0);
+  gl_FragColor = vec4(texture2D(map, vUv).rgb * ${brightness.toFixed(1)} * max(dot(normalize(vNormal), sun), 0.0), 1.0);
   #include <colorspace_fragment>
 }`,
     }),
   );
   mesh.frustumCulled = false;
+  // El polo norte del cielo está sobre el horizonte norte, a la altura de la latitud.
+  if (latitude !== undefined) mesh.rotation.x = (latitude - 90) * RADIAN;
   const direction = towards(azimuth, height);
   return {
     mesh,

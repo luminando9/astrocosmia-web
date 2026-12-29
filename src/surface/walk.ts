@@ -9,10 +9,10 @@ export const MAX_SLOPE = Math.tan((35 * Math.PI) / 180);
 /** Tramo más largo de un paso, para no saltarse una pendiente si un fotograma tarda mucho. */
 const LONGEST_STEP = 0.25;
 
-export type Obstacle = 'edge' | 'steep' | 'stone';
+export type Obstacle = 'edge' | 'steep' | 'stone' | 'ceiling';
 
-/** Lo que ocupa una piedra grande en un punto, si hay una: su centro. */
-export type Blocker = (x: number, z: number) => { x: number; z: number } | null;
+/** Lo que ocupa una piedra grande en un punto, si hay una: su centro y lo que sobresale del suelo, en metros. */
+export type Blocker = (x: number, z: number) => { x: number; z: number; visible?: number } | null;
 
 /** Límites de la zona transitable. */
 export interface Bounds {

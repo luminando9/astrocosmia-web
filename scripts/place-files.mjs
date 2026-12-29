@@ -43,13 +43,14 @@ export function createGrid(values, width) {
   };
 }
 
-/** Enteros de 16 bits desde `first`, y la altura del valor 0. */
+/** Enteros de 16 bits desde `first`, y la altura del valor 0. Con `first` 1, el 0 es que no hay suelo (NaN). */
 function pack(heights, first) {
   let [lowest, highest] = [Infinity, -Infinity];
-  for (const height of heights) [lowest, highest] = [Math.min(lowest, height), Math.max(highest, height)];
-  if (!Number.isFinite(lowest + highest) || heights.some(Number.isNaN)) throw new Error('Faltan alturas');
+  const gaps = first > 0;
+  for (const height of heights) if (!gaps || !Number.isNaN(height)) [lowest, highest] = [Math.min(lowest, height), Math.max(highest, height)];
+  if (!Number.isFinite(lowest + highest) || (!gaps && heights.some(Number.isNaN))) throw new Error('Faltan alturas');
   const step = Number(((highest - lowest) / (65535 - first)).toPrecision(9));
-  return { values: Uint16Array.from(heights, (height) => first + Math.round((height - lowest) / step)), base: round(lowest - first * step, 4), step, lowest, highest };
+  return { values: Uint16Array.from(heights, (height) => (Number.isNaN(height) ? 0 : first + Math.round((height - lowest) / step))), base: round(lowest - first * step, 4), step, lowest, highest };
 }
 
 /** Escribe heights.bin, distance.bin y sus descripciones. `info`: lo propio del lugar. */

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createAtmosphere } from './atmosphere';
 import { buildDistance } from './distance';
 import { createGroundMaterial, toneColour } from './ground-material';
-import { JUMP_SPEED, move, startMotion } from './motion';
+import { CEILING, fly, FLY_SPEED, JUMP_SPEED, move, startMotion } from './motion';
 import { place as mars } from './places/mars';
 import { place as moon } from './places/moon';
 import { GROUND_KINDS, type GroundKind } from './places/place';
@@ -286,5 +286,53 @@ describe('gravedad', () => {
       expect(motion.y).toBeGreaterThanOrEqual(hills.heightAt(motion.x, motion.z) - 1e-9);
     }
     expect(motion.x).toBeGreaterThan(30);
+  });
+});
+
+describe('vuelo lento', () => {
+  const around = { terrain: hills, gravity: 0.0058, bounds };
+  const run = (motion: ReturnType<typeof startMotion>, wanted: readonly [number, number], rise: number, seconds: number, extra = {}) => {
+    let met = null;
+    for (let i = 0; i < seconds * 30; i++) met = fly(motion, wanted, rise, FLY_SPEED, 1 / 30, { ...around, ...extra }) ?? met;
+    return met;
+  };
+
+  it('sube, se frena al soltar y cae con la gravedad del astro', () => {
+    const motion = startMotion(hills, { x: 0, z: 0 });
+    run(motion, [0, 0], 1, 10);
+    const ground = hills.heightAt(0, 0);
+    expect(motion.y - ground).toBeGreaterThan(20);
+    run(motion, [0, 0], 0, 2);
+    const [high, speed] = [motion.y, motion.speedY];
+    run(motion, [0, 0], 0, 10);
+    // v = g·t y caída = v0·t + g·t²/2.
+    expect(speed - motion.speedY).toBeCloseTo(0.0058 * 10, 4);
+    expect(high - motion.y).toBeCloseTo(-speed * 10 + (0.0058 * 100) / 2, 2);
+  });
+
+  it('cambia de rumbo en el aire, no atraviesa el suelo y no sale de la zona ni del techo', () => {
+    const motion = startMotion(hills, { x: 0, z: 0 });
+    run(motion, [0, 0], 1, 4);
+    run(motion, [FLY_SPEED, 0], 0, 3);
+    expect(motion.speedX).toBeCloseTo(FLY_SPEED, 5);
+    run(motion, [-FLY_SPEED, 0], 0, 3);
+    expect(motion.speedX).toBeCloseTo(-FLY_SPEED, 5);
+    run(motion, [-FLY_SPEED, 0], -1, 15);
+    expect(motion.y).toBeCloseTo(hills.heightAt(motion.x, motion.z), 1);
+    expect(run(motion, [-FLY_SPEED, 0], 0, 30)).toBe('edge');
+    expect(motion.x).toBe(bounds.minX);
+    expect(run(motion, [0, 0], 1, 90)).toBe('ceiling');
+    expect(motion.y - hills.heightAt(motion.x, motion.z)).toBeCloseTo(CEILING, 5);
+  });
+
+  it('una piedra cierra el paso a ras de suelo, pero se pasa por encima', () => {
+    const blocker = (x: number, z: number) => (Math.hypot(x - 10, z) < 2 ? { x: 10, z: 0, visible: 3 } : null);
+    const low = startMotion(hills, { x: 0, z: 0 });
+    expect(run(low, [FLY_SPEED, 0], 0, 10, { blocker })).toBe('stone');
+    expect(low.x).toBeLessThan(8.1);
+    const high = startMotion(hills, { x: 0, z: 0 });
+    run(high, [0, 0], 1, 6);
+    expect(run(high, [FLY_SPEED, 0], 0, 10, { blocker })).toBeNull();
+    expect(high.x).toBeGreaterThan(12);
   });
 });

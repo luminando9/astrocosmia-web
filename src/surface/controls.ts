@@ -13,6 +13,8 @@ const KEYS: Record<string, [forward: number, right: number]> = {
   KeyD: [0, 1],
   ArrowRight: [0, 1],
 };
+/** Donde se vuela: subir y bajar. */
+const RISE_KEYS: Record<string, number> = { Space: 1, KeyC: -1 };
 
 /** Conecta la escena con src/pages/[...locale]/[place]/surface.astro. */
 export async function connectSurface(page: HTMLElement): Promise<void> {
@@ -107,6 +109,7 @@ export async function connectSurface(page: HTMLElement): Promise<void> {
     pressed.clear();
     running = false;
     surface.setJump(false);
+    surface.setRise(0);
     updateMove();
   };
   const isLocked = (): boolean => document.pointerLockElement === view;
@@ -116,7 +119,8 @@ export async function connectSurface(page: HTMLElement): Promise<void> {
     if (isLocked() && !event.ctrlKey && !event.metaKey && !event.altKey) {
       if (event.code in KEYS) pressed.add(event.code);
       if (event.code === 'Space') surface.setJump(true);
-      if (event.code in KEYS || event.code === 'Space') event.preventDefault();
+      if (event.code in RISE_KEYS) surface.setRise(RISE_KEYS[event.code] ?? 0);
+      if (event.code in KEYS || event.code in RISE_KEYS) event.preventDefault();
     }
     if (!touching) updateMove();
   });
@@ -124,6 +128,7 @@ export async function connectSurface(page: HTMLElement): Promise<void> {
     running = event.shiftKey;
     pressed.delete(event.code);
     if (event.code === 'Space') surface.setJump(false);
+    if (event.code in RISE_KEYS) surface.setRise(0);
     if (!touching) updateMove();
   });
   window.addEventListener('blur', release);
@@ -214,7 +219,7 @@ export async function connectSurface(page: HTMLElement): Promise<void> {
     touching = false;
     setWalking(false);
   });
-  connectTouch(find('#stick'), find('#jump'), surface);
+  connectTouch(find('#stick'), find('#jump'), page.querySelector<HTMLElement>('#descend'), surface);
 
   document.addEventListener('mousemove', ({ movementX, movementY }) => {
     if (isLocked()) surface.look(movementX, movementY);
@@ -250,7 +255,7 @@ export async function connectSurface(page: HTMLElement): Promise<void> {
 const STICK_REST = 0.15;
 const STICK_RUN = 0.75;
 
-function connectTouch(stick: HTMLElement, jump: HTMLElement, surface: SurfaceControls): void {
+function connectTouch(stick: HTMLElement, jump: HTMLElement, descend: HTMLElement | null, surface: SurfaceControls): void {
   const knob = stick.querySelector('span');
   let finger: number | null = null;
   const follow = ({ clientX, clientY }: PointerEvent): void => {
@@ -277,11 +282,18 @@ function connectTouch(stick: HTMLElement, jump: HTMLElement, surface: SurfaceCon
     if (event.pointerId === finger) follow(event);
   });
   for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) stick.addEventListener(end, rest);
-  jump.addEventListener('pointerdown', ({ pointerId }) => {
-    jump.setPointerCapture(pointerId);
-    surface.setJump(true);
+  const hold = (button: HTMLElement, act: (held: boolean) => void): void => {
+    button.addEventListener('pointerdown', ({ pointerId }) => {
+      button.setPointerCapture(pointerId);
+      act(true);
+    });
+    for (const end of ['pointerup', 'pointercancel']) button.addEventListener(end, () => act(false));
+  };
+  hold(jump, (held) => {
+    surface.setJump(held);
+    surface.setRise(held ? 1 : 0);
   });
-  for (const end of ['pointerup', 'pointercancel']) jump.addEventListener(end, () => surface.setJump(false));
+  if (descend) hold(descend, (held) => surface.setRise(held ? -1 : 0));
 }
 
 // Sin permiso para guardar datos, la elección dura lo que la página.

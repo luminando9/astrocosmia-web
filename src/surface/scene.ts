@@ -18,7 +18,7 @@ import {
 import { createAtmosphere, createSkyBody, towards } from './atmosphere';
 import { buildDistance } from './distance';
 import { createDistantMaterial, createGroundMaterial, linear } from './ground-material';
-import { move, startMotion } from './motion';
+import { FAST_FLY_SPEED, fly, FLY_SPEED, move, startMotion } from './motion';
 import { GROUND_KINDS, type GroundKind, type LightSettings, type Place } from './places/place';
 import { createMarker, loadPanorama, MARKER_HEIGHT } from './panorama';
 import { createStones, type Stones } from './stones';
@@ -70,8 +70,10 @@ export interface SurfaceControls {
   look: (dx: number, dy: number) => void;
   /** Hacia dónde se quiere ir, adelante y derecha, de -1 a 1; `speed`, de 0 a 1, entre caminar y correr. */
   setMove: (forward: number, right: number, speed: number) => void;
-  /** Con true, salta en cuanto pisa el suelo. */
+  /** Con true, salta en cuanto pisa el suelo. Donde se vuela, no hace nada. */
   setJump: (jump: boolean) => void;
+  /** Donde se vuela: 1 sube, -1 baja y 0 deja caer. */
+  setRise: (rise: number) => void;
   /** Muestra la foto de una parada, con la misma mirada que en el paseo. Falla si no se puede cargar. */
   openStop: (stop: number) => Promise<void>;
   closeStop: () => void;
@@ -157,6 +159,7 @@ export async function startSurface(
   let { yaw, pitch } = place.view;
   let wanted = { forward: 0, right: 0, speed: 0 };
   let jump = false;
+  let rise = 0;
   const skyBodies: ReturnType<typeof createSkyBody>[] = [];
   let active = false;
   let obstacle: Obstacle | null = null;
@@ -175,6 +178,8 @@ export async function startSurface(
   const updateShadow = (): void => {
     if (Math.hypot(shadowAt.x - camera.position.x, shadowAt.z - camera.position.z) < SHADOW_STEP) return;
     shadowAt.copy(camera.position);
+    // Desde el aire, las sombras son las del suelo de debajo.
+    shadowAt.y = Math.min(shadowAt.y, terrain.heightAt(shadowAt.x, shadowAt.z) + EYE_HEIGHT);
     sun.target.position.copy(shadowAt);
     sun.position.copy(shadowAt).addScaledVector(towardsSun, 100);
     sun.shadow.needsUpdate = true;
@@ -278,10 +283,14 @@ export async function startSurface(
     if (panorama) return renderPhoto(panorama);
     surface.update(Math.min(seconds, 0.1));
     const direction = active ? heading(wanted.forward, wanted.right, yaw) : null;
-    const pace = WALK_SPEED + (RUN_SPEED - WALK_SPEED) * wanted.speed;
-    // Tras una pausa larga no se da un salto. En pausa, quien está en el aire acaba de caer.
-    const met = move(
-      walker, direction ? [direction[0] * pace, direction[1] * pace] : [0, 0], active && jump, Math.min(seconds, 0.1), around);
+    const [slow, fast] = place.movement === 'fly' ? [FLY_SPEED, FAST_FLY_SPEED] : [WALK_SPEED, RUN_SPEED];
+    const pace = slow + (fast - slow) * wanted.speed;
+    const speed = direction ? [direction[0] * pace, direction[1] * pace] as const : [0, 0] as const;
+    // Tras una pausa larga no se da un salto. En pausa, quien camina y está en el aire acaba de caer.
+    const step = Math.min(seconds, 0.1);
+    const met = place.movement === 'fly'
+      ? active ? fly(walker, speed, rise, pace, step, around) : null
+      : move(walker, speed, active && jump, step, around);
     sinceObstacle = met ? 0 : sinceObstacle + seconds;
     if (met !== obstacle && (met || sinceObstacle > OBSTACLE_SECONDS)) onObstacle((obstacle = met));
     placeCamera();
@@ -374,6 +383,9 @@ export async function startSurface(
     },
     setJump: (value) => {
       jump = value;
+    },
+    setRise: (value) => {
+      rise = value;
     },
     openStop: async (index) => {
       const stop = place.stops[index];

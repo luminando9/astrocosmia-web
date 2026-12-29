@@ -32,6 +32,15 @@ const number = (value: number, digits: number) =>
   Math.abs(value).toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const coordinates = `${number(latitude, 3)}° ${latitude < 0 ? 'S' : 'N'}, ${number(longitude, 3)}° E`;
 const [where, ...about] = own.about;
+const flying = place.movement === 'fly' ? texts.fly : null;
+const moving = {
+  start: texts.start, keys: [texts.keys, texts.run, texts.jump, texts.mouse, texts.escape], touch: texts.touch, stick: texts.stick,
+  up: texts.jumpButton, note: texts.gravityNote, edge: texts.edge, stone: texts.stone,
+  ...(flying && {
+    start: flying.start, keys: [flying.keys, texts.run, flying.up, flying.down, texts.mouse, texts.escape], touch: flying.touch,
+    stick: flying.stick, up: flying.upButton, note: flying.note, edge: flying.edge, stone: flying.stone,
+  }),
+};
 ---
 
 <!doctype html>
@@ -61,26 +70,26 @@ const [where, ...about] = own.about;
           />
         </div>
       </div>
-      <p id="obstacle" role="status" data-edge={texts.edge} data-steep={texts.steep} data-stone={texts.stone}></p>
+      <p id="obstacle" role="status" data-edge={moving.edge} data-steep={texts.steep} data-stone={moving.stone} data-ceiling={flying?.ceiling}></p>
       <div id="menu">
         <h1>{own.title}</h1>
         <p class="fidelity"><strong>{fidelity.name}</strong> {fidelity.meaning}</p>
         <p id="loading">{texts.loading}</p>
         <p id="error" role="alert" hidden>{t.sceneError}</p>
-        <button type="button" id="start" hidden>{texts.start}</button>
+        <button type="button" id="start" hidden>{moving.start}</button>
         {own.stops.map(({ name }, i) => (
           <button type="button" class="open-stop" data-stop={i}>{texts.stop.open}: {name}</button>
         ))}
         <p id="stop-status" role="status" data-loading={texts.stop.loading} data-error={texts.stop.error}></p>
         <h2>{texts.controls}</h2>
         <ul class="keys">
-          {[texts.keys, texts.run, texts.jump, texts.mouse, texts.escape].map((text) => <li>{text}</li>)}
+          {moving.keys.map((text) => <li>{text}</li>)}
         </ul>
-        <ul class="touch">{texts.touch.map((text) => <li>{text}</li>)}</ul>
+        <ul class="touch">{moving.touch.map((text) => <li>{text}</li>)}</ul>
         <p class="gravity">
           <strong>{texts.gravity}: {surfaceGravity.value?.toLocaleString(locale)} {surfaceGravity.unit}</strong>{' '}
           {surfaceGravity.url && <>(<a href={surfaceGravity.url}>{surfaceGravity.source}</a>).{' '}</>}
-          {texts.gravityNote}
+          {moving.note}
         </p>
         <fieldset>
           <legend>{t.interior.quality}</legend>
@@ -118,8 +127,9 @@ const [where, ...about] = own.about;
           <p class="touch-look">{texts.stop.touchLook}</p>
         </section>
       ))}
-      <div id="stick" role="img" aria-label={texts.stick}><span></span></div>
-      <button type="button" id="jump">{texts.jumpButton}</button>
+      <div id="stick" role="img" aria-label={moving.stick}><span></span></div>
+      <button type="button" id="jump">{moving.up}</button>
+      {flying && <button type="button" id="descend">{flying.downButton}</button>}
       <button type="button" id="pause">{texts.pause}</button>
       <p id="notice"><strong>{fidelity.name}.</strong> {own.notice}</p>
       {import.meta.env.DEV && <p id="frames" data-unit={texts.framesPerSecond}></p>}
@@ -461,6 +471,7 @@ const [where, ...about] = own.about;
 
   #stick,
   #jump,
+  #descend,
   #pause {
     display: none;
     position: absolute;
@@ -489,12 +500,17 @@ const [where, ...about] = own.about;
     pointer-events: none;
   }
 
-  #jump {
+  #jump,
+  #descend {
     right: 1.25rem;
     bottom: 5.5rem;
     width: 5.5rem;
     height: 5.5rem;
     border-radius: 50%;
+  }
+
+  #jump:has(+ #descend) {
+    bottom: 11.75rem;
   }
 
   #pause {
@@ -506,7 +522,7 @@ const [where, ...about] = own.about;
     border-radius: 0.4rem;
   }
 
-  [data-touch][data-state='walking'] :is(#stick, #jump, #pause) {
+  [data-touch][data-state='walking'] :is(#stick, #jump, #descend, #pause) {
     display: block;
   }
 

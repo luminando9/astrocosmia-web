@@ -141,8 +141,8 @@ export function createStones(
       const placed = { x, z, size, flatness, axes, model };
       const { y, visible } = seat(terrain.heightAt, placed);
       if (visible < LEAST_VISIBLE * size * flatness) continue;
-      // A lo lejos el terreno se dibuja con menos puntos y puede quedar más bajo.
-      const farDrop = size < SOLID_SIZE ? 0 : Math.max(0, ...LEVEL_STEPS.slice(1).map((step) =>
+      // A lo lejos el terreno se dibuja con menos puntos y puede quedar más bajo. Solo el último tamaño se ve hasta allí.
+      const farDrop = kind < classes.length - 1 ? 0 : Math.max(0, ...LEVEL_STEPS.slice(1).map((step) =>
         y - seat((px, pz) => terrain.heightAt(px, pz, step), placed).y));
       stones.push({
         ...placed, y, farDrop, visible,

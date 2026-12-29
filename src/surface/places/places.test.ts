@@ -193,14 +193,18 @@ describe('paradas', () => {
 
 describe('lugares', () => {
   it('tienen página los astros con superficie preparada y el Sol no', () => {
-    expect(PLACE_IDS).toEqual(['mercury', 'venus', 'earth', 'moon', 'mars']);
+    expect(PLACE_IDS).toEqual([
+      'mercury', 'venus', 'earth', 'moon', 'mars', 'phobos', 'deimos', 'io', 'europa', 'ganymede', 'callisto',
+      'mimas', 'enceladus', 'tethys', 'dione', 'rhea', 'titan', 'iapetus',
+      'miranda', 'ariel', 'umbriel', 'titania', 'oberon', 'triton', 'pluto', 'charon',
+    ]);
     expect(['mars', 'sun', 'jupiter'].map(isPlace)).toEqual([true, false, false]);
     expect(LOCALES.map((locale) => surfaceUrl(locale, 'moon'))).toEqual(['/fr/moon/surface/', '/en/moon/surface/', '/moon/surface/']);
   });
 
   it.each(places)('cada textura de $id tiene el tono con que se preparó', ({ id, place }) => {
-    const script = scripts[`../../../scripts/prepare-${id}-ground.mjs`];
-    for (const kind of GROUND_KINDS) expect(script).toContain(`colour: [${place.ground.kinds[kind].colour.join(', ')}]`);
+    const own = [id, 'outer-moons', 'small-worlds'].map((name) => scripts[`../../../scripts/prepare-${name}-ground.mjs`]).filter(Boolean).join('');
+    for (const kind of GROUND_KINDS) expect(own).toContain(`colour: [${place.ground.kinds[kind].colour.join(', ')}]`);
   });
 
   it('el suelo de cada astro es solo suyo', () => {
@@ -211,10 +215,23 @@ describe('lugares', () => {
   it('solo se llama medido a un relieve medido, y Venus, con el cielo cubierto, no enseña el Sol', async () => {
     expect(Object.fromEntries(places.map(({ id, place }) => [id, place.fidelity]))).toEqual({
       mercury: 'partial', venus: 'recreated', earth: 'measured', moon: 'measured', mars: 'measured',
+      io: 'recreated', europa: 'partial', ganymede: 'partial', callisto: 'partial', enceladus: 'partial', titan: 'recreated',
+      phobos: 'partial', deimos: 'partial', tethys: 'partial', dione: 'partial', rhea: 'partial', iapetus: 'partial',
+      mimas: 'recreated', miranda: 'recreated', ariel: 'recreated', umbriel: 'recreated', titania: 'recreated', oberon: 'recreated',
+      triton: 'recreated', pluto: 'recreated', charon: 'recreated',
     });
     const { sky, light } = await loadPlace('venus');
     expect(sky?.overcast).toBe(true);
     expect(light.shadow.darkness).toBeLessThan(0.3);
+  });
+
+  it('solo se vuela en Fobos y Deimos, y todos los idiomas explican cómo', () => {
+    expect(places.filter(({ place }) => place.movement === 'fly').map(({ id }) => id)).toEqual(['phobos', 'deimos']);
+    for (const locale of LOCALES) {
+      const { fly, touch } = surfaceTexts[locale];
+      for (const text of Object.values(fly).flat()) expect(text.trim()).not.toBe('');
+      expect(fly.touch.length).toBe(touch.length);
+    }
   });
 
   it('calcula dónde se ve un astro en el cielo', () => {

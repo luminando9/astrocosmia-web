@@ -152,14 +152,16 @@ Todos los astros tienen además `interior` en cada capa: material, si fluye, est
 
 ## Explorar superficies
 
-Cada astro con superficie explorable tiene una página `/<astro>/surface/` (también en `/fr/` y `/en/`) y un botón en su ficha. Por ahora, Mercurio, Venus, la Tierra, la Luna y Marte. El código común está en `src/surface`, y los textos comunes, en `src/i18n/surface.ts`.
+Cada astro con superficie explorable tiene una página `/<astro>/surface/` (también en `/fr/` y `/en/`) y un botón en su ficha. Por ahora, los planetas rocosos, Plutón y todas las lunas del sitio. El código común está en `src/surface`, y los textos comunes, en `src/i18n/surface.ts`.
 
 **Añadir un lugar** es escribir un archivo en `src/surface/places`, como `mars.ts` o `moon.ts`, y nombrarlo en `load.ts`. Define terreno, texturas, gravedad (de `src/data`), cielo, luz, astros visibles, piedras, fuentes, licencias, fidelidad y textos. El tipo `Place`, en `place.ts`, explica cada campo. Sus datos van en su propia carpeta de `src/assets`, pesan menos de 10 MB y solo se cargan al entrar en su página. `places.test.ts` comprueba todos los lugares.
 
 - **Fidelidad:** «Medido», «Parcial» o «Recreado», siempre a la vista
 - **Suelo:** la foto desde arriba da el tono de cada punto, y tres texturas (`fine`, `coarse` y `rock`), el detalle cercano. `pattern` decide cómo se reparten. Si la foto es en color, `photo.colour` hace que se use tal cual; si no, se tiñe con `tones`
 - **Cielo:** `null` sin atmósfera. Con ella, `sky` da los colores y la distancia de la bruma; `overcast` oculta el Sol tras las nubes
+- **Astros en el cielo:** `bodies` da posición, tamaño y textura. `latitude` inclina el planeta como se ve desde esa latitud
 - **Gravedad:** decide la altura y la duración del salto, y lo que cuesta arrancar y frenar (`src/surface/motion.ts`). El impulso del salto (2,2 m/s) y el agarre son elegidos e iguales en todos los astros
+- **Vuelo lento:** con `movement: 'fly'`, como en Fobos y Deimos, no se camina. Se sube con Espacio, se baja con C y, sin pulsar nada, se cae con la gravedad real. Las velocidades, los propulsores y el techo de 150 m son elegidos (`fly` en `src/surface/motion.ts`)
 - **Piedras:** `src/surface/stone-shape.ts` define seis modelos irregulares, con cuatro niveles de detalle. Todo el contorno de su base queda bajo el suelo, así que ninguna flota, tampoco en cuesta ni donde el terreno se dibuja con menos puntos; hay un test que lo comprueba con las mallas y los relieves reales. Cada una lleva una sombra de contacto, y más allá de las sombras calculadas (32 m), o en calidad baja, también una mancha con la dirección del sol
 - **Paradas:** `stops` sitúa fotos de las misiones donde se tomaron. Cada una indica qué parte del horizonte ocupa, en grados, y se abre alrededor de quien mira con su orientación real (`src/surface/panorama.ts`). Lo que falta no se rellena
 - **Pantallas táctiles:** palanca para caminar, botón para saltar y arrastrar para mirar
@@ -263,6 +265,73 @@ node scripts/prepare-earth-ground.mjs    # texturas del suelo cercano
 - **Luz:** el Sol está al oeste, como indican las sombras de la foto. La hora no consta, así que su altura (unos 46°) es una estimación
 - **Bruma:** con el alcance visual medio de [Petrified Forest](https://www.nps.gov/articles/airprofiles-pefo.htm), 120 millas. El cielo es recreado
 - **Qué falta:** los arbustos y árboles solo aparecen en la foto
+
+### Lunas de Júpiter y Saturno
+
+Ío, Europa, Ganímedes, Calisto, Encélado y Titán comparten los mismos guiones. Sin nombres, preparan las seis:
+
+```sh
+node scripts/download-outer-moons.mjs [io europa ...]         # unos 172 MB, en data-originals (git la ignora)
+node scripts/prepare-outer-moons-surface.mjs [io europa ...]  # relieve, fotos y mapa de piedras
+node scripts/prepare-outer-moons-ground.mjs [io|all]          # texturas del suelo cercano
+```
+
+| Luna | Lugar | Datos en `src/assets` | Relieve cercano | Foto |
+| --- | --- | --- | --- | --- |
+| Ío | 31,84° N, 167,47° E | `io-plain` | Inventado | Galileo C0539931900R, 10 x 14 m por píxel |
+| Europa | 16,77° S, 162,96° E | `yelland` | Medido por el USGS, un punto cada 62 m | Mosaicos de Galileo, 12 y 25 m por píxel |
+| Ganímedes | 15,64° S, 50,22° E | `harpagia` | Calculado aquí con una foto | Galileo C0552443500R, 16 m por píxel |
+| Calisto | 14,33° N, 220,31° E | `asgard` | Calculado aquí con una foto | Galileo C0605145365R, unos 10 m por píxel |
+| Encélado | 52,93° S, 325,45° E | `south-valley` | Medido cada 200 m y completado con una foto | Cassini N1637463361, 12 m por píxel |
+| Titán | [10,573° S, 167,665° E](https://meetingorganizer.copernicus.org/EGU2015/EGU2015-162-2.pdf), donde aterrizó Huygens | `huygens` | Inventado | Ninguna |
+
+- **Relieve a partir de una foto:** `scripts/photo-relief.mjs` busca las alturas cuyo brillo, con el Sol donde estaba, se parece más al de la foto. Supone que todo el suelo refleja igual, así que falla donde cambia el material. Nadie ha publicado ni revisado estos relieves. En Calisto, una sombra da unos 110 m para una colina; la [NASA](https://science.nasa.gov/photojournal/callisto-close-up-with-jagged-hills/) habla de 80 a 100 m
+- **Posición de las fotos:** `scripts/spacecraft-photo.mjs` la calcula con la etiqueta de cada imagen, del [archivo PDS](https://opus.pds-rings.seti.org/opus/). La de Cassini se encajó con el relieve medido (correlación de 0,56) y se movió 1 060 m
+- **Relieve de Europa:** [modelos del USGS](https://stac.astrogeology.usgs.gov/api/collections/galileo_usgs_photogrammetrically_controlled_dtms), CC0. Llega a entre 3 y 9 km; más allá es inventado
+- **Relieve de Encélado:** [mapa global de 200 m](https://astrogeology.usgs.gov/search/map/enceladus-cassini-global-dem-200m-schenk), de Schenk y McKinnon (2024). El sitio está en las fracturas del sur, no en una «raya de tigre»: las fotos de esa zona no encajaban con el relieve
+- **Ío y Titán:** el relieve se inventó siguiendo lo publicado: [ficha de la NASA](https://science.nasa.gov/photojournal/very-high-resolution-view-of-ios-surface/) en Ío y [Soderblom y otros (2007)](https://pubs.usgs.gov/publication/70031552) en Titán. El relieve medido de la zona de Huygens está en el archivo de la ESA, que pide una cuenta, y no se usó. Su foto del suelo tampoco: no está claro que se pueda reutilizar
+- **Suelo cercano:** `scripts/invented-ground.mjs` dibuja las texturas sin fotos. Son inventadas en las seis lunas, igual que las piedras. En las lunas heladas, `pattern: 'ice'` pone la capa `rock` (hielo limpio) donde la foto es clara o hay pendiente
+- **Colores:** ilustrativos. Las fotos son en blanco y negro, y la luz es mucho más fuerte que la real
+
+### Lunas de Marte, lunas medianas, Tritón, Plutón y Caronte
+
+Quince lugares con los mismos guiones. Sin nombres, los preparan todos. Cada relieve tarda de uno a tres minutos, y cada juego de texturas, casi uno:
+
+```sh
+node scripts/download-small-worlds.mjs [phobos ...]         # unos 482 MB, en data-originals (git la ignora)
+node scripts/prepare-small-worlds-surface.mjs [phobos ...]  # relieve, fotos y mapa de piedras
+node scripts/prepare-small-worlds-ground.mjs [phobos|all]   # texturas del suelo cercano
+```
+
+Los datos quedan en `src/assets/<astro>-ground`. Coordenadas de latitud y longitud este:
+
+| Astro | Lugar | Relieve | Foto o mapa |
+| --- | --- | --- | --- |
+| Fobos | 3° N, 287,5° E, borde de Stickney | [Forma medida](https://sbn.psi.edu/pds/resource/phobosshape.html), un punto cada 30 m | [Mosaico de Viking](https://astrogeology.usgs.gov/search/map/phobos_viking_global_mosaic_5m), 5 m por píxel |
+| Deimos | 8° N, 318° E | [Forma medida](https://naif.jpl.nasa.gov/pub/naif/MEX/kernels/dsk/) cada 5° (500 m); los cráteres son inventados | El mapa de su ficha |
+| Mimas | 21,471° S, 278,845° E | [Forma medida](https://sbn.psi.edu/pds/resource/mimasshape.html) cada 500 m, completada con la foto | Cassini [N1644777693](https://opus.pds-rings.seti.org/opus/#/view=detail&detail=co-iss-n1644777693), 94 m |
+| Tetis | 49,473° N, 327,062° E | Calculado aquí con la foto | Cassini [N1825947970](https://opus.pds-rings.seti.org/opus/#/view=detail&detail=co-iss-n1825947970), 54 m |
+| Dione | 10,447° S, 120,361° E | Calculado aquí con la foto | Cassini [N1507745522](https://opus.pds-rings.seti.org/opus/#/view=detail&detail=co-iss-n1507745522), 29 m |
+| Rea | 3,574° N, 303,238° E | Calculado aquí con la foto | Cassini [N1567129584](https://opus.pds-rings.seti.org/opus/#/view=detail&detail=co-iss-n1567129584), 43 m |
+| Jápeto | 0,312° N, 192,222° E | Calculado aquí con la foto | Cassini [N1568127025](https://opus.pds-rings.seti.org/opus/#/view=detail&detail=co-iss-n1568127025), 14 m |
+| Miranda | 42,4° S, 322,8° E, Argier Rupes | Calculado aquí con la foto | Voyager 2 [C2684629](https://opus.pds-rings.seti.org/opus/#/view=detail&detail=vg-iss-2-u-c2684629), 280 m |
+| Ariel | 27,6° S, 347,5° E, Korrigan Chasma | Inventado | Voyager 2 [C2684539](https://opus.pds-rings.seti.org/opus/#/view=detail&detail=vg-iss-2-u-c2684539), 1,2 km |
+| Umbriel | 7,9° S, 273,6° E, Wunda | Inventado | Voyager 2 [C2684004](https://opus.pds-rings.seti.org/opus/#/view=detail&detail=vg-iss-2-u-c2684004), 5 km |
+| Titania | 33,3° S, 335° E, Messina Chasmata | Inventado | Voyager 2 [C2684315](https://opus.pds-rings.seti.org/opus/#/view=detail&detail=vg-iss-2-u-c2684315), 3,4 km |
+| Oberón | 46,1° S, 44,4° E, Hamlet | Inventado | Voyager 2 [C2683629](https://opus.pds-rings.seti.org/opus/#/view=detail&detail=vg-iss-2-u-c2683629), 6 km |
+| Tritón | 12,85° N, 0,98° E | Calculado aquí con la foto, con ondulaciones inventadas de hasta unos 3 km | Voyager 2 [C1139623](https://opus.pds-rings.seti.org/opus/#/view=detail&detail=vg-iss-2-n-c1139623), 430 m |
+| Plutón | 9,24° N, 182,685° E, Sputnik Planitia | Calculado aquí con la foto | New Horizons [lor_0299179724](https://opus.pds-rings.seti.org/opus/#/view=detail&detail=nh-lorri-lor_0299179724), 83 m |
+| Caronte | 3,553° N, 1,541° E, Vulcan Planitia | [Medido por el USGS](https://astrogeology.usgs.gov/search/map/charon_new_horizons_lorri_mvic_global_dem_300m) cada 300 m, completado con la foto | New Horizons [lor_0299180418](https://opus.pds-rings.seti.org/opus/#/view=detail&detail=nh-lorri-lor_0299180418), 157 m |
+
+- **Fidelidad:** «Parcial» en Fobos, Deimos, Tetis, Dione, Rea y Jápeto. En los demás es «Recreado»: lo que se tiene cerca es todo inventado
+- **Fobos y Deimos:** son tan pequeños que el suelo se mide desde un plano apoyado en el sitio (`scripts/shape-model.mjs`), y la vertical es la del suelo, no la de una esfera (`up` en `terrain.json`). La gravedad es la media de su ficha
+- **Posición de las fotos:** OPUS no da el giro de la cámara. En las de Cassini se halló con los límites de latitud, longitud y luz de cada foto, y se eligió el que pone la luz del lado correcto de los cráteres. En las de Voyager se ajustó el disco de la luna, y se comprobó con los [nombres de la UAI](https://planetarynames.wr.usgs.gov/). Las dos fotos de Miranda coinciden entre sí con una correlación de 0,97. En Tritón es aproximada: uno o dos grados
+- **Fotos movidas:** se buscó dónde encajaban las sombras con el relieve medido. La de Mimas se movió 5,8 km (correlación de 0,44) y la de Caronte, 26,6 km (0,28; el segundo mejor sitio da 0,10)
+- **Plutón:** el relieve del USGS solo da ruido en esa llanura, así que no se usa
+- **Descargado y sin usar:** las fotos de Deimos de las Viking, otras de Tetis, Rea, Jápeto y Tritón, y el relieve de Plutón. La segunda de Miranda solo sirvió para orientar la primera
+- **Aire de Tritón y Plutón:** muy tenue y con [algo de bruma](https://arxiv.org/abs/2411.12031). No se dibuja: cuánto se vería desde el suelo está pendiente de verificar
+- **Colores:** ilustrativos, como en las demás lunas
+- **Cielo:** Júpiter solo se ve desde Ganímedes, como un borde fino, y Saturno, desde Encélado. Los otros sitios de las lunas de Júpiter están en la cara opuesta. Los anillos de Saturno no se dibujan: desde Encélado se ven de canto
 
 ## Inclinación del eje
 

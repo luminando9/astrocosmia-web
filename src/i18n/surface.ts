@@ -40,6 +40,21 @@ export interface SurfaceTexts {
   };
   gravity: string;
   gravityNote: string;
+  /** Donde se vuela en lugar de caminar. */
+  fly: {
+    start: string;
+    keys: string;
+    up: string;
+    down: string;
+    touch: readonly string[];
+    stick: string;
+    upButton: string;
+    downButton: string;
+    note: string;
+    edge: string;
+    stone: string;
+    ceiling: string;
+  };
   credits: string;
   checked: string;
   terms: string;
@@ -79,6 +94,20 @@ export const surfaceTexts: Record<Locale, SurfaceTexts> = {
     },
     gravity: 'Gravedad',
     gravityNote: 'Con menos gravedad se salta más alto, se cae más despacio y cuesta más arrancar y frenar. El impulso del salto y el agarre son ilustrativos.',
+    fly: {
+      start: 'Volar',
+      keys: 'W A S D o flechas: avanzar',
+      up: 'Espacio: subir',
+      down: 'C: bajar',
+      touch: ['Palanca de la izquierda: avanzar; hasta el borde, ir más rápido', 'Arrastrar por la pantalla: mirar', 'Botones de la derecha: subir y bajar'],
+      stick: 'Palanca para avanzar',
+      upButton: 'Subir',
+      downButton: 'Bajar',
+      note: 'Es tan poca que no se puede caminar: aquí se vuela despacio, con unos propulsores inventados. Si no pulsas nada, caes con la gravedad real, muy lentamente.',
+      edge: 'Fin de la zona: aquí acaba el vuelo.',
+      stone: 'Una piedra cierra el paso: rodéala o sube.',
+      ceiling: 'No se puede subir más.',
+    },
     credits: 'Fuentes y licencias',
     checked: 'Fuentes consultadas el',
     terms: 'Condiciones:',
@@ -120,6 +149,20 @@ export const surfaceTexts: Record<Locale, SurfaceTexts> = {
     },
     gravity: 'Gravity',
     gravityNote: 'With less gravity you jump higher, fall more slowly and find it harder to start and stop. The push of the jump and the grip are illustrative.',
+    fly: {
+      start: 'Fly',
+      keys: 'W A S D or arrow keys: move',
+      up: 'Space: go up',
+      down: 'C: go down',
+      touch: ['Stick on the left: move; push it to the edge to go faster', 'Drag across the screen: look around', 'Buttons on the right: go up and down'],
+      stick: 'Movement joystick',
+      upButton: 'Up',
+      downButton: 'Down',
+      note: 'It is so weak that walking is impossible: here you fly slowly, with invented thrusters. If you press nothing, you fall with the real gravity, very slowly.',
+      edge: 'Edge of the area: the flight ends here.',
+      stone: 'A stone blocks the way: go around it or fly over it.',
+      ceiling: 'You cannot go any higher.',
+    },
     credits: 'Sources and licences',
     checked: 'Sources checked on',
     terms: 'Terms:',
@@ -161,6 +204,20 @@ export const surfaceTexts: Record<Locale, SurfaceTexts> = {
     },
     gravity: 'Gravité',
     gravityNote: 'Avec moins de gravité, on saute plus haut, on retombe plus lentement et il est plus difficile de démarrer et de s’arrêter. L’impulsion du saut et l’adhérence sont illustratives.',
+    fly: {
+      start: 'Voler',
+      keys: 'Z Q S D (W A S D sur un clavier QWERTY) ou flèches : avancer',
+      up: 'Espace : monter',
+      down: 'C : descendre',
+      touch: ['Manette à gauche : avancer ; jusqu’au bord, aller plus vite', 'Glisser sur l’écran : regarder', 'Boutons à droite : monter et descendre'],
+      stick: 'Manette pour avancer',
+      upButton: 'Monter',
+      downButton: 'Descendre',
+      note: 'Elle est si faible qu’on ne peut pas marcher : ici, on vole lentement, avec des propulseurs inventés. Si vous n’appuyez sur rien, vous tombez avec la vraie gravité, très lentement.',
+      edge: 'Limite de la zone : le vol s’arrête ici.',
+      stone: 'Une pierre bloque le passage : contournez-la ou montez.',
+      ceiling: 'On ne peut pas monter plus haut.',
+    },
     credits: 'Sources et licences',
     checked: 'Sources consultées le',
     terms: 'Conditions :',

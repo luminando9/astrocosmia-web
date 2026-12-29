@@ -21,8 +21,9 @@ export interface GroundSettings {
   /**
    * Cómo se reparten los materiales de cerca. `slabs`: arena, grava y placas de roca con grietas.
    * `regolith`: polvo y terrones, con cráteres pequeños. `desert`: tierra y grava, y roca en las paredes.
+   * `ice`: hielo donde la foto es clara y en las cuestas, y escarcha o polvo en el resto.
    */
-  pattern: 'slabs' | 'regolith' | 'desert';
+  pattern: 'slabs' | 'regolith' | 'desert' | 'ice';
   /** Tono medio de cada textura, el mismo que en el script que la prepara, y repeticiones por metro. */
   kinds: Record<GroundKind, { colour: Colour; scale: number; texture: string; relief: string }>;
   /** Tono que se da a la foto, si es en gris: de más oscuro a más claro, con el brillo al que corresponde. */
@@ -69,6 +70,10 @@ export interface SkyBody {
   /** Diámetro con que se ve, en grados. */
   size: number;
   texture: string;
+  /** Cuánto se aclara su mapa. Sin decirlo, 7: lo justo para uno oscuro o casi en sombra. */
+  brightness?: number;
+  /** Latitud desde la que se mira, si el eje del astro es paralelo al de este: lo inclina como se vería. */
+  latitude?: number;
 }
 
 /** Parte del horizonte que ocupa una foto, en grados: azimut del borde izquierdo (0 es el norte), ancho y alturas. */
@@ -119,6 +124,8 @@ export interface Place {
   fidelity: Fidelity;
   /** m/s², de src/data. */
   gravity: number;
+  /** Con tan poca gravedad que no se puede caminar, se vuela despacio. */
+  movement?: 'fly';
   /** Radio del astro en metros: decide cuánto baja lo lejano. */
   radius: number;
   terrain: TerrainInfo & {

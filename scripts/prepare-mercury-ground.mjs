@@ -2,23 +2,9 @@
 // son inventadas: polvo con granos, terrones y roca picada (ver `draw` en scripts/ground-textures.mjs).
 // Uso: node scripts/prepare-mercury-ground.mjs [fine|coarse|rock|all] [carpeta PNG]
 import { makeGround } from './ground-textures.mjs';
-import { cells, folder, noise } from './place-files.mjs';
+import { layers, lumps, pits } from './invented-ground.mjs';
+import { folder, noise } from './place-files.mjs';
 
-/** Ruido en varias escalas, desde `first` manchas por lado. */
-const layers = (x, y, first, count, seed) => {
-  let sum = 0;
-  for (let k = 0; k < count; k++) sum += (noise(x * first * 2 ** k, y * first * 2 ** k, seed + k, first * 2 ** k) - 0.5) * 0.55 ** k;
-  return sum;
-};
-/** Bultos irregulares: una parte `share` de las celdas lleva uno, que nunca toca al vecino. */
-const lumps = (x, y, across, share, seed) => {
-  const bend = (k) => 0.55 * (noise(x * across * 2, y * across * 2, seed + k, across * 2) - 0.5) + 0.25 * (noise(x * across * 5, y * across * 5, seed + k + 1, across * 5) - 0.5);
-  const { first, second, own } = cells(x * across + bend(5), y * across + bend(7), seed, across);
-  if (own > share) return 0;
-  const inside = Math.min(1 - first / (0.2 + 0.32 * (own / share)), (second - first) / 0.35);
-  return inside > 0 ? Math.min(1, 1.5 * Math.sqrt(inside)) * (0.2 + 0.25 * (own / share)) : 0;
-};
-const pits = (x, y, across, share, seed) => -lumps(x, y, across, share, seed);
 const MATERIALS = {
   fine: {
     draw: (x, y) => 0.5 * layers(x, y, 6, 7, 1) + 0.5 * lumps(x, y, 60, 0.3, 20) + 0.9 * lumps(x, y, 23, 0.16, 30) + 0.7 * pits(x, y, 9, 0.35, 40),
