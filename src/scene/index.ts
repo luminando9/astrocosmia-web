@@ -66,7 +66,7 @@ export function startScene(
   const sunlight = new DirectionalLight(0xffffff, 3);
   sunlight.position.set(-3, 2, 4);
   const look = PLANET_LOOKS[bodyId];
-  const tilt = tiltAxis(axialTilt, look.northIsSpinPole);
+  const tilt = tiltAxis(axialTilt, look);
   const planet = createPlanet(look, layers, sunlight.position, tilt, CAMERA_POSITION);
   const moons = createMoons(container, sceneMoons, tilt, look.rings?.outerRadius ?? PLANET_RADIUS);
   scene.add(planet.object, moons.object, sunlight, new AmbientLight(0xffffff, 0.35));
@@ -145,7 +145,7 @@ export function startScene(
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let paused = reducedMotion.matches;
-  const westward = spinsWestward(axialTilt, look.northIsSpinPole, look.retrogradeOrbit);
+  const westward = spinsWestward(axialTilt, look);
   const spinSpeed = westward ? -SPIN_SPEED : SPIN_SPEED;
   let cutawayOpen = false;
   let previousTime: number | null = null;
@@ -167,8 +167,7 @@ export function startScene(
       moons.setDays(days);
       const pointed = moonPointer.current();
       moons.setHighlighted(pointed?.id ?? listed);
-      const opens = pointed?.onMoon && sceneMoons.some(({ id, url }) => id === pointed.id && url);
-      renderer.domElement.style.cursor = opens ? 'pointer' : '';
+      renderer.domElement.style.cursor = pointed?.onMoon ? 'pointer' : '';
     }
     if (targetDistance !== null) {
       const distance = camera.position.length();

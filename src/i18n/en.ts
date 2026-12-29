@@ -25,25 +25,6 @@ export const en: Translation = {
     'Sizes and distances in their true proportions. A dot marks moons too small to be seen.',
   pause: 'Pause',
   resume: 'Resume',
-  satellites: {
-    phobos: 'Phobos',
-    deimos: 'Deimos',
-    miranda: 'Miranda',
-    ariel: 'Ariel',
-    umbriel: 'Umbriel',
-    titania: 'Titania',
-    oberon: 'Oberon',
-  },
-  satelliteImages: {
-    phobos: 'Surface: Phil Stooke, from Viking orbiter images; USGS and Planetary Data System (public domain)',
-    deimos: 'Surface: Viking orbiters, courtesy NASA/JPL-Caltech/USGS',
-    miranda: 'Surface: Voyager 2, courtesy NASA/JPL-Caltech/USGS',
-    ariel: 'Surface: Voyager 2, courtesy NASA/JPL-Caltech/USGS',
-    umbriel: 'Surface: Voyager 2, courtesy NASA/JPL-Caltech/USGS',
-    titania: 'Surface: Voyager 2, courtesy NASA/JPL-Caltech/USGS',
-    oberon: 'Surface: Voyager 2, courtesy NASA/JPL-Caltech/USGS',
-  },
-  jplImagePolicy: 'JPL image use policy',
   imagesTitle: 'Images',
   pending: 'Awaiting verification',
   uncertaintyUnknown: 'margin of error not stated',
@@ -95,6 +76,7 @@ export const en: Translation = {
     rockyCore: 'Rocky core',
     iceRockMix: 'Mix of rock and ice',
     iceInterior: 'Water ice, perhaps with some rock',
+    porousRock: 'Rock with many empty spaces',
   },
   layerProperties: { thickness: 'Thickness', meanDensity: 'Mean density' },
   bodies: {
@@ -196,6 +178,48 @@ export const en: Translation = {
       satellitesNote:
         'Phobos and Deimos are drawn as spheres, although they are really irregular. The tones are illustrative, and an area of Deimos without images has been filled in.',
       images: { surface: 'Surface: Viking mosaic, NASA Ames and USGS', relief: 'Relief: MOLA altimeter, NASA' },
+    },
+    phobos: {
+      name: 'Phobos',
+      sceneLabel: '3D model of Phobos',
+      scaleNote: 'Drawn undivided and as a sphere, although it is really irregular.',
+      layersNote:
+        'Its interior is not known. Its density is low for rock, so it must contain many empty spaces: between 12 and 20% of its volume according to this study, which describes it as fractured but in one piece.',
+      properties: {
+        surfaceGravity: 'Mean surface gravity, as if it were a sphere',
+        rotationPeriod: 'Rotation period (same as the orbital period: it always shows the same side to Mars)',
+        orbitalDistance: 'Mean distance from Mars',
+        axialTilt: 'Mean axial tilt relative to its orbit (estimated with models)',
+      },
+      layerProperties: {
+        porousRock: { thickness: 'Radius (whole moon)' },
+      },
+      imagesNote:
+        'This is a black-and-white mosaic given illustrative tones. The large crater is Stickney.',
+      images: {
+        surface: 'Surface: Phil Stooke, from Viking orbiter images; USGS and Planetary Data System (public domain)',
+      },
+    },
+    deimos: {
+      name: 'Deimos',
+      sceneLabel: '3D model of Deimos',
+      scaleNote: 'Drawn undivided and as a sphere, although it is really irregular.',
+      layersNote:
+        'Its interior is not known. Its density is very low for rock, so it must contain many empty spaces: between 23 and 44% of its volume according to this study, which describes it as a loosely held collection of fragments.',
+      properties: {
+        surfaceGravity: 'Mean surface gravity, as if it were a sphere',
+        rotationPeriod: 'Rotation period (same as the orbital period: it always shows the same side to Mars)',
+        orbitalDistance: 'Mean distance from Mars',
+      },
+      layerProperties: {
+        porousRock: { thickness: 'Radius (whole moon)' },
+      },
+      imagesNote:
+        'This is a black-and-white mosaic given illustrative tones. The smooth northern part has been filled in: this map has no images of it.',
+      images: {
+        surface: 'Surface: Viking orbiters, courtesy NASA/JPL-Caltech/USGS',
+        licence: 'JPL image use conditions',
+      },
     },
     jupiter: {
       name: 'Jupiter',
@@ -455,6 +479,111 @@ export const en: Translation = {
         surface: 'Clouds: Hubble telescope, OPAL programme (NASA, ESA, STScI)',
         colour: 'Colour: Irwin et al. (2024), MNRAS',
         rings: 'Rings: measurements from NASA NSSDCA',
+      },
+    },
+    miranda: {
+      name: 'Miranda',
+      sceneLabel: '3D model of Miranda',
+      scaleNote: 'Drawn undivided: its layers are not known.',
+      layersNote:
+        'Its interior is not known. Its density shows that it is mostly ice, with some rock. Its shape suggests that it may have partly separated into layers, but the models in this study cannot explain that without an episode of strong heating caused by tides.',
+      properties: {
+        rotationPeriod: 'Rotation period (same as the orbital period: it always shows the same side to Uranus)',
+        orbitalDistance: 'Mean distance from Uranus',
+        axialTilt: 'Axial tilt relative to its orbit (estimated with models)',
+      },
+      layerProperties: {
+        iceRockMix: { thickness: 'Radius (whole moon)' },
+      },
+      imagesNote:
+        'This is a black-and-white map given illustrative tones. The large grooved areas are called coronae. Only one spacecraft, Voyager 2, has visited it, in 1986, and it photographed little beyond the south: the rest has been filled with a plain tone. South is at the top here, because that is the side of its spin pole.',
+      images: {
+        surface: 'Surface: Voyager 2, courtesy NASA/JPL-Caltech/USGS',
+        licence: 'JPL image use conditions',
+      },
+    },
+    ariel: {
+      name: 'Ariel',
+      sceneLabel: '3D model of Ariel',
+      scaleNote: 'Layers to scale, according to a model with an ocean.',
+      layersNote:
+        'Nobody has confirmed that it has an ocean. These layers come from a 2023 model in which a thin, very salty one remains beneath the ice. Whether it is still liquid depends on things that are not yet known.',
+      properties: {
+        rotationPeriod: 'Rotation period (same as the orbital period: it always shows the same side to Uranus)',
+        orbitalDistance: 'Mean distance from Uranus',
+        axialTilt: 'Axial tilt relative to its orbit (estimated with models)',
+      },
+      layerProperties: {
+        rockyCore: { thickness: 'Radius' },
+      },
+      imagesNote:
+        'This is a black-and-white map given illustrative tones. The long lines are large faults. Only one spacecraft, Voyager 2, has visited it, in 1986, and it photographed little beyond the south: the rest has been filled with a plain tone. South is at the top here, because that is the side of its spin pole.',
+      images: {
+        surface: 'Surface: Voyager 2, courtesy NASA/JPL-Caltech/USGS',
+        licence: 'JPL image use conditions',
+      },
+    },
+    umbriel: {
+      name: 'Umbriel',
+      sceneLabel: '3D model of Umbriel',
+      scaleNote: 'Layers to scale, according to a model with an ocean.',
+      layersNote:
+        'Nobody has confirmed that it has an ocean. These layers come from a 2023 model in which a thin, very salty one remains beneath the ice. Whether it is still liquid depends on things that are not yet known.',
+      properties: {
+        rotationPeriod: 'Rotation period (same as the orbital period: it always shows the same side to Uranus)',
+        orbitalDistance: 'Mean distance from Uranus',
+        axialTilt: 'Axial tilt relative to its orbit (estimated with models)',
+      },
+      layerProperties: {
+        rockyCore: { thickness: 'Radius' },
+      },
+      imagesNote:
+        'This is a black-and-white map given illustrative tones. It is the darkest of the five large moons of Uranus. The bright patch at the edge is the crater Wunda. Only one spacecraft, Voyager 2, has visited it, in 1986, and it photographed little beyond the south: the rest has been filled with a plain tone. South is at the top here, because that is the side of its spin pole.',
+      images: {
+        surface: 'Surface: Voyager 2, courtesy NASA/JPL-Caltech/USGS',
+        licence: 'JPL image use conditions',
+      },
+    },
+    titania: {
+      name: 'Titania',
+      sceneLabel: '3D model of Titania',
+      scaleNote: 'Layers to scale, according to a model with an ocean.',
+      layersNote:
+        'Nobody has confirmed that it has an ocean. These layers come from a 2023 model in which a thin, very salty one remains beneath the ice. Whether it is still liquid depends on things that are not yet known. The same study suggests that heat from the interior could have created a second ocean later on.',
+      properties: {
+        rotationPeriod: 'Rotation period (same as the orbital period: it always shows the same side to Uranus)',
+        orbitalDistance: 'Mean distance from Uranus',
+        axialTilt: 'Axial tilt relative to its orbit (estimated with models)',
+      },
+      layerProperties: {
+        rockyCore: { thickness: 'Radius' },
+      },
+      imagesNote:
+        'This is a black-and-white map given illustrative tones. The longest fault is Messina Chasmata. Only one spacecraft, Voyager 2, has visited it, in 1986, and it photographed little beyond the south: the rest has been filled with a plain tone. South is at the top here, because that is the side of its spin pole.',
+      images: {
+        surface: 'Surface: Voyager 2, courtesy NASA/JPL-Caltech/USGS',
+        licence: 'JPL image use conditions',
+      },
+    },
+    oberon: {
+      name: 'Oberon',
+      sceneLabel: '3D model of Oberon',
+      scaleNote: 'Layers to scale, according to a model with an ocean.',
+      layersNote:
+        'Nobody has confirmed that it has an ocean. These layers come from a 2023 model in which a thin, very salty one remains beneath the ice. Whether it is still liquid depends on things that are not yet known. The same study suggests that heat from the interior could have created a second ocean later on.',
+      properties: {
+        rotationPeriod: 'Rotation period (same as the orbital period: it always shows the same side to Uranus)',
+        orbitalDistance: 'Mean distance from Uranus',
+        axialTilt: 'Axial tilt relative to its orbit (estimated with models)',
+      },
+      layerProperties: {
+        rockyCore: { thickness: 'Radius' },
+      },
+      imagesNote:
+        'This is a black-and-white map given illustrative tones. The crater Hamlet has a dark floor. Only one spacecraft, Voyager 2, has visited it, in 1986, and it photographed little beyond the south: the rest has been filled with a plain tone. South is at the top here, because that is the side of its spin pole.',
+      images: {
+        surface: 'Surface: Voyager 2, courtesy NASA/JPL-Caltech/USGS',
+        licence: 'JPL image use conditions',
       },
     },
     neptune: {

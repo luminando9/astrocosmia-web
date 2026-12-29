@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bodies, BODY_IDS, MOON_ORBITS, moonsOf, satelliteData } from '../data';
+import { bodies, BODY_IDS, MOON_ORBITS, moonsOf } from '../data';
 import { PLANET_LOOKS } from './looks';
 import { toSceneMoon, type SceneMoon } from './orbits';
 import { blendScales, scaledDistance, scaledRadius } from './scales';
@@ -11,10 +11,10 @@ describe.each(WITH_MOONS)('escalas de %s', (planet) => {
   const edge = rings?.outerRadius ?? 1;
   const moons = moonsOf(planet)
     .map((id) =>
-      toSceneMoon(bodies[planet].properties.meanRadius.value, flattening, satelliteData(id), MOON_ORBITS[id], {
+      toSceneMoon(bodies[planet].properties.meanRadius.value, flattening, bodies[id], MOON_ORBITS[id], {
         id,
         name: id,
-        url: null,
+        url: `/${id}/`,
       }),
     )
     .filter((moon): moon is SceneMoon => moon !== null)

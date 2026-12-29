@@ -1,0 +1,176 @@
+{
+  "id": "ariel",
+  "properties": {
+    "meanRadius": {
+      "value": 578.9,
+      "unit": "km",
+      "uncertainty": 0.6,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-29",
+      "confidence": "high"
+    },
+    "mass": {
+      "value": 1.251e+21,
+      "unit": "kg",
+      "uncertainty": 2.1e+19,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-29",
+      "confidence": "high",
+      "calculated": true
+    },
+    "meanDensity": {
+      "value": 1539,
+      "unit": "kg/m³",
+      "uncertainty": 26,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-29",
+      "confidence": "high"
+    },
+    "surfaceGravity": {
+      "value": 0.2492,
+      "unit": "m/s²",
+      "uncertainty": 0.0042,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-29",
+      "confidence": "high",
+      "calculated": true
+    },
+    "rotationPeriod": {
+      "value": 60.4891,
+      "unit": "h",
+      "uncertainty": null,
+      "source": "NASA/JPL Solar System Dynamics – Horizons",
+      "url": "https://ssd.jpl.nasa.gov/horizons/",
+      "date": "2026-12-29",
+      "confidence": "high",
+      "calculated": true
+    },
+    "orbitalPeriod": {
+      "value": 2.520379,
+      "unit": "d",
+      "uncertainty": null,
+      "source": "NASA/JPL Solar System Dynamics – Horizons",
+      "url": "https://ssd.jpl.nasa.gov/horizons/",
+      "date": "2026-12-29",
+      "confidence": "high",
+      "calculated": true
+    },
+    "orbitalDistance": {
+      "value": 190929,
+      "unit": "km",
+      "uncertainty": null,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Satellite Mean Elements",
+      "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "date": "2026-12-29",
+      "confidence": "high"
+    },
+    "axialTilt": {
+      "value": 0.00065,
+      "unit": "°",
+      "uncertainty": 0.00013,
+      "source": "Baland et al. (2024), Icarus",
+      "url": "https://arxiv.org/abs/2411.07788",
+      "date": "2026-12-29",
+      "confidence": "low",
+      "calculated": true
+    }
+  },
+  "orbit": {
+    "referencePlane": "equator",
+    "eccentricity": {
+      "value": 0.001,
+      "unit": "1",
+      "uncertainty": null,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Satellite Mean Elements",
+      "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "date": "2026-12-29",
+      "confidence": "high"
+    },
+    "inclination": {
+      "value": 0,
+      "unit": "°",
+      "uncertainty": null,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Satellite Mean Elements",
+      "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "date": "2026-12-29",
+      "confidence": "high"
+    }
+  },
+  "layers": [
+    {
+      "id": "iceShell",
+      "properties": {
+        "thickness": {
+          "value": 184,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Castillo-Rogez et al. (2023), JGR Planets",
+          "url": "https://doi.org/10.1029/2022JE007432",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "ocean",
+      "properties": {
+        "thickness": {
+          "value": 30,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Castillo-Rogez et al. (2023), JGR Planets",
+          "url": "https://doi.org/10.1029/2022JE007432",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "meanDensity": {
+          "value": null,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": null,
+          "url": null,
+          "date": null,
+          "confidence": null
+        }
+      }
+    },
+    {
+      "id": "rockyCore",
+      "properties": {
+        "thickness": {
+          "value": 365,
+          "unit": "km",
+          "uncertainty": null,
+          "source": "Castillo-Rogez et al. (2023), JGR Planets",
+          "url": "https://doi.org/10.1029/2022JE007432",
+          "date": "2026-12-29",
+          "confidence": "low",
+          "calculated": true
+        },
+        "meanDensity": {
+          "value": 3200,
+          "unit": "kg/m³",
+          "uncertainty": null,
+          "source": "Castillo-Rogez et al. (2023), JGR Planets",
+          "url": "https://doi.org/10.1029/2022JE007432",
+          "date": "2026-12-29",
+          "confidence": "low",
+          "calculated": true
+        }
+      }
+    }
+  ]
+}

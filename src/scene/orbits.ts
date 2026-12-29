@@ -1,5 +1,5 @@
 import type { MoonId } from '../data';
-import type { Satellite } from '../schema/body';
+import type { Body } from '../schema/body';
 
 // Este archivo no depende de Three.js: también lo usan la página al compilar y scripts/fit-orbits.mjs.
 
@@ -28,8 +28,8 @@ export interface MoonOrbit {
 export interface SceneMoon {
   id: MoonId;
   name: string;
-  /** Dirección de su ficha, o null si no tiene. */
-  url: string | null;
+  /** Dirección de su ficha. */
+  url: string;
   /** En radios ecuatoriales del planeta. */
   radius: number;
   /** Radios ecuatoriales del planeta que mide un kilómetro. */
@@ -113,11 +113,12 @@ export function daysPerSecond(orbits: readonly MoonOrbit[]): number {
 export function toSceneMoon(
   planetRadius: number | null,
   flattening: number,
-  { properties, orbit: elements }: Satellite,
+  { properties, orbit: elements }: Pick<Body, 'properties' | 'orbit'>,
   orbit: MoonOrbit,
   { id, name, url }: Pick<SceneMoon, 'id' | 'name' | 'url'>,
 ): SceneMoon | null {
   const { meanRadius, orbitalDistance, orbitalPeriod } = properties;
+  if (!elements) return null;
   const required = [meanRadius, orbitalDistance, orbitalPeriod, elements.eccentricity, elements.inclination];
   if (planetRadius === null || meanRadius.value === null) return null;
   if (required.some(({ value }) => value === null)) return null;

@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { bodies, BODY_IDS, MOON_ORBITS, moonsOf, satelliteData, type BodyId, type MoonId } from '../data';
+import { bodies, BODY_IDS, MOON_ORBITS, moonsOf, type BodyId, type MoonId } from '../data';
 import { PLANET_LOOKS } from './looks';
 import { distanceToSegment, isBehindPlanet, orbitOrientation, toSceneAxes } from './moons';
 import { daysPerSecond, daysSinceEpoch, moonPosition, orbitState, siderealPeriod, toSceneMoon } from './orbits';
@@ -47,7 +47,7 @@ function inScene(moon: MoonId, planet: BodyId, time: number) {
   const orbit = MOON_ORBITS[moon];
   const tilt = tiltAxis(
     bodies[planet].properties.axialTilt.value ?? NaN,
-    PLANET_LOOKS[planet].northIsSpinPole,
+    PLANET_LOOKS[planet],
   );
   const position = toSceneAxes(moonPosition(orbit, daysSinceEpoch(time)));
   if (orbit.plane === 'equator') position.applyQuaternion(tilt);
@@ -81,7 +81,7 @@ describe.each(HORIZONS)('posición de %s', (moon, planet, x, y, z) => {
 
 describe.each(Object.keys(MOON_ORBITS) as MoonId[])('órbita de %s', (id) => {
   const orbit = MOON_ORBITS[id];
-  const { properties } = satelliteData(id);
+  const { properties } = bodies[id];
 
   it('tiene la distancia y el periodo de sus datos', () => {
     expect(Math.abs(orbit.semiMajorAxis / (properties.orbitalDistance.value ?? NaN) - 1)).toBeLessThan(0.01);
@@ -119,9 +119,9 @@ it('las velocidades de los satélites de un planeta son proporcionales a las rea
 });
 
 describe('toSceneMoon', () => {
-  const names = { id: 'titan', name: 'Titán', url: null } as const;
+  const names = { id: 'titan', name: 'Titán', url: '/titan/' } as const;
   const { flattening = 0 } = PLANET_LOOKS.saturn;
-  const titan = satelliteData('titan');
+  const titan = bodies.titan;
 
   it('parte del radio ecuatorial del planeta', () => {
     const moon = toSceneMoon(bodies.saturn.properties.meanRadius.value, flattening, titan, MOON_ORBITS.titan, names);
@@ -132,7 +132,7 @@ describe('toSceneMoon', () => {
     const pending = { ...titan.properties.meanRadius, value: null };
     const incomplete = { ...titan, properties: { ...titan.properties, meanRadius: pending } };
     expect(toSceneMoon(58232, flattening, incomplete, MOON_ORBITS.titan, names)).toBeNull();
-    const noShape = { ...titan, orbit: { ...titan.orbit, eccentricity: pending } };
+    const noShape = { ...titan, orbit: titan.orbit && { ...titan.orbit, eccentricity: pending } };
     expect(toSceneMoon(58232, flattening, noShape, MOON_ORBITS.titan, names)).toBeNull();
   });
 });

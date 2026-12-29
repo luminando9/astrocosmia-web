@@ -14,12 +14,12 @@ const WITH_TILT = BODY_IDS.filter((id) => tiltOf(id) !== null);
 
 describe.each(WITH_TILT)('eje de %s', (bodyId) => {
   const axialTilt = tiltOf(bodyId) ?? NaN;
-  const { northIsSpinPole } = PLANET_LOOKS[bodyId];
-  const tilt = tiltAxis(axialTilt, northIsSpinPole);
+  const look = PLANET_LOOKS[bodyId];
+  const tilt = tiltAxis(axialTilt, look);
 
   it('tiene la inclinación de la ficha', () => {
     // El polo de rotación es aquel desde el que se ve girar en sentido contrario al reloj.
-    const spinPole = new Vector3(0, spinsWestward(axialTilt, northIsSpinPole) ? -1 : 1, 0);
+    const spinPole = new Vector3(0, spinsWestward(axialTilt, look) ? -1 : 1, 0);
     spinPole.applyQuaternion(tilt);
     expect(degrees(spinPole.angleTo(UP))).toBeCloseTo(axialTilt, 6);
   });
@@ -35,13 +35,12 @@ describe.each(WITH_TILT)('eje de %s', (bodyId) => {
   });
 });
 
-it('vistos desde el norte de sus mapas, solo Venus, Urano y Tritón giran al revés', () => {
-  // Coincide con el signo de la rotación en los archivos de JPL/NAIF (pck00011), donde Tritón es negativo.
-  const westward = BODY_IDS.filter((id) => {
-    const { northIsSpinPole, retrogradeOrbit } = PLANET_LOOKS[id];
-    return spinsWestward(tiltOf(id) ?? 0, northIsSpinPole, retrogradeOrbit);
-  });
-  expect(westward).toEqual(['venus', 'uranus', 'triton']);
+it('vistos desde el norte de sus mapas, solo Venus, Urano con sus lunas y Tritón giran al revés', () => {
+  // Coincide con el signo de la rotación en los archivos de JPL/NAIF (pck00011), donde el giro de todos ellos es negativo.
+  const westward = BODY_IDS.filter((id) => spinsWestward(tiltOf(id) ?? 0, PLANET_LOOKS[id]));
+  expect(westward).toEqual([
+    'venus', 'uranus', 'miranda', 'ariel', 'umbriel', 'titania', 'oberon', 'triton',
+  ]);
 });
 
 it('el norte de los mapas de Plutón es su polo de giro', () => {

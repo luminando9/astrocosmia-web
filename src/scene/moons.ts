@@ -17,10 +17,10 @@ import {
   type PerspectiveCamera,
 } from 'three';
 import type { MoonId } from '../data';
+import { PLANET_LOOKS } from './looks';
 import { createOrbitGeometry, createOrbitLine } from './orbit-line';
 import { orbitState, type OrbitState, type Point, type SceneMoon } from './orbits';
 import { EQUINOX_DIRECTION, UP } from './orientation';
-import { satelliteLook } from './satellite-looks';
 import { blendScales, scaledDistance, scaledRadius, type ScaleMode } from './scales';
 
 /** Por debajo de este radio en píxeles, un satélite se señala con un punto. */
@@ -127,7 +127,7 @@ export function createMoons(
     // `object` sigue al ecuador: se deshace la inclinación para volver al plano de la órbita del planeta.
     if (moon.orbit.plane === 'planetOrbit') plane.quaternion.copy(tilt).invert();
     const ellipse = new Group();
-    const material = new MeshStandardMaterial({ color: satelliteLook(moon.id).baseColor, roughness: 0.9 });
+    const material = new MeshStandardMaterial({ color: PLANET_LOOKS[moon.id].baseColor, roughness: 0.9 });
     const mesh = new Mesh(sphere, material);
     const dot = new Points(dotGeometry, dotMaterial);
     dot.renderOrder = 4;
@@ -180,7 +180,7 @@ export function createMoons(
   const loadSurfaces = (): void => {
     const loader = new TextureLoader();
     for (const { moon, material } of items) {
-      loader.loadAsync(satelliteLook(moon.id).surface).then(
+      loader.loadAsync(PLANET_LOOKS[moon.id].images.surfaceSmall).then(
         (texture) => {
           texture.colorSpace = SRGBColorSpace;
           material.map = texture;

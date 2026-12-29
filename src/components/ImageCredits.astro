@@ -1,6 +1,6 @@
 ---
-import { hasPage, moonsOf, type BodyId } from '../data';
-import { IMAGE_SOURCES, SATELLITE_IMAGE_SOURCES } from '../data/sources';
+import { moonsOf, type BodyId } from '../data';
+import { IMAGE_SOURCES } from '../data/sources';
 import { translations, type Locale } from '../i18n';
 
 interface Props {
@@ -13,11 +13,11 @@ const t = translations[locale];
 const { images, imagesNote, satellitesNote } = t.bodies[bodyId];
 const urls: Record<string, string> = IMAGE_SOURCES[bodyId];
 // Los satélites se dibujan junto al planeta: sus imágenes también se citan aquí.
-const satellites = moonsOf(bodyId).map((id) =>
-  hasPage(id)
-    ? { name: t.bodies[id].name, label: t.bodies[id].images.surface, url: IMAGE_SOURCES[id].surface, licence: null }
-    : { name: t.satellites[id], label: t.satelliteImages[id], ...SATELLITE_IMAGE_SOURCES[id] },
-);
+const satellites = moonsOf(bodyId).map((id) => {
+  const labels: Record<string, string> = t.bodies[id].images;
+  const links: Record<string, string> = IMAGE_SOURCES[id];
+  return { name: t.bodies[id].name, labels, links };
+});
 ---
 
 <section aria-labelledby="images-title">
@@ -32,10 +32,10 @@ const satellites = moonsOf(bodyId).map((id) =>
         <h4>{t.moons}</h4>
         {satellitesNote && <p>{satellitesNote}</p>}
         <ul>
-          {satellites.map(({ name, label, url, licence }) => (
+          {satellites.map(({ name, labels, links }) => (
             <li>
-              {name}. <a href={url}>{label}</a>
-              {licence && <> (<a href={licence}>{t.jplImagePolicy}</a>)</>}
+              {name}. <a href={links.surface}>{labels.surface}</a>
+              {links.licence && <> (<a href={links.licence}>{labels.licence}</a>)</>}
             </li>
           ))}
         </ul>

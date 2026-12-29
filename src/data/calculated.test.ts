@@ -194,8 +194,11 @@ it('las capas de Saturno coinciden con el estudio publicado', () => {
   );
 });
 
-// Lunas que giran una vez por órbita. GM (km³/s²): JPL. Periodo orbital (días): NASA NSSDCA.
+// Lunas que giran una vez por órbita. GM (km³/s²): JPL. Periodo orbital (días): NASA NSSDCA; en las de Marte
+// y Urano, el de sus fichas.
 const MOONS = [
+  ['phobos', 0.0007087, 0.31891],
+  ['deimos', 0.0000962, 1.262441],
   ['io', 5959.91547, 1.769138],
   ['europa', 3202.7121, 3.551181],
   ['ganymede', 9887.83275, 7.154553],
@@ -207,6 +210,11 @@ const MOONS = [
   ['rhea', 153.94175, 4.5175],
   ['titan', 8978.1371, 15.945421],
   ['iapetus', 120.51511, 79.330183],
+  ['miranda', 4.3, 1.413479],
+  ['ariel', 83.5, 2.520379],
+  ['umbriel', 85.1, 4.144177],
+  ['titania', 226.9, 8.705868],
+  ['oberon', 205.3, 13.46324],
   ['triton', 1428.49546, 5.876854],
   ['charon', 106.1, 6.3872],
 ] as const;
@@ -223,11 +231,17 @@ it.each(MOONS)('la gravedad y la rotación de %s coinciden con el cálculo', (id
 
 it.each([
   // Grados. Lunas de Júpiter: Baland et al. (2012). Mimas: 2–3 minutos de arco, Noyelles et al. (2011).
+  // Lunas de Urano: Baland et al. (2024), tabla 7.
   ['io', [0.0015, 0.0027], 10],
   ['europa', [0.033, 0.044], 10],
   ['ganymede', [0, 0.067], 10],
   ['callisto', [0.046, 0.244], 10],
   ['mimas', [2 / 60, 3 / 60], 4],
+  ['miranda', [0.01622, 0.02011], 10],
+  ['ariel', [0.00052, 0.00078], 10],
+  ['umbriel', [0.00089, 0.00125], 10],
+  ['titania', [0.00951, 0.01408], 10],
+  ['oberon', [0.05336, 0.11923], 10],
 ] as const)('la inclinación de %s es el punto medio del intervalo publicado', (id, tilt, digits) => {
   const { axialTilt } = bodies[id].properties;
   expect(axialTilt.value).toBeCloseTo(middle(tilt), digits);
@@ -294,6 +308,48 @@ it('el hielo de alta presión de Titán suma los hielos V y VI del modelo', () =
 });
 
 it.each([
+  ['phobos', 0.0007087, 0.0000006],
+  ['deimos', 0.0000962, 0.0000028],
+  ['miranda', 4.3, 0.2],
+  ['ariel', 83.5, 1.4],
+  ['umbriel', 85.1, 1.9],
+  ['titania', 226.9, 4.1],
+  ['oberon', 205.3, 5.8],
+] as const)('la masa de %s sale del GM de JPL', (id, gm, margin) => {
+  const { mass, surfaceGravity, meanRadius } = bodies[id].properties;
+  // Fobos tiene un margen menor y lleva una cifra más.
+  expect(mass.value).toBe(Number((gm / 6.6743e-20).toPrecision(id === 'phobos' ? 5 : 4)));
+  expect(mass.uncertainty).toBe(Number((margin / 6.6743e-20).toPrecision(2)));
+  expect(mass.calculated).toBe(true);
+  // El margen de la gravedad reúne el de GM y el del radio.
+  const relative = Math.hypot(margin / gm, (2 * (meanRadius.uncertainty ?? NaN)) / (meanRadius.value ?? NaN));
+  expect(surfaceGravity.uncertainty).toBeCloseTo((surfaceGravity.value ?? NaN) * relative, 4);
+});
+
+it.each([
+  // Castillo-Rogez et al. (2023), tabla 3, modelo 1: capa de hielo y océano (km).
+  ['ariel', 184, 30],
+  ['umbriel', 201, 20],
+  ['titania', 222, 30],
+  ['oberon', 209, 30],
+] as const)('las capas de %s coinciden con el estudio publicado', (id, ice, ocean) => {
+  const WATER_DENSITY = 1000; // kg/m³, la media del hielo y el océano que supone el estudio
+  const radius = bodies[id].properties.meanRadius.value ?? NaN;
+  const density = bodies[id].properties.meanDensity.value ?? NaN;
+  const coreRadius = radius - ice - ocean;
+  const coreDensity = WATER_DENSITY + (density - WATER_DENSITY) * (radius / coreRadius) ** 3;
+  const core = layer(id, 'rockyCore');
+  expect(layer(id, 'iceShell')?.thickness.value).toBe(ice);
+  expect(layer(id, 'ocean')?.thickness.value).toBe(ocean);
+  expect(core?.thickness.value).toBe(Math.round(coreRadius));
+  expect(core?.meanDensity.value).toBe(Math.round(coreDensity / 100) * 100);
+  expect(core?.thickness.calculated && core.meanDensity.calculated).toBe(true);
+});
+
+it.each([
+  ['phobos', 'porousRock'],
+  ['deimos', 'porousRock'],
+  ['miranda', 'iceRockMix'],
   ['tethys', 'iceInterior'],
   ['rhea', 'iceRockMix'],
   ['iapetus', 'iceRockMix'],

@@ -34,6 +34,7 @@ export const LAYER_COLORS: Record<LayerId, string> = {
   rockyCore: '#e8d48a',
   iceRockMix: '#9c8a7c',
   iceInterior: '#b9d3df',
+  porousRock: '#8a7565',
 };
 
 /**

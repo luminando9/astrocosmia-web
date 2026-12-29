@@ -1,4 +1,4 @@
-import type { BodyId, SatelliteId } from '../data';
+import type { BodyId } from '../data';
 import type { IMAGE_SOURCES } from '../data/sources';
 import type {
   Confidence,
@@ -20,7 +20,7 @@ export interface BodyTexts<Id extends BodyId = BodyId> {
   /** Nombre más preciso de una propiedad en una capa concreta. */
   layerProperties: Partial<Record<LayerId, Partial<Record<LayerPropertyKey, string>>>>;
   imagesNote: string;
-  /** Aclaración sobre las imágenes de los satélites sin ficha. */
+  /** Aclaración sobre las imágenes de sus satélites. */
   satellitesNote?: string;
   images: Record<keyof (typeof IMAGE_SOURCES)[Id], string>;
 }
@@ -52,10 +52,6 @@ export interface Translation {
   realScaleNote: string;
   pause: string;
   resume: string;
-  /** Nombres de los satélites sin ficha. */
-  satellites: Record<SatelliteId, string>;
-  satelliteImages: Record<SatelliteId, string>;
-  jplImagePolicy: string;
   imagesTitle: string;
   pending: string;
   uncertaintyUnknown: string;

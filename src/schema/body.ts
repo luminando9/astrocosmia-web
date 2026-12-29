@@ -44,6 +44,8 @@ export const LAYER_IDS = [
   'rockyCore',
   'iceRockMix',
   'iceInterior',
+  // Satélites pequeños e irregulares
+  'porousRock',
 ] as const;
 
 export const LAYER_PROPERTY_KEYS = ['thickness', 'meanDensity'] as const;
@@ -110,15 +112,6 @@ const orbitSchema = z.strictObject({
   }),
 });
 
-export const SATELLITE_PROPERTY_KEYS = ['meanRadius', 'orbitalPeriod', 'orbitalDistance'] as const;
-
-/** Satélite sin ficha propia: solo lo necesario para dibujarlo junto a su planeta. */
-export const satelliteSchema = z.strictObject({
-  id: z.string().regex(/^[a-z][a-z0-9-]*$/),
-  properties: z.record(z.enum(SATELLITE_PROPERTY_KEYS), measurementSchema),
-  orbit: orbitSchema,
-});
-
 export const bodySchema = z.strictObject({
   id: z.string().regex(/^[a-z][a-z0-9-]*$/),
   properties: z.record(z.enum(PROPERTY_KEYS), measurementSchema),
@@ -138,20 +131,11 @@ export type LayerPropertyKey = (typeof LAYER_PROPERTY_KEYS)[number];
 export type Confidence = (typeof CONFIDENCE_LEVELS)[number];
 export type Measurement = z.infer<typeof measurementSchema>;
 export type Body = z.infer<typeof bodySchema>;
-export type Satellite = z.infer<typeof satelliteSchema>;
 export type ReferencePlane = (typeof REFERENCE_PLANES)[number];
 
 /** Valida los datos de un astro. Lanza un error que indica el astro y cada campo incorrecto. */
 export function parseBody(data: unknown, name: string): Body {
-  return parse(bodySchema, data, name);
-}
-
-export function parseSatellite(data: unknown, name: string): Satellite {
-  return parse(satelliteSchema, data, name);
-}
-
-function parse<T>(schema: z.ZodType<T>, data: unknown, name: string): T {
-  const result = schema.safeParse(data);
+  const result = bodySchema.safeParse(data);
   if (!result.success) {
     throw new Error(`Datos no válidos en "${name}":\n${z.prettifyError(result.error)}`);
   }

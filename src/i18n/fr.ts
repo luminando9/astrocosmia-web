@@ -25,25 +25,6 @@ export const fr: Translation = {
     'Tailles et distances dans leurs proportions réelles. Un point signale les satellites trop petits pour être vus.',
   pause: 'Pause',
   resume: 'Reprendre',
-  satellites: {
-    phobos: 'Phobos',
-    deimos: 'Déimos',
-    miranda: 'Miranda',
-    ariel: 'Ariel',
-    umbriel: 'Umbriel',
-    titania: 'Titania',
-    oberon: 'Obéron',
-  },
-  satelliteImages: {
-    phobos: 'Surface : Phil Stooke, d’après des images des sondes Viking ; USGS et Planetary Data System (domaine public)',
-    deimos: 'Surface : sondes Viking, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
-    miranda: 'Surface : Voyager 2, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
-    ariel: 'Surface : Voyager 2, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
-    umbriel: 'Surface : Voyager 2, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
-    titania: 'Surface : Voyager 2, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
-    oberon: 'Surface : Voyager 2, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
-  },
-  jplImagePolicy: 'règles d’utilisation des images du JPL',
   imagesTitle: 'Images',
   pending: 'À vérifier',
   uncertaintyUnknown: 'marge d’erreur non indiquée',
@@ -95,6 +76,7 @@ export const fr: Translation = {
     rockyCore: 'Noyau rocheux',
     iceRockMix: 'Mélange de roche et de glace',
     iceInterior: 'Glace d’eau, peut-être avec un peu de roche',
+    porousRock: 'Roche avec beaucoup de vides',
   },
   layerProperties: { thickness: 'Épaisseur', meanDensity: 'Masse volumique moyenne' },
   bodies: {
@@ -196,6 +178,48 @@ export const fr: Translation = {
       satellitesNote:
         'Phobos et Déimos sont dessinés comme des sphères, alors qu’ils sont irréguliers. Les teintes sont illustratives et une zone sans images de Déimos a été comblée.',
       images: { surface: 'Surface : mosaïque Viking, NASA Ames et USGS', relief: 'Relief : altimètre MOLA, NASA' },
+    },
+    phobos: {
+      name: 'Phobos',
+      sceneLabel: 'Modèle 3D de Phobos',
+      scaleNote: 'Dessiné sans division et comme une sphère, alors qu’il est irrégulier.',
+      layersNote:
+        'Son intérieur n’est pas connu. Sa densité est faible pour de la roche : il doit donc contenir beaucoup de vides, entre 12 et 20 % de son volume selon cette étude, qui le décrit comme fracturé mais d’un seul tenant.',
+      properties: {
+        surfaceGravity: 'Gravité moyenne à la surface, comme s’il était sphérique',
+        rotationPeriod: 'Période de rotation (égale à la période orbitale : il montre toujours la même face à Mars)',
+        orbitalDistance: 'Distance moyenne à Mars',
+        axialTilt: 'Inclinaison moyenne de l’axe par rapport à son orbite (estimée par des modèles)',
+      },
+      layerProperties: {
+        porousRock: { thickness: 'Rayon (toute la lune)' },
+      },
+      imagesNote:
+        'C’est une mosaïque en noir et blanc à laquelle on a donné des teintes illustratives. Le grand cratère est Stickney.',
+      images: {
+        surface: 'Surface : Phil Stooke, d’après des images des sondes Viking ; USGS et Planetary Data System (domaine public)',
+      },
+    },
+    deimos: {
+      name: 'Déimos',
+      sceneLabel: 'Modèle 3D de Déimos',
+      scaleNote: 'Dessiné sans division et comme une sphère, alors qu’il est irrégulier.',
+      layersNote:
+        'Son intérieur n’est pas connu. Sa densité est très faible pour de la roche : il doit donc contenir beaucoup de vides, entre 23 et 44 % de son volume selon cette étude, qui le décrit comme un ensemble de fragments peu liés.',
+      properties: {
+        surfaceGravity: 'Gravité moyenne à la surface, comme s’il était sphérique',
+        rotationPeriod: 'Période de rotation (égale à la période orbitale : il montre toujours la même face à Mars)',
+        orbitalDistance: 'Distance moyenne à Mars',
+      },
+      layerProperties: {
+        porousRock: { thickness: 'Rayon (toute la lune)' },
+      },
+      imagesNote:
+        'C’est une mosaïque en noir et blanc à laquelle on a donné des teintes illustratives. La partie lisse du nord a été complétée : cette carte n’en contient pas d’images.',
+      images: {
+        surface: 'Surface : sondes Viking, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
+        licence: 'Conditions d’utilisation des images du JPL',
+      },
     },
     jupiter: {
       name: 'Jupiter',
@@ -455,6 +479,111 @@ export const fr: Translation = {
         surface: 'Nuages : télescope Hubble, programme OPAL (NASA, ESA, STScI)',
         colour: 'Couleur : Irwin et al. (2024), MNRAS',
         rings: 'Anneaux : mesures de NASA NSSDCA',
+      },
+    },
+    miranda: {
+      name: 'Miranda',
+      sceneLabel: 'Modèle 3D de Miranda',
+      scaleNote: 'Dessinée sans division : ses couches ne sont pas connues.',
+      layersNote:
+        'Son intérieur n’est pas connu. Sa densité indique qu’elle est surtout faite de glace, avec un peu de roche. Sa forme suggère qu’elle a pu se séparer en partie en couches, mais les modèles de cette étude ne l’expliquent pas sans un épisode de forte chaleur causé par les marées.',
+      properties: {
+        rotationPeriod: 'Période de rotation (égale à la période orbitale : elle montre toujours la même face à Uranus)',
+        orbitalDistance: 'Distance moyenne à Uranus',
+        axialTilt: 'Inclinaison de l’axe par rapport à son orbite (estimée par des modèles)',
+      },
+      layerProperties: {
+        iceRockMix: { thickness: 'Rayon (toute la lune)' },
+      },
+      imagesNote:
+        'C’est une carte en noir et blanc à laquelle on a donné des teintes illustratives. Les grandes zones striées s’appellent des couronnes. Une seule sonde, Voyager 2, l’a visitée, en 1986, et elle n’a presque photographié que le sud : le reste a été comblé par une teinte unie. Ici, le sud est en haut, car c’est le côté de son pôle de rotation.',
+      images: {
+        surface: 'Surface : Voyager 2, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
+        licence: 'Conditions d’utilisation des images du JPL',
+      },
+    },
+    ariel: {
+      name: 'Ariel',
+      sceneLabel: 'Modèle 3D d’Ariel',
+      scaleNote: 'Couches à l’échelle, selon un modèle avec océan.',
+      layersNote:
+        'Personne n’a vérifié qu’elle a un océan. Ces couches sont celles d’un modèle de 2023 où il en reste un, mince et très salé, sous la glace. Qu’il soit encore liquide dépend de facteurs que l’on ne connaît pas encore.',
+      properties: {
+        rotationPeriod: 'Période de rotation (égale à la période orbitale : elle montre toujours la même face à Uranus)',
+        orbitalDistance: 'Distance moyenne à Uranus',
+        axialTilt: 'Inclinaison de l’axe par rapport à son orbite (estimée par des modèles)',
+      },
+      layerProperties: {
+        rockyCore: { thickness: 'Rayon' },
+      },
+      imagesNote:
+        'C’est une carte en noir et blanc à laquelle on a donné des teintes illustratives. Les longues lignes sont de grandes failles. Une seule sonde, Voyager 2, l’a visitée, en 1986, et elle n’a presque photographié que le sud : le reste a été comblé par une teinte unie. Ici, le sud est en haut, car c’est le côté de son pôle de rotation.',
+      images: {
+        surface: 'Surface : Voyager 2, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
+        licence: 'Conditions d’utilisation des images du JPL',
+      },
+    },
+    umbriel: {
+      name: 'Umbriel',
+      sceneLabel: 'Modèle 3D d’Umbriel',
+      scaleNote: 'Couches à l’échelle, selon un modèle avec océan.',
+      layersNote:
+        'Personne n’a vérifié qu’elle a un océan. Ces couches sont celles d’un modèle de 2023 où il en reste un, mince et très salé, sous la glace. Qu’il soit encore liquide dépend de facteurs que l’on ne connaît pas encore.',
+      properties: {
+        rotationPeriod: 'Période de rotation (égale à la période orbitale : elle montre toujours la même face à Uranus)',
+        orbitalDistance: 'Distance moyenne à Uranus',
+        axialTilt: 'Inclinaison de l’axe par rapport à son orbite (estimée par des modèles)',
+      },
+      layerProperties: {
+        rockyCore: { thickness: 'Rayon' },
+      },
+      imagesNote:
+        'C’est une carte en noir et blanc à laquelle on a donné des teintes illustratives. C’est la plus sombre des cinq grandes lunes d’Uranus. La tache claire du bord est le cratère Wunda. Une seule sonde, Voyager 2, l’a visitée, en 1986, et elle n’a presque photographié que le sud : le reste a été comblé par une teinte unie. Ici, le sud est en haut, car c’est le côté de son pôle de rotation.',
+      images: {
+        surface: 'Surface : Voyager 2, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
+        licence: 'Conditions d’utilisation des images du JPL',
+      },
+    },
+    titania: {
+      name: 'Titania',
+      sceneLabel: 'Modèle 3D de Titania',
+      scaleNote: 'Couches à l’échelle, selon un modèle avec océan.',
+      layersNote:
+        'Personne n’a vérifié qu’elle a un océan. Ces couches sont celles d’un modèle de 2023 où il en reste un, mince et très salé, sous la glace. Qu’il soit encore liquide dépend de facteurs que l’on ne connaît pas encore. La même étude envisage que la chaleur de l’intérieur ait créé plus tard un second océan.',
+      properties: {
+        rotationPeriod: 'Période de rotation (égale à la période orbitale : elle montre toujours la même face à Uranus)',
+        orbitalDistance: 'Distance moyenne à Uranus',
+        axialTilt: 'Inclinaison de l’axe par rapport à son orbite (estimée par des modèles)',
+      },
+      layerProperties: {
+        rockyCore: { thickness: 'Rayon' },
+      },
+      imagesNote:
+        'C’est une carte en noir et blanc à laquelle on a donné des teintes illustratives. La plus longue faille est Messina Chasmata. Une seule sonde, Voyager 2, l’a visitée, en 1986, et elle n’a presque photographié que le sud : le reste a été comblé par une teinte unie. Ici, le sud est en haut, car c’est le côté de son pôle de rotation.',
+      images: {
+        surface: 'Surface : Voyager 2, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
+        licence: 'Conditions d’utilisation des images du JPL',
+      },
+    },
+    oberon: {
+      name: 'Obéron',
+      sceneLabel: 'Modèle 3D d’Obéron',
+      scaleNote: 'Couches à l’échelle, selon un modèle avec océan.',
+      layersNote:
+        'Personne n’a vérifié qu’elle a un océan. Ces couches sont celles d’un modèle de 2023 où il en reste un, mince et très salé, sous la glace. Qu’il soit encore liquide dépend de facteurs que l’on ne connaît pas encore. La même étude envisage que la chaleur de l’intérieur ait créé plus tard un second océan.',
+      properties: {
+        rotationPeriod: 'Période de rotation (égale à la période orbitale : elle montre toujours la même face à Uranus)',
+        orbitalDistance: 'Distance moyenne à Uranus',
+        axialTilt: 'Inclinaison de l’axe par rapport à son orbite (estimée par des modèles)',
+      },
+      layerProperties: {
+        rockyCore: { thickness: 'Rayon' },
+      },
+      imagesNote:
+        'C’est une carte en noir et blanc à laquelle on a donné des teintes illustratives. Le cratère Hamlet a un fond sombre. Une seule sonde, Voyager 2, l’a visitée, en 1986, et elle n’a presque photographié que le sud : le reste a été comblé par une teinte unie. Ici, le sud est en haut, car c’est le côté de son pôle de rotation.',
+      images: {
+        surface: 'Surface : Voyager 2, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
+        licence: 'Conditions d’utilisation des images du JPL',
       },
     },
     neptune: {

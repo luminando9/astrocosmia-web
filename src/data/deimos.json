@@ -1,0 +1,127 @@
+{
+  "id": "deimos",
+  "properties": {
+    "meanRadius": {
+      "value": 6.2,
+      "unit": "km",
+      "uncertainty": 0.24,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-29",
+      "confidence": "high"
+    },
+    "mass": {
+      "value": 1441000000000000.0,
+      "unit": "kg",
+      "uncertainty": 42000000000000.0,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-29",
+      "confidence": "high",
+      "calculated": true
+    },
+    "meanDensity": {
+      "value": 1471,
+      "unit": "kg/m³",
+      "uncertainty": 166,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-29",
+      "confidence": "high"
+    },
+    "surfaceGravity": {
+      "value": 0.0025,
+      "unit": "m/s²",
+      "uncertainty": 0.00021,
+      "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "date": "2026-12-29",
+      "confidence": "high",
+      "calculated": true
+    },
+    "rotationPeriod": {
+      "value": 30.29858,
+      "unit": "h",
+      "uncertainty": null,
+      "source": "NASA/JPL Solar System Dynamics – Horizons",
+      "url": "https://ssd.jpl.nasa.gov/horizons/",
+      "date": "2026-12-29",
+      "confidence": "high",
+      "calculated": true
+    },
+    "orbitalPeriod": {
+      "value": 1.262441,
+      "unit": "d",
+      "uncertainty": null,
+      "source": "NASA/JPL Solar System Dynamics – Horizons",
+      "url": "https://ssd.jpl.nasa.gov/horizons/",
+      "date": "2026-12-29",
+      "confidence": "high",
+      "calculated": true
+    },
+    "orbitalDistance": {
+      "value": 23457,
+      "unit": "km",
+      "uncertainty": null,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Satellite Mean Elements",
+      "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "date": "2026-12-29",
+      "confidence": "high"
+    },
+    "axialTilt": {
+      "value": null,
+      "unit": "°",
+      "uncertainty": null,
+      "source": null,
+      "url": null,
+      "date": null,
+      "confidence": null
+    }
+  },
+  "orbit": {
+    "referencePlane": "laplace",
+    "eccentricity": {
+      "value": 0,
+      "unit": "1",
+      "uncertainty": null,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Satellite Mean Elements",
+      "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "date": "2026-12-29",
+      "confidence": "high"
+    },
+    "inclination": {
+      "value": 1.8,
+      "unit": "°",
+      "uncertainty": null,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Satellite Mean Elements",
+      "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "date": "2026-12-29",
+      "confidence": "high"
+    }
+  },
+  "layers": [
+    {
+      "id": "porousRock",
+      "properties": {
+        "thickness": {
+          "value": 6.2,
+          "unit": "km",
+          "uncertainty": 0.24,
+          "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+          "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "meanDensity": {
+          "value": 1471,
+          "unit": "kg/m³",
+          "uncertainty": 166,
+          "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+          "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+          "date": "2026-12-29",
+          "confidence": "low"
+        }
+      }
+    }
+  ]
+}

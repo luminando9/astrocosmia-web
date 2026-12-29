@@ -3,9 +3,7 @@ import {
   LAYER_PROPERTY_KEYS,
   measurementSchema,
   parseBody,
-  parseSatellite,
   PROPERTY_KEYS,
-  SATELLITE_PROPERTY_KEYS,
 } from './body';
 
 const pending = {
@@ -122,21 +120,16 @@ describe('parseBody', () => {
   });
 });
 
-describe('parseSatellite', () => {
+describe('órbita de un satélite', () => {
   const orbit = {
     referencePlane: 'laplace',
     eccentricity: { ...verified, value: 0.1, unit: '1' },
     inclination: { ...verified, value: 157, unit: '°' },
   };
-  const satellite = {
-    id: 'test',
-    properties: Object.fromEntries(SATELLITE_PROPERTY_KEYS.map((key) => [key, verified])),
-    orbit,
-  };
 
-  it('acepta un satélite completo o con datos pendientes', () => {
-    expect(parseSatellite(satellite, 'test').id).toBe('test');
-    expect(() => parseSatellite({ ...satellite, orbit: { ...orbit, inclination: pending } }, 'test')).not.toThrow();
+  it('acepta una órbita completa o con datos pendientes', () => {
+    expect(parseBody({ ...body, orbit }, 'test').orbit).toEqual(orbit);
+    expect(() => parseBody({ ...body, orbit: { ...orbit, inclination: pending } }, 'test')).not.toThrow();
   });
 
   it.each([
@@ -146,11 +139,6 @@ describe('parseSatellite', () => {
     ['un valor sin fuente', { inclination: { ...orbit.inclination, source: null } }],
     ['un plano de referencia desconocido', { referencePlane: 'otro' }],
   ])('rechaza %s', (_name, change) => {
-    expect(() => parseSatellite({ ...satellite, orbit: { ...orbit, ...change } }, 'test')).toThrow();
-  });
-
-  it('rechaza un satélite al que le falta una propiedad', () => {
-    const { meanRadius: _, ...rest } = satellite.properties;
-    expect(() => parseSatellite({ ...satellite, properties: rest }, 'test')).toThrow(/meanRadius/);
+    expect(() => parseBody({ ...body, orbit: { ...orbit, ...change } }, 'test')).toThrow(/orbit/);
   });
 });

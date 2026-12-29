@@ -1,9 +1,11 @@
-import type { BodyId, SatelliteId } from './index';
+import type { BodyId } from './index';
 
 const EARTH_OBSERVATORY = 'https://science.nasa.gov/earth/earth-observatory';
 const ASTROPEDIA = 'https://astrogeology.usgs.gov/search/map';
+const JPL_MAPS = 'https://space.jpl.nasa.gov/tmaps';
+const JPL_IMAGE_POLICY = 'https://www.jpl.nasa.gov/jpl-image-use-policy/';
 
-/** Origen de las imágenes de cada astro. */
+/** Origen de las imágenes de cada astro. `licence` son sus condiciones de uso, si hay que enlazarlas. */
 export const IMAGE_SOURCES = {
   sun: { surface: 'https://sdo.gsfc.nasa.gov/data/' },
   mercury: {
@@ -27,6 +29,8 @@ export const IMAGE_SOURCES = {
     surface: `${ASTROPEDIA}/mars_viking_colorized_global_mosaic_232m`,
     relief: 'https://pds-geosciences.wustl.edu/missions/mgs/megdr.html',
   },
+  phobos: { surface: `${ASTROPEDIA}/phobos_viking_global_mosaic_5m` },
+  deimos: { surface: `${JPL_MAPS}/mars.html`, licence: JPL_IMAGE_POLICY },
   jupiter: {
     surface: 'https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/',
   },
@@ -59,6 +63,11 @@ export const IMAGE_SOURCES = {
     colour: 'https://doi.org/10.1093/mnras/stad3761',
     rings: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranringfact.html',
   },
+  miranda: { surface: `${JPL_MAPS}/uranus.html`, licence: JPL_IMAGE_POLICY },
+  ariel: { surface: `${JPL_MAPS}/uranus.html`, licence: JPL_IMAGE_POLICY },
+  umbriel: { surface: `${JPL_MAPS}/uranus.html`, licence: JPL_IMAGE_POLICY },
+  titania: { surface: `${JPL_MAPS}/uranus.html`, licence: JPL_IMAGE_POLICY },
+  oberon: { surface: `${JPL_MAPS}/uranus.html`, licence: JPL_IMAGE_POLICY },
   neptune: {
     surface: 'https://archive.stsci.edu/hlsp/opal/opal-neptune-cycle-26',
     colour: 'https://doi.org/10.1093/mnras/stad3761',
@@ -95,6 +104,14 @@ export const LAYERS_NOTE_SOURCES: Partial<Record<BodyId, { label: string; url: s
     url: 'https://doi.org/10.1126/science.1199375',
   },
   mars: { label: 'Bi et al. (2025), Nature', url: 'https://doi.org/10.1038/s41586-025-09361-9' },
+  phobos: {
+    label: 'Murchie et al. (2013), LPSC',
+    url: 'https://ntrs.nasa.gov/citations/20130010070',
+  },
+  deimos: {
+    label: 'Murchie et al. (2013), LPSC',
+    url: 'https://ntrs.nasa.gov/citations/20130010070',
+  },
   jupiter: {
     label: 'Militzer & Hubbard (2024), Icarus',
     url: 'https://doi.org/10.1016/j.icarus.2024.115955',
@@ -142,6 +159,26 @@ export const LAYERS_NOTE_SOURCES: Partial<Record<BodyId, { label: string; url: s
     url: 'https://doi.org/10.1016/j.icarus.2007.02.018',
   },
   uranus: { label: 'Militzer (2024), PNAS', url: 'https://doi.org/10.1073/pnas.2403981121' },
+  miranda: {
+    label: 'Castillo-Rogez et al. (2023), JGR Planets',
+    url: 'https://doi.org/10.1029/2022JE007432',
+  },
+  ariel: {
+    label: 'Castillo-Rogez et al. (2023), JGR Planets',
+    url: 'https://doi.org/10.1029/2022JE007432',
+  },
+  umbriel: {
+    label: 'Castillo-Rogez et al. (2023), JGR Planets',
+    url: 'https://doi.org/10.1029/2022JE007432',
+  },
+  titania: {
+    label: 'Castillo-Rogez et al. (2023), JGR Planets',
+    url: 'https://doi.org/10.1029/2022JE007432',
+  },
+  oberon: {
+    label: 'Castillo-Rogez et al. (2023), JGR Planets',
+    url: 'https://doi.org/10.1029/2022JE007432',
+  },
   pluto: {
     label: 'McKinnon et al. (2021)',
     url: 'https://arxiv.org/abs/2011.14030',
@@ -149,18 +186,4 @@ export const LAYERS_NOTE_SOURCES: Partial<Record<BodyId, { label: string; url: s
   neptune: { label: 'Militzer (2024), PNAS', url: 'https://doi.org/10.1073/pnas.2403981121' },
   triton: { label: 'He et al. (2026)', url: 'https://arxiv.org/abs/2608.29784' },
   charon: { label: 'Bagheri et al. (2022), Icarus', url: 'https://arxiv.org/abs/2109.13206' },
-};
-
-const JPL_IMAGE_POLICY = 'https://www.jpl.nasa.gov/jpl-image-use-policy/';
-const JPL_MAPS = 'https://space.jpl.nasa.gov/tmaps';
-
-/** Origen de las imágenes de los satélites sin ficha. `licence` es null si son de dominio público. */
-export const SATELLITE_IMAGE_SOURCES: Record<SatelliteId, { url: string; licence: string | null }> = {
-  phobos: { url: `${ASTROPEDIA}/phobos_viking_global_mosaic_5m`, licence: null },
-  deimos: { url: `${JPL_MAPS}/mars.html`, licence: JPL_IMAGE_POLICY },
-  miranda: { url: `${JPL_MAPS}/uranus.html`, licence: JPL_IMAGE_POLICY },
-  ariel: { url: `${JPL_MAPS}/uranus.html`, licence: JPL_IMAGE_POLICY },
-  umbriel: { url: `${JPL_MAPS}/uranus.html`, licence: JPL_IMAGE_POLICY },
-  titania: { url: `${JPL_MAPS}/uranus.html`, licence: JPL_IMAGE_POLICY },
-  oberon: { url: `${JPL_MAPS}/uranus.html`, licence: JPL_IMAGE_POLICY },
 };

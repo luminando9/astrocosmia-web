@@ -7,8 +7,6 @@ import {
   bodies,
   BODY_GROUPS,
   BODY_IDS,
-  hasPage,
-  satelliteData,
   MOONLESS,
   moonsOf,
   MOON_ORBITS,
@@ -50,11 +48,9 @@ const sceneMoons = moonsOf(bodyId)
     toSceneMoon(
       bodies[bodyId].properties.meanRadius.value,
       PLANET_LOOKS[bodyId].flattening ?? 0,
-      satelliteData(id),
+      bodies[id],
       MOON_ORBITS[id],
-      hasPage(id)
-        ? { id, name: t.bodies[id].name, url: pageUrl(locale, id) }
-        : { id, name: t.satellites[id], url: null },
+      { id, name: t.bodies[id].name, url: pageUrl(locale, id) },
     ),
   )
   .filter((moon): moon is SceneMoon => moon !== null);

@@ -9,26 +9,38 @@ const LEAN_DIRECTION = new Vector3(1, 0, 0).applyAxisAngle(UP, MathUtils.degToRa
 /** Línea donde se cortan el ecuador del planeta y el plano de su órbita. El eje se inclina girando sobre ella. */
 export const EQUINOX_DIRECTION = new Vector3().crossVectors(UP, LEAN_DIRECTION).normalize();
 
+/** Qué polo es el norte de los mapas. Sin indicar nada, el que está al norte del plano de la órbita. */
+export interface AxisConvention {
+  /** El norte de los mapas es el polo de giro, como en los planetas enanos. */
+  northIsSpinPole?: boolean;
+  /** El sur de los mapas es el polo de giro, como en las lunas de Urano, que giran tumbadas con él. */
+  southIsSpinPole?: boolean;
+  /** Una luna que da vueltas al revés que su planeta: el norte de sus mapas es el polo opuesto al de giro. */
+  retrogradeOrbit?: boolean;
+}
+
 /**
- * Verdadero si, visto desde el norte de sus mapas, el astro gira al revés que la Tierra. En los planetas
- * con más de 90° de inclinación, ese norte es el polo opuesto al de giro. En los planetas enanos, el
- * norte es siempre el polo de giro (`northIsSpinPole`). En las lunas que dan vueltas al revés que su
- * planeta (`retrogradeOrbit`), el giro acompaña a la órbita y también se ve invertido.
+ * Verdadero si el norte de los mapas es el polo opuesto a aquel hasta el que se mide `axialTilt`. En los
+ * planetas ocurre si la inclinación pasa de 90°.
  */
-export function spinsWestward(
-  axialTilt: number,
-  northIsSpinPole = false,
-  retrogradeOrbit = false,
-): boolean {
-  return (axialTilt > 90 && !northIsSpinPole) !== retrogradeOrbit;
+function isUpsideDown(axialTilt: number, { northIsSpinPole, southIsSpinPole }: AxisConvention): boolean {
+  return southIsSpinPole === true || (axialTilt > 90 && !northIsSpinPole);
+}
+
+/**
+ * Verdadero si, visto desde el norte de sus mapas, el astro gira al revés que la Tierra. En las lunas con
+ * `retrogradeOrbit`, el giro acompaña a la órbita y también se ve invertido.
+ */
+export function spinsWestward(axialTilt: number, convention: AxisConvention = {}): boolean {
+  return isUpsideDown(axialTilt, convention) !== (convention.retrogradeOrbit ?? false);
 }
 
 /**
  * Inclinación del norte de los mapas respecto a la vertical, que es perpendicular a la órbita.
  * `axialTilt` son los grados de la ficha, medidos hasta el polo de giro.
  */
-export function tiltAxis(axialTilt: number, northIsSpinPole = false): Quaternion {
-  const northTilt = spinsWestward(axialTilt, northIsSpinPole) ? 180 - axialTilt : axialTilt;
+export function tiltAxis(axialTilt: number, convention: AxisConvention = {}): Quaternion {
+  const northTilt = isUpsideDown(axialTilt, convention) ? 180 - axialTilt : axialTilt;
   return new Quaternion().setFromAxisAngle(EQUINOX_DIRECTION, MathUtils.degToRad(northTilt));
 }
 

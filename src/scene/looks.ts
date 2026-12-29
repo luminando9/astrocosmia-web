@@ -1,8 +1,12 @@
+import arielSurfaceSmall from '../assets/ariel/surface-1024.webp?url';
+import arielSurfaceLarge from '../assets/ariel/surface-1440.webp?url';
 import callistoSurfaceSmall from '../assets/callisto/surface-2048.webp?url';
 import callistoSurfaceLarge from '../assets/callisto/surface-4096.webp?url';
 import charonNormal from '../assets/charon/normal.webp?url';
 import charonSurfaceSmall from '../assets/charon/surface-2048.webp?url';
 import charonSurfaceLarge from '../assets/charon/surface-4096.webp?url';
+import deimosSurfaceSmall from '../assets/deimos/surface-1024.webp?url';
+import deimosSurfaceLarge from '../assets/deimos/surface-1440.webp?url';
 import dioneSurfaceSmall from '../assets/dione/surface-2048.webp?url';
 import dioneSurfaceLarge from '../assets/dione/surface-4096.webp?url';
 import earthClouds from '../assets/earth/clouds.webp?url';
@@ -30,11 +34,17 @@ import mercurySurfaceSmall from '../assets/mercury/surface-2048.webp?url';
 import mercurySurfaceLarge from '../assets/mercury/surface-4096.webp?url';
 import mimasSurfaceSmall from '../assets/mimas/surface-2048.webp?url';
 import mimasSurfaceLarge from '../assets/mimas/surface-4096.webp?url';
+import mirandaSurfaceSmall from '../assets/miranda/surface-1024.webp?url';
+import mirandaSurfaceLarge from '../assets/miranda/surface-1440.webp?url';
 import moonNormal from '../assets/moon/normal.webp?url';
 import moonSurfaceSmall from '../assets/moon/surface-2048.webp?url';
 import moonSurfaceLarge from '../assets/moon/surface-4096.webp?url';
 import neptuneRings from '../assets/neptune/rings.webp?url';
 import neptuneSurface from '../assets/neptune/surface-2048.webp?url';
+import oberonSurfaceSmall from '../assets/oberon/surface-1024.webp?url';
+import oberonSurfaceLarge from '../assets/oberon/surface-1440.webp?url';
+import phobosSurfaceSmall from '../assets/phobos/surface-1024.webp?url';
+import phobosSurfaceLarge from '../assets/phobos/surface-2048.webp?url';
 import plutoNormal from '../assets/pluto/normal.webp?url';
 import plutoSurfaceSmall from '../assets/pluto/surface-2048.webp?url';
 import plutoSurfaceLarge from '../assets/pluto/surface-4096.webp?url';
@@ -48,25 +58,26 @@ import tethysSurfaceSmall from '../assets/tethys/surface-2048.webp?url';
 import tethysSurfaceLarge from '../assets/tethys/surface-4096.webp?url';
 import titanSurfaceSmall from '../assets/titan/surface-2048.webp?url';
 import titanSurfaceLarge from '../assets/titan/surface-4096.webp?url';
+import titaniaSurfaceSmall from '../assets/titania/surface-1024.webp?url';
+import titaniaSurfaceLarge from '../assets/titania/surface-1440.webp?url';
 import tritonSurfaceSmall from '../assets/triton/surface-2048.webp?url';
 import tritonSurfaceLarge from '../assets/triton/surface-4096.webp?url';
+import umbrielSurfaceSmall from '../assets/umbriel/surface-1024.webp?url';
+import umbrielSurfaceLarge from '../assets/umbriel/surface-1440.webp?url';
 import uranusRings from '../assets/uranus/rings.webp?url';
 import uranusSurface from '../assets/uranus/surface-2048.webp?url';
 import venusNormal from '../assets/venus/normal.webp?url';
 import venusSurfaceSmall from '../assets/venus/surface-2048.webp?url';
 import venusSurfaceLarge from '../assets/venus/surface-4096.webp?url';
 import type { BodyId } from '../data';
+import type { AxisConvention } from './orientation';
 
 /** Aspecto de un planeta. Los valores son ilustrativos, salvo las imágenes. */
-export interface PlanetLook {
+export interface PlanetLook extends AxisConvention {
   /** Color liso mientras se cargan las imágenes, o si no se pueden cargar. */
   baseColor: number;
   /** Longitud (grados este) que se ve al empezar. */
   initialLongitude: number;
-  /** Verdadero si el norte de los mapas es el polo de giro, como en los planetas enanos. */
-  northIsSpinPole?: boolean;
-  /** Verdadero en una luna que da vueltas al revés que su planeta: el norte de sus mapas es el polo opuesto al de giro. */
-  retrogradeOrbit?: boolean;
   /** Achatamiento: cuánto menor es el radio polar que el ecuatorial. Sin él, es una esfera. */
   flattening?: number;
   images: {
@@ -149,6 +160,16 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     // Mucho más tenue que la de la Tierra.
     atmosphere: { color: 0xe0a884, intensity: 0.25 },
   },
+  phobos: {
+    baseColor: 0x7d7067,
+    initialLongitude: -49, // El gran cráter Stickney
+    images: { surfaceLarge: phobosSurfaceLarge, surfaceSmall: phobosSurfaceSmall },
+  },
+  deimos: {
+    baseColor: 0x8c7d70,
+    initialLongitude: 0, // El lado con más detalle
+    images: { surfaceLarge: deimosSurfaceLarge, surfaceSmall: deimosSurfaceSmall },
+  },
   jupiter: {
     baseColor: 0xb8a58e,
     initialLongitude: -49, // La Gran Mancha Roja, según el mapa (se desplaza con el tiempo)
@@ -226,6 +247,36 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     flattening: 0.02293, // NASA NSSDCA – Uranus Fact Sheet
     images: { surfaceLarge: uranusSurface, surfaceSmall: uranusSurface, rings: uranusRings },
     rings: { innerRadius: 41000 / 25559, outerRadius: 52000 / 25559 },
+  },
+  miranda: {
+    baseColor: 0x929292,
+    initialLongitude: 40, // Las coronas, zonas con surcos
+    southIsSpinPole: true,
+    images: { surfaceLarge: mirandaSurfaceLarge, surfaceSmall: mirandaSurfaceSmall },
+  },
+  ariel: {
+    baseColor: 0x9c9992,
+    initialLongitude: 0, // Las grandes grietas
+    southIsSpinPole: true,
+    images: { surfaceLarge: arielSurfaceLarge, surfaceSmall: arielSurfaceSmall },
+  },
+  umbriel: {
+    baseColor: 0x626263,
+    initialLongitude: -86, // La mancha clara de Wunda, junto al borde de las fotos
+    southIsSpinPole: true,
+    images: { surfaceLarge: umbrielSurfaceLarge, surfaceSmall: umbrielSurfaceSmall },
+  },
+  titania: {
+    baseColor: 0xa59b91,
+    initialLongitude: -15, // Messina Chasmata, el gran cañón
+    southIsSpinPole: true,
+    images: { surfaceLarge: titaniaSurfaceLarge, surfaceSmall: titaniaSurfaceSmall },
+  },
+  oberon: {
+    baseColor: 0x8b8078,
+    initialLongitude: 44, // El cráter Hamlet, de fondo oscuro
+    southIsSpinPole: true,
+    images: { surfaceLarge: oberonSurfaceLarge, surfaceSmall: oberonSurfaceSmall },
   },
   neptune: {
     baseColor: 0x96cff3,

@@ -1,7 +1,7 @@
 # Astrocosmia
 
 Web educativa del sistema solar en 3D, en francés, inglés y español.
-Por ahora muestra el Sol, Mercurio, Venus, la Tierra, la Luna, Marte, Júpiter y sus cuatro grandes lunas (Ío, Europa, Ganimedes y Calisto), Saturno y siete de sus lunas (Mimas, Encélado, Tetis, Dione, Rea, Titán y Jápeto), Urano, Neptuno y su luna Tritón, y Plutón y su luna Caronte con imágenes o mapas de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
+Por ahora muestra el Sol, Mercurio, Venus, la Tierra, la Luna, Marte y sus dos lunas (Fobos y Deimos), Júpiter y sus cuatro grandes lunas (Ío, Europa, Ganimedes y Calisto), Saturno y siete de sus lunas (Mimas, Encélado, Tetis, Dione, Rea, Titán y Jápeto), Urano y sus cinco grandes lunas (Miranda, Ariel, Umbriel, Titania y Oberón), Neptuno y su luna Tritón, y Plutón y su luna Caronte con imágenes o mapas de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
 
 Hecha con Astro, TypeScript, Three.js y Vitest. Es una web estática: no necesita servidor propio ni base de datos.
 
@@ -23,14 +23,14 @@ npm run preview  # muestra la versión compilada
 | --- | --- |
 | `src/scene` | Código 3D |
 | `src/assets` | Imágenes de los astros |
-| `src/data` | Un JSON por astro; en `satellites`, los satélites sin ficha |
+| `src/data` | Un JSON por astro |
 | `src/schema` | Tipos y validación de los datos |
 | `src/i18n` | Textos y formato de cifras por idioma |
 | `src/components`, `src/pages` | Interfaz |
 
 El español está en `/`, el francés en `/fr/` y el inglés en `/en/`. Los demás astros añaden su nombre: `/moon/`, `/fr/mars/`...
 
-En el menú, los satélites salen en el desplegable de su planeta, según la lista `MOONS` de `src/data/index.ts`. Fobos, Deimos y los cinco de Urano aún no tienen ficha: solo se ven junto a su planeta.
+En el menú, los satélites salen en el desplegable de su planeta, según la lista `MOONS` de `src/data/index.ts`.
 
 Para añadir un astro: su JSON y su entrada en `src/data`, su aspecto en `src/scene/looks.ts` y sus textos en `src/i18n`. TypeScript señala lo que falte.
 
@@ -68,10 +68,10 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 - `surface.jpg`: [mosaico Viking coloreado](https://astrogeology.usgs.gov/search/map/mars_viking_colorized_global_mosaic_232m), capa `MDIM21_color` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mars/mars_simp_cyl.map`, 4096x2048
 - `elevation.img`: [altitudes de MOLA](https://pds-geosciences.wustl.edu/missions/mgs/megdr.html), archivo `meg016/megt90n000eb.img`, 5760x2880
 
-**Satélites de Marte.** Los tonos son ilustrativos. En Deimos se rellena una zona sin fotos y no se ha comprobado qué meridiano ocupa el centro del mapa.
+**Lunas de Marte.** Son mosaicos en blanco y negro de las sondas Viking. Los tonos son ilustrativos. En Deimos se rellena una zona sin fotos y no se ha comprobado qué meridiano ocupa el centro del mapa.
 
-- Fobos, `surface.jpg`: [mosaico de Phil Stooke](https://astrogeology.usgs.gov/search/map/phobos_viking_global_mosaic_5m), de dominio público; pide citar a sus autores. Capa `VIKING` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mars/phobos_simp_cyl.map`, 2048x1024
-- Deimos, `surface.jpg`: [mapa de JPL](https://space.jpl.nasa.gov/tmaps/mars.html), archivo `mar2kuu2.jpg`, 1440x720. Se puede usar citando la fuente, según la [política de imágenes de JPL](https://www.jpl.nasa.gov/jpl-image-use-policy/)
+- Fobos, `surface.jpg`: [mosaico de Phil Stooke](https://astrogeology.usgs.gov/search/map/phobos_viking_global_mosaic_5m), de dominio público; pide citar a sus autores. Capa `VIKING` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mars/phobos_simp_cyl.map`, 4096x2048
+- Deimos, `surface.tif`: [mapa de JPL](https://space.jpl.nasa.gov/tmaps/mars.html), archivo `mar2kuu2.tif`, 1440x720. Se puede usar citando la fuente, según la [política de imágenes de JPL](https://www.jpl.nasa.gov/jpl-image-use-policy/)
 
 **Júpiter.** Es un mapa de NASA/JPL/Space Science Institute, con imágenes de la sonda Cassini de diciembre de 2000. No tiene relieve, porque lo que se ve son nubes.
 
@@ -103,9 +103,9 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 
 - `surface.tif`: [mapa a color de la rotación A](https://archive.stsci.edu/hlsp/opal/opal-uranus-cycle-29), archivo `hlsp_opal_hst_wfc3-uvis_uranus-2021a_f467m-f547m-f657n_v1_globalmap.tif`, 721x361
 
-**Satélites de Urano.** Son [mapas de JPL](https://space.jpl.nasa.gov/tmaps/uranus.html) con fotos de la Voyager 2, procesadas por el USGS, con las mismas condiciones que el de Deimos. Casi solo cubren el sur: el resto se rellena con un tono liso. Los tonos son ilustrativos.
+**Lunas de Urano.** Son [mapas de JPL](https://space.jpl.nasa.gov/tmaps/uranus.html) con fotos de la Voyager 2, procesadas por el USGS, con las mismas condiciones que el de Deimos. Casi solo cubren el sur: el resto se rellena con un tono liso. Los tonos son ilustrativos. El meridiano 0 está en el centro del mapa: se ha comprobado con las coordenadas de siete cráteres, coronas y grietas.
 
-- `surface.jpg`, 1440x720: `ura5vuu2.jpg` (Miranda), `ura1vuu2.jpg` (Ariel), `ura2vuu2.jpg` (Umbriel), `ura3vuu2.jpg` (Titania) y `ura4vuu2.jpg` (Oberón)
+- `surface.tif`, 1440x720: `ura5vuu2.tif` (Miranda), `ura1vuu2.tif` (Ariel), `ura2vuu2.tif` (Umbriel), `ura3vuu2.tif` (Titania) y `ura4vuu2.tif` (Oberón)
 
 **Neptuno.** Las nubes son un mapa del programa OPAL (septiembre de 2019), elegido porque cubre toda la vuelta y muestra nubes blancas y una mancha oscura. Los tonos se acercan a los que reconstruyen [Irwin et al. (2024)](https://doi.org/10.1093/mnras/stad3761). Por encima de unos 36° N no se ve y se rellena. Los anillos se dibujan sin foto, con los radios de la [ficha de NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/nepringfact.html) y opacidades ilustrativas, mucho mayores que las reales. Faltan los arcos del anillo Adams y un anillo sin nombre.
 
@@ -134,6 +134,8 @@ Las capas se dibujan a escala a partir de los espesores de la ficha. Como están
 Cada astro se dibuja con la inclinación `axialTilt` de su ficha, medida desde la perpendicular a su órbita (en el Sol, a la de la Tierra). Si pasa de 90°, como en Venus, Urano y Plutón, gira al revés. En Venus y Urano, el norte de los mapas es el polo opuesto al de giro; en Plutón, como en todos los planetas enanos, es el propio polo de giro, así que apunta hacia abajo (`northIsSpinPole` en `src/scene/looks.ts`). El lado hacia el que se inclina es una elección: en la realidad depende del momento de la órbita. La velocidad de giro es ilustrativa. Si la inclinación está pendiente de verificar, el eje se dibuja recto y la web lo indica.
 
 Tritón da vueltas a Neptuno al revés que las demás lunas grandes. El norte de sus mapas es el polo opuesto al de giro, así que visto desde ahí gira al revés (`retrogradeOrbit`).
+
+Las lunas de Urano giran tumbadas con él y su polo de giro es el sur de los mapas (`southIsSpinPole`). En su página, el sur está arriba; junto al planeta, el norte de sus mapas está del mismo lado que el de Urano.
 
 ## Satélites junto a su planeta
 
@@ -194,7 +196,14 @@ Los cálculos están en `src/data/calculated.test.ts`, que comprueba las cifras 
 - Europa y Ganimedes: [Vance et al. (2018)](https://doi.org/10.1002/2017JE005341), tablas 6 y 5, con agua pura y la capa de hielo más gruesa. El hielo de alta presión de Ganimedes suma los hielos V y VI, y la densidad de su núcleo sale de la fórmula de la tabla 4. El estudio no publica la densidad media del hielo ni la del océano: quedan pendientes.
 - Calisto: puntos medios de los intervalos de [Kuskov y Kronrod (2005)](https://doi.org/10.1016/j.icarus.2005.04.014). Las tablas de Vance et al. no se usan porque suman más masa que la de Calisto. No se dibuja el posible núcleo de roca y hierro, del que solo se da un tamaño máximo.
 
-**Satélites de Marte y de Urano.** El periodo orbital se calcula con las posiciones de JPL Horizons, porque la tabla de JPL no siempre da el periodo respecto a las estrellas. En Urano coincide con ella.
+**Lunas de Marte y de Urano.** El periodo orbital se calcula con las posiciones de JPL Horizons, porque la tabla de JPL no siempre da el periodo respecto a las estrellas. En Urano coincide con ella. El periodo de rotación es el orbital pasado a horas. La masa es el GM de JPL ÷ G (constante CODATA), y la gravedad, GM ÷ radio². No se usan las masas de NSSDCA, que difieren hasta un 7 % (Oberón) de las de JPL, de donde salen también el radio y la densidad.
+
+La inclinación del eje no se ha medido. En Fobos es la media teórica de [Rambaux et al. (2012)](https://doi.org/10.1051/0004-6361/201219710), 3,6 segundos de arco. En las de Urano es el punto medio de los dos casos sin océano de la tabla 7 de [Baland et al. (2024)](https://arxiv.org/abs/2411.07788). Para Deimos no se ha encontrado ninguna cifra: queda pendiente.
+
+Todas las capas tienen confianza baja:
+
+- Fobos, Deimos y Miranda: se dibujan sin dividir, con el radio y la densidad de JPL. Los huecos de Fobos y Deimos son de [Murchie et al. (2013)](https://ntrs.nasa.gov/citations/20130010070).
+- Ariel, Umbriel, Titania y Oberón: modelo 1, con océano, de la tabla 3 de [Castillo-Rogez et al. (2023)](https://doi.org/10.1029/2022JE007432). El radio del núcleo es lo que queda. Su densidad se calcula con la densidad media de la luna y los 1000 kg/m³ que el estudio supone para el hielo y el agua juntos, y se redondea a la centena. Las densidades del hielo y del océano por separado quedan pendientes.
 
 **Saturno.** El radio del núcleo diluido (0,59 ± 0,01 radios de Saturno) y su masa (55,1 masas terrestres) son de Mankovich y Fuller (2021); los espesores y las densidades se calculan con ellos. Su confianza es baja: los autores avisan de que el margen real es mayor, y otros modelos usan un núcleo compacto. El periodo de rotación de NSSDCA y JPL (10,656 h) tampoco es definitivo: el que ese estudio toma de las ondas de los anillos es de 10 h 33 min 38 s (10,56 h).
 

@@ -44,17 +44,16 @@ const generators = {
   // El original reduce el contraste entre el lado oscuro y el claro.
   iapetus: async () =>
     writeSurfaces(await tintMap({ dark: [58, 43, 31], bright: [232, 222, 205], range: [66, 185] })),
-  // Satélites sin ficha: solo se ven pequeños, junto a su planeta. Tonos ilustrativos.
+  // Tonos ilustrativos. La imagen de 1024 píxeles es la que se ve junto al planeta.
   phobos: async () =>
-    writeSurfaces(await tintMap({ dark: [58, 50, 44], bright: [168, 152, 138], range: [70, 220] }), 80, [1024]),
-  deimos: async () =>
-    writeSurfaces(await tintMap({ dark: [70, 60, 52], bright: [190, 172, 154], range: [80, 220], blackGap: true }), 80, [1024]),
-  // Voyager 2 solo fotografió el sur. Los mapas empiezan en el meridiano 0 y aquí deben tenerlo en el centro.
-  miranda: () => prepareUranianMoon({ dark: [92, 92, 92], bright: [226, 226, 224], range: [40, 200] }),
-  ariel: () => prepareUranianMoon({ dark: [104, 101, 98], bright: [240, 236, 230], range: [60, 190] }),
-  umbriel: () => prepareUranianMoon({ dark: [48, 48, 50], bright: [150, 150, 152], range: [60, 200] }),
-  titania: () => prepareUranianMoon({ dark: [82, 77, 72], bright: [216, 206, 196], range: [50, 200] }),
-  oberon: () => prepareUranianMoon({ dark: [74, 66, 61], bright: [204, 190, 180], range: [30, 210] }),
+    writeSurfaces(await tintMap({ dark: [58, 50, 44], bright: [168, 152, 138], range: [70, 220] }), 80, [2048, 1024]),
+  deimos: () => prepareJplMoon({ dark: [70, 60, 52], bright: [190, 172, 154], range: [80, 220] }),
+  // Voyager 2 solo fotografió el sur.
+  miranda: () => prepareJplMoon({ dark: [92, 92, 92], bright: [226, 226, 224], range: [40, 200] }),
+  ariel: () => prepareJplMoon({ dark: [104, 101, 98], bright: [240, 236, 230], range: [60, 190] }),
+  umbriel: () => prepareJplMoon({ dark: [48, 48, 50], bright: [150, 150, 152], range: [60, 200] }),
+  titania: () => prepareJplMoon({ dark: [82, 77, 72], bright: [216, 206, 196], range: [50, 200] }),
+  oberon: () => prepareJplMoon({ dark: [74, 66, 61], bright: [204, 190, 180], range: [30, 210] }),
   uranus: () => Promise.all([prepareUranusClouds(), prepareUranusRings()]),
   neptune: () => Promise.all([prepareNeptuneClouds(), prepareNeptuneRings()]),
   // El color original está realzado: se conserva una parte y se acerca al de la foto de la NASA (PIA00317).
@@ -342,7 +341,8 @@ async function tintMap({
 
   const colours = await sharp(input).resize(width, height, { fit: 'fill' }).raw().toBuffer();
 
-  // Las zonas sin fotos en negro están siempre a más de 45° de latitud, salvo con `blackGap`.
+  // Las zonas sin fotos en negro están siempre a más de 45° de latitud. Con `blackGap`, son las que
+  // empiezan en el polo norte, lleguen hasta donde lleguen: así no se borran las sombras del terreno.
   const EMPTY = 14; // más oscuro que cualquier terreno
   const known = Buffer.alloc(width * height, 255);
   grey.forEach((value, i) => {
@@ -353,8 +353,20 @@ async function tintMap({
       if (inGap && grey[i] > 248 && (grey[i - 8] > 248 || grey[i + 8] > 248)) known[i] = 0;
       return;
     }
-    if (value < EMPTY && (blackGap || row < height / 4 || row >= (3 * height) / 4)) known[i] = 0;
+    if (value < EMPTY && !blackGap && (row < height / 4 || row >= (3 * height) / 4)) known[i] = 0;
   });
+  if (blackGap) {
+    const pending = Array.from({ length: width }, (_, i) => i);
+    while (pending.length > 0) {
+      const i = pending.pop();
+      if (known[i] === 0 || grey[i] >= EMPTY) continue;
+      known[i] = 0;
+      const [row, column] = [Math.floor(i / width), i % width];
+      pending.push(row * width + ((column + 1) % width), row * width + ((column + width - 1) % width));
+      if (row > 0) pending.push(i - width);
+      if (row < height - 1) pending.push(i + width);
+    }
+  }
   // El mapa continúa por los lados, así que se amplía antes de difuminarlo.
   const MARGIN = 256;
   const blur = async (pixels, sigma) => {
@@ -649,12 +661,10 @@ function averageElevation(width, height, firstColumn, valueAt) {
   return elevation;
 }
 
-async function prepareUranianMoon(tones) {
-  const { data, info } = await sharp(`${source}/surface.jpg`).greyscale().raw().toBuffer({ resolveWithObject: true });
-  const { width } = info;
-  const centred = Buffer.from(data.map((_, i) => data[i - (i % width) + ((i + width / 2) % width)]));
-  const input = await sharp(centred, { raw: info }).png().toBuffer();
-  await writeSurfaces(await tintMap({ ...tones, blackGap: true, input }), 80, [1024]);
+/** Mapas de JPL, de 1440 píxeles, con el norte sin fotos en negro. */
+async function prepareJplMoon(tones) {
+  const input = `${source}/surface.tif`;
+  await writeSurfaces(await tintMap({ ...tones, blackGap: true, input }), 85, [1440, 1024]);
 }
 
 function writeSurfaces(image = `${source}/surface.jpg`, quality = 80, widths = [4096, 2048]) {
