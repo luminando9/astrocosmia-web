@@ -103,8 +103,10 @@ export const MATERIALS = [
   'ice',
   'gas',
   'metallicHydrogen',
-  /** Agua y otros compuestos a tanta presión y temperatura que no son ni hielo ni gas. */
-  'denseFluid',
+  /** Océanos, y agua y otros compuestos tan calientes y comprimidos que no son ni hielo ni gas. */
+  'fluid',
+  /** Roca y hielo mezclados, sin separar en capas. */
+  'icyRock',
 ] as const;
 
 export const STATES = [
@@ -112,6 +114,8 @@ export const STATES = [
   'solid',
   /** Sólido que se deforma muy despacio, como el manto terrestre. */
   'deformableSolid',
+  /** Roca sólida con algo de magma entre los granos. */
+  'partlyMolten',
   'liquid',
   /** Fluido a tanta presión que no hay un paso claro de gas a líquido. */
   'denseFluid',
@@ -135,10 +139,14 @@ export const SUBSTANCES = [
   'water',
   'carbon',
   'nitrogen',
+  'waterIce',
+  'salts',
+  /** Rocas con agua en sus minerales. */
+  'hydratedSilicates',
 ] as const;
 
-const SOLID_MATERIALS: readonly string[] = ['solidMetal', 'rock', 'ice'];
-const SOLID_STATES: readonly string[] = ['solid', 'deformableSolid'];
+const SOLID_MATERIALS: readonly string[] = ['solidMetal', 'rock', 'ice', 'icyRock'];
+const SOLID_STATES: readonly string[] = ['solid', 'deformableSolid', 'partlyMolten'];
 
 /** De dónde sale un dato que no es una cifra. */
 const referenceFields = {

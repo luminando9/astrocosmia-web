@@ -105,6 +105,7 @@ export const es: Translation = {
       plasma: 'Plasma: gas tan caliente que sus átomos pierden electrones',
       solid: 'Sólido',
       deformableSolid: 'Sólido caliente que se deforma muy despacio',
+      partlyMolten: 'Sólido con un poco de magma entre los granos',
       liquid: 'Líquido',
       denseFluid: 'Fluido denso: el gas pasa a líquido poco a poco',
       metallicFluid: 'Fluido que conduce la electricidad como un metal',
@@ -124,6 +125,9 @@ export const es: Translation = {
       water: 'agua',
       carbon: 'carbono',
       nitrogen: 'nitrógeno',
+      waterIce: 'hielo de agua',
+      salts: 'sales',
+      hydratedSilicates: 'rocas de silicatos con agua en sus minerales',
     },
   },
   bodies: {
@@ -220,6 +224,11 @@ export const es: Translation = {
       name: 'Luna',
       sceneLabel: 'Modelo 3D de la Luna',
       scaleNote: 'Capas a escala. La corteza es la línea fina del borde.',
+      interiorNotes: {
+        crust: 'La temperatura de arriba es el punto medio entre el día y la noche en el ecuador, que son muy distintos. Casi no hay atmósfera.',
+        mantle: 'Es roca sólida, no lava.',
+        outerCore: 'Es metal líquido. Se dibuja quieto porque la Luna ya no tiene un campo magnético global como el de la Tierra.',
+      },
       layersNote:
         'Entre el manto y el núcleo puede haber una capa parcialmente fundida, que aquí no se dibuja.',
       properties: { orbitalDistance: 'Distancia media a la Tierra' },
@@ -256,6 +265,9 @@ export const es: Translation = {
       name: 'Fobos',
       sceneLabel: 'Modelo 3D de Fobos',
       scaleNote: 'Se dibuja sin dividir y como una esfera, aunque en realidad es irregular.',
+      interiorNotes: {
+        porousRock: 'La temperatura de arriba es el punto medio entre la más alta y la más baja medidas. La presión del centro es bajísima, porque es muy pequeño.',
+      },
       layersNote:
         'Su interior no se conoce. Su densidad es baja para ser de roca, así que debe de tener muchos huecos: entre un 12 y un 20 % de su volumen, según este estudio, que lo describe como fracturado pero de una pieza.',
       properties: {
@@ -277,6 +289,9 @@ export const es: Translation = {
       name: 'Deimos',
       sceneLabel: 'Modelo 3D de Deimos',
       scaleNote: 'Se dibuja sin dividir y como una esfera, aunque en realidad es irregular.',
+      interiorNotes: {
+        porousRock: 'La presión del centro es bajísima, porque es muy pequeño.',
+      },
       layersNote:
         'Su interior no se conoce. Su densidad es muy baja para ser de roca, así que debe de tener muchos huecos: entre un 23 y un 44 % de su volumen, según este estudio, que lo describe como un conjunto de fragmentos poco unidos.',
       properties: {
@@ -319,6 +334,11 @@ export const es: Translation = {
       name: 'Ío',
       sceneLabel: 'Modelo 3D de Ío',
       scaleNote: 'Capas a escala. La litosfera es la línea fina del borde.',
+      interiorNotes: {
+        lithosphere: 'Es la capa rígida que atraviesan los volcanes. La temperatura de abajo es la que se calcula para el origen de la lava.',
+        mantle: 'Es roca sólida con un poco de magma entre los granos, no un mar de lava. Las mareas de Júpiter la calientan.',
+        core: 'Se supone líquido porque el manto está muy caliente. Se dibuja quieto porque no se sabe si se mueve.',
+      },
       layersNote:
         'Ío es el lugar con más actividad volcánica del sistema solar. Estas capas son las de un modelo: el tamaño del núcleo depende de su composición, que no se conoce. Otro estudio lo sitúa entre 350 y 900 km de radio.',
       properties: {
@@ -337,6 +357,11 @@ export const es: Translation = {
       name: 'Europa',
       sceneLabel: 'Modelo 3D de Europa',
       scaleNote: 'Capas a escala. El hielo es la línea clara del borde.',
+      interiorNotes: {
+        iceShell: 'La temperatura de arriba es la media calculada de toda la superficie.',
+        ocean: 'Sigue líquido por el calor del interior y por la sal.',
+        core: 'El modelo lo supone de hierro. No se sabe si es sólido o líquido.',
+      },
       layersNote:
         'Se cree que bajo el hielo hay un océano de agua salada, pero nadie lo ha visto directamente. Estas capas son las de un modelo con 30 km de hielo; el mismo estudio considera también una capa de solo 5 km.',
       properties: {
@@ -358,6 +383,12 @@ export const es: Translation = {
       name: 'Ganimedes',
       sceneLabel: 'Modelo 3D de Ganimedes',
       scaleNote: 'Capas a escala.',
+      interiorNotes: {
+        iceShell: 'La temperatura de arriba es el punto medio de las que hay de día.',
+        ocean: 'A tanta presión, el agua sigue líquida por debajo de 0 °C.',
+        highPressureIce: 'No es hielo como el de un congelador: la presión ordena sus moléculas de otra forma y lo hace más denso.',
+        core: 'Es metal líquido en movimiento: Ganimedes es la única luna conocida con campo magnético propio.',
+      },
       layersNote:
         'Es la mayor luna del sistema solar, más grande que Mercurio. Se cree que tiene un océano entre dos capas de hielo: la de abajo es sólida por la enorme presión. Estas capas son las de un modelo; los espesores cambian según la temperatura y la sal del agua.',
       properties: {
@@ -379,6 +410,9 @@ export const es: Translation = {
       name: 'Calisto',
       sceneLabel: 'Modelo 3D de Calisto',
       scaleNote: 'Capas a escala, según un modelo del interior.',
+      interiorNotes: {
+        iceRockMix: 'El hielo y la roca no llegaron a separarse del todo.',
+      },
       layersNote:
         'Su interior parece poco separado en capas: bajo el hielo y un posible océano habría una mezcla de roca y hielo. Podría tener en el centro un núcleo de roca y hierro de hasta 500–700 km de radio, que aquí no se dibuja.',
       properties: {
@@ -424,6 +458,9 @@ export const es: Translation = {
       name: 'Mimas',
       sceneLabel: 'Modelo 3D de Mimas',
       scaleNote: 'Capas a escala, según un modelo del interior.',
+      interiorNotes: {
+        ocean: 'Es un océano deducido de su balanceo, no visto.',
+      },
       layersNote:
         'Su balanceo indica que bajo el hielo hay un océano, que podría ser muy joven. El tamaño del núcleo se conoce muy mal: aquí se usa el punto medio entre 82 y 181 km, y el océano ocupa lo que queda.',
       properties: {
@@ -442,6 +479,10 @@ export const es: Translation = {
       name: 'Encélado',
       sceneLabel: 'Modelo 3D de Encélado',
       scaleNote: 'Capas a escala.',
+      interiorNotes: {
+        ocean: 'La temperatura de arriba sale de otros modelos, con hielo más fino y más grueso que este.',
+        rockyCore: 'El agua del océano está en contacto con esta roca.',
+      },
       layersNote:
         'Bajo el hielo hay un océano que rodea toda la luna. En el polo sur, donde la capa de hielo es mucho más fina, salen chorros de vapor de agua y granos de hielo al espacio.',
       properties: {
@@ -460,6 +501,9 @@ export const es: Translation = {
       name: 'Tetis',
       sceneLabel: 'Modelo 3D de Tetis',
       scaleNote: 'Se dibuja sin dividir: no se conocen sus capas.',
+      interiorNotes: {
+        iceInterior: 'A esta temperatura, el hielo es tan duro como la roca.',
+      },
       layersNote:
         'Su interior no se conoce. Su densidad es casi la del hielo de agua, así que debe de tener muy poca roca.',
       properties: {
@@ -477,6 +521,9 @@ export const es: Translation = {
       name: 'Dione',
       sceneLabel: 'Modelo 3D de Dione',
       scaleNote: 'Capas a escala.',
+      interiorNotes: {
+        iceShell: 'A esta temperatura, el hielo es tan duro como la roca.',
+      },
       layersNote:
         'Su gravedad y su forma encajan con un océano bajo una capa gruesa de hielo, pero los márgenes son grandes y no hay una prueba directa.',
       properties: {
@@ -494,6 +541,9 @@ export const es: Translation = {
       name: 'Rea',
       sceneLabel: 'Modelo 3D de Rea',
       scaleNote: 'Se dibuja sin dividir: parece no tener capas bien separadas.',
+      interiorNotes: {
+        iceRockMix: 'La temperatura de arriba es el punto medio entre las zonas al sol y a la sombra. Se calcula que tres cuartas partes son hielo.',
+      },
       layersNote:
         'Las medidas de la sonda Cassini encajan con una mezcla de hielo y roca poco separada en capas, pero también admiten un núcleo más denso. Su densidad indica que tiene mucho más hielo que roca.',
       properties: {
@@ -511,6 +561,12 @@ export const es: Translation = {
       name: 'Titán',
       sceneLabel: 'Modelo 3D de Titán',
       scaleNote: 'Capas a escala, según un modelo con océano.',
+      interiorNotes: {
+        iceShell: 'Los datos de arriba son los que midió la sonda Huygens al posarse.',
+        ocean: 'A tanta presión, el agua sigue líquida por debajo de 0 °C.',
+        highPressureIce: 'La presión ordena sus moléculas de otra forma y lo hace más denso que el hielo normal.',
+        rockyCore: 'Es roca con agua dentro de sus minerales.',
+      },
       layersNote:
         'No está claro que Titán tenga un océano. Este modelo, de 2018, lo incluye; un estudio de 2025 con datos de la sonda Cassini concluye que no hay un océano global, sino hielo con capas de aguanieve y pequeñas bolsas de agua. Falta más investigación para decidirlo.',
       properties: {
@@ -529,6 +585,9 @@ export const es: Translation = {
       name: 'Jápeto',
       sceneLabel: 'Modelo 3D de Jápeto',
       scaleNote: 'Se dibuja sin dividir: no se conocen sus capas.',
+      interiorNotes: {
+        iceRockMix: 'Se ha propuesto que tres cuartas partes sean hielo.',
+      },
       layersNote:
         'Su interior no se conoce. Su densidad indica que es sobre todo hielo, con algo de roca. Está más achatada de lo que le corresponde por su giro actual: conserva la forma de cuando giraba más rápido.',
       properties: {
@@ -574,6 +633,9 @@ export const es: Translation = {
       name: 'Miranda',
       sceneLabel: 'Modelo 3D de Miranda',
       scaleNote: 'Se dibuja sin dividir: no se conocen sus capas.',
+      interiorNotes: {
+        iceRockMix: 'Se cree que tiene cantidades parecidas de hielo y roca.',
+      },
       layersNote:
         'Su interior no se conoce. Su densidad indica que es sobre todo hielo, con algo de roca. Su forma sugiere que pudo separarse en parte en capas, pero los modelos de este estudio no lo explican sin un episodio de mucho calor causado por las mareas.',
       properties: {
@@ -595,6 +657,10 @@ export const es: Translation = {
       name: 'Ariel',
       sceneLabel: 'Modelo 3D de Ariel',
       scaleNote: 'Capas a escala, según un modelo con océano.',
+      interiorNotes: {
+        ocean: 'Es una capa muy salada que queda al congelarse el resto. La sal ayuda a que siga líquida muy por debajo de 0 °C.',
+        rockyCore: 'Es roca con agua dentro de sus minerales. El modelo no prevé un núcleo de metal.',
+      },
       layersNote:
         'Nadie ha comprobado que tenga un océano. Estas capas son las de un modelo de 2023 en el que queda uno fino y muy salado bajo el hielo. Que siga líquido depende de cosas que aún no se conocen.',
       properties: {
@@ -616,6 +682,10 @@ export const es: Translation = {
       name: 'Umbriel',
       sceneLabel: 'Modelo 3D de Umbriel',
       scaleNote: 'Capas a escala, según un modelo con océano.',
+      interiorNotes: {
+        ocean: 'Es una capa muy salada que queda al congelarse el resto. La sal ayuda a que siga líquida muy por debajo de 0 °C.',
+        rockyCore: 'Es roca con agua dentro de sus minerales. El modelo no prevé un núcleo de metal.',
+      },
       layersNote:
         'Nadie ha comprobado que tenga un océano. Estas capas son las de un modelo de 2023 en el que queda uno fino y muy salado bajo el hielo. Que siga líquido depende de cosas que aún no se conocen.',
       properties: {
@@ -637,6 +707,10 @@ export const es: Translation = {
       name: 'Titania',
       sceneLabel: 'Modelo 3D de Titania',
       scaleNote: 'Capas a escala, según un modelo con océano.',
+      interiorNotes: {
+        ocean: 'Es una capa muy salada que queda al congelarse el resto. La sal ayuda a que siga líquida muy por debajo de 0 °C.',
+        rockyCore: 'Es roca con agua dentro de sus minerales. El modelo no prevé un núcleo de metal.',
+      },
       layersNote:
         'Nadie ha comprobado que tenga un océano. Estas capas son las de un modelo de 2023 en el que queda uno fino y muy salado bajo el hielo. Que siga líquido depende de cosas que aún no se conocen. El mismo estudio plantea que el calor del interior pudo crear más tarde un segundo océano.',
       properties: {
@@ -658,6 +732,10 @@ export const es: Translation = {
       name: 'Oberón',
       sceneLabel: 'Modelo 3D de Oberón',
       scaleNote: 'Capas a escala, según un modelo con océano.',
+      interiorNotes: {
+        ocean: 'Es una capa muy salada que queda al congelarse el resto. La sal ayuda a que siga líquida muy por debajo de 0 °C.',
+        rockyCore: 'Es roca con agua dentro de sus minerales. El modelo no prevé un núcleo de metal.',
+      },
       layersNote:
         'Nadie ha comprobado que tenga un océano. Estas capas son las de un modelo de 2023 en el que queda uno fino y muy salado bajo el hielo. Que siga líquido depende de cosas que aún no se conocen. El mismo estudio plantea que el calor del interior pudo crear más tarde un segundo océano.',
       properties: {
@@ -704,6 +782,10 @@ export const es: Translation = {
       name: 'Tritón',
       sceneLabel: 'Modelo 3D de Tritón',
       scaleNote: 'Capas a escala, según un modelo del interior.',
+      interiorNotes: {
+        iceShell: 'En la superficie hay además nitrógeno helado.',
+        ocean: 'El modelo fija la temperatura de arriba; no es una medida.',
+      },
       layersNote:
         'Solo lo ha visitado una sonda, la Voyager 2, en 1989. Nadie ha confirmado que tenga un océano: estas capas son las de un modelo de 2026 sin núcleo metálico. Si lo tuviera, el océano sería más grueso, según el mismo estudio.',
       properties: {
@@ -724,6 +806,10 @@ export const es: Translation = {
       name: 'Plutón',
       sceneLabel: 'Modelo 3D de Plutón',
       scaleNote: 'Capas a escala. No se dibuja el posible océano interior.',
+      interiorNotes: {
+        iceMantle: 'En la superficie hay además nitrógeno helado. La temperatura de arriba es el punto medio de las que se conocen.',
+        rockyCore: 'La temperatura del centro sale de un modelo de cómo se ha calentado con el tiempo.',
+      },
       layersNote:
         'Solo lo ha visitado una sonda, la New Horizons, en 2015. Se cree que tiene un núcleo de roca bajo un manto de hielo de agua, y quizá un océano líquido entre los dos. Nadie lo ha medido directamente: estas cifras son estimaciones, y el núcleo podría contener también mucha materia orgánica.',
       properties: {
@@ -745,6 +831,10 @@ export const es: Translation = {
       name: 'Caronte',
       sceneLabel: 'Modelo 3D de Caronte',
       scaleNote: 'Capas a escala, según un modelo del interior.',
+      interiorNotes: {
+        iceMantle: 'La temperatura de arriba es la que usa el modelo, no una medida.',
+        rockyCore: 'La temperatura del centro sale de un modelo de cómo se ha calentado con el tiempo.',
+      },
       layersNote:
         'Solo lo ha visitado una sonda, la New Horizons, en 2015. Se cree que tiene un núcleo de roca bajo un manto de hielo. Pudo tener un océano en el pasado, que según este modelo ya se habría congelado.',
       properties: {

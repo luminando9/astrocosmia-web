@@ -119,6 +119,86 @@
           "date": null,
           "confidence": null
         }
+      },
+      "interior": {
+        "material": "ice",
+        "flows": false,
+        "state": {
+          "id": "solid",
+          "source": "He et al. (2026)",
+          "url": "https://arxiv.org/abs/2608.29784",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "waterIce",
+              "share": null
+            }
+          ],
+          "source": "He et al. (2026)",
+          "url": "https://arxiv.org/abs/2608.29784",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "temperature": {
+          "top": {
+            "value": 38,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "He et al. (2026)",
+            "url": "https://arxiv.org/abs/2608.29784",
+            "date": "2026-12-29",
+            "confidence": "low"
+          },
+          "bottom": {
+            "value": 266,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "He et al. (2026)",
+            "url": "https://arxiv.org/abs/2608.29784",
+            "date": "2026-12-29",
+            "confidence": "low"
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 0,
+            "unit": "Pa",
+            "uncertainty": null,
+            "source": "He et al. (2026)",
+            "url": "https://arxiv.org/abs/2608.29784",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 85.294,
+            "unit": "MPa",
+            "uncertainty": null,
+            "source": "He et al. (2026)",
+            "url": "https://arxiv.org/abs/2608.29784",
+            "date": "2026-12-29",
+            "confidence": "low"
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "He et al. (2026)",
+          "url": "https://arxiv.org/abs/2608.29784",
+          "date": "2026-12-29",
+          "confidence": "low"
+        }
       }
     },
     {
@@ -142,6 +222,89 @@
           "date": null,
           "confidence": null
         }
+      },
+      "interior": {
+        "material": "fluid",
+        "flows": true,
+        "state": {
+          "id": "liquid",
+          "source": "He et al. (2026)",
+          "url": "https://arxiv.org/abs/2608.29784",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "water",
+              "share": null
+            },
+            {
+              "substance": "salts",
+              "share": null
+            }
+          ],
+          "source": "He et al. (2026)",
+          "url": "https://arxiv.org/abs/2608.29784",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "temperature": {
+          "top": {
+            "value": 266,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "He et al. (2026)",
+            "url": "https://arxiv.org/abs/2608.29784",
+            "date": "2026-12-29",
+            "confidence": "low"
+          },
+          "bottom": {
+            "value": 267.65,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "He et al. (2026)",
+            "url": "https://arxiv.org/abs/2608.29784",
+            "date": "2026-12-29",
+            "confidence": "low"
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 85.294,
+            "unit": "MPa",
+            "uncertainty": null,
+            "source": "He et al. (2026)",
+            "url": "https://arxiv.org/abs/2608.29784",
+            "date": "2026-12-29",
+            "confidence": "low"
+          },
+          "bottom": {
+            "value": 201.3,
+            "unit": "MPa",
+            "uncertainty": null,
+            "source": "He et al. (2026)",
+            "url": "https://arxiv.org/abs/2608.29784",
+            "date": "2026-12-29",
+            "confidence": "low"
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "He et al. (2026)",
+          "url": "https://arxiv.org/abs/2608.29784",
+          "date": "2026-12-29",
+          "confidence": "low"
+        }
       }
     },
     {
@@ -164,6 +327,86 @@
           "url": null,
           "date": null,
           "confidence": null
+        }
+      },
+      "interior": {
+        "material": "rock",
+        "flows": false,
+        "state": {
+          "id": "solid",
+          "source": "He et al. (2026)",
+          "url": "https://arxiv.org/abs/2608.29784",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "silicates",
+              "share": null
+            }
+          ],
+          "source": "He et al. (2026)",
+          "url": "https://arxiv.org/abs/2608.29784",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "temperature": {
+          "top": {
+            "value": 267.65,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "He et al. (2026)",
+            "url": "https://arxiv.org/abs/2608.29784",
+            "date": "2026-12-29",
+            "confidence": "low"
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 201.3,
+            "unit": "MPa",
+            "uncertainty": null,
+            "source": "He et al. (2026)",
+            "url": "https://arxiv.org/abs/2608.29784",
+            "date": "2026-12-29",
+            "confidence": "low"
+          },
+          "bottom": {
+            "value": 1.7,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "He et al. (2026)",
+            "url": "https://arxiv.org/abs/2608.29784",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "He et al. (2026)",
+          "url": "https://arxiv.org/abs/2608.29784",
+          "date": "2026-12-29",
+          "confidence": "low"
         }
       }
     }

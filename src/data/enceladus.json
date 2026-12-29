@@ -119,6 +119,89 @@
           "date": null,
           "confidence": null
         }
+      },
+      "interior": {
+        "material": "ice",
+        "flows": false,
+        "state": {
+          "id": "solid",
+          "source": "Beuthe et al. (2016), GRL",
+          "url": "https://arxiv.org/abs/1610.00548",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "waterIce",
+              "share": null
+            }
+          ],
+          "source": "Beuthe et al. (2016), GRL",
+          "url": "https://arxiv.org/abs/1610.00548",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "temperature": {
+          "top": {
+            "value": 72,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "NASA Science – Enceladus",
+            "url": "https://science.nasa.gov/saturn/moons/enceladus/",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 271.3,
+            "unit": "K",
+            "uncertainty": 1.8,
+            "source": "Vance et al. (2018), JGR Planets",
+            "url": "https://doi.org/10.1002/2017JE005341",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 0,
+            "unit": "Pa",
+            "uncertainty": null,
+            "source": "Beuthe et al. (2016), GRL",
+            "url": "https://arxiv.org/abs/1610.00548",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 2.4,
+            "unit": "MPa",
+            "uncertainty": null,
+            "source": "Beuthe et al. (2016), GRL",
+            "url": "https://arxiv.org/abs/1610.00548",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Beuthe et al. (2016), GRL",
+          "url": "https://arxiv.org/abs/1610.00548",
+          "date": "2026-12-29",
+          "confidence": "low"
+        }
       }
     },
     {
@@ -142,6 +225,92 @@
           "date": null,
           "confidence": null
         }
+      },
+      "interior": {
+        "material": "fluid",
+        "flows": true,
+        "state": {
+          "id": "liquid",
+          "source": "Beuthe et al. (2016), GRL",
+          "url": "https://arxiv.org/abs/1610.00548",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "water",
+              "share": null
+            },
+            {
+              "substance": "salts",
+              "share": null
+            }
+          ],
+          "source": "Beuthe et al. (2016), GRL",
+          "url": "https://arxiv.org/abs/1610.00548",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "temperature": {
+          "top": {
+            "value": 271.3,
+            "unit": "K",
+            "uncertainty": 1.8,
+            "source": "Vance et al. (2018), JGR Planets",
+            "url": "https://doi.org/10.1002/2017JE005341",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 2.4,
+            "unit": "MPa",
+            "uncertainty": null,
+            "source": "Beuthe et al. (2016), GRL",
+            "url": "https://arxiv.org/abs/1610.00548",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 7.2,
+            "unit": "MPa",
+            "uncertainty": null,
+            "source": "Beuthe et al. (2016), GRL",
+            "url": "https://arxiv.org/abs/1610.00548",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Beuthe et al. (2016), GRL",
+          "url": "https://arxiv.org/abs/1610.00548",
+          "date": "2026-12-29",
+          "confidence": "low"
+        }
       }
     },
     {
@@ -163,6 +332,87 @@
           "source": "Beuthe et al. (2016), GRL",
           "url": "https://arxiv.org/abs/1610.00548",
           "date": "2026-12-28",
+          "confidence": "low"
+        }
+      },
+      "interior": {
+        "material": "rock",
+        "flows": false,
+        "state": {
+          "id": "solid",
+          "source": "Beuthe et al. (2016), GRL",
+          "url": "https://arxiv.org/abs/1610.00548",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "hydratedSilicates",
+              "share": null
+            }
+          ],
+          "source": "Beuthe et al. (2016), GRL",
+          "url": "https://arxiv.org/abs/1610.00548",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "temperature": {
+          "top": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 7.2,
+            "unit": "MPa",
+            "uncertainty": null,
+            "source": "Beuthe et al. (2016), GRL",
+            "url": "https://arxiv.org/abs/1610.00548",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 37,
+            "unit": "MPa",
+            "uncertainty": null,
+            "source": "Beuthe et al. (2016), GRL",
+            "url": "https://arxiv.org/abs/1610.00548",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Beuthe et al. (2016), GRL",
+          "url": "https://arxiv.org/abs/1610.00548",
+          "date": "2026-12-29",
           "confidence": "low"
         }
       }

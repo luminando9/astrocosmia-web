@@ -120,6 +120,88 @@
           "date": "2026-12-28",
           "confidence": "low"
         }
+      },
+      "interior": {
+        "material": "rock",
+        "flows": false,
+        "state": {
+          "id": "solid",
+          "source": "Paris et al. (2026), A&A",
+          "url": "https://arxiv.org/abs/2603.19095",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "silicates",
+              "share": null
+            }
+          ],
+          "source": "Paris et al. (2026), A&A",
+          "url": "https://arxiv.org/abs/2603.19095",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "temperature": {
+          "top": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "bottom": {
+            "value": 1570,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Lava Fountains on Io (2008), AGU",
+            "url": "https://ui.adsabs.harvard.edu/abs/2008AGUFM.P43A1388K/abstract",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 0,
+            "unit": "Pa",
+            "uncertainty": null,
+            "source": "Paris et al. (2026), A&A",
+            "url": "https://arxiv.org/abs/2603.19095",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 290,
+            "unit": "MPa",
+            "uncertainty": null,
+            "source": "Paris et al. (2026), A&A",
+            "url": "https://arxiv.org/abs/2603.19095",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Paris et al. (2026), A&A",
+          "url": "https://arxiv.org/abs/2603.19095",
+          "date": "2026-12-29",
+          "confidence": "low"
+        }
       }
     },
     {
@@ -144,6 +226,88 @@
           "date": "2026-12-28",
           "confidence": "low"
         }
+      },
+      "interior": {
+        "material": "rock",
+        "flows": false,
+        "state": {
+          "id": "partlyMolten",
+          "source": "Paris et al. (2026), A&A",
+          "url": "https://arxiv.org/abs/2603.19095",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "ironMagnesiumSilicates",
+              "share": null
+            }
+          ],
+          "source": "Paris et al. (2026), A&A",
+          "url": "https://arxiv.org/abs/2603.19095",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "temperature": {
+          "top": {
+            "value": 1570,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Lava Fountains on Io (2008), AGU",
+            "url": "https://ui.adsabs.harvard.edu/abs/2008AGUFM.P43A1388K/abstract",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 290,
+            "unit": "MPa",
+            "uncertainty": null,
+            "source": "Paris et al. (2026), A&A",
+            "url": "https://arxiv.org/abs/2603.19095",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 4.3,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Paris et al. (2026), A&A",
+            "url": "https://arxiv.org/abs/2603.19095",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Paris et al. (2026), A&A",
+          "url": "https://arxiv.org/abs/2603.19095",
+          "date": "2026-12-29",
+          "confidence": "low"
+        }
       }
     },
     {
@@ -165,6 +329,87 @@
           "source": "Paris et al. (2026), A&A",
           "url": "https://arxiv.org/abs/2603.19095",
           "date": "2026-12-28",
+          "confidence": "low"
+        }
+      },
+      "interior": {
+        "material": "liquidMetal",
+        "flows": false,
+        "state": {
+          "id": "liquid",
+          "source": "Paris et al. (2026), A&A",
+          "url": "https://arxiv.org/abs/2603.19095",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "iron",
+              "share": null
+            }
+          ],
+          "source": "NASA Science – Io: Facts",
+          "url": "https://science.nasa.gov/jupiter/jupiter-moons/io/facts/",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "temperature": {
+          "top": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 4.3,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Paris et al. (2026), A&A",
+            "url": "https://arxiv.org/abs/2603.19095",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 7.7,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Paris et al. (2026), A&A",
+            "url": "https://arxiv.org/abs/2603.19095",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Paris et al. (2026), A&A",
+          "url": "https://arxiv.org/abs/2603.19095",
+          "date": "2026-12-29",
           "confidence": "low"
         }
       }

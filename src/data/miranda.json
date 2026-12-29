@@ -122,6 +122,92 @@
           "date": "2026-12-29",
           "confidence": "low"
         }
+      },
+      "interior": {
+        "material": "icyRock",
+        "flows": false,
+        "state": {
+          "id": "solid",
+          "source": "NASA Science – Miranda",
+          "url": "https://science.nasa.gov/uranus/moons/miranda/",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "waterIce",
+              "share": null
+            },
+            {
+              "substance": "silicates",
+              "share": null
+            }
+          ],
+          "source": "NASA Science – Miranda",
+          "url": "https://science.nasa.gov/uranus/moons/miranda/",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "temperature": {
+          "top": {
+            "value": 65,
+            "unit": "K",
+            "uncertainty": 5,
+            "source": "Castillo-Rogez et al. (2023), JGR Planets",
+            "url": "https://doi.org/10.1029/2022JE007432",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 0,
+            "unit": "Pa",
+            "uncertainty": null,
+            "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+            "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 11,
+            "unit": "MPa",
+            "uncertainty": null,
+            "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+            "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+          "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+          "date": "2026-12-29",
+          "confidence": "low"
+        }
       }
     }
   ]

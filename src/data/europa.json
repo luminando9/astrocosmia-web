@@ -120,6 +120,87 @@
           "date": null,
           "confidence": null
         }
+      },
+      "interior": {
+        "material": "ice",
+        "flows": false,
+        "state": {
+          "id": "solid",
+          "source": "NASA Science – Europa: Facts",
+          "url": "https://science.nasa.gov/jupiter/jupiter-moons/europa/europa-facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "waterIce",
+              "share": null
+            }
+          ],
+          "source": "NASA Science – Europa: Facts",
+          "url": "https://science.nasa.gov/jupiter/jupiter-moons/europa/europa-facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "temperature": {
+          "top": {
+            "value": 90,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Ashkenazy (2019), The surface temperature of Europa",
+            "url": "https://arxiv.org/abs/1608.07372",
+            "date": "2026-12-29",
+            "confidence": "low"
+          },
+          "bottom": {
+            "value": 270.4,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Vance et al. (2018), JGR Planets",
+            "url": "https://doi.org/10.1002/2017JE005341",
+            "date": "2026-12-29",
+            "confidence": "low"
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 0,
+            "unit": "Pa",
+            "uncertainty": null,
+            "source": "Vance et al. (2018), JGR Planets",
+            "url": "https://doi.org/10.1002/2017JE005341",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 37,
+            "unit": "MPa",
+            "uncertainty": null,
+            "source": "Vance et al. (2018), JGR Planets",
+            "url": "https://doi.org/10.1002/2017JE005341",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Vance et al. (2018), JGR Planets",
+          "url": "https://doi.org/10.1002/2017JE005341",
+          "date": "2026-12-29",
+          "confidence": "low"
+        }
       }
     },
     {
@@ -142,6 +223,91 @@
           "url": null,
           "date": null,
           "confidence": null
+        }
+      },
+      "interior": {
+        "material": "fluid",
+        "flows": true,
+        "state": {
+          "id": "liquid",
+          "source": "NASA Science – Europa: Facts",
+          "url": "https://science.nasa.gov/jupiter/jupiter-moons/europa/europa-facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "water",
+              "share": null
+            },
+            {
+              "substance": "salts",
+              "share": null
+            }
+          ],
+          "source": "NASA Science – Europa: Facts",
+          "url": "https://science.nasa.gov/jupiter/jupiter-moons/europa/europa-facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "temperature": {
+          "top": {
+            "value": 270.4,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Vance et al. (2018), JGR Planets",
+            "url": "https://doi.org/10.1002/2017JE005341",
+            "date": "2026-12-29",
+            "confidence": "low"
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 37,
+            "unit": "MPa",
+            "uncertainty": null,
+            "source": "Vance et al. (2018), JGR Planets",
+            "url": "https://doi.org/10.1002/2017JE005341",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 150,
+            "unit": "MPa",
+            "uncertainty": null,
+            "source": "Vance et al. (2018), JGR Planets",
+            "url": "https://doi.org/10.1002/2017JE005341",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Vance et al. (2018), JGR Planets",
+          "url": "https://doi.org/10.1002/2017JE005341",
+          "date": "2026-12-29",
+          "confidence": "low"
         }
       }
     },
@@ -167,6 +333,87 @@
           "date": "2026-12-28",
           "confidence": "low"
         }
+      },
+      "interior": {
+        "material": "rock",
+        "flows": false,
+        "state": {
+          "id": "solid",
+          "source": "Vance et al. (2018), JGR Planets",
+          "url": "https://doi.org/10.1002/2017JE005341",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "silicates",
+              "share": null
+            }
+          ],
+          "source": "Vance et al. (2018), JGR Planets",
+          "url": "https://doi.org/10.1002/2017JE005341",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "temperature": {
+          "top": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 150,
+            "unit": "MPa",
+            "uncertainty": null,
+            "source": "Vance et al. (2018), JGR Planets",
+            "url": "https://doi.org/10.1002/2017JE005341",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 3.7,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Vance et al. (2018), JGR Planets",
+            "url": "https://doi.org/10.1002/2017JE005341",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Vance et al. (2018), JGR Planets",
+          "url": "https://doi.org/10.1002/2017JE005341",
+          "date": "2026-12-29",
+          "confidence": "low"
+        }
       }
     },
     {
@@ -188,6 +435,81 @@
           "source": "Vance et al. (2018), JGR Planets",
           "url": "https://doi.org/10.1002/2017JE005341",
           "date": "2026-12-28",
+          "confidence": "low"
+        }
+      },
+      "interior": {
+        "material": "solidMetal",
+        "flows": false,
+        "state": null,
+        "composition": {
+          "parts": [
+            {
+              "substance": "iron",
+              "share": null
+            }
+          ],
+          "source": "NASA Science – Europa: Facts",
+          "url": "https://science.nasa.gov/jupiter/jupiter-moons/europa/europa-facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "temperature": {
+          "top": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 3.7,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Vance et al. (2018), JGR Planets",
+            "url": "https://doi.org/10.1002/2017JE005341",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 6.1,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Vance et al. (2018), JGR Planets",
+            "url": "https://doi.org/10.1002/2017JE005341",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Vance et al. (2018), JGR Planets",
+          "url": "https://doi.org/10.1002/2017JE005341",
+          "date": "2026-12-29",
           "confidence": "low"
         }
       }

@@ -157,11 +157,21 @@ export const layerFragmentShader = /* glsl */ `
     return Look(base * mix(0.68, 1.12, silk) + vec3(0.13, 0.16, 0.22) * sheen, silk * 0.6, 0.45);
   }
 
-  Look denseFluid(vec3 p, vec3 base, float t) {
+  Look fluid(vec3 p, vec3 base, float t) {
     // Corrientes anchas y suaves, sin brillo de metal ni grietas de hielo.
     float current = swirl(p * vec3(3.2, 4.2, 3.2), t);
     float crest = smoothstep(0.42, 0.7, current);
     return Look(base * mix(0.66, 1.16, current) + vec3(0.05, 0.07, 0.08) * crest, current * 0.7, 0.25);
+  }
+
+  Look icyRock(vec3 p, vec3 base) {
+    // Trozos de roca oscura repartidos en hielo claro.
+    float lumps = detail(p * 13.0);
+    float stone = smoothstep(0.47, 0.56, lumps);
+    float cloudy = noise(p * 5.0);
+    vec3 frozen = base * mix(1.15, 1.4, cloudy) + vec3(0.02, 0.05, 0.08);
+    vec3 rocky = base * mix(0.45, 0.75, noise(p * 45.0));
+    return Look(mix(frozen, rocky, stone), stone * 0.5 + lumps * 0.4, 0.35 * (1.0 - stone));
   }
 
   Look layerLook(int i, float r) {
@@ -194,8 +204,11 @@ export const layerFragmentShader = /* glsl */ `
       #ifdef USE_metallicHydrogen
       case ${MATERIAL_INDEX.metallicHydrogen}: look = metallicHydrogen(p, base, t); break;
       #endif
-      #ifdef USE_denseFluid
-      case ${MATERIAL_INDEX.denseFluid}: look = denseFluid(p, base, t); break;
+      #ifdef USE_fluid
+      case ${MATERIAL_INDEX.fluid}: look = fluid(p, base, t); break;
+      #endif
+      #ifdef USE_icyRock
+      case ${MATERIAL_INDEX.icyRock}: look = icyRock(p, base); break;
       #endif
     }
     // Más caliente, más claro. Dentro de una capa también se nota la diferencia entre arriba y abajo.

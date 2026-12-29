@@ -1,23 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { LOCALES, translations } from '../i18n';
-import { bodies, BODY_IDS } from './index';
+import { layerDepths } from '../scene/layers';
+import { bodies, BODY_IDS, type BodyId } from './index';
 
-const DETAILED = ['sun', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'] as const;
-const interiors = (id: (typeof DETAILED)[number]) =>
+const PASCALS: Record<string, number> = { Pa: 1, MPa: 1e6, GPa: 1e9 };
+const pascals = ({ value, unit }: { value: number | null; unit: string }): number =>
+  (value ?? NaN) * (PASCALS[unit] ?? NaN);
+
+const interiors = (id: BodyId) =>
   bodies[id].layers.map(({ id: layerId, interior }) => {
     if (!interior) throw new Error(`Falta el corte detallado de ${layerId}`);
     return { layerId, ...interior };
   });
 
-it('solo el Sol y los planetas tienen el corte detallado', () => {
-  const detailed = BODY_IDS.filter((id) => bodies[id].layers.some(({ interior }) => interior));
-  expect([...detailed].sort()).toEqual([...DETAILED].sort());
+it('todos los astros tienen el corte detallado', () => {
+  const flat = BODY_IDS.filter((id) => !bodies[id].layers.every(({ interior }) => interior));
+  expect(flat).toEqual([]);
 });
 
-describe.each(DETAILED)('interior de %s', (id) => {
-  const pascals = ({ value, unit }: { value: number | null; unit: string }): number =>
-    (value ?? NaN) * (unit === 'GPa' ? 1e9 : 1);
-
+describe.each(BODY_IDS)('interior de %s', (id) => {
   it('la presión aumenta hacia dentro y coincide a los dos lados de cada límite', () => {
     const layers = interiors(id);
     const known = layers
@@ -95,7 +96,7 @@ it('los mantos son de roca sólida y el estado del núcleo de Venus queda pendie
 
 it('las capas de agua de Urano y Neptuno no se dibujan como hielo', () => {
   for (const id of ['uranus', 'neptune'] as const) {
-    expect(interiors(id).map(({ material }) => material)).toEqual(['gas', 'denseFluid', 'denseFluid', 'rock']);
+    expect(interiors(id).map(({ material }) => material)).toEqual(['gas', 'fluid', 'fluid', 'rock']);
   }
 });
 
@@ -133,4 +134,80 @@ it('la anchura de la tacoclina es la publicada, en kilómetros', () => {
   const { width } = interiors('sun')[1]?.outerEdge ?? {};
   expect(width?.value).toBe(Number((RADII.value * radius).toPrecision(2)));
   expect(width?.uncertainty).toBe(Number((RADII.uncertainty * radius).toPrecision(1)));
+});
+
+describe('lunas y Plutón', () => {
+  const G = 6.674e-11;
+  /** Densidades de las capas, de fuera hacia dentro, en kg/m³. null = la que falta para llegar a la masa del astro. */
+  const DENSITIES = {
+    phobos: [1872],
+    deimos: [1471],
+    io: [3259, 3259, 5150],
+    europa: [920, 1000, 3300, 8000],
+    ganymede: [920, 1000, null, 3450, 4650],
+    callisto: [920, 1000, 2230],
+    mimas: [920, 1000, 1550],
+    enceladus: [925, 1020, 2422],
+    tethys: [984],
+    dione: [925, 1020, 2435],
+    rhea: [1237.2],
+    titan: [920, 1000, null, 2540],
+    iapetus: [1088.7],
+    miranda: [1178],
+    ariel: [920, 1000, 3200],
+    umbriel: [920, 1000, 3200],
+    titania: [920, 1000, 3100],
+    oberon: [920, 1000, 3100],
+    triton: [920, 1000, null],
+    pluto: [917, 3200],
+    charon: [920, 3300],
+  } satisfies Partial<Record<BodyId, (number | null)[]>>;
+  const MOONS = Object.keys(DENSITIES) as (keyof typeof DENSITIES)[];
+
+  /** Presión en la base de cada capa, en pascales, sumando el peso de las de encima. */
+  function basePressures(id: keyof typeof DENSITIES): number[] {
+    const radii = [0, ...layerDepths(bodies[id]).map(([top]) => top)].map(
+      (depth) => ((bodies[id].properties.meanRadius.value ?? NaN) - depth) * 1e3,
+    );
+    const outer = radii.slice(1);
+    const inner = [...radii.slice(2), 0];
+    const volume = (i: number): number => (4 / 3) * Math.PI * ((outer[i] ?? 0) ** 3 - (inner[i] ?? 0) ** 3);
+    const known = DENSITIES[id].reduce<number>((sum, density, i) => sum + (density ?? 0) * volume(i), 0);
+    const densities = DENSITIES[id].map(
+      (density, i) => density ?? ((bodies[id].properties.mass.value ?? NaN) - known) / volume(i),
+    );
+    let pressure = 0;
+    return densities.map((density, i) => {
+      const [a, b] = [outer[i] ?? 0, inner[i] ?? 0];
+      const below = densities.reduce((sum, other, j) => (j > i ? sum + other * volume(j) : sum), 0);
+      const excess = below - (4 / 3) * Math.PI * density * b ** 3;
+      const pull = (b > 0 ? excess * (1 / b - 1 / a) : 0) + (2 / 3) * Math.PI * density * (a ** 2 - b ** 2);
+      return (pressure += density * G * pull);
+    });
+  }
+
+  it.each(MOONS)('las presiones calculadas de %s son el peso de las capas de encima', (id) => {
+    const expected = basePressures(id);
+    interiors(id).forEach(({ pressure: { bottom } }, i) => {
+      // Con dos cifras. Las publicadas de Tritón se quedan a menos de un 5 % del cálculo.
+      expect(Math.abs(pascals(bottom) / (expected[i] ?? NaN) - 1)).toBeLessThan(0.05);
+      if (bottom.calculated) expect(pascals(bottom)).toBeCloseTo(Number((expected[i] ?? NaN).toPrecision(2)), -1);
+    });
+  });
+
+  it('los océanos son líquidos y se mueven, y el hielo y la roca no', () => {
+    for (const id of MOONS) {
+      for (const { layerId, material, flows, state } of interiors(id)) {
+        if (layerId === 'ocean') expect([material, flows, state?.id]).toEqual(['fluid', true, 'liquid']);
+        if (['ice', 'icyRock', 'rock'].includes(material)) expect(flows).toBe(false);
+      }
+    }
+  });
+
+  it('de los núcleos metálicos solo se mueve el de Ganímedes, que tiene campo magnético propio', () => {
+    const moving = [...MOONS, 'moon' as const].filter((id) =>
+      interiors(id).some(({ material, flows }) => material.endsWith('Metal') && flows),
+    );
+    expect(moving).toEqual(['ganymede']);
+  });
 });

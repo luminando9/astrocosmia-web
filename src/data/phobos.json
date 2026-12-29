@@ -122,6 +122,88 @@
           "date": "2026-12-29",
           "confidence": "low"
         }
+      },
+      "interior": {
+        "material": "rock",
+        "flows": false,
+        "state": {
+          "id": "solid",
+          "source": "NASA Science – Phobos",
+          "url": "https://science.nasa.gov/mars/moons/phobos/",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "silicates",
+              "share": null
+            }
+          ],
+          "source": "NASA Science – Phobos",
+          "url": "https://science.nasa.gov/mars/moons/phobos/",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "temperature": {
+          "top": {
+            "value": 215,
+            "unit": "K",
+            "uncertainty": 54,
+            "source": "NASA Science – Phobos",
+            "url": "https://science.nasa.gov/mars/moons/phobos/",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 0,
+            "unit": "Pa",
+            "uncertainty": null,
+            "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+            "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 60000,
+            "unit": "Pa",
+            "uncertainty": null,
+            "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+            "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "NASA/JPL Solar System Dynamics – Satellite Physical Parameters",
+          "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+          "date": "2026-12-29",
+          "confidence": "low"
+        }
       }
     }
   ]

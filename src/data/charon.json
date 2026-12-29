@@ -120,6 +120,87 @@
           "date": "2026-12-28",
           "confidence": "low"
         }
+      },
+      "interior": {
+        "material": "ice",
+        "flows": false,
+        "state": {
+          "id": "solid",
+          "source": "Bagheri et al. (2022), Icarus",
+          "url": "https://arxiv.org/abs/2109.13206",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "waterIce",
+              "share": null
+            }
+          ],
+          "source": "Bagheri et al. (2022), Icarus",
+          "url": "https://arxiv.org/abs/2109.13206",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "temperature": {
+          "top": {
+            "value": 40,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Bagheri et al. (2022), Icarus",
+            "url": "https://arxiv.org/abs/2109.13206",
+            "date": "2026-12-29",
+            "confidence": "low"
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 0,
+            "unit": "Pa",
+            "uncertainty": null,
+            "source": "Bagheri et al. (2022), Icarus",
+            "url": "https://arxiv.org/abs/2109.13206",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 57,
+            "unit": "MPa",
+            "uncertainty": null,
+            "source": "Bagheri et al. (2022), Icarus",
+            "url": "https://arxiv.org/abs/2109.13206",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Bagheri et al. (2022), Icarus",
+          "url": "https://arxiv.org/abs/2109.13206",
+          "date": "2026-12-29",
+          "confidence": "low"
+        }
       }
     },
     {
@@ -144,6 +225,87 @@
           "date": "2026-12-28",
           "confidence": "low",
           "calculated": true
+        }
+      },
+      "interior": {
+        "material": "rock",
+        "flows": false,
+        "state": {
+          "id": "solid",
+          "source": "Bagheri et al. (2022), Icarus",
+          "url": "https://arxiv.org/abs/2109.13206",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "silicates",
+              "share": null
+            }
+          ],
+          "source": "Bagheri et al. (2022), Icarus",
+          "url": "https://arxiv.org/abs/2109.13206",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "temperature": {
+          "top": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "bottom": {
+            "value": 800,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Bagheri et al. (2022), Icarus",
+            "url": "https://arxiv.org/abs/2109.13206",
+            "date": "2026-12-29",
+            "confidence": "low"
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 57,
+            "unit": "MPa",
+            "uncertainty": null,
+            "source": "Bagheri et al. (2022), Icarus",
+            "url": "https://arxiv.org/abs/2109.13206",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 320,
+            "unit": "MPa",
+            "uncertainty": null,
+            "source": "Bagheri et al. (2022), Icarus",
+            "url": "https://arxiv.org/abs/2109.13206",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Bagheri et al. (2022), Icarus",
+          "url": "https://arxiv.org/abs/2109.13206",
+          "date": "2026-12-29",
+          "confidence": "low"
         }
       }
     }

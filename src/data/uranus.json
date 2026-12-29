@@ -215,7 +215,7 @@
         }
       },
       "interior": {
-        "material": "denseFluid",
+        "material": "fluid",
         "flows": true,
         "state": {
           "id": "conductingFluid",
@@ -330,7 +330,7 @@
         }
       },
       "interior": {
-        "material": "denseFluid",
+        "material": "fluid",
         "flows": false,
         "state": {
           "id": "stableFluid",

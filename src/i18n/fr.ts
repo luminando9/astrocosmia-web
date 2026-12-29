@@ -105,6 +105,7 @@ export const fr: Translation = {
       plasma: 'Plasma : gaz si chaud que ses atomes perdent des électrons',
       solid: 'Solide',
       deformableSolid: 'Solide chaud qui se déforme très lentement',
+      partlyMolten: 'Solide avec un peu de magma entre les grains',
       liquid: 'Liquide',
       denseFluid: 'Fluide dense : le gaz devient peu à peu liquide',
       metallicFluid: 'Fluide qui conduit l’électricité comme un métal',
@@ -124,6 +125,9 @@ export const fr: Translation = {
       water: 'eau',
       carbon: 'carbone',
       nitrogen: 'azote',
+      waterIce: 'glace d’eau',
+      salts: 'sels',
+      hydratedSilicates: 'roches silicatées dont les minéraux contiennent de l’eau',
     },
   },
   bodies: {
@@ -220,6 +224,11 @@ export const fr: Translation = {
       name: 'Lune',
       sceneLabel: 'Modèle 3D de la Lune',
       scaleNote: 'Couches à l’échelle. La croûte est la fine ligne du bord.',
+      interiorNotes: {
+        crust: 'La température du haut est à mi-chemin entre le jour et la nuit à l’équateur, qui sont très différents. Il n’y a presque pas d’atmosphère.',
+        mantle: 'C’est de la roche solide, pas de la lave.',
+        outerCore: 'C’est du métal liquide. Il est dessiné immobile, car la Lune n’a plus de champ magnétique global comme celui de la Terre.',
+      },
       layersNote:
         'Il pourrait y avoir une couche partiellement fondue entre le manteau et le noyau, qui n’est pas dessinée ici.',
       properties: { orbitalDistance: 'Distance moyenne à la Terre' },
@@ -256,6 +265,9 @@ export const fr: Translation = {
       name: 'Phobos',
       sceneLabel: 'Modèle 3D de Phobos',
       scaleNote: 'Dessiné sans division et comme une sphère, alors qu’il est irrégulier.',
+      interiorNotes: {
+        porousRock: 'La température du haut est à mi-chemin entre la plus haute et la plus basse mesurées. La pression au centre est très faible, car il est très petit.',
+      },
       layersNote:
         'Son intérieur n’est pas connu. Sa densité est faible pour de la roche : il doit donc contenir beaucoup de vides, entre 12 et 20 % de son volume selon cette étude, qui le décrit comme fracturé mais d’un seul tenant.',
       properties: {
@@ -277,6 +289,9 @@ export const fr: Translation = {
       name: 'Déimos',
       sceneLabel: 'Modèle 3D de Déimos',
       scaleNote: 'Dessiné sans division et comme une sphère, alors qu’il est irrégulier.',
+      interiorNotes: {
+        porousRock: 'La pression au centre est très faible, car il est très petit.',
+      },
       layersNote:
         'Son intérieur n’est pas connu. Sa densité est très faible pour de la roche : il doit donc contenir beaucoup de vides, entre 23 et 44 % de son volume selon cette étude, qui le décrit comme un ensemble de fragments peu liés.',
       properties: {
@@ -319,6 +334,11 @@ export const fr: Translation = {
       name: 'Io',
       sceneLabel: 'Modèle 3D d’Io',
       scaleNote: 'Couches à l’échelle. La lithosphère est la fine ligne du bord.',
+      interiorNotes: {
+        lithosphere: 'C’est la couche rigide que traversent les volcans. La température du bas est celle estimée pour l’origine de la lave.',
+        mantle: 'C’est de la roche solide avec un peu de magma entre les grains, pas une mer de lave. Les marées de Jupiter la chauffent.',
+        core: 'On le suppose liquide car le manteau est très chaud. Il est dessiné immobile, car on ne sait pas s’il bouge.',
+      },
       layersNote:
         'Io est l’endroit le plus actif du système solaire pour les volcans. Ces couches sont celles d’un modèle : la taille du noyau dépend de sa composition, qui n’est pas connue. Une autre étude situe son rayon entre 350 et 900 km.',
       properties: {
@@ -337,6 +357,11 @@ export const fr: Translation = {
       name: 'Europe',
       sceneLabel: 'Modèle 3D d’Europe',
       scaleNote: 'Couches à l’échelle. La glace est la ligne claire du bord.',
+      interiorNotes: {
+        iceShell: 'La température du haut est la moyenne calculée de toute la surface.',
+        ocean: 'Il reste liquide grâce à la chaleur de l’intérieur et au sel.',
+        core: 'Le modèle le suppose en fer. On ne sait pas s’il est solide ou liquide.',
+      },
       layersNote:
         'On pense qu’un océan d’eau salée se cache sous la glace, mais personne ne l’a vu directement. Ces couches sont celles d’un modèle avec 30 km de glace ; la même étude envisage aussi une couche de seulement 5 km.',
       properties: {
@@ -358,6 +383,12 @@ export const fr: Translation = {
       name: 'Ganymède',
       sceneLabel: 'Modèle 3D de Ganymède',
       scaleNote: 'Couches à l’échelle.',
+      interiorNotes: {
+        iceShell: 'La température du haut est à mi-chemin entre les extrêmes de la journée.',
+        ocean: 'À une telle pression, l’eau reste liquide en dessous de 0 °C.',
+        highPressureIce: 'Ce n’est pas de la glace comme au congélateur : la pression range ses molécules autrement et la rend plus dense.',
+        core: 'C’est du métal liquide en mouvement : Ganymède est la seule lune connue à avoir son propre champ magnétique.',
+      },
       layersNote:
         'C’est la plus grande lune du système solaire, plus grande que Mercure. On pense qu’elle a un océan entre deux couches de glace : celle du dessous est solide à cause de l’énorme pression. Ces couches sont celles d’un modèle ; les épaisseurs changent selon la température et la salinité de l’eau.',
       properties: {
@@ -379,6 +410,9 @@ export const fr: Translation = {
       name: 'Callisto',
       sceneLabel: 'Modèle 3D de Callisto',
       scaleNote: 'Couches à l’échelle, selon un modèle de l’intérieur.',
+      interiorNotes: {
+        iceRockMix: 'La glace et la roche ne se sont jamais complètement séparées.',
+      },
       layersNote:
         'Son intérieur semble peu séparé en couches : sous la glace et un possible océan, il y aurait un mélange de roche et de glace. Au centre, il pourrait y avoir un noyau de roche et de fer de 500 à 700 km de rayon au maximum, qui n’est pas dessiné ici.',
       properties: {
@@ -424,6 +458,9 @@ export const fr: Translation = {
       name: 'Mimas',
       sceneLabel: 'Modèle 3D de Mimas',
       scaleNote: 'Couches à l’échelle, selon un modèle de l’intérieur.',
+      interiorNotes: {
+        ocean: 'Cet océan est déduit de son balancement, il n’a pas été vu.',
+      },
       layersNote:
         'Son balancement indique qu’il y a un océan sous la glace, peut-être très jeune. La taille du noyau est très mal connue : on utilise ici le milieu entre 82 et 181 km, et l’océan occupe ce qui reste.',
       properties: {
@@ -442,6 +479,10 @@ export const fr: Translation = {
       name: 'Encelade',
       sceneLabel: 'Modèle 3D d’Encelade',
       scaleNote: 'Couches à l’échelle.',
+      interiorNotes: {
+        ocean: 'La température du haut vient d’autres modèles, avec une glace plus fine et plus épaisse que celle-ci.',
+        rockyCore: 'L’eau de l’océan est en contact avec cette roche.',
+      },
       layersNote:
         'Sous la glace se trouve un océan qui entoure toute la lune. Au pôle Sud, où la couche de glace est bien plus fine, des jets de vapeur d’eau et de grains de glace jaillissent dans l’espace.',
       properties: {
@@ -460,6 +501,9 @@ export const fr: Translation = {
       name: 'Téthys',
       sceneLabel: 'Modèle 3D de Téthys',
       scaleNote: 'Dessinée sans division : ses couches ne sont pas connues.',
+      interiorNotes: {
+        iceInterior: 'À cette température, la glace est aussi dure que la roche.',
+      },
       layersNote:
         'Son intérieur n’est pas connu. Sa densité est presque celle de la glace d’eau : elle doit donc contenir très peu de roche.',
       properties: {
@@ -477,6 +521,9 @@ export const fr: Translation = {
       name: 'Dioné',
       sceneLabel: 'Modèle 3D de Dioné',
       scaleNote: 'Couches à l’échelle.',
+      interiorNotes: {
+        iceShell: 'À cette température, la glace est aussi dure que la roche.',
+      },
       layersNote:
         'Sa gravité et sa forme correspondent à un océan sous une épaisse couche de glace, mais les marges sont grandes et il n’y a pas de preuve directe.',
       properties: {
@@ -494,6 +541,9 @@ export const fr: Translation = {
       name: 'Rhéa',
       sceneLabel: 'Modèle 3D de Rhéa',
       scaleNote: 'Dessinée sans division : elle ne semble pas avoir de couches bien séparées.',
+      interiorNotes: {
+        iceRockMix: 'La température du haut est à mi-chemin entre les zones au soleil et à l’ombre. On estime que les trois quarts sont de la glace.',
+      },
       layersNote:
         'Les mesures de la sonde Cassini correspondent à un mélange de glace et de roche peu séparé en couches, mais elles permettent aussi un noyau plus dense. Sa densité indique qu’elle a bien plus de glace que de roche.',
       properties: {
@@ -511,6 +561,12 @@ export const fr: Translation = {
       name: 'Titan',
       sceneLabel: 'Modèle 3D de Titan',
       scaleNote: 'Couches à l’échelle, selon un modèle avec océan.',
+      interiorNotes: {
+        iceShell: 'Les données du haut ont été mesurées par la sonde Huygens à l’endroit où elle s’est posée.',
+        ocean: 'À une telle pression, l’eau reste liquide en dessous de 0 °C.',
+        highPressureIce: 'La pression range ses molécules autrement et la rend plus dense que la glace ordinaire.',
+        rockyCore: 'C’est de la roche dont les minéraux contiennent de l’eau.',
+      },
       layersNote:
         'Il n’est pas certain que Titan ait un océan. Ce modèle, de 2018, en comprend un ; une étude de 2025 utilisant les données de la sonde Cassini conclut qu’il n’y a pas d’océan global, mais de la glace avec des couches de neige fondue et de petites poches d’eau. Il faut d’autres recherches pour trancher.',
       properties: {
@@ -529,6 +585,9 @@ export const fr: Translation = {
       name: 'Japet',
       sceneLabel: 'Modèle 3D de Japet',
       scaleNote: 'Dessinée sans division : ses couches ne sont pas connues.',
+      interiorNotes: {
+        iceRockMix: 'Il pourrait être composé aux trois quarts de glace.',
+      },
       layersNote:
         'Son intérieur n’est pas connu. Sa densité indique qu’elle est surtout faite de glace, avec un peu de roche. Elle est plus aplatie que ne l’explique sa rotation actuelle : elle garde la forme qu’elle avait quand elle tournait plus vite.',
       properties: {
@@ -574,6 +633,9 @@ export const fr: Translation = {
       name: 'Miranda',
       sceneLabel: 'Modèle 3D de Miranda',
       scaleNote: 'Dessinée sans division : ses couches ne sont pas connues.',
+      interiorNotes: {
+        iceRockMix: 'On pense qu’elle contient autant de glace que de roche.',
+      },
       layersNote:
         'Son intérieur n’est pas connu. Sa densité indique qu’elle est surtout faite de glace, avec un peu de roche. Sa forme suggère qu’elle a pu se séparer en partie en couches, mais les modèles de cette étude ne l’expliquent pas sans un épisode de forte chaleur causé par les marées.',
       properties: {
@@ -595,6 +657,10 @@ export const fr: Translation = {
       name: 'Ariel',
       sceneLabel: 'Modèle 3D d’Ariel',
       scaleNote: 'Couches à l’échelle, selon un modèle avec océan.',
+      interiorNotes: {
+        ocean: 'C’est une couche très salée, restée après le gel du reste. Le sel l’aide à rester liquide bien en dessous de 0 °C.',
+        rockyCore: 'C’est de la roche dont les minéraux contiennent de l’eau. Le modèle ne prévoit pas de noyau métallique.',
+      },
       layersNote:
         'Personne n’a vérifié qu’elle a un océan. Ces couches sont celles d’un modèle de 2023 où il en reste un, mince et très salé, sous la glace. Qu’il soit encore liquide dépend de facteurs que l’on ne connaît pas encore.',
       properties: {
@@ -616,6 +682,10 @@ export const fr: Translation = {
       name: 'Umbriel',
       sceneLabel: 'Modèle 3D d’Umbriel',
       scaleNote: 'Couches à l’échelle, selon un modèle avec océan.',
+      interiorNotes: {
+        ocean: 'C’est une couche très salée, restée après le gel du reste. Le sel l’aide à rester liquide bien en dessous de 0 °C.',
+        rockyCore: 'C’est de la roche dont les minéraux contiennent de l’eau. Le modèle ne prévoit pas de noyau métallique.',
+      },
       layersNote:
         'Personne n’a vérifié qu’elle a un océan. Ces couches sont celles d’un modèle de 2023 où il en reste un, mince et très salé, sous la glace. Qu’il soit encore liquide dépend de facteurs que l’on ne connaît pas encore.',
       properties: {
@@ -637,6 +707,10 @@ export const fr: Translation = {
       name: 'Titania',
       sceneLabel: 'Modèle 3D de Titania',
       scaleNote: 'Couches à l’échelle, selon un modèle avec océan.',
+      interiorNotes: {
+        ocean: 'C’est une couche très salée, restée après le gel du reste. Le sel l’aide à rester liquide bien en dessous de 0 °C.',
+        rockyCore: 'C’est de la roche dont les minéraux contiennent de l’eau. Le modèle ne prévoit pas de noyau métallique.',
+      },
       layersNote:
         'Personne n’a vérifié qu’elle a un océan. Ces couches sont celles d’un modèle de 2023 où il en reste un, mince et très salé, sous la glace. Qu’il soit encore liquide dépend de facteurs que l’on ne connaît pas encore. La même étude envisage que la chaleur de l’intérieur ait créé plus tard un second océan.',
       properties: {
@@ -658,6 +732,10 @@ export const fr: Translation = {
       name: 'Obéron',
       sceneLabel: 'Modèle 3D d’Obéron',
       scaleNote: 'Couches à l’échelle, selon un modèle avec océan.',
+      interiorNotes: {
+        ocean: 'C’est une couche très salée, restée après le gel du reste. Le sel l’aide à rester liquide bien en dessous de 0 °C.',
+        rockyCore: 'C’est de la roche dont les minéraux contiennent de l’eau. Le modèle ne prévoit pas de noyau métallique.',
+      },
       layersNote:
         'Personne n’a vérifié qu’elle a un océan. Ces couches sont celles d’un modèle de 2023 où il en reste un, mince et très salé, sous la glace. Qu’il soit encore liquide dépend de facteurs que l’on ne connaît pas encore. La même étude envisage que la chaleur de l’intérieur ait créé plus tard un second océan.',
       properties: {
@@ -704,6 +782,10 @@ export const fr: Translation = {
       name: 'Triton',
       sceneLabel: 'Modèle 3D de Triton',
       scaleNote: 'Couches à l’échelle, selon un modèle de l’intérieur.',
+      interiorNotes: {
+        iceShell: 'Il y a aussi de l’azote gelé en surface.',
+        ocean: 'Le modèle fixe la température du haut ; ce n’est pas une mesure.',
+      },
       layersNote:
         'Une seule sonde, Voyager 2, l’a visitée, en 1989. Personne n’a confirmé qu’elle a un océan : ces couches sont celles d’un modèle de 2026 sans noyau métallique. Si elle en avait un, l’océan serait plus épais, selon la même étude.',
       properties: {
@@ -724,6 +806,10 @@ export const fr: Translation = {
       name: 'Pluton',
       sceneLabel: 'Modèle 3D de Pluton',
       scaleNote: 'Couches à l’échelle. L’éventuel océan intérieur n’est pas dessiné.',
+      interiorNotes: {
+        iceMantle: 'Il y a aussi de l’azote gelé en surface. La température du haut est à mi-chemin entre les extrêmes connus.',
+        rockyCore: 'La température du centre vient d’un modèle de son réchauffement au fil du temps.',
+      },
       layersNote:
         'Une seule sonde, New Horizons, l’a visitée, en 2015. On pense que Pluton a un noyau rocheux sous un manteau de glace d’eau, et peut-être un océan liquide entre les deux. Personne ne l’a mesuré directement : ces chiffres sont des estimations, et le noyau pourrait aussi contenir beaucoup de matière organique.',
       properties: {
@@ -745,6 +831,10 @@ export const fr: Translation = {
       name: 'Charon',
       sceneLabel: 'Modèle 3D de Charon',
       scaleNote: 'Couches à l’échelle, selon un modèle de l’intérieur.',
+      interiorNotes: {
+        iceMantle: 'La température du haut est celle utilisée par le modèle, pas une mesure.',
+        rockyCore: 'La température du centre vient d’un modèle de son réchauffement au fil du temps.',
+      },
       layersNote:
         'Une seule sonde, New Horizons, l’a visitée, en 2015. On pense qu’elle a un noyau rocheux sous un manteau de glace. Elle a pu avoir un océan dans le passé, qui selon ce modèle aurait déjà gelé.',
       properties: {

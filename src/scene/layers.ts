@@ -67,6 +67,7 @@ const DETAILED_COLORS: Partial<Record<LayerId, string>> = {
   waterLayer: '#2f7fb5',
   carbonLayer: '#6d5f80',
   rockyCore: '#a08c6e',
+  lithosphere: '#b59a7d',
 };
 
 export function layerColor({ id, interior }: Layer): string {

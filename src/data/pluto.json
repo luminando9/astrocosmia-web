@@ -96,6 +96,88 @@
           "date": "2026-12-28",
           "confidence": "low"
         }
+      },
+      "interior": {
+        "material": "ice",
+        "flows": false,
+        "state": {
+          "id": "solid",
+          "source": "NASA Science – Pluto: Facts",
+          "url": "https://science.nasa.gov/dwarf-planets/pluto/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "waterIce",
+              "share": null
+            }
+          ],
+          "source": "NASA Science – Pluto: Facts",
+          "url": "https://science.nasa.gov/dwarf-planets/pluto/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "temperature": {
+          "top": {
+            "value": 31,
+            "unit": "K",
+            "uncertainty": 7,
+            "source": "NASA NSSDCA – Pluto Fact Sheet",
+            "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+            "date": "2026-12-29",
+            "confidence": "high",
+            "calculated": true
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 1.3,
+            "unit": "Pa",
+            "uncertainty": null,
+            "source": "NASA NSSDCA – Pluto Fact Sheet",
+            "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+            "date": "2026-12-29",
+            "confidence": "high",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 190,
+            "unit": "MPa",
+            "uncertainty": null,
+            "source": "Stern et al. (2018), ARA&A",
+            "url": "https://doi.org/10.1146/annurev-astro-081817-051935",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "NASA Science – Pluto: Facts",
+          "url": "https://science.nasa.gov/dwarf-planets/pluto/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        }
       }
     },
     {
@@ -120,6 +202,87 @@
           "date": "2026-12-28",
           "confidence": "low",
           "calculated": true
+        }
+      },
+      "interior": {
+        "material": "rock",
+        "flows": false,
+        "state": {
+          "id": "solid",
+          "source": "NASA Science – Pluto: Facts",
+          "url": "https://science.nasa.gov/dwarf-planets/pluto/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "silicates",
+              "share": null
+            }
+          ],
+          "source": "NASA Science – Pluto: Facts",
+          "url": "https://science.nasa.gov/dwarf-planets/pluto/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "temperature": {
+          "top": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "bottom": {
+            "value": 1300,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Bagheri et al. (2022), Icarus",
+            "url": "https://arxiv.org/abs/2109.13206",
+            "date": "2026-12-29",
+            "confidence": "low"
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 190,
+            "unit": "MPa",
+            "uncertainty": null,
+            "source": "Stern et al. (2018), ARA&A",
+            "url": "https://doi.org/10.1146/annurev-astro-081817-051935",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 1.3,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Stern et al. (2018), ARA&A",
+            "url": "https://doi.org/10.1146/annurev-astro-081817-051935",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "NASA Science – Pluto: Facts",
+          "url": "https://science.nasa.gov/dwarf-planets/pluto/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
         }
       }
     }

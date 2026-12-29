@@ -118,6 +118,88 @@
           "date": "2026-12-28",
           "confidence": "medium"
         }
+      },
+      "interior": {
+        "material": "rock",
+        "flows": false,
+        "state": {
+          "id": "solid",
+          "source": "NASA Science – Moon: Facts",
+          "url": "https://science.nasa.gov/moon/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "silicates",
+              "share": null
+            }
+          ],
+          "source": "NASA Science – Moon: Facts",
+          "url": "https://science.nasa.gov/moon/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "temperature": {
+          "top": {
+            "value": 242.5,
+            "unit": "K",
+            "uncertainty": 147.5,
+            "source": "NASA NSSDCA – Moon Fact Sheet",
+            "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+            "date": "2026-12-29",
+            "confidence": "high",
+            "calculated": true
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 3e-10,
+            "unit": "Pa",
+            "uncertainty": null,
+            "source": "NASA NSSDCA – Moon Fact Sheet",
+            "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+            "date": "2026-12-29",
+            "confidence": "high",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 0.16,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Wieczorek et al. (2013), Science – GRAIL",
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6693503/",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "NASA Science – Moon: Facts",
+          "url": "https://science.nasa.gov/moon/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        }
       }
     },
     {
@@ -142,6 +224,86 @@
           "date": null,
           "confidence": null
         }
+      },
+      "interior": {
+        "material": "rock",
+        "flows": false,
+        "state": {
+          "id": "solid",
+          "source": "NASA Science – Moon: Facts",
+          "url": "https://science.nasa.gov/moon/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "ironMagnesiumSilicates",
+              "share": null
+            }
+          ],
+          "source": "NASA Science – Moon: Facts",
+          "url": "https://science.nasa.gov/moon/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "temperature": {
+          "top": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "bottom": {
+            "value": 1700,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Takeshita et al. (2026), Fe-H melting curve below 3 GPa",
+            "url": "https://arxiv.org/abs/2604.12222",
+            "date": "2026-12-29",
+            "confidence": "low"
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 0.16,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Wieczorek et al. (2013), Science – GRAIL",
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6693503/",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 4.5,
+            "unit": "GPa",
+            "uncertainty": 0.5,
+            "source": "Takeshita et al. (2026), Fe-H melting curve below 3 GPa",
+            "url": "https://arxiv.org/abs/2604.12222",
+            "date": "2026-12-29",
+            "confidence": "low"
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "NASA Science – Moon: Facts",
+          "url": "https://science.nasa.gov/moon/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        }
       }
     },
     {
@@ -165,6 +327,85 @@
           "date": null,
           "confidence": null
         }
+      },
+      "interior": {
+        "material": "liquidMetal",
+        "flows": false,
+        "state": {
+          "id": "liquid",
+          "source": "NASA Science – Moon: Facts",
+          "url": "https://science.nasa.gov/moon/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "iron",
+              "share": null
+            }
+          ],
+          "source": "NASA Science – Moon: Facts",
+          "url": "https://science.nasa.gov/moon/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "temperature": {
+          "top": {
+            "value": 1700,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Takeshita et al. (2026), Fe-H melting curve below 3 GPa",
+            "url": "https://arxiv.org/abs/2604.12222",
+            "date": "2026-12-29",
+            "confidence": "low"
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 4.5,
+            "unit": "GPa",
+            "uncertainty": 0.5,
+            "source": "Takeshita et al. (2026), Fe-H melting curve below 3 GPa",
+            "url": "https://arxiv.org/abs/2604.12222",
+            "date": "2026-12-29",
+            "confidence": "low"
+          },
+          "bottom": {
+            "value": null,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "NASA Science – Moon: Facts",
+          "url": "https://science.nasa.gov/moon/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        }
       }
     },
     {
@@ -186,6 +427,85 @@
           "source": "Briaud et al. (2023), Nature",
           "url": "https://doi.org/10.1038/s41586-023-05935-7",
           "date": "2026-12-28",
+          "confidence": "medium"
+        }
+      },
+      "interior": {
+        "material": "solidMetal",
+        "flows": false,
+        "state": {
+          "id": "solid",
+          "source": "NASA Science – Moon: Facts",
+          "url": "https://science.nasa.gov/moon/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "iron",
+              "share": null
+            }
+          ],
+          "source": "NASA Science – Moon: Facts",
+          "url": "https://science.nasa.gov/moon/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "temperature": {
+          "top": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": null,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "bottom": {
+            "value": null,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "NASA Science – Moon: Facts",
+          "url": "https://science.nasa.gov/moon/facts/",
+          "date": "2026-12-29",
           "confidence": "medium"
         }
       }

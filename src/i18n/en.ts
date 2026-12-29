@@ -105,6 +105,7 @@ export const en: Translation = {
       plasma: 'Plasma: gas so hot that its atoms lose electrons',
       solid: 'Solid',
       deformableSolid: 'Hot solid that deforms very slowly',
+      partlyMolten: 'Solid with a little magma between the grains',
       liquid: 'Liquid',
       denseFluid: 'Dense fluid: gas turns gradually into liquid',
       metallicFluid: 'Fluid that conducts electricity like a metal',
@@ -124,6 +125,9 @@ export const en: Translation = {
       water: 'water',
       carbon: 'carbon',
       nitrogen: 'nitrogen',
+      waterIce: 'water ice',
+      salts: 'salts',
+      hydratedSilicates: 'silicate rocks with water in their minerals',
     },
   },
   bodies: {
@@ -220,6 +224,11 @@ export const en: Translation = {
       name: 'Moon',
       sceneLabel: '3D model of the Moon',
       scaleNote: 'Layers to scale. The crust is the thin line at the edge.',
+      interiorNotes: {
+        crust: 'The temperature at the top is midway between day and night at the equator, which are very different. There is almost no atmosphere.',
+        mantle: 'It is solid rock, not lava.',
+        outerCore: 'It is liquid metal. It is drawn still because the Moon no longer has a global magnetic field like Earth’s.',
+      },
       layersNote:
         'There may be a partially molten layer between the mantle and the core, which is not drawn here.',
       properties: { orbitalDistance: 'Mean distance from the Earth' },
@@ -256,6 +265,9 @@ export const en: Translation = {
       name: 'Phobos',
       sceneLabel: '3D model of Phobos',
       scaleNote: 'Drawn undivided and as a sphere, although it is really irregular.',
+      interiorNotes: {
+        porousRock: 'The temperature at the top is midway between the highest and lowest measured. The pressure at the centre is very low because it is so small.',
+      },
       layersNote:
         'Its interior is not known. Its density is low for rock, so it must contain many empty spaces: between 12 and 20% of its volume according to this study, which describes it as fractured but in one piece.',
       properties: {
@@ -277,6 +289,9 @@ export const en: Translation = {
       name: 'Deimos',
       sceneLabel: '3D model of Deimos',
       scaleNote: 'Drawn undivided and as a sphere, although it is really irregular.',
+      interiorNotes: {
+        porousRock: 'The pressure at the centre is very low because it is so small.',
+      },
       layersNote:
         'Its interior is not known. Its density is very low for rock, so it must contain many empty spaces: between 23 and 44% of its volume according to this study, which describes it as a loosely held collection of fragments.',
       properties: {
@@ -319,6 +334,11 @@ export const en: Translation = {
       name: 'Io',
       sceneLabel: '3D model of Io',
       scaleNote: 'Layers to scale. The lithosphere is the thin line at the edge.',
+      interiorNotes: {
+        lithosphere: 'It is the rigid layer that the volcanoes pierce. The temperature at the bottom is the one estimated for the source of the lava.',
+        mantle: 'It is solid rock with a little magma between the grains, not a sea of lava. Jupiter’s tides heat it.',
+        core: 'It is assumed to be liquid because the mantle is very hot. It is drawn still because it is not known whether it moves.',
+      },
       layersNote:
         'Io is the most volcanically active place in the solar system. These layers come from a model: the size of the core depends on its composition, which is not known. Another study puts its radius between 350 and 900 km.',
       properties: {
@@ -337,6 +357,11 @@ export const en: Translation = {
       name: 'Europa',
       sceneLabel: '3D model of Europa',
       scaleNote: 'Layers to scale. The ice is the pale line at the edge.',
+      interiorNotes: {
+        iceShell: 'The temperature at the top is the calculated average for the whole surface.',
+        ocean: 'It stays liquid thanks to heat from the interior and to salt.',
+        core: 'The model assumes it is made of iron. It is not known whether it is solid or liquid.',
+      },
       layersNote:
         'A salty ocean is thought to lie beneath the ice, but nobody has seen it directly. These layers come from a model with 30 km of ice; the same study also considers a shell only 5 km thick.',
       properties: {
@@ -358,6 +383,12 @@ export const en: Translation = {
       name: 'Ganymede',
       sceneLabel: '3D model of Ganymede',
       scaleNote: 'Layers to scale.',
+      interiorNotes: {
+        iceShell: 'The temperature at the top is midway between the daytime extremes.',
+        ocean: 'Under this much pressure, water stays liquid below 0 °C.',
+        highPressureIce: 'It is not like freezer ice: the pressure arranges its molecules differently and makes it denser.',
+        core: 'It is moving liquid metal: Ganymede is the only moon known to have its own magnetic field.',
+      },
       layersNote:
         'This is the largest moon in the solar system, bigger than Mercury. It is thought to have an ocean between two layers of ice: the lower one is solid because of the enormous pressure. These layers come from a model; the thicknesses change with the temperature and saltiness of the water.',
       properties: {
@@ -379,6 +410,9 @@ export const en: Translation = {
       name: 'Callisto',
       sceneLabel: '3D model of Callisto',
       scaleNote: 'Layers to scale, according to a model of the interior.',
+      interiorNotes: {
+        iceRockMix: 'The ice and rock never fully separated.',
+      },
       layersNote:
         'Its interior seems to be only partly separated into layers: beneath the ice and a possible ocean there would be a mix of rock and ice. At the centre there could be a core of rock and iron up to 500–700 km in radius, which is not drawn here.',
       properties: {
@@ -424,6 +458,9 @@ export const en: Translation = {
       name: 'Mimas',
       sceneLabel: '3D model of Mimas',
       scaleNote: 'Layers to scale, according to a model of the interior.',
+      interiorNotes: {
+        ocean: 'This ocean is inferred from its wobble, not seen.',
+      },
       layersNote:
         'Its wobble shows that there is an ocean beneath the ice, which could be very young. The size of the core is poorly known: the midpoint between 82 and 181 km is used here, and the ocean fills what is left.',
       properties: {
@@ -442,6 +479,10 @@ export const en: Translation = {
       name: 'Enceladus',
       sceneLabel: '3D model of Enceladus',
       scaleNote: 'Layers to scale.',
+      interiorNotes: {
+        ocean: 'The temperature at the top comes from other models, with thinner and thicker ice than this one.',
+        rockyCore: 'The ocean water is in contact with this rock.',
+      },
       layersNote:
         'Beneath the ice there is an ocean that surrounds the whole moon. At the south pole, where the ice shell is much thinner, jets of water vapour and ice grains shoot out into space.',
       properties: {
@@ -460,6 +501,9 @@ export const en: Translation = {
       name: 'Tethys',
       sceneLabel: '3D model of Tethys',
       scaleNote: 'Drawn undivided: its layers are not known.',
+      interiorNotes: {
+        iceInterior: 'At this temperature, ice is as hard as rock.',
+      },
       layersNote:
         'Its interior is not known. Its density is almost that of water ice, so it must contain very little rock.',
       properties: {
@@ -477,6 +521,9 @@ export const en: Translation = {
       name: 'Dione',
       sceneLabel: '3D model of Dione',
       scaleNote: 'Layers to scale.',
+      interiorNotes: {
+        iceShell: 'At this temperature, ice is as hard as rock.',
+      },
       layersNote:
         'Its gravity and shape fit an ocean beneath a thick ice shell, but the margins are large and there is no direct proof.',
       properties: {
@@ -494,6 +541,9 @@ export const en: Translation = {
       name: 'Rhea',
       sceneLabel: '3D model of Rhea',
       scaleNote: 'Drawn undivided: it does not seem to have well-separated layers.',
+      interiorNotes: {
+        iceRockMix: 'The temperature at the top is midway between sunlit and shaded areas. About three quarters is thought to be ice.',
+      },
       layersNote:
         'Measurements by the Cassini spacecraft fit a mix of ice and rock with little separation into layers, but they also allow a denser core. Its density shows that it has much more ice than rock.',
       properties: {
@@ -511,6 +561,12 @@ export const en: Translation = {
       name: 'Titan',
       sceneLabel: '3D model of Titan',
       scaleNote: 'Layers to scale, according to a model with an ocean.',
+      interiorNotes: {
+        iceShell: 'The figures at the top were measured by the Huygens probe where it landed.',
+        ocean: 'Under this much pressure, water stays liquid below 0 °C.',
+        highPressureIce: 'The pressure arranges its molecules differently and makes it denser than ordinary ice.',
+        rockyCore: 'It is rock with water inside its minerals.',
+      },
       layersNote:
         'It is not clear that Titan has an ocean. This model, from 2018, includes one; a 2025 study using data from the Cassini spacecraft concludes that there is no global ocean, but ice with layers of slush and small pockets of water. More research is needed to settle it.',
       properties: {
@@ -529,6 +585,9 @@ export const en: Translation = {
       name: 'Iapetus',
       sceneLabel: '3D model of Iapetus',
       scaleNote: 'Drawn undivided: its layers are not known.',
+      interiorNotes: {
+        iceRockMix: 'It has been suggested that three quarters of it is ice.',
+      },
       layersNote:
         'Its interior is not known. Its density shows that it is mostly ice, with some rock. It is more flattened than its current spin would explain: it keeps the shape it had when it was spinning faster.',
       properties: {
@@ -574,6 +633,9 @@ export const en: Translation = {
       name: 'Miranda',
       sceneLabel: '3D model of Miranda',
       scaleNote: 'Drawn undivided: its layers are not known.',
+      interiorNotes: {
+        iceRockMix: 'It is thought to contain similar amounts of ice and rock.',
+      },
       layersNote:
         'Its interior is not known. Its density shows that it is mostly ice, with some rock. Its shape suggests that it may have partly separated into layers, but the models in this study cannot explain that without an episode of strong heating caused by tides.',
       properties: {
@@ -595,6 +657,10 @@ export const en: Translation = {
       name: 'Ariel',
       sceneLabel: '3D model of Ariel',
       scaleNote: 'Layers to scale, according to a model with an ocean.',
+      interiorNotes: {
+        ocean: 'It is a very salty layer left behind as the rest froze. Salt helps it stay liquid well below 0 °C.',
+        rockyCore: 'It is rock with water inside its minerals. The model does not expect a metal core.',
+      },
       layersNote:
         'Nobody has confirmed that it has an ocean. These layers come from a 2023 model in which a thin, very salty one remains beneath the ice. Whether it is still liquid depends on things that are not yet known.',
       properties: {
@@ -616,6 +682,10 @@ export const en: Translation = {
       name: 'Umbriel',
       sceneLabel: '3D model of Umbriel',
       scaleNote: 'Layers to scale, according to a model with an ocean.',
+      interiorNotes: {
+        ocean: 'It is a very salty layer left behind as the rest froze. Salt helps it stay liquid well below 0 °C.',
+        rockyCore: 'It is rock with water inside its minerals. The model does not expect a metal core.',
+      },
       layersNote:
         'Nobody has confirmed that it has an ocean. These layers come from a 2023 model in which a thin, very salty one remains beneath the ice. Whether it is still liquid depends on things that are not yet known.',
       properties: {
@@ -637,6 +707,10 @@ export const en: Translation = {
       name: 'Titania',
       sceneLabel: '3D model of Titania',
       scaleNote: 'Layers to scale, according to a model with an ocean.',
+      interiorNotes: {
+        ocean: 'It is a very salty layer left behind as the rest froze. Salt helps it stay liquid well below 0 °C.',
+        rockyCore: 'It is rock with water inside its minerals. The model does not expect a metal core.',
+      },
       layersNote:
         'Nobody has confirmed that it has an ocean. These layers come from a 2023 model in which a thin, very salty one remains beneath the ice. Whether it is still liquid depends on things that are not yet known. The same study suggests that heat from the interior could have created a second ocean later on.',
       properties: {
@@ -658,6 +732,10 @@ export const en: Translation = {
       name: 'Oberon',
       sceneLabel: '3D model of Oberon',
       scaleNote: 'Layers to scale, according to a model with an ocean.',
+      interiorNotes: {
+        ocean: 'It is a very salty layer left behind as the rest froze. Salt helps it stay liquid well below 0 °C.',
+        rockyCore: 'It is rock with water inside its minerals. The model does not expect a metal core.',
+      },
       layersNote:
         'Nobody has confirmed that it has an ocean. These layers come from a 2023 model in which a thin, very salty one remains beneath the ice. Whether it is still liquid depends on things that are not yet known. The same study suggests that heat from the interior could have created a second ocean later on.',
       properties: {
@@ -704,6 +782,10 @@ export const en: Translation = {
       name: 'Triton',
       sceneLabel: '3D model of Triton',
       scaleNote: 'Layers to scale, according to a model of the interior.',
+      interiorNotes: {
+        iceShell: 'There is also frozen nitrogen on the surface.',
+        ocean: 'The model sets the temperature at the top; it is not a measurement.',
+      },
       layersNote:
         'Only one spacecraft, Voyager 2, has visited it, in 1989. Nobody has confirmed that it has an ocean: these layers come from a 2026 model without a metal core. If it had one, the ocean would be thicker, according to the same study.',
       properties: {
@@ -724,6 +806,10 @@ export const en: Translation = {
       name: 'Pluto',
       sceneLabel: '3D model of Pluto',
       scaleNote: 'Layers to scale. The possible inner ocean is not drawn.',
+      interiorNotes: {
+        iceMantle: 'There is also frozen nitrogen on the surface. The temperature at the top is midway between the known extremes.',
+        rockyCore: 'The temperature at the centre comes from a model of how it has warmed over time.',
+      },
       layersNote:
         'Only one spacecraft, New Horizons, has visited it, in 2015. Pluto is thought to have a rocky core under a mantle of water ice, and perhaps a liquid ocean between them. Nobody has measured this directly: these figures are estimates, and the core could also contain a lot of organic matter.',
       properties: {
@@ -745,6 +831,10 @@ export const en: Translation = {
       name: 'Charon',
       sceneLabel: '3D model of Charon',
       scaleNote: 'Layers to scale, according to a model of the interior.',
+      interiorNotes: {
+        iceMantle: 'The temperature at the top is the one used by the model, not a measurement.',
+        rockyCore: 'The temperature at the centre comes from a model of how it has warmed over time.',
+      },
       layersNote:
         'Only one spacecraft, New Horizons, has visited it, in 2015. It is thought to have a rocky core under a mantle of ice. It may have had an ocean in the past, which according to this model would have frozen by now.',
       properties: {

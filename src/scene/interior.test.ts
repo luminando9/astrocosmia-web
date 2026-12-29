@@ -1,19 +1,19 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { bodies } from '../data';
+import { bodies, BODY_IDS, type BodyId } from '../data';
 import { MATERIALS } from '../schema/body';
 import { createInterior } from './interior';
 import { layerFragmentShader, MATERIAL_INDEX, MAX_LAYERS } from './layer-shader';
 import { heatOf, layerDepths, thinLayer, toSceneLayers } from './layers';
 
 const SUN = new Vector3(-3, 2, 4);
-const DETAILED = ['sun', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'] as const;
-const create = (id: (typeof DETAILED)[number] | 'moon') =>
+const create = (id: BodyId) =>
   createInterior(toSceneLayers(bodies[id].layers), SUN, Math.PI / 2);
 
-it('los astros sin datos detallados conservan el corte de colores lisos', () => {
-  expect(create('moon')).toBeNull();
-  expect(toSceneLayers(bodies.moon.layers).every((layer) => !('detail' in layer))).toBe(true);
+it('un astro sin datos detallados tendría el corte de colores lisos', () => {
+  const plain = toSceneLayers(bodies.moon.layers.map(({ id, properties }) => ({ id, properties })));
+  expect(plain.every((layer) => !('detail' in layer))).toBe(true);
+  expect(createInterior(plain, SUN, Math.PI / 2)).toBeNull();
 });
 
 it('cada material tiene su parte en el shader', () => {
@@ -21,7 +21,7 @@ it('cada material tiene su parte en el shader', () => {
   for (const material of MATERIALS) expect(layerFragmentShader).toContain(` ${material}(`);
 });
 
-describe.each(DETAILED)('corte detallado de %s', (id) => {
+describe.each(BODY_IDS)('corte detallado de %s', (id) => {
   const layers = toSceneLayers(bodies[id].layers);
 
   it('cabe en el shader y sabe qué capa hay a cada distancia del centro', () => {
@@ -59,7 +59,7 @@ it('el brillo crece con la temperatura y no se sale de la escala', () => {
 });
 
 it('si falta una temperatura, el brillo queda entre las conocidas más cercanas', () => {
-  for (const id of DETAILED) {
+  for (const id of BODY_IDS) {
     const heats = toSceneLayers(bodies[id].layers).flatMap(({ detail }) => detail?.heat ?? []);
     expect(heats).toEqual([...heats].sort((a, b) => a - b));
   }
