@@ -126,6 +126,14 @@ Cada astro se dibuja con la inclinación `axialTilt` de su ficha, medida desde l
 
 Tritón da vueltas a Neptuno al revés que las demás lunas grandes. El norte de sus mapas es el polo opuesto al de giro, así que visto desde ahí gira al revés (`retrogradeOrbit`).
 
+## Posición de los satélites
+
+En los planetas con satélites, el botón «Ver los satélites» los coloca donde están en ese momento respecto al eje y a la órbita de su planeta, con las distancias a escala. Las posiciones se calculan al pulsarlo y no avanzan solas. Los satélites que no se verían se agrandan hasta 3 píxeles de radio y llevan un color liso. La dirección de la luz y el giro del planeta son ilustrativos: no sirven para saber la fase de la Luna ni qué cara del planeta mira a cada satélite.
+
+`node scripts/fit-orbits.mjs` genera `src/scene/moon-orbits.json` en un minuto aproximadamente: ajusta una elipse que gira despacio a las posiciones de [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) entre 2025 y 2044, con los polos de los planetas de [NAIF](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc). En esos años, el error máximo de dirección es de 2,4° en la Luna, 9,2° en Mimas (su resonancia con Tetis no cabe en una elipse) y menos de 0,5° en los demás. Fuera de ese intervalo no se ha comprobado.
+
+Al añadir un satélite hay que incluirlo también en `MOONS` de ese script y volver a ejecutarlo.
+
 ## Datos
 
 No se escriben cifras de memoria. Un valor sin comprobar es `null` y la web muestra "Pendiente de verificar".

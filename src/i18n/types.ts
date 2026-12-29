@@ -31,6 +31,9 @@ export interface Translation {
   uprightAxisHint: string;
   sceneError: string;
   showInterior: string;
+  showMoons: string;
+  /** Qué es real y qué no en la vista de los satélites. */
+  moonsHint: string;
   imagesTitle: string;
   pending: string;
   uncertaintyUnknown: string;

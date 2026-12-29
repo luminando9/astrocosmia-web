@@ -6,15 +6,15 @@ import {
   MeshBasicMaterial,
   MeshLambertMaterial,
   MeshStandardMaterial,
+  Quaternion,
   RingGeometry,
   SphereGeometry,
-  type Quaternion,
-  type Vector3,
+  Vector3,
 } from 'three';
 import { createAtmosphere } from './atmosphere';
 import type { SceneLayer } from './layers';
 import type { PlanetLook } from './looks';
-import { faceViewer } from './orientation';
+import { faceViewer, UP } from './orientation';
 import { createRings } from './rings';
 import { createStarGlow, createStarSurface } from './star';
 import type { PlanetTextures } from './textures';
@@ -38,6 +38,8 @@ const CUT_FACING_ROTATION = Math.PI / 2 - CUT_ANGLE / 2;
 
 export interface Planet {
   object: Group;
+  /** Orientación del ecuador: la del planeta sin contar lo que ha girado sobre su eje. */
+  equator: () => Quaternion;
   setCutaway: (open: boolean) => void;
   /** Devuelve el eje a su inclinación y pone el corte de frente. */
   faceCut: () => void;
@@ -91,13 +93,17 @@ export function createPlanet(
   if (look.atmosphere) object.add(createAtmosphere(PLANET_RADIUS, sunPosition, look.atmosphere));
   if (look.starGlow !== undefined) object.add(createStarGlow(PLANET_RADIUS, look.starGlow));
   object.scale.y = 1 - (look.flattening ?? 0);
+  /** Giro acumulado sobre el eje. */
+  const turned = new Quaternion();
   const orient = (turn: number): void => {
     object.quaternion.copy(faceViewer(tilt, turn, cameraPosition));
+    turned.copy(tilt).invert().multiply(object.quaternion);
   };
   orient(-((look.initialLongitude + 90) * Math.PI) / 180);
 
   return {
     object,
+    equator: () => object.quaternion.clone().multiply(turned.clone().invert()),
     setCutaway: (open) => {
       whole.visible = !open;
       cutaway.visible = open;
@@ -122,6 +128,7 @@ export function createPlanet(
     },
     spin: (angle) => {
       object.rotateY(angle);
+      turned.multiply(new Quaternion().setFromAxisAngle(UP, angle));
       // Se mueve la imagen, no la esfera, para que el hueco del corte no se desplace.
       if (clouds.alphaMap) clouds.alphaMap.offset.x -= (angle * CLOUDS_EXTRA_SPIN) / (2 * Math.PI);
     },

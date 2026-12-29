@@ -11,7 +11,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { BodyId } from '../data';
 import type { SceneLayer } from './layers';
 import { PLANET_LOOKS } from './looks';
-import { distanceToFit, spinsWestward, tiltAxis } from './orientation';
+import { createMoons } from './moons';
+import type { SceneMoon } from './orbits';
+import { distanceToFit, distanceToFitPoints, spinsWestward, tiltAxis } from './orientation';
 import { createPlanet, PLANET_RADIUS } from './planet';
 import { enableFreeRotation } from './rotation';
 import { loadTextures } from './textures';
@@ -26,10 +28,16 @@ const RINGS_MARGIN = 0.92;
 const CAMERA_POSITION = new Vector3(0, 1, 4.2);
 /** Radianes por segundo. Velocidad elegida para que se vea bien, no es la real. */
 const SPIN_SPEED = 0.12;
+/** Parte de la pantalla que pueden ocupar las órbitas. Deja sitio para los nombres. */
+const ORBITS_MARGIN = 0.8;
+/** Con qué rapidez se acerca o se aleja la cámara al cambiar de vista (mayor = antes). */
+const ZOOM_SPEED = 5;
 
 export interface SceneControls {
   /** Abre o cierra el corte interior. Al abrirlo, lo orienta hacia la cámara y detiene el giro. */
   setCutaway: (open: boolean) => void;
+  /** Muestra u oculta las lunas donde están ahora, y aleja o acerca la cámara. */
+  setMoons: (visible: boolean) => void;
 }
 
 /** Muestra un astro dentro de `container`, con el eje inclinado `axialTilt` grados. Lanza un error si no hay WebGL. */
@@ -38,6 +46,7 @@ export function startScene(
   bodyId: BodyId,
   layers: readonly SceneLayer[],
   axialTilt: number,
+  sceneMoons: readonly SceneMoon[],
 ): SceneControls {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
   container.append(renderer.domElement);
@@ -48,7 +57,8 @@ export function startScene(
   const look = PLANET_LOOKS[bodyId];
   const tilt = tiltAxis(axialTilt, look.northIsSpinPole);
   const planet = createPlanet(look, layers, sunlight.position, tilt, CAMERA_POSITION);
-  scene.add(planet.object, sunlight, new AmbientLight(0xffffff, 0.35));
+  const moons = createMoons(container, sceneMoons, tilt);
+  scene.add(planet.object, moons.object, sunlight, new AmbientLight(0xffffff, 0.35));
 
   const detailed = window.innerWidth >= DETAILED_MIN_WIDTH;
   loadTextures(look.images, detailed).then(planet.setTextures, (error) => {
@@ -73,9 +83,32 @@ export function startScene(
   controls.enablePan = false;
   controls.enableRotate = false;
   controls.minDistance = PLANET_RADIUS * 1.6;
-  controls.maxDistance = sceneRadius * 8;
+  const planetDistance = camera.position.length();
+  let maxDistance = sceneRadius * 8;
+  let moonsVisible = false;
+  /** Distancia a la que va la cámara al cambiar de vista; null si no se está moviendo. */
+  let targetDistance: number | null = null;
+  const cancelZoom = (): void => {
+    targetDistance = null;
+  };
+  renderer.domElement.addEventListener('wheel', cancelZoom, { passive: true });
+  renderer.domElement.addEventListener('pointerdown', cancelZoom);
 
-  const rotation = enableFreeRotation(renderer.domElement, planet.object, camera, PLANET_RADIUS);
+  const rotation = enableFreeRotation(renderer.domElement, planet.object, camera, () =>
+    // Lejos se arrastra el conjunto de las órbitas; cerca, la superficie del planeta.
+    moonsVisible ? Math.max(PLANET_RADIUS, camera.position.length() / 3) : PLANET_RADIUS,
+  );
+
+  const render = (): void => {
+    const distance = camera.position.length();
+    // De lejos, un plano cercano mayor evita errores de profundidad.
+    camera.near = Math.max(0.1, distance / 45);
+    camera.far = Math.max(50, distance * 3);
+    camera.updateProjectionMatrix();
+    moons.object.quaternion.copy(planet.equator());
+    moons.update(camera, container.clientWidth, container.clientHeight);
+    renderer.render(scene, camera);
+  };
 
   const resize = (): void => {
     const { clientWidth: width, clientHeight: height } = container;
@@ -84,8 +117,7 @@ export function startScene(
     renderer.setSize(width, height);
     camera.aspect = width / height;
     camera.fov = fitFieldOfView(camera.aspect);
-    camera.updateProjectionMatrix();
-    renderer.render(scene, camera);
+    render();
   };
   new ResizeObserver(resize).observe(container);
 
@@ -102,8 +134,18 @@ export function startScene(
     if (!reducedMotion.matches && !cutawayOpen && rotation.isIdle()) {
       planet.spin(spinSpeed * seconds);
     }
+    if (targetDistance !== null) {
+      const distance = camera.position.length();
+      const progress = reducedMotion.matches ? 1 : 1 - Math.exp(-ZOOM_SPEED * seconds);
+      const next = distance * (targetDistance / distance) ** progress;
+      const arrived = Math.abs(next / targetDistance - 1) < 0.002;
+      camera.position.setLength(arrived ? targetDistance : next);
+      if (arrived) targetDistance = null;
+    }
+    // Al volver de las lunas, la cámara puede estar aún más lejos que el límite.
+    controls.maxDistance = Math.max(maxDistance, targetDistance === null ? 0 : camera.position.length());
     controls.update();
-    renderer.render(scene, camera);
+    render();
   };
 
   const updateAnimation = (): void => {
@@ -122,6 +164,26 @@ export function startScene(
         rotation.stop();
         planet.faceCut();
       }
+    },
+    setMoons: (visible) => {
+      if (visible === moonsVisible) return;
+      moonsVisible = visible;
+      if (visible) {
+        moons.setTime(Date.now());
+        moons.object.quaternion.copy(planet.equator());
+        const halfHeight = Math.tan(MathUtils.degToRad(camera.fov / 2)) * ORBITS_MARGIN;
+        targetDistance = distanceToFitPoints(
+          moons.orbitPoints(),
+          camera.position,
+          halfHeight * camera.aspect,
+          halfHeight,
+        );
+        maxDistance = targetDistance * 2;
+      } else {
+        targetDistance = planetDistance;
+        maxDistance = sceneRadius * 8;
+      }
+      moons.setVisible(visible);
     },
   };
 }

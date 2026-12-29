@@ -39,12 +39,12 @@ export function rotateByDrag(
   object.rotateOnWorldAxis(axis, pixels * radiansPerPixel);
 }
 
-/** Permite girar `object` en cualquier dirección con el ratón o un dedo. */
+/** Permite girar `object` en cualquier dirección con el ratón o un dedo. `radius` da el de lo que se arrastra. */
 export function enableFreeRotation(
   element: HTMLElement,
   object: Object3D,
   camera: PerspectiveCamera,
-  radius: number,
+  radius: () => number,
 ): FreeRotation {
   const pointers = new Map<number, { x: number; y: number }>();
   /** Píxeles por segundo. */
@@ -53,7 +53,7 @@ export function enableFreeRotation(
   let idleSeconds = Infinity;
 
   const rotate = (x: number, y: number): void =>
-    rotateByDrag(object, camera, radius, element.clientHeight, x, y);
+    rotateByDrag(object, camera, radius(), element.clientHeight, x, y);
   const stop = (): void => {
     velocity = { x: 0, y: 0 };
   };

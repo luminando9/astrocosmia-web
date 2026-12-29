@@ -11,6 +11,9 @@ export const fr: Translation = {
   uprightAxisHint: 'La ligne marque l’axe de rotation. Il est dessiné droit car son inclinaison reste à vérifier.',
   sceneError: 'Impossible d’afficher le modèle 3D. Vérifiez que WebGL est activé dans votre navigateur.',
   showInterior: 'Voir l’intérieur',
+  showMoons: 'Voir les satellites',
+  moonsHint:
+    'Chaque satellite est là où il se trouve en ce moment par rapport à sa planète, à la bonne distance. Les plus petits sont agrandis pour rester visibles. La direction de la lumière est illustrative. Zoomez pour distinguer les plus proches.',
   imagesTitle: 'Images',
   pending: 'À vérifier',
   uncertaintyUnknown: 'marge d’erreur non indiquée',

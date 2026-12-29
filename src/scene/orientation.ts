@@ -1,11 +1,13 @@
 import { MathUtils, Quaternion, Vector3 } from 'three';
 
-const UP = new Vector3(0, 1, 0);
+export const UP = new Vector3(0, 1, 0);
 /**
  * Hacia dónde se inclina el polo norte: a la derecha y un poco hacia la cámara, para que los anillos
  * de Urano no se vean de canto. En la realidad depende del momento de la órbita.
  */
 const LEAN_DIRECTION = new Vector3(1, 0, 0).applyAxisAngle(UP, MathUtils.degToRad(-20));
+/** Línea donde se cortan el ecuador del planeta y el plano de su órbita. El eje se inclina girando sobre ella. */
+export const EQUINOX_DIRECTION = new Vector3().crossVectors(UP, LEAN_DIRECTION).normalize();
 
 /**
  * Verdadero si, visto desde el norte de sus mapas, el astro gira al revés que la Tierra. En los planetas
@@ -27,8 +29,7 @@ export function spinsWestward(
  */
 export function tiltAxis(axialTilt: number, northIsSpinPole = false): Quaternion {
   const northTilt = spinsWestward(axialTilt, northIsSpinPole) ? 180 - axialTilt : axialTilt;
-  const axis = new Vector3().crossVectors(UP, LEAN_DIRECTION).normalize();
-  return new Quaternion().setFromAxisAngle(axis, MathUtils.degToRad(northTilt));
+  return new Quaternion().setFromAxisAngle(EQUINOX_DIRECTION, MathUtils.degToRad(northTilt));
 }
 
 /** Añade a `tilt` el giro sobre el eje que pone de cara a `viewer` lo que con `turn` mira hacia +Z. */
@@ -49,15 +50,25 @@ export function distanceToFit(
   halfWidth: number,
   halfHeight: number,
 ): number {
+  const points = Array.from({ length: 120 }, (_, i) => {
+    const angle = MathUtils.degToRad(i * 3);
+    return new Vector3(Math.cos(angle), 0, Math.sin(angle)).multiplyScalar(radius).applyQuaternion(tilt);
+  });
+  return distanceToFitPoints(points, viewer, halfWidth, halfHeight);
+}
+
+/** Como `distanceToFit`, para cualquier conjunto de puntos. */
+export function distanceToFitPoints(
+  points: readonly Vector3[],
+  viewer: Vector3,
+  halfWidth: number,
+  halfHeight: number,
+): number {
   const towards = viewer.clone().normalize();
   const right = new Vector3().crossVectors(UP, towards).normalize();
   const up = new Vector3().crossVectors(towards, right);
   let distance = 0;
-  for (let degrees = 0; degrees < 360; degrees += 3) {
-    const angle = MathUtils.degToRad(degrees);
-    const point = new Vector3(Math.cos(angle), 0, Math.sin(angle))
-      .multiplyScalar(radius)
-      .applyQuaternion(tilt);
+  for (const point of points) {
     const sideways = Math.abs(point.dot(right)) / halfWidth;
     const vertical = Math.abs(point.dot(up)) / halfHeight;
     // Los puntos más cercanos a la cámara se ven más grandes.

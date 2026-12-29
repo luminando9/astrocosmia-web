@@ -11,6 +11,9 @@ export const en: Translation = {
   uprightAxisHint: 'The line marks the rotation axis. It is drawn upright because its tilt is still to be verified.',
   sceneError: 'The 3D model can’t be displayed. Check that WebGL is enabled in your browser.',
   showInterior: 'Show interior',
+  showMoons: 'Show the moons',
+  moonsHint:
+    'Each moon is where it is right now relative to its planet, with its distance to scale. The smallest are enlarged so you can see them. The direction of the light is illustrative. Zoom in to tell the closest ones apart.',
   imagesTitle: 'Images',
   pending: 'Awaiting verification',
   uncertaintyUnknown: 'margin of error not stated',

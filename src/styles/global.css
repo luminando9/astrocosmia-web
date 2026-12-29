@@ -33,3 +33,20 @@ a {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* Las crea src/scene/moons.ts, así que no pueden ir en los estilos de la página. */
+.moon-labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.moon-labels span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  text-shadow: 0 0 4px var(--background), 0 0 4px var(--background);
+}

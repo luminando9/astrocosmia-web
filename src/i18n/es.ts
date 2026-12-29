@@ -11,6 +11,9 @@ export const es: Translation = {
   uprightAxisHint: 'La línea marca el eje de giro. Se dibuja recto porque su inclinación está pendiente de verificar.',
   sceneError: 'No se puede mostrar el modelo 3D. Comprueba que tu navegador tiene WebGL activado.',
   showInterior: 'Ver el interior',
+  showMoons: 'Ver los satélites',
+  moonsHint:
+    'Cada satélite está donde se encuentra ahora respecto a su planeta, con la distancia a escala. Los más pequeños se agrandan para que se vean. La dirección de la luz es ilustrativa. Acércate para distinguir los más próximos.',
   imagesTitle: 'Imágenes',
   pending: 'Pendiente de verificar',
   uncertaintyUnknown: 'margen de error no indicado',

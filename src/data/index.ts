@@ -1,4 +1,6 @@
 import { parseBody } from '../schema/body';
+import orbitsData from '../scene/moon-orbits.json';
+import type { MoonOrbit } from '../scene/orbits';
 import callistoData from './callisto.json';
 import charonData from './charon.json';
 import dioneData from './dione.json';
@@ -69,17 +71,22 @@ const SUN_AND_PLANETS = [
 ] as const satisfies readonly BodyId[];
 
 /** Satélites de cada planeta, del más cercano al más lejano. */
-const MOONS: Partial<Record<BodyId, readonly BodyId[]>> = {
+const MOONS = {
   earth: ['moon'],
   jupiter: ['io', 'europa', 'ganymede', 'callisto'],
   saturn: ['mimas', 'enceladus', 'tethys', 'dione', 'rhea', 'titan', 'iapetus'],
   neptune: ['triton'],
   pluto: ['charon'],
-};
+} as const satisfies Partial<Record<BodyId, readonly BodyId[]>>;
+
+export type MoonId = (typeof MOONS)[keyof typeof MOONS][number];
+
+/** Generado por scripts/fit-orbits.mjs. */
+export const MOON_ORBITS = orbitsData as Record<MoonId, MoonOrbit>;
 
 /** Astros en el orden en que se muestran, cada uno con sus satélites. */
-export const BODY_GROUPS: readonly { id: BodyId; moons: readonly BodyId[] }[] = SUN_AND_PLANETS.map(
-  (id) => ({ id, moons: MOONS[id] ?? [] }),
+export const BODY_GROUPS: readonly { id: BodyId; moons: readonly MoonId[] }[] = SUN_AND_PLANETS.map(
+  (id) => ({ id, moons: id in MOONS ? MOONS[id as keyof typeof MOONS] : [] }),
 );
 
 export const BODY_IDS: readonly BodyId[] = BODY_GROUPS.flatMap(({ id, moons }) => [id, ...moons]);
