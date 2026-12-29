@@ -154,9 +154,15 @@ void main() {
   result = vec4(shown, 1.0);
 }`;
 
+/** Lo que se dibuja encima de las nubes, con los mismos píxeles. A 1, las tapa del todo y no se calculan. */
+export interface Over {
+  opacity: number;
+  draw: (rows: number) => void;
+}
+
 export interface Sky {
   /** Dibuja lo que se ve desde `eye`, en kilómetros, con esa presión. */
-  render: (camera: PerspectiveCamera, eye: Vector3, pressure: number) => void;
+  render: (camera: PerspectiveCamera, eye: Vector3, pressure: number, over?: Over) => void;
   /** Píxeles de la pantalla. `detail`: qué parte de ellos se calcula, de 0 a 1. */
   setSize: (width: number, height: number, detail: number) => void;
   setHigh: (high: boolean) => void;
@@ -231,7 +237,7 @@ export function createSky(renderer: WebGLRenderer, planet: Planet, profile: Prof
       target.setSize(w, h);
       final.uniforms.texel = { value: { x: 1 / w, y: 1 / h } };
     },
-    render: (camera, eye, pressure) => {
+    render: (camera, eye, pressure, over) => {
       const distance = ({ x: base, y: top }: { x: number; y: number }): number => Math.max(base - eye.y, eye.y - top, 0);
       const near = [...clouds].sort((a, b) => distance(a.heights) - distance(b.heights));
       uniforms.clouds.value = Array.from({ length: MOST_CLOUDS }, (_, i) => near[i] ?? unused);
@@ -244,7 +250,8 @@ export function createSky(renderer: WebGLRenderer, planet: Planet, profile: Prof
       const clear = final.uniforms.clear;
       if (clear) clear.value = Math.exp(-pressure / 1.2);
       renderer.setRenderTarget(target);
-      renderer.render(cloudsScene, camera);
+      if (!over || over.opacity < 1) renderer.render(cloudsScene, camera);
+      over?.draw(target.height);
       renderer.setRenderTarget(null);
       renderer.render(finalScene, camera);
     },

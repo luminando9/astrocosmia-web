@@ -29,6 +29,7 @@ npm run preview  # muestra la versión compilada
 | `src/navigation` | Árbol de astros |
 | `src/surface` | Exploración de superficies |
 | `src/descent` | Descensos a las atmósferas |
+| `src/journey` | Viaje por el interior de un astro hasta su centro |
 | `src/components`, `src/pages` | Interfaz |
 
 El español está en `/`, el francés en `/fr/` y el inglés en `/en/`. Los demás astros añaden su nombre: `/moon/`, `/fr/mars/`...
@@ -373,10 +374,10 @@ Los datos quedan en `src/assets/<astro>-ground`. Coordenadas de latitud y longit
 
 Júpiter, Saturno, Urano y Neptuno no tienen suelo. En lugar de superficie tienen una página `/<planeta>/descent/` (también en `/fr/` y `/en/`) y un botón en su ficha. El Sol no lleva botón: su ficha explica por qué. El código está en `src/descent`, y los textos comunes, en `src/i18n/descent.ts`.
 
-**Añadir un planeta** es escribir un archivo en `src/descent/planets`, como `jupiter.ts`, y nombrarlo en `load.ts`. El tipo `Planet`, en `planet.ts`, explica cada campo. `descent.test.ts` comprueba todos.
+**Añadir un planeta** es escribir un archivo en `src/descent/planets`, como `jupiter.ts`, y nombrarlo en `load.ts`. El tipo `Planet`, en `planet.ts`, explica cada campo; `deep` añade el viaje al centro. `descent.test.ts` comprueba todos.
 
 ```sh
-node scripts/download-descents.mjs  # menos de 1 MB, en data-originals (git la ignora)
+node scripts/download-descents.mjs  # menos de 3 MB, en data-originals (git la ignora)
 node scripts/prepare-descents.mjs   # un profile.json por planeta, en src/assets/<planeta>-descent
 ```
 
@@ -399,6 +400,18 @@ node scripts/prepare-descents.mjs   # un profile.json por planeta, en src/assets
 - **Licencia:** las páginas de las tablas no indican ninguna; se cita a los autores
 - **Descargado y sin usar en la web:** el perfil de Júpiter de las Voyager, las tablas del nefelómetro de Galileo y las fotos PIA24298, PIA21617 y PIA00058, que solo sirvieron para orientar formas y colores
 - **No se dibuja:** los anillos, ni el movimiento de las nubes con el viento
+
+### Hasta el centro
+
+De momento, solo en Júpiter. El viaje sigue donde acaban las medidas de Galileo y llega al centro, con las capas de la ficha. El modo Realista termina en ese punto y ofrece seguir.
+
+- **Cifras:** presión, temperatura y densidad salen de la [tabla](https://doi.org/10.5281/zenodo.10471389) del modelo de referencia de Militzer y Hubbard (2024), con licencia CC BY 4.0. `prepare-descents.mjs` la reduce a 222 puntos en `interior.json`. A 22 bar difiere menos de un 1 % de lo que midió Galileo
+- **Profundidad:** sobre el radio medio, 69 894 km. Se corrige en 5 km para que siga donde acaba la sonda. La tabla termina a 3408 km del centro, en una esfera uniforme: hasta el centro se repiten sus últimos valores
+- **Certeza:** «Medido» hasta 22 bar. «Modelo científico» si todos los modelos del [estudio](https://arxiv.org/abs/2401.12166) que encajan con Juno tienen algo así. «Hipótesis» si algunos prescinden de esa capa (lluvia de helio y transición al núcleo), y a menos de 5357 km del centro, donde el modelo de seis capas pone un núcleo compacto
+- **Aceleración:** hasta ×1000 sobre la velocidad elegida. El factor crece al alejarse de las medidas y baja al acercarse a ellas o al centro (`factorAt`)
+- **Aspecto:** inventado. Usa los colores y los materiales del corte de la ficha (`inside.ts` y `cutaway.ts`). La anchura de los pasos entre capas es ilustrativa: ninguna fuente la da
+
+**Llevarlo a otro astro.** `createJourney` solo necesita las capas de la ficha, con su espesor, y una tabla con la presión a cada profundidad. Admite valores `null`, que se muestran como «Pendiente de verificar», y límites nítidos, así que sirve para los rocosos; un test lo prueba con las capas de la Tierra. Falta la página de los rocosos y, en `MATERIAL_CODE` de `inside.ts`, decir cómo se ven por dentro sus materiales.
 
 ## Inclinación del eje
 

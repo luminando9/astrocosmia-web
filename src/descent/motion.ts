@@ -1,5 +1,11 @@
 import type { Profile } from './profile';
 
+/** Altitudes entre las que se puede estar, en kilómetros. */
+export interface Limits {
+  top: number;
+  bottom: number;
+}
+
 export type Mode = 'explore' | 'realistic';
 
 /** Lo que se mueve: altitud en metros sobre el nivel de 1 bar y velocidad vertical en m/s, positiva hacia arriba. */
@@ -19,7 +25,7 @@ const EASE = 0.35;
 /** Paso máximo del cálculo de la caída: con medio segundo ya se notaría la diferencia. */
 const LONGEST_STEP = 0.05;
 
-function keepInside(body: Falling, profile: Profile): void {
+function keepInside(body: Falling, profile: Limits): void {
   const inside = Math.min(profile.top * 1000, Math.max(profile.bottom * 1000, body.altitude));
   if (inside === body.altitude) return;
   body.altitude = inside;
@@ -27,7 +33,7 @@ function keepInside(body: Falling, profile: Profile): void {
 }
 
 /** Modo Exploración: `direction` es 1 para subir, -1 para bajar y 0 para quedarse quieto. */
-export function explore(body: Falling, direction: number, pace: number, seconds: number, profile: Profile): void {
+export function explore(body: Falling, direction: number, pace: number, seconds: number, profile: Limits): void {
   const wanted = direction * pace;
   const kept = Math.exp(-seconds / EASE);
   // La distancia exacta mientras la velocidad se acerca a la pedida.
@@ -40,7 +46,7 @@ export function explore(body: Falling, direction: number, pace: number, seconds:
  * Modo Realista: cae por su peso y el aire la frena más cuanto más denso es y más deprisa va. `dragLoad` es la masa
  * repartida entre la superficie de frenado, en kg/m².
  */
-export function fall(body: Falling, gravity: number, dragLoad: number, seconds: number, profile: Profile): void {
+export function fall(body: Falling, gravity: number, dragLoad: number, seconds: number, profile: Limits & Pick<Profile, 'at'>): void {
   const steps = Math.max(1, Math.ceil(seconds / LONGEST_STEP));
   const step = seconds / steps;
   for (let i = 0; i < steps; i++) {
@@ -52,4 +58,4 @@ export function fall(body: Falling, gravity: number, dragLoad: number, seconds: 
   keepInside(body, profile);
 }
 
-export const atBottom = (body: Falling, profile: Profile): boolean => body.altitude <= profile.bottom * 1000 + 1;
+export const atBottom = (body: Falling, profile: Limits): boolean => body.altitude <= profile.bottom * 1000 + 1;

@@ -1,3 +1,4 @@
+import type { Certainty } from '../journey/journey';
 import { FASTEST, SLOWEST, TIME_RATES, type Mode } from './motion';
 import { loadPlanet, type PlanetId } from './planets/load';
 import { layerAt } from './planets/planet';
@@ -13,6 +14,22 @@ export const paceOf = (slider: number): number => {
   const unit = 10 ** Math.floor(Math.log10(pace) - 1);
   return Math.round(pace / unit) * unit;
 };
+
+/** Segundos que se ve el aviso al dejar atrás las medidas. */
+const WARNING_SECONDS = 10;
+
+/** Textos del interior, que la página deja en `#deep-words`. */
+export interface DeepWords {
+  /** En el orden de las capas del viaje. */
+  layers: readonly { name: string; state: string; certainty: Certainty; debate: string }[];
+  levels: Record<Certainty | 'measured', { name: string; meaning: string }>;
+  towards: string;
+  gas: string;
+  pending: string;
+  coreDebate: string;
+  atmosphere: { name: string; url: string };
+  source: { name: string; url: string };
+}
 
 /** Conecta la escena con src/pages/[...locale]/[place]/descent.astro. */
 export async function connectDescent(page: HTMLElement): Promise<void> {
@@ -51,15 +68,30 @@ export async function connectDescent(page: HTMLElement): Promise<void> {
   };
   showQuality(stored ?? 'high');
 
+  const deepWords = page.querySelector('#deep-words')?.textContent;
+  const deep = deepWords ? (JSON.parse(deepWords) as DeepWords) : null;
+  const showDeep = deep && {
+    toCentre: write('#to-centre'), density: write('#density'), matter: write('#matter'), certainty: write('#certainty'),
+    meaning: write('#certainty-meaning'), debate: write('#debate'), source: write('#certainty-source'),
+  };
+  const [sourceLink, cutMarker, centre, warning] = ['#certainty-source', '#cut-marker', '#centre', '#warning'].map((selector) => page.querySelector<HTMLElement>(selector));
+  /** Cifras significativas, con ceros a la derecha. */
+  const significant = (value: number, digits: number): string => {
+    const decimals = Math.max(0, digits - 1 - Math.floor(Math.log10(value)));
+    return written(Number(value.toPrecision(digits)), Math.min(5, decimals));
+  };
+
   let descent: DescentControls;
   let mode: Mode = 'explore';
   let onState = (_: DescentState): void => {};
   let onEnd = (_: boolean): void => {};
+  let onDeep = (_: boolean): void => {};
   try {
     const planet = await loadPlanet(page.dataset.place as PlanetId);
     descent = startDescent(view, planet, stored ?? 'high', {
       onState: (state) => onState(state),
       onEnd: (ended) => onEnd(ended),
+      onDeep: (below) => onDeep(below),
       onSlow: () => {
         // La elección manual manda sobre la automática.
         if (chosen) return;
@@ -72,22 +104,53 @@ export async function connectDescent(page: HTMLElement): Promise<void> {
         },
       }),
     });
-    const { profile } = descent;
+    const { profile, journey } = descent;
+    const canvas = page.querySelector<HTMLCanvasElement>('#cut canvas');
+    if (canvas) descent.drawCut(canvas);
     const words = page.dataset;
     const [marker, windRow, elapsedRow] = [find('#gauge-marker'), find('#wind-row'), find('#elapsed-row')];
     const depth = find('#depth').dataset;
-    onState = ({ altitude, pressure, temperature, speed, wind, measured, elapsed }) => {
+    onState = ({ altitude, pressure, temperature, speed, wind, measured, elapsed, density, factor, inside }) => {
       show.altitude(`${written(altitude, 1)} km`);
-      show.depth(((altitude < 0 ? depth.below : depth.above) ?? '').replace('#', written(Math.abs(altitude), 1)));
-      // Tres cifras, sea mucha o poca presión.
-      show.pressure(`${written(pressure, Math.max(0, Math.min(4, 2 - Math.floor(Math.log10(pressure)))))} bar`);
-      show.temperature(`${written(temperature)} K (${written(temperature - 273.15)} °C)`);
+      if (inside) show.depth(`${written(-altitude)} km`);
+      else show.depth(((altitude < 0 ? depth.below : depth.above) ?? '').replace('#', written(Math.abs(altitude), 1)));
+      // Tres cifras, sea mucha o poca presión. Lo que sale de un modelo del interior, con dos, como en la ficha.
+      if (!inside) show.pressure(`${written(pressure, Math.max(0, Math.min(4, 2 - Math.floor(Math.log10(pressure)))))} bar`);
+      else show.pressure(pressure < 1e4 ? `${significant(pressure, 2)} bar` : `${significant(pressure / 1e4, 2)} GPa`);
+      const kelvin = temperature === null || !inside ? temperature : Number(temperature.toPrecision(3));
+      show.temperature(kelvin === null ? (deep?.pending ?? '') : `${written(kelvin)} K (${written(inside ? Number((kelvin - 273.15).toPrecision(3)) : kelvin - 273.15)} °C)`);
       const pace = Math.abs(speed);
-      show.speed(pace < 1000 ? `${written(pace)} m/s` : `${written(pace / 1000, 1)} km/s`);
-      show.sense((pace < 0.5 ? words.still : speed < 0 ? words.falling : words.rising) ?? '');
-      const layer = layerAt(planet, profile.tropopause, pressure);
-      show.layer(words[`layer${layer[0]?.toUpperCase()}${layer.slice(1)}`] ?? '');
-      show.note(layer === 'stratosphere' || layer === 'troposphere' ? '' : `(${words.layerNote})`);
+      show.speed(pace < 1000 ? `${written(pace)} m/s` : `${written(pace / 1000, pace < 1e5 ? 1 : 0)} km/s`);
+      const sense = (pace < 0.5 ? words.still : speed < 0 ? words.falling : words.rising) ?? '';
+      show.sense(factor > 1 && pace >= 0.5 ? `×${written(factor)} · ${sense}` : sense);
+      const own = inside ? deep?.layers[inside.layer] : undefined;
+      if (inside && deep && own) {
+        show.layer(own.name);
+        const near = inside.neighbour === null ? undefined : deep.layers[inside.neighbour];
+        show.note(near ? deep.towards.replace('#', near.name) : '');
+      } else {
+        const layer = layerAt(planet, profile.tropopause, pressure);
+        show.layer(words[`layer${layer[0]?.toUpperCase()}${layer.slice(1)}`] ?? '');
+        show.note(layer === 'stratosphere' || layer === 'troposphere' ? '' : `(${words.layerNote})`);
+      }
+      if (deep && showDeep && journey) {
+        const share = inside ? inside.toCentre : Math.max(0, -altitude / journey.radius);
+        // Hasta estar en el centro no se escribe 100 %.
+        showDeep.toCentre(`${written(share >= 1 ? 100 : Math.min(99.9, share * 100), 1)} %`);
+        showDeep.density(density === null ? deep.pending : `${significant(density, inside ? 3 : 2)} kg/m³`);
+        showDeep.matter(own ? own.state : deep.gas);
+        const disputed = inside !== null && journey.radius + altitude < (planet.deep?.disputedCore ?? 0);
+        const level = !own ? 'measured' : disputed ? 'hypothesis' : own.certainty;
+        page.dataset.certainty = level;
+        showDeep.certainty(deep.levels[level].name);
+        showDeep.debate(own ? (disputed ? deep.coreDebate : own.debate) : '');
+        // Dentro del núcleo discutido, la frase de los modelos ya dice en qué no coinciden.
+        showDeep.meaning(disputed ? '' : deep.levels[level].meaning);
+        const { name, url } = own ? deep.source : deep.atmosphere;
+        showDeep.source(name);
+        if (sourceLink?.getAttribute('href') !== url) sourceLink?.setAttribute('href', url);
+        if (cutMarker) cutMarker.style.top = `${(share * 100).toFixed(2)}%`;
+      }
       const source = !measured ? 'modelled' : planet.fitted ? 'fitted' : 'measured';
       show.source(words[source] ?? '');
       page.dataset.source = source;
@@ -131,8 +194,19 @@ export async function connectDescent(page: HTMLElement): Promise<void> {
     start.textContent = start.dataset.start ?? '';
   };
   onEnd = (ended) => {
-    end.hidden = !ended;
+    // En un planeta con interior, el modo Exploración acaba en el centro.
+    const last = deep && mode === 'explore' ? centre : end;
+    for (const card of [end, centre]) if (card) card.hidden = !ended || card !== last;
     if (ended && direction < 0) steer(0);
+  };
+
+  let warned = 0;
+  onDeep = (below) => {
+    page.dataset.deep = String(below);
+    if (!warning) return;
+    clearTimeout(warned);
+    warning.hidden = !below;
+    if (below) warned = window.setTimeout(() => (warning.hidden = true), WARNING_SECONDS * 1000);
   };
 
   const pressed = new Set<string>();
@@ -167,6 +241,25 @@ export async function connectDescent(page: HTMLElement): Promise<void> {
     setMode(mode);
     view.focus();
   });
+  page.querySelector('#again')?.addEventListener('click', () => {
+    setMode(mode);
+    view.focus();
+  });
+  page.querySelector('#ascend')?.addEventListener('click', () => {
+    steer(1);
+    view.focus();
+  });
+  page.querySelector('#onward')?.addEventListener('click', () => {
+    for (const radio of all<HTMLInputElement>('[name="descent-mode"]')) radio.checked = radio.value === 'explore';
+    setMode('explore');
+    descent.restart('explore', descent.profile.bottom);
+    steer(-1);
+    view.focus();
+  });
+  const acceleration = page.querySelector<HTMLSelectElement>('#acceleration');
+  acceleration?.addEventListener('change', () => descent.setAcceleration(Number(acceleration.value)));
+  if (acceleration) descent.setAcceleration(Number(acceleration.value));
+  for (const button of all('[data-jump]')) button.addEventListener('click', () => descent.jump(button.dataset.jump === '1' ? 1 : -1));
   for (const radio of all<HTMLInputElement>('[name="descent-mode"]')) {
     radio.addEventListener('change', () => setMode(radio.value as Mode));
   }
@@ -185,7 +278,7 @@ export async function connectDescent(page: HTMLElement): Promise<void> {
     if (!isRunning() || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.code === 'Escape' || event.code === 'KeyP') return setRunning(false);
     // Las flechas del deslizador son suyas, y los botones se pulsan con Espacio.
-    const own = event.target instanceof HTMLInputElement || (event.target instanceof HTMLButtonElement && event.code === 'Space');
+    const own = event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement || (event.target instanceof HTMLButtonElement && event.code === 'Space');
     if (own) return;
     const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
     if (arrow) {
@@ -197,6 +290,8 @@ export async function connectDescent(page: HTMLElement): Promise<void> {
     } else if (event.code in DIRECTIONS) {
       event.preventDefault();
       steer(DIRECTIONS[event.code] ?? 0);
+    } else if (deep && (event.code === 'KeyN' || event.code === 'KeyB')) {
+      descent.jump(event.code === 'KeyN' ? 1 : -1);
     } else if (event.code in MOVES) {
       pressed.add(event.code);
       updateMove();

@@ -1,6 +1,9 @@
 import type { Locale } from '../../i18n';
 import type { Colour, Fidelity } from '../../surface/places/place';
 import type { ProfileData } from '../profile';
+import type { Body, LayerId } from '../../schema/body';
+import type { InsideLook } from '../../journey/inside';
+import type { Certainty, JourneyTable } from '../../journey/journey';
 
 /** Nombres de las capas que no son nubes. */
 export type Region = 'stratosphere' | 'troposphere';
@@ -36,6 +39,39 @@ export interface AirColours {
   hazeLength: number;
 }
 
+/** Lo que se cuenta de una capa del interior. */
+export interface DeepLayer {
+  certainty: Certainty;
+  look: InsideLook;
+}
+
+/** Del final de las medidas al centro del planeta. */
+export interface Deep {
+  layers: Body['layers'];
+  table: JourneyTable;
+  /** Una entrada por cada capa de `layers`. */
+  about: Partial<Record<LayerId, DeepLayer>>;
+  /** Número del dibujo de los materiales en el corte de la ficha. */
+  seed: number;
+  /** Más cerca del centro que estos kilómetros, los modelos no coinciden en lo que hay. */
+  disputedCore?: number;
+  /** De dónde salen las cifras, y dónde se comparan los modelos. */
+  source: { name: string; url: string };
+  comparison: { name: string; url: string };
+}
+
+export interface DeepTexts {
+  /** Dónde dejó de transmitir la sonda, en el corte y en la regla de alturas. */
+  probeEnd: string;
+  /** Una frase por capa sobre lo que no está claro. */
+  debate: Partial<Record<LayerId, string>>;
+  /** Lo mismo, dentro de `disputedCore`. */
+  coreDebate?: string;
+  /** Al llegar al centro. */
+  centreTitle: string;
+  centre: readonly string[];
+}
+
 export interface DescentTexts {
   title: string;
   description: string;
@@ -48,6 +84,7 @@ export interface DescentTexts {
   /** Un texto por cada fuente, en el mismo orden. */
   sources: readonly string[];
   licence: string;
+  deep?: DeepTexts;
 }
 
 /** Todo lo que define un descenso. Añadir otro es escribir un archivo como jupiter.ts. */
@@ -70,6 +107,8 @@ export interface Planet {
   air: AirColours;
   /** Altura del Sol sobre el horizonte y diámetro con que se ve, en grados. */
   sun: { azimuth: number; height: number; size: number; colour: Colour };
+  /** Si se puede seguir hasta el centro. */
+  deep?: Deep;
   sources: readonly string[];
   terms: readonly { name: string; url: string }[];
   texts: Record<Locale, DescentTexts>;

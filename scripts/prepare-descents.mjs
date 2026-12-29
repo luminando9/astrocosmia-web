@@ -4,6 +4,7 @@
 // - Júpiter: medidas de Galileo hasta 22 bar.
 // - Saturno, Urano y Neptuno: perfiles de radio de las Voyager. De ahí a 20 bar, cálculo propio: la temperatura sube
 //   con la presión al mismo ritmo que midió Galileo en Júpiter a esa temperatura, y la altitud sale del peso del gas.
+// - Interior de Júpiter, de 22 bar al centro: tabla del modelo de referencia de Militzer y Hubbard (2024).
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -15,7 +16,8 @@ const TOP = 0.001;
 const BOTTOM = 20;
 
 const rows = async (file) =>
-  (await readFile(`${root}data-originals/${file}`, 'latin1')).split('\n')
+  // En el núcleo compacto del modelo de seis capas, la proporción de helio es «nan»: no hay ni hidrógeno ni helio.
+  (await readFile(`${root}data-originals/${file}`, 'latin1')).replace(/\bnan\b/g, '0').split('\n')
     .map((line) => line.trim().split(/\s+/).map(Number))
     .filter((values) => values.length > 1 && values.every(Number.isFinite));
 const gravityOf = async (planet) => JSON.parse(await readFile(`${root}src/data/${planet}.json`, 'utf8')).properties.surfaceGravity.value;
@@ -121,3 +123,38 @@ await write('uranus', extend(await heights('uranus', uranus), { gravity: await g
 const neptune = (await rows('neptune-descent/neptunetempprestable.txt'))
   .map(([pressure, temperature]) => ({ pressure: pressure / 1000, temperature, molar: mixture({ H2: 0.81, He: 0.19 }) }));
 await write('neptune', extend(neptune, { gravity: await gravityOf('neptune'), rises }));
+
+/**
+ * Del final de las medidas al centro, con la tabla de un modelo del interior. La profundidad se cuenta en el radio medio
+ * desde 1 bar, y se ajusta unos kilómetros para que siga donde acaban las medidas.
+ */
+async function jupiterInterior() {
+  /** Radio ecuatorial al que se refieren los radios de la tabla, en km, según su cabecera. */
+  const UNIT = 71492;
+  const load = async (file) => (await rows(`jupiter-interior/${file}`)).filter((row) => row.length === 13 && row[1] <= 1)
+    .map((row) => ({ radius: row[2] * UNIT, pressure: row[4] * 1e4, density: row[5] * 1000, temperature: row[7], heavy: row[12] }));
+  const table = await load('out10969_layers_mrt_with_header.txt');
+  const radius = table[0].radius;
+  const last = galileo.table.at(-1);
+  const from = radius - at(table, last.pressure, 'radius');
+  const stretch = (radius + last.altitude) / (radius - from);
+  const depthOf = (row) => -last.altitude + (radius - row.radius - from) * stretch;
+  const inside = table.filter(({ pressure }) => pressure > last.pressure * 1.01);
+  const kept = inside.filter((row, i) => i === 0 || i === inside.length - 1
+    || Math.floor(Math.log(row.pressure) / 0.1) !== Math.floor(Math.log(inside[i - 1].pressure) / 0.1)
+    || Math.floor(row.radius / 800) !== Math.floor(inside[i - 1].radius / 800));
+  const first = { depth: -last.altitude, pressure: last.pressure, temperature: at(table, last.pressure, 'temperature'), density: at(table, last.pressure, 'density') };
+  // La tabla acaba en su última esfera, que es uniforme: hasta el centro se repiten sus valores.
+  const all = [first, ...kept.map((row) => ({ ...row, depth: depthOf(row) })), { ...kept.at(-1), depth: Math.round(radius) }];
+  const compact = (await load('out10967_layers_mrt_with_header.txt')).filter(({ heavy }) => heavy === 1);
+  const data = {
+    checked: CHECKED, radius: Math.round(radius), tableEnd: Math.round(depthOf(kept.at(-1))),
+    // Tamaño del núcleo compacto que añade el modelo de seis capas, y presión en su centro, en bar.
+    compactCore: { radius: Math.round(compact[0].radius), pressure: round(compact.at(-1).pressure, 4) },
+    depth: all.map(({ depth }) => Number(depth.toFixed(1))),
+    ...Object.fromEntries(['pressure', 'temperature', 'density'].map((key) => [key, all.map((row) => round(row[key], 4))])),
+  };
+  await writeFile(`${root}src/assets/jupiter-descent/interior.json`, `${JSON.stringify(data)}\n`);
+  console.log('interior', all.length, 'puntos; Galileo', last.temperature, 'K y', last.density, 'kg/m³; modelo', first.temperature.toFixed(1), first.density.toFixed(3), '; ajuste', (from + last.altitude).toFixed(1), 'km;', data.tableEnd, JSON.stringify(data.compactCore));
+}
+await jupiterInterior();

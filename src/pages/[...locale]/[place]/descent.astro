@@ -3,8 +3,12 @@ import LinkTabs from '../../../components/LinkTabs.astro';
 import { TIME_RATES } from '../../../descent/motion';
 import { loadPlanet, PLANET_IDS, type PlanetId } from '../../../descent/planets/load';
 import { createProfile } from '../../../descent/profile';
+import type { DeepWords } from '../../../descent/controls';
+import { ACCELERATIONS, createJourney } from '../../../journey/journey';
+import { CUT_RATIO } from '../../../journey/cut-shape';
 import { DEFAULT_LOCALE, LOCALES, pageUrl, translations, type Locale } from '../../../i18n';
 import { descentTexts, descentUrl } from '../../../i18n/descent';
+import { journeyTexts } from '../../../i18n/journey';
 import { positionTexts } from '../../../i18n/position';
 import { surfaceTexts } from '../../../i18n/surface';
 import { writtenLatitude, writtenLongitude, type WrittenAngle } from '../../../surface/location';
@@ -46,6 +50,26 @@ const written = ({ value, side }: WrittenAngle) =>
 const longitude = planet.longitude === null
   ? position.descent.pending
   : `${written(writtenLongitude(planet.longitude, planet.decimals, 'sides'))} (${position.descent.systemThree})`;
+const { deep } = planet;
+const voyage = deep && own.deep ? { ...own.deep, common: journeyTexts[locale], journey: createJourney(deep.layers, deep.table), source: deep.source, comparison: deep.comparison } : null;
+/** Lo que el panel escribe en el interior. */
+const deepWords: DeepWords | null = !voyage || !deep ? null : {
+  layers: voyage.journey.layers.map(({ id, layer }) => ({
+    name: t.layers[id],
+    state: layer.interior?.state ? t.interior.states[layer.interior.state.id] : t.pending,
+    certainty: deep.about[id]?.certainty ?? 'hypothesis',
+    debate: voyage.debate[id] ?? '',
+  })),
+  levels: voyage.common.levels,
+  towards: voyage.common.towards('#'),
+  gas: voyage.common.gas,
+  pending: t.pending,
+  coreDebate: voyage.coreDebate ?? '',
+  atmosphere: { name: planet.terms[0]?.name ?? '', url: planet.sources[0] ?? '' },
+  source: deep.source,
+};
+const rounded = (value: number | null, digits: number, unit: string) =>
+  value === null ? t.pending : `${Number(value.toPrecision(digits)).toLocaleString(locale)} ${unit}`;
 const air = `rgb(${planet.air.deep.join(' ')})`;
 ---
 
@@ -71,9 +95,11 @@ const air = `rgb(${planet.air.deep.join(' ')})`;
       data-fitted={texts.source.fitted}
       data-modelled={texts.source.modelled}
       data-layer-note={texts.layerNote}
+      data-deep={voyage && 'false'}
       {...layerWords}
       style={`--air: ${air}`}
     >
+      {deepWords && <script type="application/json" id="deep-words" is:inline set:html={JSON.stringify(deepWords).replaceAll('<', '\\u003c')} />}
       <div id="view" role="img" aria-label={own.sceneLabel} tabindex="-1"></div>
       <div class="top">
         <a class="back" href={pageUrl(locale, id)}>← {own.back}</a>
@@ -95,24 +121,46 @@ const air = `rgb(${planet.air.deep.join(' ')})`;
           <div class="roomy"><dt>{position.descent.planet}</dt><dd>{t.bodies[id].name}</dd></div>
           <div><dt>{position.latitude}</dt><dd>{written(writtenLatitude(planet.latitude, planet.decimals))}</dd></div>
           <div><dt>{position.longitude}</dt><dd>{longitude}</dd></div>
-          <div class="wide"><dt>{position.descent.depth}</dt><dd id="depth" data-below={position.descent.below('#')} data-above={position.descent.above('#')}></dd></div>
-          <div class="roomy"><dt>{texts.altitude}</dt><dd><span id="altitude"></span> <small>{texts.altitudeNote}</small></dd></div>
+          <div class="wide depth"><dt>{position.descent.depth}</dt><dd id="depth" data-below={position.descent.below('#')} data-above={position.descent.above('#')}></dd></div>
+          {voyage && <div><dt>{voyage.common.toCentre}</dt><dd id="to-centre"></dd></div>}
+          <div class="roomy" data-shallow><dt>{texts.altitude}</dt><dd><span id="altitude"></span> <small>{texts.altitudeNote}</small></dd></div>
           <div><dt>{texts.pressure}</dt><dd id="pressure"></dd></div>
           <div><dt>{texts.temperature}</dt><dd id="temperature"></dd></div>
+          {voyage && <div><dt>{voyage.common.density}</dt><dd id="density"></dd></div>}
           <div><dt>{texts.speed}</dt><dd><span id="speed"></span> <small id="sense"></small></dd></div>
           <div class="wide"><dt>{texts.layer}</dt><dd><span id="layer"></span> <small id="layer-note"></small></dd></div>
+          {voyage && <div class="wide"><dt>{voyage.common.state}</dt><dd id="matter"></dd></div>}
           <div id="wind-row" hidden><dt>{texts.wind}</dt><dd id="wind"></dd></div>
           <div id="elapsed-row" hidden><dt>{texts.elapsed}</dt><dd id="elapsed"></dd></div>
         </dl>
-        <p class="source">{texts.pressure} · {texts.temperature}: <strong id="source" role="status"></strong></p>
+        {voyage && (
+          <div class="certainty">
+            <p><strong id="certainty" role="status" aria-label={voyage.common.certainty}></strong> <span id="certainty-meaning"></span></p>
+            <p id="debate"></p>
+            <p>{voyage.common.source}: <a id="certainty-source" target="_blank" rel="noopener"></a></p>
+          </div>
+        )}
+        <p class="source" hidden={!!voyage}>{texts.pressure} · {texts.temperature}: <strong id="source" role="status"></strong></p>
       </section>
       <div id="gauge" role="img" aria-label={texts.gauge}>
         <span class="modelled" style={`top: ${measuredTo}%`}></span>
         {bands.map(({ name, top, height, colour }) => (
           <span class="band" style={`top: ${top}%; height: ${height}%; background: ${colour}`}><small>{name}</small></span>
         ))}
+        {voyage && <span class="probe-end"><small>{voyage.probeEnd}</small></span>}
         <span id="gauge-marker"></span>
       </div>
+      {voyage && (
+        <div id="cut" role="img" aria-label={voyage.common.cut} style={`--ratio: ${CUT_RATIO}`}>
+          <canvas height="720"></canvas>
+          <span class="probe-end"><small>{voyage.probeEnd}</small></span>
+          {voyage.journey.layers.map(({ id, top, bottom }) => (
+            <small class="name" style={`top: ${((top + bottom) / 2 / voyage.journey.radius) * 100}%`}>{t.layers[id]}</small>
+          ))}
+          <span id="cut-marker"></span>
+        </div>
+      )}
+      {voyage && <p id="warning" role="alert" hidden>{voyage.common.warning}</p>}
       <div id="menu">
         <h1>{own.title}</h1>
         <p class="fidelity"><strong>{common.fidelity[planet.fidelity].name}</strong> {texts.fidelity}</p>
@@ -131,8 +179,8 @@ const air = `rgb(${planet.air.deep.join(' ')})`;
         <h2>{texts.controls}</h2>
         {(['explore', 'realistic'] as const).map((mode) => (
           <div data-for={mode}>
-            <ul class="keys">{texts.modes[mode].keys.map((text) => <li>{text}</li>)}</ul>
-            <ul class="touch">{texts.modes[mode].touch.map((text) => <li>{text}</li>)}</ul>
+            <ul class="keys">{[...texts.modes[mode].keys, ...(voyage && mode === 'explore' ? voyage.common.keys : [])].map((text) => <li>{text}</li>)}</ul>
+            <ul class="touch">{[...texts.modes[mode].touch, ...(voyage && mode === 'explore' ? [voyage.common.touch] : [])].map((text) => <li>{text}</li>)}</ul>
           </div>
         ))}
         <p class="gravity"><strong>{common.gravity}: {gravity} m/s²</strong></p>
@@ -144,6 +192,7 @@ const air = `rgb(${planet.air.deep.join(' ')})`;
         <details>
           <summary>{common.credits}</summary>
           {own.about.map((text) => <p>{text}</p>)}
+          {voyage && <p>{voyage.common.reality}</p>}
           <ul>{own.sources.map((text, i) => <li><a href={planet.sources[i]}>{text}</a></li>)}</ul>
           <p>
             {own.licence} {common.terms}{' '}
@@ -155,8 +204,43 @@ const air = `rgb(${planet.air.deep.join(' ')})`;
       <section id="end" role="status" hidden>
         <h2>{texts.endTitle}</h2>
         <p>{own.end}</p>
-        <button type="button" id="restart">{texts.restart}</button>
+        <div class="actions">
+          <button type="button" id="restart">{texts.restart}</button>
+          {voyage && <button type="button" id="onward">{voyage.common.onward}</button>}
+        </div>
       </section>
+      {voyage && (
+        <section id="centre" role="status" hidden>
+          <h2>{voyage.centreTitle}</h2>
+          {voyage.centre.map((text) => <p>{text}</p>)}
+          <table>
+            <caption>{voyage.common.passed}</caption>
+            <thead>
+              <tr>{(['layer', 'depth', 'pressure', 'temperature'] as const).map((key) => <th scope="col">{voyage.common.summary[key]}</th>)}</tr>
+            </thead>
+            <tbody>
+              {voyage.journey.layers.map(({ id, top }) => {
+                const { pressure, temperature } = voyage.journey.at(top);
+                return (
+                  <tr>
+                    <th scope="row">{t.layers[id]}</th>
+                    <td>{rounded(top, 3, 'km')}</td>
+                    <td>{pressure < 1e4 ? rounded(pressure, 2, 'bar') : rounded(pressure / 1e4, 2, 'GPa')}</td>
+                    <td>{rounded(temperature, 3, 'K')}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <p>{voyage.common.reality}</p>
+          <p>{voyage.common.comparison}: <a href={voyage.comparison.url} target="_blank" rel="noopener">{voyage.comparison.name}</a></p>
+          <div class="actions">
+            <button type="button" id="again">{texts.restart}</button>
+            <button type="button" id="ascend">{texts.up}</button>
+            <a class="back" href={pageUrl(locale, id)}>{voyage.common.back}</a>
+          </div>
+        </section>
+      )}
       <div class="bottom">
         <div id="bar">
           <div class="group" data-for="explore">
@@ -167,6 +251,18 @@ const air = `rgb(${planet.air.deep.join(' ')})`;
               <span>{texts.pace}: <output id="pace-value"></output></span>
               <input type="range" id="pace" min="0" max="100" value="62" autocomplete="off" />
             </label>
+            {voyage && (
+              <>
+                <label class="acceleration">
+                  <span>{voyage.common.acceleration}</span>
+                  <select id="acceleration" autocomplete="off">
+                    {ACCELERATIONS.map((factor) => <option value={factor} selected={factor === 1000}>×{factor}</option>)}
+                  </select>
+                </label>
+                <button type="button" data-jump="-1" aria-label={voyage.common.previous}><span class="long">{voyage.common.previous}</span><span class="short" aria-hidden="true">⤒</span></button>
+                <button type="button" data-jump="1" aria-label={voyage.common.next}><span class="long">{voyage.common.next}</span><span class="short" aria-hidden="true">⤓</span></button>
+              </>
+            )}
           </div>
           <div class="group" data-for="realistic" role="group" aria-label={texts.timeRate}>
             <span>{texts.timeRate}</span>
@@ -175,6 +271,7 @@ const air = `rgb(${planet.air.deep.join(' ')})`;
           <button type="button" id="pause">{texts.pause}</button>
         </div>
         <p id="notice"><strong>{common.fidelity[planet.fidelity].name}.</strong> {own.notice}</p>
+        {voyage && <p id="deep-notice">{voyage.common.notice}</p>}
       </div>
       {import.meta.env.DEV && <p id="frames" data-unit={common.framesPerSecond}></p>}
     </main>
@@ -237,6 +334,8 @@ const air = `rgb(${planet.air.deep.join(' ')})`;
   #end,
   #bar,
   #notice,
+  #deep-notice,
+  #centre,
   #frames {
     border-radius: 0.4rem;
     background: color-mix(in srgb, var(--background) 86%, transparent);
@@ -393,7 +492,8 @@ const air = `rgb(${planet.air.deep.join(' ')})`;
 
   button[aria-pressed='true'],
   #start,
-  #restart {
+  #restart,
+  #again {
     background: var(--accent);
     color: var(--background);
     font-weight: 600;
@@ -518,7 +618,8 @@ const air = `rgb(${planet.air.deep.join(' ')})`;
     font-variant-numeric: tabular-nums;
   }
 
-  #notice {
+  #notice,
+  #deep-notice {
     margin: 0;
     padding: 0.35rem 0.9rem;
     color: var(--pending);
@@ -526,7 +627,8 @@ const air = `rgb(${planet.air.deep.join(' ')})`;
     text-align: center;
   }
 
-  #end {
+  #end,
+  #centre {
     position: absolute;
     top: 50%;
     left: 50%;
@@ -536,7 +638,209 @@ const air = `rgb(${planet.air.deep.join(' ')})`;
     translate: -50% -50%;
   }
 
-  #end h2 {
+  #centre {
+    top: 46%;
+    width: min(36rem, calc(100vw - 2rem));
+    background: var(--background);
+    max-height: calc(100dvh - 13rem);
+    overflow-y: auto;
+    font-size: 0.9rem;
+  }
+
+  #centre p {
+    margin: 0.5rem 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  caption {
+    color: var(--text-soft);
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: 0.2rem 0.6rem 0.2rem 0;
+    border-bottom: 1px solid var(--line);
+    font-weight: 400;
+    text-align: left;
+  }
+
+  thead th {
+    color: var(--text-soft);
+    font-size: 0.8rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  /* Con los datos del interior hay más filas. */
+  [data-deep] #panel {
+    width: 21rem;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.875rem;
+  }
+
+  [data-deep] dl {
+    gap: 0.2rem;
+  }
+
+  .certainty {
+    margin-top: 0.6rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--line);
+    color: var(--text-soft);
+    font-size: 0.8rem;
+    line-height: 1.35;
+  }
+
+  .certainty p {
+    margin: 0 0 0.25rem;
+  }
+
+  .certainty a {
+    color: var(--accent);
+    pointer-events: auto;
+  }
+
+  #certainty {
+    margin-right: 0.25rem;
+    padding: 0.05rem 0.45rem;
+    border: 1px solid var(--accent);
+    border-radius: 0.3rem;
+    color: var(--text);
+  }
+
+  [data-certainty='model'] #certainty {
+    border-color: var(--pending);
+  }
+
+  [data-certainty='hypothesis'] #certainty {
+    border-color: var(--pending);
+    border-style: dashed;
+    color: var(--pending);
+  }
+
+  #cut {
+    position: absolute;
+    top: 6rem;
+    right: 1.25rem;
+    bottom: 9rem;
+    aspect-ratio: var(--ratio);
+    pointer-events: none;
+  }
+
+  #cut canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  #cut .name,
+  .probe-end small {
+    position: absolute;
+    padding: 0.05rem 0.4rem;
+    border-radius: 0.3rem;
+    background: color-mix(in srgb, var(--background) 70%, transparent);
+    color: var(--text);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  #cut .name {
+    right: calc(100% + 0.4rem);
+    translate: 0 -50%;
+  }
+
+  #gauge .probe-end {
+    bottom: 0;
+  }
+
+  .probe-end {
+    height: 2px;
+    background: var(--pending);
+  }
+
+  .probe-end small {
+    right: 1.4rem;
+    color: var(--pending);
+    translate: 0 -50%;
+  }
+
+  /* 133 km de casi 70 000: en el corte, la sonda se quedó en la primera línea. */
+  #cut .probe-end {
+    position: absolute;
+    top: -2px;
+    right: 0;
+    left: 0;
+  }
+
+  #cut .probe-end small {
+    right: 0;
+    translate: 0 -120%;
+  }
+
+  #cut-marker {
+    position: absolute;
+    right: -0.4rem;
+    left: -0.4rem;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 0 1px var(--background);
+    translate: 0 -50%;
+  }
+
+  #warning {
+    position: absolute;
+    top: 5rem;
+    left: 50%;
+    width: max-content;
+    max-width: min(21rem, calc(100vw - 2rem));
+    margin: 0;
+    padding: 0.75rem 1.25rem;
+    border: 1px solid var(--pending);
+    border-radius: 0.4rem;
+    background: color-mix(in srgb, var(--background) 92%, transparent);
+    font-weight: 600;
+    text-align: center;
+    translate: -50%;
+    pointer-events: none;
+  }
+
+  .short {
+    display: none;
+  }
+
+  .acceleration {
+    display: grid;
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  select {
+    min-height: 1.75rem;
+    border: 1px solid var(--accent);
+    border-radius: 0.3rem;
+    background: var(--background);
+    color: var(--text);
+    font: inherit;
+  }
+
+  [data-deep='true'] :is(#gauge, #notice, [data-shallow]),
+  [data-deep='false'] :is(#cut, #deep-notice) {
+    display: none;
+  }
+
+  #end h2,
+  #centre h2 {
     margin-top: 0;
   }
 
@@ -555,7 +859,7 @@ const air = `rgb(${planet.air.deep.join(' ')})`;
   }
 
   [data-state='running'] #menu,
-  main:not([data-state='running']) :is(#panel, #end, #gauge),
+  main:not([data-state='running']) :is(#panel, #end, #centre, #gauge, #cut, #warning),
   [data-mode='explore'] [data-for='realistic'],
   [data-mode='realistic'] [data-for='explore'] {
     display: none;
@@ -637,6 +941,158 @@ const air = `rgb(${planet.air.deep.join(' ')})`;
 
     .pace {
       order: 1;
+    }
+  }
+
+  /* El interior, en un móvil: lo justo, y el corte debajo de los datos. */
+  @media (max-width: 48rem), (max-height: 34rem) {
+    [data-deep] #panel {
+      width: min(21rem, calc(100vw - 2rem));
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8rem;
+    }
+
+    [data-deep] dl {
+      grid-template-columns: 1fr 1fr;
+      gap: 0.15rem 0.75rem;
+    }
+
+    [data-deep] dl div {
+      display: block;
+    }
+
+    [data-deep] dt {
+      font-size: 0.7rem;
+      line-height: 1.2;
+    }
+
+    [data-deep] dd small {
+      display: inline;
+    }
+
+    [data-deep] dl .wide {
+      grid-column: 1 / -1;
+    }
+
+    [data-deep] :is(dl .roomy, #certainty-meaning, .long),
+    [data-deep] .certainty p:empty {
+      display: none;
+    }
+
+    [data-deep='true'] dl .depth {
+      grid-column: auto;
+    }
+
+    .certainty {
+      margin-top: 0.35rem;
+      padding-top: 0.35rem;
+      font-size: 0.75rem;
+    }
+
+    .certainty p {
+      margin: 0 0 0.15rem;
+    }
+
+    .short {
+      display: inline;
+      font-size: 1.25rem;
+    }
+
+    [data-deep] #gauge,
+    #cut {
+      top: 27.5rem;
+      bottom: 13rem;
+    }
+
+    #centre {
+      top: 50%;
+      z-index: 1;
+      max-height: calc(100dvh - 5rem);
+      font-size: 0.8rem;
+    }
+
+    #centre td,
+    #centre tbody th {
+      padding-right: 0.4rem;
+    }
+
+    /* El resumen tapa los botones, y trae los suyos. */
+    main:has(#centre:not([hidden])) :is(.bottom, #cut, #panel) {
+      visibility: hidden;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    [data-deep] #bar {
+      padding: 0.4rem;
+      gap: 0.4rem;
+    }
+
+    [data-deep] #bar button {
+      padding: 0 0.5rem;
+    }
+
+    [data-deep] #pause {
+      order: 0;
+    }
+
+    [data-deep] :is(.acceleration, [data-jump]) {
+      order: 1;
+    }
+
+    [data-deep] .acceleration {
+      font-size: 0.75rem;
+    }
+
+    [data-deep] .pace {
+      order: 1;
+      width: 7rem;
+      margin: 0 0.25rem;
+      font-size: 0.75rem;
+    }
+
+    [data-deep] .pace input {
+      width: 100%;
+      margin: 0;
+    }
+
+    #warning {
+      top: auto;
+      bottom: 13rem;
+      z-index: 1;
+    }
+  }
+
+  @media (max-height: 34rem) {
+    [data-deep] #panel {
+      top: 4rem;
+      max-height: calc(100dvh - 11rem);
+      overflow-y: auto;
+      pointer-events: auto;
+    }
+
+    [data-deep] #gauge,
+    #cut {
+      top: 5.75rem;
+      bottom: 7.5rem;
+    }
+
+    #cut .name {
+      display: none;
+    }
+
+    [data-deep] #bar {
+      gap: 0.4rem;
+      padding: 0.25rem;
+    }
+
+    [data-deep] #bar button {
+      padding: 0 0.75rem;
+    }
+
+    #warning {
+      left: 62%;
+      max-width: 16rem;
     }
   }
 </style>

@@ -92,7 +92,7 @@ describe.each(planets)('descenso: $id', ({ id, planet }) => {
 
   it('los textos están completos en los tres idiomas, con una fuente por enlace', () => {
     for (const locale of LOCALES) {
-      const { sources, about, ...rest } = planet.texts[locale];
+      const { sources, about, deep: _, ...rest } = planet.texts[locale];
       expect(sources).toHaveLength(planet.sources.length);
       expect(about).toHaveLength(planet.texts.es.about.length);
       expect([...sources, ...about, ...Object.values(rest)].every((text) => text.trim() !== '')).toBe(true);
