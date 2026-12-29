@@ -16,11 +16,13 @@ export function formatMeasurement(measurement: Measurement, locale: Locale): str
       value / 10 ** exponent,
     );
 
+  // Las magnitudes sin unidad se guardan con la unidad 1, que no se escribe.
+  const unit = measurement.unit === '1' ? '' : ` ${measurement.unit}`;
   const value = format(measurement.value);
   if (measurement.uncertainty === null) {
-    return `${value}${power} ${measurement.unit} (${t.uncertaintyUnknown})`;
+    return `${value}${power}${unit} (${t.uncertaintyUnknown})`;
   }
-  return `(${value} ± ${format(measurement.uncertainty)})${power} ${measurement.unit}`;
+  return `(${value} ± ${format(measurement.uncertainty)})${power}${unit}`;
 }
 
 function toSuperscript(exponent: number): string {

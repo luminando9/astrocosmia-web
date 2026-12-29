@@ -23,20 +23,20 @@ npm run preview  # muestra la versión compilada
 | --- | --- |
 | `src/scene` | Código 3D |
 | `src/assets` | Imágenes de los astros |
-| `src/data` | Un JSON por astro |
+| `src/data` | Un JSON por astro; en `satellites`, los satélites sin ficha |
 | `src/schema` | Tipos y validación de los datos |
 | `src/i18n` | Textos y formato de cifras por idioma |
 | `src/components`, `src/pages` | Interfaz |
 
 El español está en `/`, el francés en `/fr/` y el inglés en `/en/`. Los demás astros añaden su nombre: `/moon/`, `/fr/mars/`...
 
-En el menú, los satélites salen en el desplegable de su planeta, según la lista `MOONS` de `src/data/index.ts`.
+En el menú, los satélites salen en el desplegable de su planeta, según la lista `MOONS` de `src/data/index.ts`. Fobos, Deimos y los cinco de Urano aún no tienen ficha: solo se ven junto a su planeta.
 
 Para añadir un astro: su JSON y su entrada en `src/data`, su aspecto en `src/scene/looks.ts` y sus textos en `src/i18n`. TypeScript señala lo que falte.
 
 ## Imágenes
 
-Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|jupiter|io|europa|ganymede|callisto|saturn|mimas|enceladus|tethys|dione|rhea|titan|iapetus|uranus|neptune|triton|pluto|charon> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
+Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|phobos|deimos|jupiter|io|europa|ganymede|callisto|saturn|mimas|enceladus|tethys|dione|rhea|titan|iapetus|uranus|miranda|ariel|umbriel|titania|oberon|neptune|triton|pluto|charon> <carpeta>`, donde la carpeta contiene los originales con estos nombres. El relieve, las nubes y las atmósferas están exagerados.
 
 **Sol.** El mapa se monta con 28 fotos del instrumento HMI del observatorio SDO ("Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams"), que no tienen derechos de autor. De cada una se usa la franja central, según la orientación que da JPL Horizons para cada día. Los originales llevan un naranja artificial y aquí se usan tonos casi blancos.
 
@@ -68,6 +68,11 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 - `surface.jpg`: [mosaico Viking coloreado](https://astrogeology.usgs.gov/search/map/mars_viking_colorized_global_mosaic_232m), capa `MDIM21_color` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mars/mars_simp_cyl.map`, 4096x2048
 - `elevation.img`: [altitudes de MOLA](https://pds-geosciences.wustl.edu/missions/mgs/megdr.html), archivo `meg016/megt90n000eb.img`, 5760x2880
 
+**Satélites de Marte.** Los tonos son ilustrativos. En Deimos se rellena una zona sin fotos y no se ha comprobado qué meridiano ocupa el centro del mapa.
+
+- Fobos, `surface.jpg`: [mosaico de Phil Stooke](https://astrogeology.usgs.gov/search/map/phobos_viking_global_mosaic_5m), de dominio público; pide citar a sus autores. Capa `VIKING` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mars/phobos_simp_cyl.map`, 2048x1024
+- Deimos, `surface.jpg`: [mapa de JPL](https://space.jpl.nasa.gov/tmaps/mars.html), archivo `mar2kuu2.jpg`, 1440x720. Se puede usar citando la fuente, según la [política de imágenes de JPL](https://www.jpl.nasa.gov/jpl-image-use-policy/)
+
 **Júpiter.** Es un mapa de NASA/JPL/Space Science Institute, con imágenes de la sonda Cassini de diciembre de 2000. No tiene relieve, porque lo que se ve son nubes.
 
 - `surface.tif`: [PIA07782](https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/), 3601x1801
@@ -98,6 +103,10 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 
 - `surface.tif`: [mapa a color de la rotación A](https://archive.stsci.edu/hlsp/opal/opal-uranus-cycle-29), archivo `hlsp_opal_hst_wfc3-uvis_uranus-2021a_f467m-f547m-f657n_v1_globalmap.tif`, 721x361
 
+**Satélites de Urano.** Son [mapas de JPL](https://space.jpl.nasa.gov/tmaps/uranus.html) con fotos de la Voyager 2, procesadas por el USGS, con las mismas condiciones que el de Deimos. Casi solo cubren el sur: el resto se rellena con un tono liso. Los tonos son ilustrativos.
+
+- `surface.jpg`, 1440x720: `ura5vuu2.jpg` (Miranda), `ura1vuu2.jpg` (Ariel), `ura2vuu2.jpg` (Umbriel), `ura3vuu2.jpg` (Titania) y `ura4vuu2.jpg` (Oberón)
+
 **Neptuno.** Las nubes son un mapa del programa OPAL (septiembre de 2019), elegido porque cubre toda la vuelta y muestra nubes blancas y una mancha oscura. Los tonos se acercan a los que reconstruyen [Irwin et al. (2024)](https://doi.org/10.1093/mnras/stad3761). Por encima de unos 36° N no se ve y se rellena. Los anillos se dibujan sin foto, con los radios de la [ficha de NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/nepringfact.html) y opacidades ilustrativas, mucho mayores que las reales. Faltan los arcos del anillo Adams y un anillo sin nombre.
 
 - `surface.tif`: [mapa a color de la rotación A](https://archive.stsci.edu/hlsp/opal/opal-neptune-cycle-26), archivo `hlsp_opal_hst_wfc3-uvis_neptune-2019a_f467m-f547m-f657n_v1_globalmap.tif`, 721x361
@@ -126,13 +135,18 @@ Cada astro se dibuja con la inclinación `axialTilt` de su ficha, medida desde l
 
 Tritón da vueltas a Neptuno al revés que las demás lunas grandes. El norte de sus mapas es el polo opuesto al de giro, así que visto desde ahí gira al revés (`retrogradeOrbit`).
 
-## Posición de los satélites
+## Satélites junto a su planeta
 
-En los planetas con satélites, el botón «Ver los satélites» los coloca donde están en ese momento respecto al eje y a la órbita de su planeta, con las distancias a escala. Las posiciones se calculan al pulsarlo y no avanzan solas. Los satélites que no se verían se agrandan hasta 3 píxeles de radio y llevan un color liso. La dirección de la luz y el giro del planeta son ilustrativos: no sirven para saber la fase de la Luna ni qué cara del planeta mira a cada satélite.
+El interruptor «Mostrar satélites» los coloca donde están ese día respecto al eje y a la órbita de su planeta. Desde ahí avanzan acelerados: el más rápido de cada planeta da una vuelta en 20 segundos y los demás van en proporción. La aceleración es distinta en cada planeta. Si el sistema pide menos movimiento, empiezan en pausa. La dirección de la luz y el giro del planeta son ilustrativos: no sirven para saber la fase de la Luna.
 
-`node scripts/fit-orbits.mjs` genera `src/scene/moon-orbits.json` en un minuto aproximadamente: ajusta una elipse que gira despacio a las posiciones de [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) entre 2025 y 2044, con los polos de los planetas de [NAIF](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc). En esos años, el error máximo de dirección es de 2,4° en la Luna, 9,2° en Mimas (su resonancia con Tetis no cabe en una elipse) y menos de 0,5° en los demás. Fuera de ese intervalo no se ha comprobado.
+Las dos escalas se calculan en `src/scene/scales.ts`:
 
-Al añadir un satélite hay que incluirlo también en `MOONS` de ese script y volver a ejecutarlo.
+- **Visual:** comprime las distancias con un logaritmo, a partir del borde del planeta o de sus anillos, y agranda los satélites. Conserva el orden de distancia y de tamaño.
+- **Real:** radios y distancias en la misma proporción que el planeta. Si un satélite mide menos de 1,5 píxeles de radio, lo señala un punto de tamaño fijo.
+
+`node scripts/fit-orbits.mjs [satélites...]` genera `src/scene/moon-orbits.json` en un par de minutos, o menos si se indican solo algunos. Ajusta una elipse que gira despacio a las posiciones de [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) entre 2025 y 2044, con los polos de los planetas de [NAIF](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc). En esos años, el error máximo de dirección es de 9,2° en Mimas (su resonancia con Tetis no cabe en una elipse), 2,4° en la Luna, 1,8° en Miranda y menos de 0,7° en los demás. Fuera de ese intervalo no se ha comprobado.
+
+Para añadir un satélite: sus datos en `src/data`, su lugar en `MOONS` de `src/data/index.ts`, su aspecto, sus textos y su entrada en ese script, que hay que volver a ejecutar. Si le falta un dato verificado, no se dibuja.
 
 ## Datos
 
@@ -141,7 +155,7 @@ No se escriben cifras de memoria. Un valor sin comprobar es `null` y la web mues
 | Campo | Contenido |
 | --- | --- |
 | `value` | Número, o `null` si está pendiente |
-| `unit` | Unidad; siempre obligatoria |
+| `unit` | Unidad; siempre obligatoria. `1` si la magnitud no tiene, como la excentricidad |
 | `uncertainty` | Margen de error (±) en la misma unidad; `null` si la fuente no lo indica |
 | `source`, `url` | Nombre y enlace de la fuente |
 | `date` | Día en que se comprobó el valor en la fuente (`AAAA-MM-DD`) |
@@ -149,6 +163,8 @@ No se escriben cifras de memoria. Un valor sin comprobar es `null` y la web mues
 | `calculated` | Opcional. `true` si la cifra se ha calculado con datos de la fuente; la web lo indica |
 
 Si hay valor, la fuente, la URL, la fecha y la confianza son obligatorias. Si el valor es `null`, todos los campos salvo `unit` también deben serlo. Un dato incorrecto detiene la compilación.
+
+Los satélites tienen además `orbit`, con la excentricidad y la inclinación de los [elementos medios de JPL](https://ssd.jpl.nasa.gov/sats/elem/). La tabla los da redondeados: una excentricidad de 0 significa menos de 0,0005. `referencePlane` indica desde qué plano se mide la inclinación, que no es el mismo en todos.
 
 ### Cifras calculadas
 
@@ -177,6 +193,8 @@ Los cálculos están en `src/data/calculated.test.ts`, que comprueba las cifras 
 - Ío: [Paris et al. (2026)](https://arxiv.org/abs/2603.19095). El manto es lo que queda entre la litosfera y el núcleo.
 - Europa y Ganimedes: [Vance et al. (2018)](https://doi.org/10.1002/2017JE005341), tablas 6 y 5, con agua pura y la capa de hielo más gruesa. El hielo de alta presión de Ganimedes suma los hielos V y VI, y la densidad de su núcleo sale de la fórmula de la tabla 4. El estudio no publica la densidad media del hielo ni la del océano: quedan pendientes.
 - Calisto: puntos medios de los intervalos de [Kuskov y Kronrod (2005)](https://doi.org/10.1016/j.icarus.2005.04.014). Las tablas de Vance et al. no se usan porque suman más masa que la de Calisto. No se dibuja el posible núcleo de roca y hierro, del que solo se da un tamaño máximo.
+
+**Satélites de Marte y de Urano.** El periodo orbital se calcula con las posiciones de JPL Horizons, porque la tabla de JPL no siempre da el periodo respecto a las estrellas. En Urano coincide con ella.
 
 **Saturno.** El radio del núcleo diluido (0,59 ± 0,01 radios de Saturno) y su masa (55,1 masas terrestres) son de Mankovich y Fuller (2021); los espesores y las densidades se calculan con ellos. Su confianza es baja: los autores avisan de que el margen real es mayor, y otros modelos usan un núcleo compacto. El periodo de rotación de NSSDCA y JPL (10,656 h) tampoco es definitivo: el que ese estudio toma de las ondas de los anillos es de 10 h 33 min 38 s (10,56 h).
 

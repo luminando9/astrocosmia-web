@@ -11,9 +11,39 @@ export const fr: Translation = {
   uprightAxisHint: 'La ligne marque l’axe de rotation. Il est dessiné droit car son inclinaison reste à vérifier.',
   sceneError: 'Impossible d’afficher le modèle 3D. Vérifiez que WebGL est activé dans votre navigateur.',
   showInterior: 'Voir l’intérieur',
-  showMoons: 'Voir les satellites',
+  showMoons: 'Afficher les satellites',
+  noMoons: 'Aucun satellite naturel connu.',
   moonsHint:
-    'Chaque satellite est là où il se trouve en ce moment par rapport à sa planète, à la bonne distance. Les plus petits sont agrandis pour rester visibles. La direction de la lumière est illustrative. Zoomez pour distinguer les plus proches.',
+    'Les satellites partent de leur position du jour et leur mouvement est accéléré, dans la même proportion pour tous. La direction de la lumière est illustrative. Touchez ou survolez un satellite pour voir son nom.',
+  moonList: 'Satellites visibles',
+  openMoon: 'Ouvrir la fiche',
+  scale: 'Échelle',
+  visualScale: 'Échelle visuelle',
+  realScale: 'Échelle réelle',
+  visualScaleNote: 'Tailles et distances adaptées',
+  realScaleNote:
+    'Tailles et distances dans leurs proportions réelles. Un point signale les satellites trop petits pour être vus.',
+  pause: 'Pause',
+  resume: 'Reprendre',
+  satellites: {
+    phobos: 'Phobos',
+    deimos: 'Déimos',
+    miranda: 'Miranda',
+    ariel: 'Ariel',
+    umbriel: 'Umbriel',
+    titania: 'Titania',
+    oberon: 'Obéron',
+  },
+  satelliteImages: {
+    phobos: 'Surface : Phil Stooke, d’après des images des sondes Viking ; USGS et Planetary Data System (domaine public)',
+    deimos: 'Surface : sondes Viking, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
+    miranda: 'Surface : Voyager 2, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
+    ariel: 'Surface : Voyager 2, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
+    umbriel: 'Surface : Voyager 2, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
+    titania: 'Surface : Voyager 2, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
+    oberon: 'Surface : Voyager 2, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
+  },
+  jplImagePolicy: 'règles d’utilisation des images du JPL',
   imagesTitle: 'Images',
   pending: 'À vérifier',
   uncertaintyUnknown: 'marge d’erreur non indiquée',
@@ -32,6 +62,12 @@ export const fr: Translation = {
     orbitalPeriod: 'Période orbitale (par rapport aux étoiles)',
     orbitalDistance: 'Distance moyenne au Soleil',
     axialTilt: 'Inclinaison de l’axe',
+  },
+  eccentricity: 'Excentricité de l’orbite',
+  inclination: {
+    ecliptic: 'Inclinaison de l’orbite par rapport à l’orbite de la Terre',
+    equator: 'Inclinaison de l’orbite par rapport à l’équateur de la planète',
+    laplace: 'Inclinaison de l’orbite par rapport à son plan de Laplace (le plan moyen autour duquel elle oscille)',
   },
   layersTitle: 'Couches internes',
   layers: {
@@ -157,6 +193,8 @@ export const fr: Translation = {
       },
       imagesNote:
         'C’est une mosaïque d’images satellite colorée artificiellement : les teintes sont approximatives. Le relief et l’atmosphère sont exagérés pour être visibles.',
+      satellitesNote:
+        'Phobos et Déimos sont dessinés comme des sphères, alors qu’ils sont irréguliers. Les teintes sont illustratives et une zone sans images de Déimos a été comblée.',
       images: { surface: 'Surface : mosaïque Viking, NASA Ames et USGS', relief: 'Relief : altimètre MOLA, NASA' },
     },
     jupiter: {
@@ -411,6 +449,8 @@ export const fr: Translation = {
       layerProperties: { rockyCore: { thickness: 'Rayon' } },
       imagesNote:
         'Les nuages sont une carte de décembre 2021, aux teintes ajustées à celles que verrait l’œil humain. L’hémisphère sud n’était pas visible et a été complété avec la couleur de l’équateur. Les anneaux sont à leur distance réelle, mais dessinés beaucoup plus larges et plus clairs : le plus grand fait moins de 100 km de large. Les deux plus lointains manquent. Uranus tourne presque couchée : c’est pourquoi ses anneaux paraissent presque debout.',
+      satellitesNote:
+        'Seule Voyager 2 a visité ces satellites et elle n’a presque photographié que le sud : le nord a été comblé par une teinte unie. Les teintes sont illustratives.',
       images: {
         surface: 'Nuages : télescope Hubble, programme OPAL (NASA, ESA, STScI)',
         colour: 'Couleur : Irwin et al. (2024), MNRAS',

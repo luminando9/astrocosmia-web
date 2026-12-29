@@ -11,6 +11,30 @@
     "node": 162.121,
     "nodeRate": -0.0529772
   },
+  "phobos": {
+    "plane": "equator",
+    "semiMajorAxis": 9375,
+    "eccentricity": 0.01512,
+    "inclination": 1.076,
+    "longitude": 167.003,
+    "longitudeRate": 1128.8449971,
+    "periapsis": 155.159,
+    "periapsisRate": 0.4351785,
+    "node": 307.632,
+    "nodeRate": -0.4358392
+  },
+  "deimos": {
+    "plane": "equator",
+    "semiMajorAxis": 23458,
+    "eccentricity": 0.00031,
+    "inclination": 2.413,
+    "longitude": 335.295,
+    "longitudeRate": 285.1618277,
+    "periapsis": 30.12,
+    "periapsisRate": 0.0136331,
+    "node": 193.497,
+    "nodeRate": -0.0127112
+  },
   "io": {
     "plane": "equator",
     "semiMajorAxis": 421766,
@@ -142,6 +166,66 @@
     "periapsisRate": 0.0002703,
     "node": 208.632,
     "nodeRate": -0.0000445
+  },
+  "miranda": {
+    "plane": "equator",
+    "semiMajorAxis": 129867,
+    "eccentricity": 0.00138,
+    "inclination": 175.573,
+    "longitude": 115.231,
+    "longitudeRate": 254.8015215,
+    "periapsis": 17.088,
+    "periapsisRate": 0.1649025,
+    "node": 71.216,
+    "nodeRate": 0.0554097
+  },
+  "ariel": {
+    "plane": "equator",
+    "semiMajorAxis": 190930,
+    "eccentricity": 0.0007,
+    "inclination": 180.001,
+    "longitude": 225.9,
+    "longitudeRate": 141.7259463,
+    "periapsis": 318.759,
+    "periapsisRate": -1.087104,
+    "node": 304.936,
+    "nodeRate": -0.5548489
+  },
+  "umbriel": {
+    "plane": "equator",
+    "semiMajorAxis": 265981,
+    "eccentricity": 0.00381,
+    "inclination": 179.916,
+    "longitude": 63.975,
+    "longitudeRate": 86.8826585,
+    "periapsis": 48.946,
+    "periapsisRate": 0.022355,
+    "node": 264.151,
+    "nodeRate": 0.0068912
+  },
+  "titania": {
+    "plane": "equator",
+    "semiMajorAxis": 436282,
+    "eccentricity": 0.00139,
+    "inclination": 179.958,
+    "longitude": 40.137,
+    "longitudeRate": 41.3364614,
+    "periapsis": 85.953,
+    "periapsisRate": -0.011002,
+    "node": 5.351,
+    "nodeRate": -0.0074782
+  },
+  "oberon": {
+    "plane": "equator",
+    "semiMajorAxis": 583450,
+    "eccentricity": 0.00175,
+    "inclination": 179.802,
+    "longitude": 261.723,
+    "longitudeRate": 26.743217,
+    "periapsis": 330.01,
+    "periapsisRate": 0.0064235,
+    "node": 341.757,
+    "nodeRate": 0.001865
   },
   "triton": {
     "plane": "equator",

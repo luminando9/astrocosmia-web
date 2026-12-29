@@ -1,6 +1,12 @@
-import type { BodyId } from '../data';
+import type { BodyId, SatelliteId } from '../data';
 import type { IMAGE_SOURCES } from '../data/sources';
-import type { Confidence, LayerId, LayerPropertyKey, PropertyKey } from '../schema/body';
+import type {
+  Confidence,
+  LayerId,
+  LayerPropertyKey,
+  PropertyKey,
+  ReferencePlane,
+} from '../schema/body';
 
 /** Textos propios de un astro. */
 export interface BodyTexts<Id extends BodyId = BodyId> {
@@ -14,6 +20,8 @@ export interface BodyTexts<Id extends BodyId = BodyId> {
   /** Nombre más preciso de una propiedad en una capa concreta. */
   layerProperties: Partial<Record<LayerId, Partial<Record<LayerPropertyKey, string>>>>;
   imagesNote: string;
+  /** Aclaración sobre las imágenes de los satélites sin ficha. */
+  satellitesNote?: string;
   images: Record<keyof (typeof IMAGE_SOURCES)[Id], string>;
 }
 
@@ -32,8 +40,22 @@ export interface Translation {
   sceneError: string;
   showInterior: string;
   showMoons: string;
-  /** Qué es real y qué no en la vista de los satélites. */
+  noMoons: string;
   moonsHint: string;
+  /** Nombre de la lista de casillas para los lectores de pantalla. */
+  moonList: string;
+  openMoon: string;
+  scale: string;
+  visualScale: string;
+  realScale: string;
+  visualScaleNote: string;
+  realScaleNote: string;
+  pause: string;
+  resume: string;
+  /** Nombres de los satélites sin ficha. */
+  satellites: Record<SatelliteId, string>;
+  satelliteImages: Record<SatelliteId, string>;
+  jplImagePolicy: string;
   imagesTitle: string;
   pending: string;
   uncertaintyUnknown: string;
@@ -45,6 +67,8 @@ export interface Translation {
   confidence: Record<Confidence, string>;
   bodies: { [Id in BodyId]: BodyTexts<Id> };
   properties: Record<PropertyKey, string>;
+  eccentricity: string;
+  inclination: Record<ReferencePlane, string>;
   layersTitle: string;
   layers: Record<LayerId, string>;
   layerProperties: Record<LayerPropertyKey, string>;

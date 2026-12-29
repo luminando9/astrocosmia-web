@@ -11,9 +11,39 @@ export const es: Translation = {
   uprightAxisHint: 'La línea marca el eje de giro. Se dibuja recto porque su inclinación está pendiente de verificar.',
   sceneError: 'No se puede mostrar el modelo 3D. Comprueba que tu navegador tiene WebGL activado.',
   showInterior: 'Ver el interior',
-  showMoons: 'Ver los satélites',
+  showMoons: 'Mostrar satélites',
+  noMoons: 'No tiene satélites naturales conocidos.',
   moonsHint:
-    'Cada satélite está donde se encuentra ahora respecto a su planeta, con la distancia a escala. Los más pequeños se agrandan para que se vean. La dirección de la luz es ilustrativa. Acércate para distinguir los más próximos.',
+    'Los satélites parten de su posición de hoy y su movimiento está acelerado, en la misma proporción para todos. La dirección de la luz es ilustrativa. Toca o señala uno para ver su nombre.',
+  moonList: 'Satélites visibles',
+  openMoon: 'Abrir la ficha',
+  scale: 'Escala',
+  visualScale: 'Escala visual',
+  realScale: 'Escala real',
+  visualScaleNote: 'Tamaños y distancias adaptados',
+  realScaleNote:
+    'Tamaños y distancias en su proporción real. Un punto señala los satélites demasiado pequeños para verse.',
+  pause: 'Pausar',
+  resume: 'Reanudar',
+  satellites: {
+    phobos: 'Fobos',
+    deimos: 'Deimos',
+    miranda: 'Miranda',
+    ariel: 'Ariel',
+    umbriel: 'Umbriel',
+    titania: 'Titania',
+    oberon: 'Oberón',
+  },
+  satelliteImages: {
+    phobos: 'Superficie: Phil Stooke, con fotos de las sondas Viking; USGS y Planetary Data System (dominio público)',
+    deimos: 'Superficie: sondas Viking, cortesía de NASA/JPL-Caltech/USGS',
+    miranda: 'Superficie: Voyager 2, cortesía de NASA/JPL-Caltech/USGS',
+    ariel: 'Superficie: Voyager 2, cortesía de NASA/JPL-Caltech/USGS',
+    umbriel: 'Superficie: Voyager 2, cortesía de NASA/JPL-Caltech/USGS',
+    titania: 'Superficie: Voyager 2, cortesía de NASA/JPL-Caltech/USGS',
+    oberon: 'Superficie: Voyager 2, cortesía de NASA/JPL-Caltech/USGS',
+  },
+  jplImagePolicy: 'política de uso de imágenes de JPL',
   imagesTitle: 'Imágenes',
   pending: 'Pendiente de verificar',
   uncertaintyUnknown: 'margen de error no indicado',
@@ -32,6 +62,12 @@ export const es: Translation = {
     orbitalPeriod: 'Periodo orbital (respecto a las estrellas)',
     orbitalDistance: 'Distancia media al Sol',
     axialTilt: 'Inclinación del eje',
+  },
+  eccentricity: 'Excentricidad de la órbita',
+  inclination: {
+    ecliptic: 'Inclinación de la órbita respecto a la órbita de la Tierra',
+    equator: 'Inclinación de la órbita respecto al ecuador del planeta',
+    laplace: 'Inclinación de la órbita respecto a su plano de Laplace (el plano medio alrededor del que oscila)',
   },
   layersTitle: 'Capas internas',
   layers: {
@@ -157,6 +193,8 @@ export const es: Translation = {
       },
       imagesNote:
         'Es un mosaico de imágenes de satélite coloreado artificialmente: los tonos son aproximados. El relieve y la atmósfera están exagerados para que se vean.',
+      satellitesNote:
+        'Fobos y Deimos se dibujan como esferas, aunque en realidad son irregulares. Los tonos son ilustrativos y en Deimos se ha rellenado una zona sin fotos.',
       images: { surface: 'Superficie: mosaico Viking, NASA Ames y USGS', relief: 'Relieve: altímetro MOLA, NASA' },
     },
     jupiter: {
@@ -411,6 +449,8 @@ export const es: Translation = {
       layerProperties: { rockyCore: { thickness: 'Radio' } },
       imagesNote:
         'Las nubes son un mapa de diciembre de 2021 con los tonos ajustados a los que vería el ojo humano. El hemisferio sur no se veía entonces y se ha rellenado con el color del ecuador. Los anillos están a su distancia real, pero se dibujan mucho más anchos y claros: el mayor mide menos de 100 km de ancho. Faltan los dos más lejanos. Urano gira casi tumbado: por eso sus anillos se ven casi de pie.',
+      satellitesNote:
+        'Solo la Voyager 2 ha visitado estos satélites y casi solo fotografió el sur: el norte se ha rellenado con un tono liso. Los tonos son ilustrativos.',
       images: {
         surface: 'Nubes: telescopio Hubble, programa OPAL (NASA, ESA, STScI)',
         colour: 'Color: Irwin et al. (2024), MNRAS',

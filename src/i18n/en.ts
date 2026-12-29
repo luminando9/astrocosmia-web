@@ -11,9 +11,39 @@ export const en: Translation = {
   uprightAxisHint: 'The line marks the rotation axis. It is drawn upright because its tilt is still to be verified.',
   sceneError: 'The 3D model can’t be displayed. Check that WebGL is enabled in your browser.',
   showInterior: 'Show interior',
-  showMoons: 'Show the moons',
+  showMoons: 'Show moons',
+  noMoons: 'It has no known natural moons.',
   moonsHint:
-    'Each moon is where it is right now relative to its planet, with its distance to scale. The smallest are enlarged so you can see them. The direction of the light is illustrative. Zoom in to tell the closest ones apart.',
+    'The moons start from today’s positions and their motion is sped up, by the same factor for all of them. The direction of the light is illustrative. Tap or point at a moon to see its name.',
+  moonList: 'Visible moons',
+  openMoon: 'Open its page',
+  scale: 'Scale',
+  visualScale: 'Visual scale',
+  realScale: 'True scale',
+  visualScaleNote: 'Sizes and distances adapted',
+  realScaleNote:
+    'Sizes and distances in their true proportions. A dot marks moons too small to be seen.',
+  pause: 'Pause',
+  resume: 'Resume',
+  satellites: {
+    phobos: 'Phobos',
+    deimos: 'Deimos',
+    miranda: 'Miranda',
+    ariel: 'Ariel',
+    umbriel: 'Umbriel',
+    titania: 'Titania',
+    oberon: 'Oberon',
+  },
+  satelliteImages: {
+    phobos: 'Surface: Phil Stooke, from Viking orbiter images; USGS and Planetary Data System (public domain)',
+    deimos: 'Surface: Viking orbiters, courtesy NASA/JPL-Caltech/USGS',
+    miranda: 'Surface: Voyager 2, courtesy NASA/JPL-Caltech/USGS',
+    ariel: 'Surface: Voyager 2, courtesy NASA/JPL-Caltech/USGS',
+    umbriel: 'Surface: Voyager 2, courtesy NASA/JPL-Caltech/USGS',
+    titania: 'Surface: Voyager 2, courtesy NASA/JPL-Caltech/USGS',
+    oberon: 'Surface: Voyager 2, courtesy NASA/JPL-Caltech/USGS',
+  },
+  jplImagePolicy: 'JPL image use policy',
   imagesTitle: 'Images',
   pending: 'Awaiting verification',
   uncertaintyUnknown: 'margin of error not stated',
@@ -32,6 +62,12 @@ export const en: Translation = {
     orbitalPeriod: 'Orbital period (relative to the stars)',
     orbitalDistance: 'Mean distance from the Sun',
     axialTilt: 'Axial tilt',
+  },
+  eccentricity: 'Orbital eccentricity',
+  inclination: {
+    ecliptic: 'Orbital inclination to Earth’s orbit',
+    equator: 'Orbital inclination to the planet’s equator',
+    laplace: 'Orbital inclination to its Laplace plane (the average plane it wobbles around)',
   },
   layersTitle: 'Internal layers',
   layers: {
@@ -157,6 +193,8 @@ export const en: Translation = {
       },
       imagesNote:
         'This is an artificially coloured mosaic of satellite images: the tones are approximate. The relief and atmosphere are exaggerated to make them visible.',
+      satellitesNote:
+        'Phobos and Deimos are drawn as spheres, although they are really irregular. The tones are illustrative, and an area of Deimos without images has been filled in.',
       images: { surface: 'Surface: Viking mosaic, NASA Ames and USGS', relief: 'Relief: MOLA altimeter, NASA' },
     },
     jupiter: {
@@ -411,6 +449,8 @@ export const en: Translation = {
       layerProperties: { rockyCore: { thickness: 'Radius' } },
       imagesNote:
         'The clouds are a map from December 2021, with tones adjusted to what the human eye would see. The southern hemisphere was not visible then and has been filled in with the colour of the equator. The rings are at their real distance but drawn much wider and brighter: the largest is less than 100 km wide. The two outermost ones are missing. Uranus spins almost on its side, which is why its rings look nearly upright.',
+      satellitesNote:
+        'Only Voyager 2 has visited these moons, and it photographed little beyond the south: the north has been filled with a plain tone. The tones are illustrative.',
       images: {
         surface: 'Clouds: Hubble telescope, OPAL programme (NASA, ESA, STScI)',
         colour: 'Colour: Irwin et al. (2024), MNRAS',

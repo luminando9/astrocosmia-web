@@ -51,3 +51,9 @@ it('escribe las cifras extremas como potencia de 10, común al margen de error',
     '2.5 × 10⁻⁵ km (margin of error not stated)',
   );
 });
+
+it('no escribe la unidad de una magnitud que no la tiene', () => {
+  const eccentricity = { ...measurement, value: 0.029, unit: '1' };
+  expect(formatMeasurement({ ...eccentricity, uncertainty: 0.001 }, 'es')).toBe('(0,029 ± 0,001)');
+  expect(formatMeasurement({ ...eccentricity, uncertainty: null }, 'es')).toBe('0,029 (margen de error no indicado)');
+});

@@ -1,6 +1,6 @@
 // Calcula src/scene/moon-orbits.json: ajusta una elipse a las posiciones que JPL Horizons da a cada luna.
-// Uso: node scripts/fit-orbits.mjs
-import { writeFile } from 'node:fs/promises';
+// Uso: node scripts/fit-orbits.mjs [satélites...]   Sin nombres, los calcula todos.
+import { readFile, writeFile } from 'node:fs/promises';
 import { moonPosition, ORBITS_EPOCH } from '../src/scene/orbits.ts';
 
 const RADIANS = Math.PI / 180;
@@ -13,8 +13,16 @@ const CENTURIES = (EPOCH_JD - 2451545) / 36525;
 const NEPTUNE_NODE = (357.85 + 52.316 * CENTURIES) * RADIANS;
 const PLANETS = {
   earth: { code: 399, pole: [-0.641 * CENTURIES, 90 - 0.557 * CENTURIES] },
+  mars: {
+    code: 499,
+    pole: [
+      317.269202 - 0.10927547 * CENTURIES + 0.419057 * Math.sin((79.398797 + 0.5042615 * CENTURIES) * RADIANS),
+      54.432516 - 0.05827105 * CENTURIES + 1.591274 * Math.cos((166.325722 + 0.5042615 * CENTURIES) * RADIANS),
+    ],
+  },
   jupiter: { code: 599, pole: [268.056595 - 0.006499 * CENTURIES, 64.495303 + 0.002413 * CENTURIES] },
   saturn: { code: 699, pole: [40.589 - 0.036 * CENTURIES, 83.537 - 0.004 * CENTURIES] },
+  uranus: { code: 799, pole: [257.311, -15.175] },
   neptune: { code: 899, pole: [299.36 + 0.7 * Math.sin(NEPTUNE_NODE), 43.46 - 0.51 * Math.cos(NEPTUNE_NODE)] },
   pluto: { code: 999, pole: [132.993, -6.163] },
 };
@@ -23,6 +31,8 @@ const PLANETS = {
 // de https://ssd.jpl.nasa.gov/sats/elem/ (0 = sin dato útil). El nodo retrocede.
 const MOONS = {
   moon: { planet: 'earth', code: 301, plane: 'planetOrbit', apsis: 8.85, node: 18.6 },
+  phobos: { planet: 'mars', code: 401, apsis: 1.1, node: 2.3 },
+  deimos: { planet: 'mars', code: 402, apsis: 0, node: 56.2 },
   io: { planet: 'jupiter', code: 501, apsis: 1.333, node: 0 },
   europa: { planet: 'jupiter', code: 502, apsis: 1.394, node: 30.2 },
   ganymede: { planet: 'jupiter', code: 503, apsis: 68.3, node: 137.8 },
@@ -34,6 +44,11 @@ const MOONS = {
   rhea: { planet: 'saturn', code: 605, apsis: 33.9, node: 35.8 },
   titan: { planet: 'saturn', code: 606, apsis: 0, node: 0 },
   iapetus: { planet: 'saturn', code: 608, apsis: 0, node: 0 },
+  miranda: { planet: 'uranus', code: 705, apsis: 8.9, node: 17.8 },
+  ariel: { planet: 'uranus', code: 701, apsis: 28.9, node: 0 },
+  umbriel: { planet: 'uranus', code: 702, apsis: 64.1, node: 129.9 },
+  titania: { planet: 'uranus', code: 703, apsis: 0, node: 0 },
+  oberon: { planet: 'uranus', code: 704, apsis: 158.6, node: 192.8 },
   triton: { planet: 'neptune', code: 801, apsis: 0, node: 0 },
   charon: { planet: 'pluto', code: 901, apsis: 0, node: 0 },
 };
@@ -138,8 +153,18 @@ function firstGuess(samples, { apsis, node }, plane) {
   };
 }
 
+const requested = process.argv.slice(2);
+const unknown = requested.filter((id) => !(id in MOONS));
+if (unknown.length > 0) throw new Error(`Satélites desconocidos: ${unknown.join(', ')}`);
+const output = new URL('../src/scene/moon-orbits.json', import.meta.url);
+const saved = JSON.parse(await readFile(output, 'utf8').catch(() => '{}'));
+
 const orbits = {};
 for (const [id, { planet, code, plane = 'equator', ...hints }] of Object.entries(MOONS)) {
+  if (requested.length > 0 && !requested.includes(id)) {
+    if (saved[id]) orbits[id] = saved[id];
+    continue;
+  }
   const { code: center, pole } = PLANETS[planet];
   const [ra, dec] = pole.map((value) => value * RADIANS);
   const north = [Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec)];
@@ -180,4 +205,4 @@ for (const [id, { planet, code, plane = 'equator', ...hints }] of Object.entries
   console.log(id.padEnd(10), 'error máximo', Math.max(...cut(sparse).map((s) => angleError(rounded, s))).toFixed(2) + '°', JSON.stringify(rounded));
 }
 
-await writeFile(new URL('../src/scene/moon-orbits.json', import.meta.url), `${JSON.stringify(orbits, null, 2)}\n`);
+await writeFile(output, `${JSON.stringify(orbits, null, 2)}\n`);

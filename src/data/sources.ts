@@ -1,4 +1,4 @@
-import type { BodyId } from './index';
+import type { BodyId, SatelliteId } from './index';
 
 const EARTH_OBSERVATORY = 'https://science.nasa.gov/earth/earth-observatory';
 const ASTROPEDIA = 'https://astrogeology.usgs.gov/search/map';
@@ -149,4 +149,18 @@ export const LAYERS_NOTE_SOURCES: Partial<Record<BodyId, { label: string; url: s
   neptune: { label: 'Militzer (2024), PNAS', url: 'https://doi.org/10.1073/pnas.2403981121' },
   triton: { label: 'He et al. (2026)', url: 'https://arxiv.org/abs/2608.29784' },
   charon: { label: 'Bagheri et al. (2022), Icarus', url: 'https://arxiv.org/abs/2109.13206' },
+};
+
+const JPL_IMAGE_POLICY = 'https://www.jpl.nasa.gov/jpl-image-use-policy/';
+const JPL_MAPS = 'https://space.jpl.nasa.gov/tmaps';
+
+/** Origen de las imágenes de los satélites sin ficha. `licence` es null si son de dominio público. */
+export const SATELLITE_IMAGE_SOURCES: Record<SatelliteId, { url: string; licence: string | null }> = {
+  phobos: { url: `${ASTROPEDIA}/phobos_viking_global_mosaic_5m`, licence: null },
+  deimos: { url: `${JPL_MAPS}/mars.html`, licence: JPL_IMAGE_POLICY },
+  miranda: { url: `${JPL_MAPS}/uranus.html`, licence: JPL_IMAGE_POLICY },
+  ariel: { url: `${JPL_MAPS}/uranus.html`, licence: JPL_IMAGE_POLICY },
+  umbriel: { url: `${JPL_MAPS}/uranus.html`, licence: JPL_IMAGE_POLICY },
+  titania: { url: `${JPL_MAPS}/uranus.html`, licence: JPL_IMAGE_POLICY },
+  oberon: { url: `${JPL_MAPS}/uranus.html`, licence: JPL_IMAGE_POLICY },
 };

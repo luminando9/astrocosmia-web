@@ -2,7 +2,18 @@
 import BodyPanel from '../components/BodyPanel.astro';
 import LayerLegend from '../components/LayerLegend.astro';
 import LinkTabs from '../components/LinkTabs.astro';
-import { bodies, BODY_GROUPS, BODY_IDS, MOON_ORBITS, type BodyId } from '../data';
+import MoonControls from '../components/MoonControls.astro';
+import {
+  bodies,
+  BODY_GROUPS,
+  BODY_IDS,
+  hasPage,
+  satelliteData,
+  MOONLESS,
+  moonsOf,
+  MOON_ORBITS,
+  type BodyId,
+} from '../data';
 import {
   DEFAULT_BODY,
   LOCALES,
@@ -13,7 +24,7 @@ import {
 } from '../i18n';
 import { toSceneLayers } from '../scene/layers';
 import { PLANET_LOOKS } from '../scene/looks';
-import { toSceneMoon } from '../scene/orbits';
+import { toSceneMoon, type SceneMoon } from '../scene/orbits';
 import '../styles/global.css';
 
 export function getStaticPaths() {
@@ -34,16 +45,19 @@ const { bodyId, locale } = Astro.props;
 const t = translations[locale];
 const texts = t.bodies[bodyId];
 const axialTilt = bodies[bodyId].properties.axialTilt.value;
-const sceneMoons = (BODY_GROUPS.find(({ id }) => id === bodyId)?.moons ?? []).map((id) =>
-  toSceneMoon(
-    bodies[bodyId],
-    PLANET_LOOKS[bodyId].flattening ?? 0,
-    id,
-    bodies[id],
-    t.bodies[id].name,
-    MOON_ORBITS[id],
-  ),
-);
+const sceneMoons = moonsOf(bodyId)
+  .map((id) =>
+    toSceneMoon(
+      bodies[bodyId].properties.meanRadius.value,
+      PLANET_LOOKS[bodyId].flattening ?? 0,
+      satelliteData(id),
+      MOON_ORBITS[id],
+      hasPage(id)
+        ? { id, name: t.bodies[id].name, url: pageUrl(locale, id) }
+        : { id, name: t.satellites[id], url: null },
+    ),
+  )
+  .filter((moon): moon is SceneMoon => moon !== null);
 const linkTo = (id: BodyId) => ({
   text: t.bodies[id].name,
   href: pageUrl(locale, id),
@@ -100,13 +114,18 @@ const linkTo = (id: BodyId) => ({
         </div>
         <div id="scene-controls" data-view="planet">
           <div class="buttons">
-            <button type="button" data-shows="interior" aria-pressed="false">{t.showInterior}</button>
+            <button type="button" id="interior-toggle" aria-pressed="false">{t.showInterior}</button>
             {
               sceneMoons.length > 0 && (
-                <button type="button" data-shows="moons" aria-pressed="false">{t.showMoons}</button>
+                <button type="button" id="moons-toggle" role="switch" aria-checked="false" aria-controls="moon-controls">
+                  <span class="track" />
+                  {t.showMoons}
+                </button>
               )
             }
           </div>
+          {sceneMoons.length > 0 && <MoonControls moons={sceneMoons} locale={locale} />}
+          {MOONLESS.includes(bodyId) && <p class="moonless">{t.noMoons}</p>}
           <div class="notes">
             <p id="scene-hint">{t.sceneHint} {axialTilt === null ? t.uprightAxisHint : t.axisHint}</p>
             <div id="layer-legend"><LayerLegend bodyId={bodyId} locale={locale} /></div>
@@ -124,6 +143,7 @@ const linkTo = (id: BodyId) => ({
   import type { BodyId } from '../data';
   import { startScene } from '../scene';
   import type { SceneLayer } from '../scene/layers';
+  import { connectMoonPanel } from '../scene/moon-panel';
   import type { SceneMoon } from '../scene/orbits';
 
   const container = document.querySelector<HTMLElement>('#scene');
@@ -132,28 +152,26 @@ const linkTo = (id: BodyId) => ({
       const layers = JSON.parse(container.dataset.layers ?? '[]') as SceneLayer[];
       const { body, axialTilt } = container.dataset;
       const moons = JSON.parse(container.dataset.moons ?? '[]') as SceneMoon[];
-      const { setCutaway, setMoons } = startScene(
-        container,
-        body as BodyId,
-        layers,
-        Number(axialTilt),
-        moons,
-      );
-      const panel = document.querySelector<HTMLElement>('#scene-controls');
-      const buttons = panel?.querySelectorAll<HTMLButtonElement>('[data-shows]') ?? [];
-      // El corte y las lunas se ven a distancias muy distintas: al abrir uno se cierra el otro.
-      for (const button of buttons) {
-        button.addEventListener('click', () => {
-          const pressed = button.getAttribute('aria-pressed') === 'true';
-          const view = pressed ? 'planet' : button.dataset.shows;
-          for (const other of buttons) {
-            other.setAttribute('aria-pressed', String(other.dataset.shows === view));
-          }
-          if (panel) panel.dataset.view = view;
-          setMoons(view === 'moons');
-          setCutaway(view === 'interior');
-        });
-      }
+      const scene = startScene(container, body as BodyId, layers, Number(axialTilt), moons);
+      const controls = document.querySelector<HTMLElement>('#scene-controls');
+      const interiorToggle = document.querySelector('#interior-toggle');
+      const moonsToggle = document.querySelector('#moons-toggle');
+      const moonControls = document.querySelector<HTMLElement>('#moon-controls');
+
+      // El corte y los satélites se ven a distancias muy distintas: al abrir uno se cierra el otro.
+      const show = (view: 'planet' | 'interior' | 'moons') => {
+        if (controls) controls.dataset.view = view;
+        interiorToggle?.setAttribute('aria-pressed', String(view === 'interior'));
+        moonsToggle?.setAttribute('aria-checked', String(view === 'moons'));
+        if (moonControls) moonControls.hidden = view !== 'moons';
+        scene.setMoons(view === 'moons');
+        scene.setCutaway(view === 'interior');
+      };
+      const switchTo = (view: 'interior' | 'moons') => () =>
+        show(controls?.dataset.view === view ? 'planet' : view);
+      interiorToggle?.addEventListener('click', switchTo('interior'));
+      moonsToggle?.addEventListener('click', switchTo('moons'));
+      if (moonControls) connectMoonPanel(moonControls, scene);
     } catch (error) {
       console.error(error);
       document.querySelector('#scene-controls')?.setAttribute('hidden', '');
@@ -192,14 +210,13 @@ const linkTo = (id: BodyId) => ({
     position: relative;
     display: flex;
     flex-direction: column;
-    height: 68dvh;
-    min-height: 24rem;
+    min-height: max(68dvh, 24rem);
   }
 
   #scene {
     position: relative;
     flex: 1;
-    min-height: 0;
+    min-height: 45dvh;
     overflow: hidden;
     cursor: grab;
   }
@@ -222,7 +239,7 @@ const linkTo = (id: BodyId) => ({
     gap: 0.6rem;
   }
 
-  button {
+  .buttons button {
     min-height: 2.75rem;
     padding: 0 1.1rem;
     border: 1px solid var(--accent);
@@ -238,7 +255,49 @@ const linkTo = (id: BodyId) => ({
     color: var(--background);
   }
 
-  /* La ayuda, la leyenda y la nota de las lunas ocupan el mismo hueco para que nada se mueva al alternarlas. */
+  #moons-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .track {
+    position: relative;
+    width: 2.1rem;
+    height: 1.2rem;
+    border: 1px solid var(--text-soft);
+    border-radius: 1rem;
+  }
+
+  .track::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0.15rem;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: var(--text-soft);
+    translate: 0 -50%;
+    transition: left 0.15s;
+  }
+
+  #moons-toggle[aria-checked='true'] .track {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  #moons-toggle[aria-checked='true'] .track::after {
+    left: 1.05rem;
+    background: var(--background);
+  }
+
+  .moonless {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  /* La ayuda, la leyenda y la nota de los satélites ocupan el mismo hueco para que nada se mueva al alternarlas. */
   .notes {
     display: grid;
     align-items: start;
@@ -294,8 +353,12 @@ const linkTo = (id: BodyId) => ({
     }
 
     section {
-      height: auto;
       min-height: 0;
+      overflow-y: auto;
+    }
+
+    #scene {
+      min-height: 14rem;
     }
 
     main > :global(aside) {

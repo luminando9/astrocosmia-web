@@ -74,6 +74,27 @@
       "confidence": "high"
     }
   },
+  "orbit": {
+    "referencePlane": "ecliptic",
+    "eccentricity": {
+      "value": 0.0554,
+      "unit": "1",
+      "uncertainty": null,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Satellite Mean Elements",
+      "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "date": "2026-12-29",
+      "confidence": "high"
+    },
+    "inclination": {
+      "value": 5.16,
+      "unit": "°",
+      "uncertainty": null,
+      "source": "NASA/JPL Solar System Dynamics – Planetary Satellite Mean Elements",
+      "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "date": "2026-12-29",
+      "confidence": "high"
+    }
+  },
   "layers": [
     {
       "id": "crust",

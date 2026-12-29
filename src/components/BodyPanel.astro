@@ -28,6 +28,17 @@ const noteSource = LAYERS_NOTE_SOURCES[bodyId];
     }))}
   />
   {
+    body.orbit && (
+      <MeasurementList
+        locale={locale}
+        items={[
+          { label: t.eccentricity, measurement: body.orbit.eccentricity },
+          { label: t.inclination[body.orbit.referencePlane], measurement: body.orbit.inclination },
+        ]}
+      />
+    )
+  }
+  {
     body.layers.length > 0 && (
       <section aria-labelledby="layers-title">
         <h3 id="layers-title">{t.layersTitle}</h3>

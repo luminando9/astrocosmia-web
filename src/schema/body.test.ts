@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { LAYER_PROPERTY_KEYS, measurementSchema, parseBody, PROPERTY_KEYS } from './body';
+import {
+  LAYER_PROPERTY_KEYS,
+  measurementSchema,
+  parseBody,
+  parseSatellite,
+  PROPERTY_KEYS,
+  SATELLITE_PROPERTY_KEYS,
+} from './body';
 
 const pending = {
   value: null,
@@ -112,5 +119,38 @@ describe('parseBody', () => {
     ]],
   ])('rechaza capas %s', (_name, layers) => {
     expect(() => parseBody({ ...body, layers }, 'test')).toThrow(/layers/);
+  });
+});
+
+describe('parseSatellite', () => {
+  const orbit = {
+    referencePlane: 'laplace',
+    eccentricity: { ...verified, value: 0.1, unit: '1' },
+    inclination: { ...verified, value: 157, unit: '°' },
+  };
+  const satellite = {
+    id: 'test',
+    properties: Object.fromEntries(SATELLITE_PROPERTY_KEYS.map((key) => [key, verified])),
+    orbit,
+  };
+
+  it('acepta un satélite completo o con datos pendientes', () => {
+    expect(parseSatellite(satellite, 'test').id).toBe('test');
+    expect(() => parseSatellite({ ...satellite, orbit: { ...orbit, inclination: pending } }, 'test')).not.toThrow();
+  });
+
+  it.each([
+    ['una excentricidad de 1 o más', { eccentricity: { ...orbit.eccentricity, value: 1 } }],
+    ['una excentricidad negativa', { eccentricity: { ...orbit.eccentricity, value: -0.1 } }],
+    ['una inclinación de más de 180°', { inclination: { ...orbit.inclination, value: 181 } }],
+    ['un valor sin fuente', { inclination: { ...orbit.inclination, source: null } }],
+    ['un plano de referencia desconocido', { referencePlane: 'otro' }],
+  ])('rechaza %s', (_name, change) => {
+    expect(() => parseSatellite({ ...satellite, orbit: { ...orbit, ...change } }, 'test')).toThrow();
+  });
+
+  it('rechaza un satélite al que le falta una propiedad', () => {
+    const { meanRadius: _, ...rest } = satellite.properties;
+    expect(() => parseSatellite({ ...satellite, properties: rest }, 'test')).toThrow(/meanRadius/);
   });
 });

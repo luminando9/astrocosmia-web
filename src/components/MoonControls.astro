@@ -1,0 +1,145 @@
+---
+import { translations, type Locale } from '../i18n';
+import type { SceneMoon } from '../scene/orbits';
+
+interface Props {
+  moons: readonly SceneMoon[];
+  locale: Locale;
+}
+
+const { moons, locale } = Astro.props;
+const t = translations[locale];
+---
+
+<div id="moon-controls" hidden>
+  <fieldset>
+    <legend>{t.moonList}</legend>
+    {
+      moons.map(({ id, name, url }) => (
+        <span class="moon" data-moon={id}>
+          <label>
+            <input type="checkbox" checked autocomplete="off" />
+            {name}
+          </label>
+          {url && (
+            <a href={url} aria-label={`${t.openMoon}: ${name}`} title={t.openMoon}>
+              <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                <path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+            </a>
+          )}
+        </span>
+      ))
+    }
+  </fieldset>
+  <div class="row">
+    <fieldset class="scales">
+      <legend>{t.scale}</legend>
+      <label><input type="radio" name="moon-scale" value="visual" checked autocomplete="off" />{t.visualScale}</label>
+      <label><input type="radio" name="moon-scale" value="real" autocomplete="off" />{t.realScale}</label>
+    </fieldset>
+    <button id="moons-pause" type="button" data-pause={t.pause} data-resume={t.resume}>{t.pause}</button>
+  </div>
+  <div role="status">
+    <p data-scale-note="visual"><strong>{t.visualScaleNote}</strong></p>
+    <p data-scale-note="real" hidden>{t.realScaleNote}</p>
+  </div>
+</div>
+
+<style>
+  #moon-controls {
+    display: grid;
+    justify-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem 0.9rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  /* Oculto a la vista, pero no a los lectores de pantalla. */
+  legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .moon {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2rem;
+    cursor: pointer;
+  }
+
+  input {
+    margin: 0;
+    accent-color: var(--accent);
+  }
+
+  a {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 2rem;
+    color: var(--text-soft);
+  }
+
+  a:hover {
+    color: var(--accent);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.4rem 1rem;
+  }
+
+  button {
+    min-height: 2rem;
+    padding: 0 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 0.4rem;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  p {
+    margin: 0;
+    color: var(--text-soft);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+
+  strong {
+    color: var(--pending);
+    font-weight: 600;
+  }
+
+  @media (pointer: coarse) {
+    label,
+    a,
+    button {
+      min-height: 2.75rem;
+    }
+  }
+</style>
