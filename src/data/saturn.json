@@ -98,6 +98,93 @@
           "confidence": "low",
           "calculated": true
         }
+      },
+      "interior": {
+        "material": "gas",
+        "flows": true,
+        "state": {
+          "id": "denseFluid",
+          "source": "NASA Science – Saturn: Facts",
+          "url": "https://science.nasa.gov/saturn/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "hydrogen",
+              "share": null
+            },
+            {
+              "substance": "helium",
+              "share": null
+            },
+            {
+              "substance": "heavyElements",
+              "share": null
+            }
+          ],
+          "source": "Mankovich & Fuller (2021), Nature Astronomy – Cassini",
+          "url": "https://arxiv.org/abs/2104.13385",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "temperature": {
+          "top": {
+            "value": 134,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "NASA NSSDCA – Saturn Fact Sheet",
+            "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+            "date": "2026-12-29",
+            "confidence": "high"
+          },
+          "bottom": {
+            "value": 6500,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Fortney et al. (2023), Saturn’s Interior After the Cassini Grand Finale",
+            "url": "https://arxiv.org/abs/2304.09215",
+            "date": "2026-12-29",
+            "confidence": "low"
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 100000,
+            "unit": "Pa",
+            "uncertainty": null,
+            "source": "NASA NSSDCA – Saturn Fact Sheet",
+            "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+            "date": "2026-12-29",
+            "confidence": "high"
+          },
+          "bottom": {
+            "value": 100,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Mankovich & Fuller (2021), Nature Astronomy – Cassini",
+            "url": "https://arxiv.org/abs/2104.13385",
+            "date": "2026-12-29",
+            "confidence": "low"
+          }
+        },
+        "outerEdge": {
+          "kind": "gradual",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "NASA Science – Saturn: Facts",
+          "url": "https://science.nasa.gov/saturn/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        }
       }
     },
     {
@@ -122,6 +209,93 @@
           "date": "2026-12-28",
           "confidence": "low",
           "calculated": true
+        }
+      },
+      "interior": {
+        "material": "metallicHydrogen",
+        "flows": false,
+        "state": {
+          "id": "stableFluid",
+          "source": "Mankovich & Fuller (2021), Nature Astronomy – Cassini",
+          "url": "https://arxiv.org/abs/2104.13385",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "hydrogen",
+              "share": null
+            },
+            {
+              "substance": "helium",
+              "share": null
+            },
+            {
+              "substance": "heavyElements",
+              "share": null
+            }
+          ],
+          "source": "Mankovich & Fuller (2021), Nature Astronomy – Cassini",
+          "url": "https://arxiv.org/abs/2104.13385",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "temperature": {
+          "top": {
+            "value": 6500,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Fortney et al. (2023), Saturn’s Interior After the Cassini Grand Finale",
+            "url": "https://arxiv.org/abs/2304.09215",
+            "date": "2026-12-29",
+            "confidence": "low"
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 100,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Mankovich & Fuller (2021), Nature Astronomy – Cassini",
+            "url": "https://arxiv.org/abs/2104.13385",
+            "date": "2026-12-29",
+            "confidence": "low"
+          },
+          "bottom": {
+            "value": null,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "outerEdge": {
+          "kind": "gradual",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Mankovich & Fuller (2021), Nature Astronomy – Cassini",
+          "url": "https://arxiv.org/abs/2104.13385",
+          "date": "2026-12-29",
+          "confidence": "low"
         }
       }
     }

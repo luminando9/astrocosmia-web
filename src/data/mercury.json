@@ -96,6 +96,87 @@
           "date": null,
           "confidence": null
         }
+      },
+      "interior": {
+        "material": "rock",
+        "flows": false,
+        "state": {
+          "id": "solid",
+          "source": "Margot et al. (2018), Mercury: The View after MESSENGER",
+          "url": "https://arxiv.org/abs/1806.02024",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "silicates",
+              "share": null
+            }
+          ],
+          "source": "Margot et al. (2018), Mercury: The View after MESSENGER",
+          "url": "https://arxiv.org/abs/1806.02024",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "temperature": {
+          "top": {
+            "value": 440,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "NASA NSSDCA – Mercury Fact Sheet",
+            "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+            "date": "2026-12-29",
+            "confidence": "high"
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 5e-10,
+            "unit": "Pa",
+            "uncertainty": null,
+            "source": "NASA NSSDCA – Mercury Fact Sheet",
+            "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 0.28,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Margot et al. (2018), Mercury: The View after MESSENGER",
+            "url": "https://arxiv.org/abs/1806.02024",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "NASA Science – Mercury: Facts",
+          "url": "https://science.nasa.gov/mercury/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        }
       }
     },
     {
@@ -120,6 +201,87 @@
           "date": "2026-12-28",
           "confidence": "medium"
         }
+      },
+      "interior": {
+        "material": "rock",
+        "flows": false,
+        "state": {
+          "id": "solid",
+          "source": "Margot et al. (2018), Mercury: The View after MESSENGER",
+          "url": "https://arxiv.org/abs/1806.02024",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "silicates",
+              "share": null
+            }
+          ],
+          "source": "Margot et al. (2018), Mercury: The View after MESSENGER",
+          "url": "https://arxiv.org/abs/1806.02024",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "temperature": {
+          "top": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "bottom": {
+            "value": 1750,
+            "unit": "K",
+            "uncertainty": 150,
+            "source": "Margot et al. (2018), Mercury: The View after MESSENGER",
+            "url": "https://arxiv.org/abs/1806.02024",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 0.28,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Margot et al. (2018), Mercury: The View after MESSENGER",
+            "url": "https://arxiv.org/abs/1806.02024",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 5.29,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Margot et al. (2018), Mercury: The View after MESSENGER",
+            "url": "https://arxiv.org/abs/1806.02024",
+            "date": "2026-12-29",
+            "confidence": "medium"
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Margot et al. (2018), Mercury: The View after MESSENGER",
+          "url": "https://arxiv.org/abs/1806.02024",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        }
       }
     },
     {
@@ -141,6 +303,90 @@
           "source": "Hauck et al. (2013), JGR Planets – MESSENGER",
           "url": "https://doi.org/10.1002/jgre.20091",
           "date": "2026-12-28",
+          "confidence": "medium"
+        }
+      },
+      "interior": {
+        "material": "liquidMetal",
+        "flows": true,
+        "state": {
+          "id": "liquid",
+          "source": "Margot et al. (2018), Mercury: The View after MESSENGER",
+          "url": "https://arxiv.org/abs/1806.02024",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "iron",
+              "share": null
+            },
+            {
+              "substance": "lightElements",
+              "share": null
+            }
+          ],
+          "source": "Margot et al. (2018), Mercury: The View after MESSENGER",
+          "url": "https://arxiv.org/abs/1806.02024",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "temperature": {
+          "top": {
+            "value": 1750,
+            "unit": "K",
+            "uncertainty": 150,
+            "source": "Margot et al. (2018), Mercury: The View after MESSENGER",
+            "url": "https://arxiv.org/abs/1806.02024",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 5.29,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Margot et al. (2018), Mercury: The View after MESSENGER",
+            "url": "https://arxiv.org/abs/1806.02024",
+            "date": "2026-12-29",
+            "confidence": "medium"
+          },
+          "bottom": {
+            "value": 35.77,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Margot et al. (2018), Mercury: The View after MESSENGER",
+            "url": "https://arxiv.org/abs/1806.02024",
+            "date": "2026-12-29",
+            "confidence": "low"
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Margot et al. (2018), Mercury: The View after MESSENGER",
+          "url": "https://arxiv.org/abs/1806.02024",
+          "date": "2026-12-29",
           "confidence": "medium"
         }
       }

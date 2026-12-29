@@ -97,6 +97,86 @@
           "date": null,
           "confidence": null
         }
+      },
+      "interior": {
+        "material": "rock",
+        "flows": false,
+        "state": {
+          "id": "solid",
+          "source": "Plesa et al. (2022), Interior Dynamics and Thermal Evolution of Mars",
+          "url": "https://arxiv.org/abs/2207.09283",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "silicates",
+              "share": null
+            }
+          ],
+          "source": "Yoshizaki & McDonough (2020), The composition of Mars",
+          "url": "https://arxiv.org/abs/1909.07560",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "temperature": {
+          "top": {
+            "value": 214,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "NASA NSSDCA – Mars Fact Sheet",
+            "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+            "date": "2026-12-29",
+            "confidence": "high"
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 636,
+            "unit": "Pa",
+            "uncertainty": null,
+            "source": "NASA NSSDCA – Mars Fact Sheet",
+            "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+            "date": "2026-12-29",
+            "confidence": "high",
+            "calculated": true
+          },
+          "bottom": {
+            "value": null,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "NASA Science – Mars: Facts",
+          "url": "https://science.nasa.gov/mars/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        }
       }
     },
     {
@@ -120,6 +200,87 @@
           "url": null,
           "date": null,
           "confidence": null
+        }
+      },
+      "interior": {
+        "material": "rock",
+        "flows": false,
+        "state": {
+          "id": "deformableSolid",
+          "source": "Plesa et al. (2022), Interior Dynamics and Thermal Evolution of Mars",
+          "url": "https://arxiv.org/abs/2207.09283",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "ironMagnesiumSilicates",
+              "share": null
+            }
+          ],
+          "source": "Yoshizaki & McDonough (2020), The composition of Mars",
+          "url": "https://arxiv.org/abs/1909.07560",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "temperature": {
+          "top": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "bottom": {
+            "value": 1950,
+            "unit": "K",
+            "uncertainty": 50,
+            "source": "Huang et al. (2022), PNAS – InSight",
+            "url": "https://doi.org/10.1073/pnas.2204474119",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": null,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "bottom": {
+            "value": 18.5,
+            "unit": "GPa",
+            "uncertainty": 0.5,
+            "source": "Huang et al. (2022), PNAS – InSight",
+            "url": "https://doi.org/10.1073/pnas.2204474119",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "NASA Science – Mars: Facts",
+          "url": "https://science.nasa.gov/mars/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
         }
       }
     },
@@ -145,6 +306,96 @@
           "date": "2026-12-28",
           "confidence": "low",
           "calculated": true
+        }
+      },
+      "interior": {
+        "material": "liquidMetal",
+        "flows": false,
+        "state": {
+          "id": "liquid",
+          "source": "Irving et al. (2023), PNAS – InSight",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10161042/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "iron",
+              "share": null
+            },
+            {
+              "substance": "nickel",
+              "share": null
+            },
+            {
+              "substance": "sulfur",
+              "share": null
+            }
+          ],
+          "source": "NASA Science – Mars: Facts",
+          "url": "https://science.nasa.gov/mars/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "temperature": {
+          "top": {
+            "value": 1950,
+            "unit": "K",
+            "uncertainty": 50,
+            "source": "Huang et al. (2022), PNAS – InSight",
+            "url": "https://doi.org/10.1073/pnas.2204474119",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 18.5,
+            "unit": "GPa",
+            "uncertainty": 0.5,
+            "source": "Huang et al. (2022), PNAS – InSight",
+            "url": "https://doi.org/10.1073/pnas.2204474119",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 36,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Irving et al. (2023), PNAS – InSight",
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10161042/",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Irving et al. (2023), PNAS – InSight",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10161042/",
+          "date": "2026-12-29",
+          "confidence": "low"
         }
       }
     }

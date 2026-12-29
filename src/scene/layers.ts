@@ -1,4 +1,4 @@
-import type { Body, Layer, LayerId, LayerMaterial } from '../schema/body';
+import type { Body, Layer, LayerId, LayerInterior, LayerMaterial } from '../schema/body';
 
 // Este archivo no depende de Three.js: también lo usa la página al compilar.
 
@@ -55,6 +55,7 @@ const DETAILED_COLORS: Partial<Record<LayerId, string>> = {
   fusionCore: '#ffe9a8',
   crust: '#b59a7d',
   mantle: '#80503f',
+  core: '#d98a35',
   outerCore: '#d98a35',
   innerCore: '#d9cfb8',
   molecularHydrogen: '#b9cbd0',
@@ -62,6 +63,10 @@ const DETAILED_COLORS: Partial<Record<LayerId, string>> = {
   metallicHydrogen: '#4f73ad',
   coreTransition: '#80769a',
   diluteCore: '#b98a5c',
+  envelope: '#b9cbd0',
+  waterLayer: '#2f7fb5',
+  carbonLayer: '#6d5f80',
+  rockyCore: '#a08c6e',
 };
 
 export function layerColor({ id, interior }: Layer): string {
@@ -121,19 +126,37 @@ export function toSceneLayers(layers: Body['layers']): SceneLayer[] {
 function toDetails(layers: Body['layers'], thicknesses: number[], total: number): LayerDetail[] | null {
   const interiors = layers.flatMap(({ interior }) => interior ?? []);
   if (interiors.length === 0 || interiors.length < layers.length) return null;
-  return interiors.map(({ material, flows, temperature, outerEdge }, index) => {
-    // Si falta una temperatura, el brillo sigue el de la capa vecina: la ficha avisa de que está pendiente.
-    const top = temperature.top.value ?? interiors[index - 1]?.temperature.bottom.value ?? temperature.bottom.value;
-    const bottom = temperature.bottom.value ?? interiors[index + 1]?.temperature.top.value ?? top;
+  const heats = toHeats(interiors);
+  return interiors.map(({ material, flows, outerEdge }, index) => {
     const thinner = Math.min(thicknesses[index] ?? 0, thicknesses[index - 1] ?? 0);
     const width = outerEdge.width.value ?? thinner * UNKNOWN_EDGE;
     return {
       material,
       flows,
-      heat: [heatOf(top ?? COLDEST), heatOf(bottom ?? COLDEST)],
+      heat: heats[index] ?? [0, 0],
       edgeWidth: outerEdge.kind === 'sharp' ? 0 : Math.min(width, thinner * WIDEST_EDGE) / total,
     };
   });
+}
+
+/**
+ * Brillo arriba y abajo de cada capa. Si falta una temperatura, usa la del otro lado del límite
+ * o un valor entre las conocidas más cercanas: la ficha avisa de que está pendiente.
+ */
+function toHeats(interiors: readonly LayerInterior[]): [number, number][] {
+  const known = interiors.flatMap(({ temperature }, index) => [
+    temperature.top.value ?? interiors[index - 1]?.temperature.bottom.value ?? null,
+    temperature.bottom.value ?? interiors[index + 1]?.temperature.top.value ?? null,
+  ]);
+  const heats = known.map((kelvin) => (kelvin === null ? null : heatOf(kelvin)));
+  const at = (position: number): number => {
+    const before = heats.findLastIndex((heat, index) => heat !== null && index <= position);
+    const after = heats.findIndex((heat, index) => heat !== null && index >= position);
+    const from = heats[before] ?? heats[after] ?? 0;
+    const to = heats[after] ?? from;
+    return after > before && before >= 0 ? from + ((to - from) * (position - before)) / (after - before) : from;
+  };
+  return interiors.map((_, index) => [at(2 * index), at(2 * index + 1)]);
 }
 
 /** Profundidad de los límites de cada capa en km, a la misma escala que el dibujo. */

@@ -157,6 +157,13 @@ export const layerFragmentShader = /* glsl */ `
     return Look(base * mix(0.68, 1.12, silk) + vec3(0.13, 0.16, 0.22) * sheen, silk * 0.6, 0.45);
   }
 
+  Look denseFluid(vec3 p, vec3 base, float t) {
+    // Corrientes anchas y suaves, sin brillo de metal ni grietas de hielo.
+    float current = swirl(p * vec3(3.2, 4.2, 3.2), t);
+    float crest = smoothstep(0.42, 0.7, current);
+    return Look(base * mix(0.66, 1.16, current) + vec3(0.05, 0.07, 0.08) * crest, current * 0.7, 0.25);
+  }
+
   Look layerLook(int i, float r) {
     float inner = i + 1 < count ? outer[i + 1] : 0.0;
     float depth = clamp((outer[i] - r) / (outer[i] - inner), 0.0, 1.0);
@@ -186,6 +193,9 @@ export const layerFragmentShader = /* glsl */ `
       #endif
       #ifdef USE_metallicHydrogen
       case ${MATERIAL_INDEX.metallicHydrogen}: look = metallicHydrogen(p, base, t); break;
+      #endif
+      #ifdef USE_denseFluid
+      case ${MATERIAL_INDEX.denseFluid}: look = denseFluid(p, base, t); break;
       #endif
     }
     // Más caliente, más claro. Dentro de una capa también se nota la diferencia entre arriba y abajo.

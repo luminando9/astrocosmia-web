@@ -98,6 +98,96 @@
           "confidence": "low",
           "calculated": true
         }
+      },
+      "interior": {
+        "material": "gas",
+        "flows": true,
+        "state": {
+          "id": "denseFluid",
+          "source": "NASA Science – Uranus: Facts",
+          "url": "https://science.nasa.gov/uranus/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "hydrogen",
+              "share": [
+                72.6,
+                72.6
+              ]
+            },
+            {
+              "substance": "helium",
+              "share": [
+                27.4,
+                27.4
+              ]
+            }
+          ],
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.1073/pnas.2403981121",
+          "date": "2026-12-29",
+          "confidence": "low",
+          "calculated": true
+        },
+        "temperature": {
+          "top": {
+            "value": 76,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "NASA NSSDCA – Uranus Fact Sheet",
+            "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+            "date": "2026-12-29",
+            "confidence": "high"
+          },
+          "bottom": {
+            "value": 1800,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Militzer (2024), PNAS",
+            "url": "https://doi.org/10.1073/pnas.2403981121",
+            "date": "2026-12-29",
+            "confidence": "low"
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 100000,
+            "unit": "Pa",
+            "uncertainty": null,
+            "source": "NASA NSSDCA – Uranus Fact Sheet",
+            "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+            "date": "2026-12-29",
+            "confidence": "high"
+          },
+          "bottom": {
+            "value": 6.7,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Militzer (2024), PNAS",
+            "url": "https://doi.org/10.1073/pnas.2403981121",
+            "date": "2026-12-29",
+            "confidence": "low"
+          }
+        },
+        "outerEdge": {
+          "kind": "gradual",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "NASA Science – Uranus: Facts",
+          "url": "https://science.nasa.gov/uranus/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        }
       }
     },
     {
@@ -122,6 +212,96 @@
           "date": "2026-12-28",
           "confidence": "low",
           "calculated": true
+        }
+      },
+      "interior": {
+        "material": "denseFluid",
+        "flows": true,
+        "state": {
+          "id": "conductingFluid",
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.1073/pnas.2403981121",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "water",
+              "share": [
+                91,
+                91
+              ]
+            },
+            {
+              "substance": "hydrogen",
+              "share": [
+                9,
+                9
+              ]
+            }
+          ],
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.1073/pnas.2403981121",
+          "date": "2026-12-29",
+          "confidence": "low",
+          "calculated": true
+        },
+        "temperature": {
+          "top": {
+            "value": 1800,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Militzer (2024), PNAS",
+            "url": "https://doi.org/10.1073/pnas.2403981121",
+            "date": "2026-12-29",
+            "confidence": "low"
+          },
+          "bottom": {
+            "value": 4500,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Militzer (2024), PNAS",
+            "url": "https://doi.org/10.1073/pnas.2403981121",
+            "date": "2026-12-29",
+            "confidence": "low"
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 6.7,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Militzer (2024), PNAS",
+            "url": "https://doi.org/10.1073/pnas.2403981121",
+            "date": "2026-12-29",
+            "confidence": "low"
+          },
+          "bottom": {
+            "value": 222,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Militzer (2024), PNAS",
+            "url": "https://doi.org/10.1073/pnas.2403981121",
+            "date": "2026-12-29",
+            "confidence": "low"
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.1073/pnas.2403981121",
+          "date": "2026-12-29",
+          "confidence": "low"
         }
       }
     },
@@ -148,6 +328,103 @@
           "confidence": "low",
           "calculated": true
         }
+      },
+      "interior": {
+        "material": "denseFluid",
+        "flows": false,
+        "state": {
+          "id": "stableFluid",
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.1073/pnas.2403981121",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "carbon",
+              "share": [
+                67,
+                73
+              ]
+            },
+            {
+              "substance": "nitrogen",
+              "share": [
+                20,
+                21
+              ]
+            },
+            {
+              "substance": "hydrogen",
+              "share": [
+                13,
+                6
+              ]
+            }
+          ],
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.1073/pnas.2403981121",
+          "date": "2026-12-29",
+          "confidence": "low",
+          "calculated": true
+        },
+        "temperature": {
+          "top": {
+            "value": 4500,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Militzer (2024), PNAS",
+            "url": "https://doi.org/10.1073/pnas.2403981121",
+            "date": "2026-12-29",
+            "confidence": "low"
+          },
+          "bottom": {
+            "value": 6000,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Militzer (2024), PNAS",
+            "url": "https://doi.org/10.1073/pnas.2403981121",
+            "date": "2026-12-29",
+            "confidence": "low"
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 222,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Militzer (2024), PNAS",
+            "url": "https://doi.org/10.1073/pnas.2403981121",
+            "date": "2026-12-29",
+            "confidence": "low"
+          },
+          "bottom": {
+            "value": 609,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Militzer (2024), PNAS",
+            "url": "https://doi.org/10.1073/pnas.2403981121",
+            "date": "2026-12-29",
+            "confidence": "low"
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.1073/pnas.2403981121",
+          "date": "2026-12-29",
+          "confidence": "low"
+        }
       }
     },
     {
@@ -172,6 +449,90 @@
           "date": "2026-12-28",
           "confidence": "low",
           "calculated": true
+        }
+      },
+      "interior": {
+        "material": "rock",
+        "flows": false,
+        "state": null,
+        "composition": {
+          "parts": [
+            {
+              "substance": "silicates",
+              "share": [
+                67.5,
+                67.5
+              ]
+            },
+            {
+              "substance": "iron",
+              "share": [
+                32.5,
+                32.5
+              ]
+            }
+          ],
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.1073/pnas.2403981121",
+          "date": "2026-12-29",
+          "confidence": "low",
+          "calculated": true
+        },
+        "temperature": {
+          "top": {
+            "value": 6000,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Militzer (2024), PNAS",
+            "url": "https://doi.org/10.1073/pnas.2403981121",
+            "date": "2026-12-29",
+            "confidence": "low"
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 609,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Militzer (2024), PNAS",
+            "url": "https://doi.org/10.1073/pnas.2403981121",
+            "date": "2026-12-29",
+            "confidence": "low"
+          },
+          "bottom": {
+            "value": 799,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Militzer (2024), PNAS",
+            "url": "https://doi.org/10.1073/pnas.2403981121",
+            "date": "2026-12-29",
+            "confidence": "low"
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Militzer (2024), PNAS",
+          "url": "https://doi.org/10.1073/pnas.2403981121",
+          "date": "2026-12-29",
+          "confidence": "low"
         }
       }
     }

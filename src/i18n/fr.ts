@@ -108,6 +108,7 @@ export const fr: Translation = {
       liquid: 'Liquide',
       denseFluid: 'Fluide dense : le gaz devient peu à peu liquide',
       metallicFluid: 'Fluide qui conduit l’électricité comme un métal',
+      conductingFluid: 'Fluide chaud qui conduit l’électricité',
       stableFluid: 'Fluide en couches stables, qui ne se mélangent presque pas',
     },
     substances: {
@@ -119,6 +120,10 @@ export const fr: Translation = {
       iron: 'fer',
       nickel: 'nickel',
       lightElements: 'éléments plus légers',
+      sulfur: 'soufre',
+      water: 'eau',
+      carbon: 'carbone',
+      nitrogen: 'azote',
     },
   },
   bodies: {
@@ -149,6 +154,11 @@ export const fr: Translation = {
       name: 'Mercure',
       sceneLabel: 'Modèle 3D de Mercure',
       scaleNote: 'Couches à l’échelle. La croûte est la fine ligne du bord.',
+      interiorNotes: {
+        crust: 'La température du haut est une moyenne : elle dépasse 400 °C au soleil et il fait extrêmement froid la nuit. Il n’y a presque pas d’atmosphère : la pression est au plus celle indiquée.',
+        mantle: 'C’est de la roche solide, pas de la lave, et il est très fin pour la taille de la planète.',
+        core: 'Au moins sa partie externe est du métal liquide en mouvement, qui crée le champ magnétique de Mercure. Le centre est peut-être solide.',
+      },
       layersNote:
         'Le noyau occupe la plus grande partie de la planète. Des indices suggèrent que son centre est solide, mais sa taille est mal connue et il n’est pas dessiné ici.',
       layerProperties: {
@@ -164,6 +174,11 @@ export const fr: Translation = {
       name: 'Vénus',
       sceneLabel: 'Modèle 3D de Vénus',
       scaleNote: 'Couches à l’échelle. La croûte est la fine ligne du bord.',
+      interiorNotes: {
+        crust: 'C’est la surface la plus chaude de toutes les planètes, à cause de l’effet de serre de son atmosphère.',
+        mantle: 'C’est de la roche solide, pas de la lave. La température du haut est celle qui règne sous la partie rigide.',
+        core: 'On ne sait pas s’il est liquide, solide ou les deux. Il est dessiné immobile, car Vénus ne crée pas son propre champ magnétique.',
+      },
       layersNote:
         'L’intérieur de Vénus est très mal connu : ces chiffres viennent d’un modèle simple à deux couches. Une autre étude situe le rayon du noyau entre 2930 et 4350 km. Il pourrait exister un noyau interne solide, qui n’est pas dessiné ici.',
       properties: { rotationPeriod: 'Période de rotation (par rapport aux étoiles), en sens inverse de celle de la Terre' },
@@ -220,6 +235,11 @@ export const fr: Translation = {
       name: 'Mars',
       sceneLabel: 'Modèle 3D de Mars',
       scaleNote: 'Couches à l’échelle. La croûte est la fine ligne du bord.',
+      interiorNotes: {
+        crust: 'La température du haut est la moyenne de la surface.',
+        mantle: 'C’est de la roche solide, pas de la lave. Près du noyau, elle pourrait être en partie fondue.',
+        core: 'C’est du métal liquide, peut-être avec un centre solide. Il est dessiné immobile, car Mars ne crée plus de champ magnétique global.',
+      },
       layersNote:
         'L’intérieur de Mars est encore à l’étude et les travaux ne s’accordent pas sur la taille du noyau. Une étude de 2025 détecte aussi un noyau interne solide d’environ 613 km de rayon, qui n’est pas dessiné ici.',
       layerProperties: {
@@ -381,7 +401,11 @@ export const fr: Translation = {
     saturn: {
       name: 'Saturne',
       sceneLabel: 'Modèle 3D de Saturne',
-      scaleNote: 'Couches à l’échelle. En réalité, le noyau s’estompe peu à peu.',
+      scaleNote: 'Couches à l’échelle. Le noyau s’estompe peu à peu, et la largeur de ce changement est illustrative.',
+      interiorNotes: {
+        envelope: 'Les données du haut sont celles du niveau où la pression est de 1 bar, proche de celle de l’air sur Terre. Celles du bas sont approximatives.',
+        diluteCore: 'Il n’a pas de bord net. Ses couches sont stables : elles ne montent et ne descendent presque pas.',
+      },
       layersNote:
         'Saturne n’a pas de surface solide. Les ondes de ses anneaux indiquent que le noyau est dilué : c’est un mélange de glace, de roche, d’hydrogène et d’hélium qui s’estompe vers 60 % du rayon. Dans l’enveloppe, l’hydrogène devient métallique à une certaine profondeur, qui n’est pas dessinée ici. D’autres modèles proposent un noyau plus petit et compact.',
       properties: {
@@ -522,6 +546,12 @@ export const fr: Translation = {
       name: 'Uranus',
       sceneLabel: 'Modèle 3D d’Uranus',
       scaleNote: 'Couches à l’échelle. En réalité, les limites sont peut-être moins nettes.',
+      interiorNotes: {
+        envelope: 'Les données du haut sont celles du niveau où la pression est de 1 bar, proche de celle de l’air sur Terre.',
+        waterLayer: 'Ce n’est ni de la glace ni un océan comme ceux de la Terre, mais de l’eau très chaude et comprimée, mélangée à de l’hydrogène. Le champ magnétique serait créé ici.',
+        carbonLayer: 'Elle contient de moins en moins d’hydrogène en profondeur, et se mélange donc très peu.',
+        rockyCore: 'D’autres calculs du même auteur donnent un noyau bien plus petit, ou aucun, et un intérieur plus froid.',
+      },
       layersNote:
         'L’intérieur d’Uranus est très mal connu : une seule sonde, Voyager 2, l’a visité, en 1986. Ces couches sont celles d’un modèle où l’eau se sépare des composés de carbone et d’azote, comme l’huile de l’eau. Il est compatible avec la gravité mesurée et pourrait expliquer son étrange champ magnétique, mais d’autres modèles proposent d’autres structures.',
       properties: {
@@ -649,6 +679,12 @@ export const fr: Translation = {
       name: 'Neptune',
       sceneLabel: 'Modèle 3D de Neptune',
       scaleNote: 'Couches à l’échelle. En réalité, les limites sont peut-être moins nettes.',
+      interiorNotes: {
+        envelope: 'Les données du haut sont celles du niveau où la pression est de 1 bar, proche de celle de l’air sur Terre.',
+        waterLayer: 'Ce n’est ni de la glace ni un océan comme ceux de la Terre, mais de l’eau très chaude et comprimée, mélangée à de l’hydrogène. Le champ magnétique serait créé ici.',
+        carbonLayer: 'Elle contient de moins en moins d’hydrogène en profondeur, et se mélange donc très peu.',
+        rockyCore: 'D’autres calculs du même auteur donnent un intérieur plus froid.',
+      },
       layersNote:
         'L’intérieur de Neptune est très mal connu : une seule sonde, Voyager 2, l’a visitée, en 1989. Ces couches sont celles du même modèle que pour Uranus, où l’eau se sépare des composés de carbone et d’azote. Il est compatible avec la gravité mesurée et pourrait expliquer son étrange champ magnétique, mais d’autres modèles proposent d’autres structures.',
       properties: {

@@ -7,12 +7,13 @@ import { layerFragmentShader, MATERIAL_INDEX, MAX_LAYERS } from './layer-shader'
 import { heatOf, layerDepths, thinLayer, toSceneLayers } from './layers';
 
 const SUN = new Vector3(-3, 2, 4);
-const create = (id: 'sun' | 'earth' | 'jupiter' | 'mars') =>
+const DETAILED = ['sun', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'] as const;
+const create = (id: (typeof DETAILED)[number] | 'moon') =>
   createInterior(toSceneLayers(bodies[id].layers), SUN, Math.PI / 2);
 
 it('los astros sin datos detallados conservan el corte de colores lisos', () => {
-  expect(create('mars')).toBeNull();
-  expect(toSceneLayers(bodies.mars.layers).every((layer) => !('detail' in layer))).toBe(true);
+  expect(create('moon')).toBeNull();
+  expect(toSceneLayers(bodies.moon.layers).every((layer) => !('detail' in layer))).toBe(true);
 });
 
 it('cada material tiene su parte en el shader', () => {
@@ -20,7 +21,7 @@ it('cada material tiene su parte en el shader', () => {
   for (const material of MATERIALS) expect(layerFragmentShader).toContain(` ${material}(`);
 });
 
-describe.each(['sun', 'earth', 'jupiter'] as const)('corte detallado de %s', (id) => {
+describe.each(DETAILED)('corte detallado de %s', (id) => {
   const layers = toSceneLayers(bodies[id].layers);
 
   it('cabe en el shader y sabe qué capa hay a cada distancia del centro', () => {
@@ -57,9 +58,22 @@ it('el brillo crece con la temperatura y no se sale de la escala', () => {
   expect(heat.at(-1)).toBe(1);
 });
 
+it('si falta una temperatura, el brillo queda entre las conocidas más cercanas', () => {
+  for (const id of DETAILED) {
+    const heats = toSceneLayers(bodies[id].layers).flatMap(({ detail }) => detail?.heat ?? []);
+    expect(heats).toEqual([...heats].sort((a, b) => a - b));
+  }
+  const [, mantle, core] = toSceneLayers(bodies.venus.layers);
+  expect(mantle?.detail?.heat[1]).toBeGreaterThan(heatOf(1700));
+  expect(core?.detail?.heat[0]).toBeLessThan(heatOf(4500));
+});
+
 describe('vista ampliada', () => {
-  it('solo hace falta en la corteza terrestre', () => {
-    expect(thinLayer(toSceneLayers(bodies.earth.layers))).toBe(0);
+  it('solo hace falta en la corteza de los planetas rocosos', () => {
+    for (const id of ['mercury', 'venus', 'earth', 'mars'] as const) {
+      expect(thinLayer(toSceneLayers(bodies[id].layers))).toBe(0);
+    }
+    expect(create('uranus')?.lens).toBeNull();
     expect(thinLayer(toSceneLayers(bodies.sun.layers))).toBeNull();
     expect(create('jupiter')?.lens).toBeNull();
   });

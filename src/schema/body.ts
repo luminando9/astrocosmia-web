@@ -103,6 +103,8 @@ export const MATERIALS = [
   'ice',
   'gas',
   'metallicHydrogen',
+  /** Agua y otros compuestos a tanta presión y temperatura que no son ni hielo ni gas. */
+  'denseFluid',
 ] as const;
 
 export const STATES = [
@@ -114,6 +116,8 @@ export const STATES = [
   /** Fluido a tanta presión que no hay un paso claro de gas a líquido. */
   'denseFluid',
   'metallicFluid',
+  /** Fluido que conduce la electricidad, como el agua a mucha presión. */
+  'conductingFluid',
   /** Fluido sin convección: no se mezcla hacia arriba y hacia abajo. */
   'stableFluid',
 ] as const;
@@ -127,6 +131,10 @@ export const SUBSTANCES = [
   'iron',
   'nickel',
   'lightElements',
+  'sulfur',
+  'water',
+  'carbon',
+  'nitrogen',
 ] as const;
 
 const SOLID_MATERIALS: readonly string[] = ['solidMetal', 'rock', 'ice'];

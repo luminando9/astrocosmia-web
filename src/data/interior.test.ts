@@ -2,16 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { LOCALES, translations } from '../i18n';
 import { bodies, BODY_IDS } from './index';
 
-const DETAILED = ['sun', 'earth', 'jupiter'] as const;
+const DETAILED = ['sun', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'] as const;
 const interiors = (id: (typeof DETAILED)[number]) =>
   bodies[id].layers.map(({ id: layerId, interior }) => {
     if (!interior) throw new Error(`Falta el corte detallado de ${layerId}`);
     return { layerId, ...interior };
   });
 
-it('solo el Sol, la Tierra y Júpiter tienen el corte detallado', () => {
+it('solo el Sol y los planetas tienen el corte detallado', () => {
   const detailed = BODY_IDS.filter((id) => bodies[id].layers.some(({ interior }) => interior));
-  expect(detailed).toEqual(DETAILED);
+  expect([...detailed].sort()).toEqual([...DETAILED].sort());
 });
 
 describe.each(DETAILED)('interior de %s', (id) => {
@@ -20,8 +20,13 @@ describe.each(DETAILED)('interior de %s', (id) => {
 
   it('la presión aumenta hacia dentro y coincide a los dos lados de cada límite', () => {
     const layers = interiors(id);
+    const known = layers
+      .flatMap(({ pressure }) => [pressure.top, pressure.bottom])
+      .filter(({ value }) => value !== null)
+      .map(pascals);
+    expect(known).toEqual([...known].sort((a, b) => a - b));
     layers.forEach(({ pressure }, index) => {
-      expect(pascals(pressure.bottom)).toBeGreaterThan(pascals(pressure.top));
+      if (pressure.top.value !== null) expect(pascals(pressure.bottom)).not.toBe(pascals(pressure.top));
       const next = layers[index + 1];
       if (next) expect(next.pressure.top).toEqual(pressure.bottom);
     });
@@ -65,6 +70,42 @@ it('en Júpiter todos los límites son graduales y la transición al núcleo no 
   const layers = interiors('jupiter');
   expect(layers.every(({ outerEdge }) => outerEdge.kind === 'gradual')).toBe(true);
   expect(layers.filter(({ flows }) => !flows).map(({ layerId }) => layerId)).toEqual(['coreTransition']);
+});
+
+it.each([
+  ['mercury', ['core']],
+  ['venus', []],
+  ['mars', []],
+  ['saturn', ['envelope']],
+  ['uranus', ['envelope', 'waterLayer']],
+  ['neptune', ['envelope', 'waterLayer']],
+] as const)('en %s solo se mueven las capas con convección', (id, expected) => {
+  const flowing = interiors(id).filter(({ flows }) => flows);
+  expect(flowing.map(({ layerId }) => layerId)).toEqual(expected);
+});
+
+it('los mantos son de roca sólida y el estado del núcleo de Venus queda pendiente', () => {
+  for (const id of ['mercury', 'venus', 'earth', 'mars'] as const) {
+    const mantle = interiors(id).find(({ layerId }) => layerId === 'mantle');
+    expect(mantle?.material).toBe('rock');
+    expect(mantle?.state?.id).toMatch(/solid$/i);
+  }
+  expect(interiors('venus').at(-1)?.state).toBeNull();
+});
+
+it('las capas de agua de Urano y Neptuno no se dibujan como hielo', () => {
+  for (const id of ['uranus', 'neptune'] as const) {
+    expect(interiors(id).map(({ material }) => material)).toEqual(['gas', 'denseFluid', 'denseFluid', 'rock']);
+  }
+});
+
+it('la presión del centro de Marte se calcula con la densidad y el radio del núcleo', () => {
+  const core = bodies.mars.layers.find(({ id }) => id === 'core');
+  const density = core?.properties.meanDensity?.value ?? NaN;
+  const radius = (core?.properties.thickness?.value ?? NaN) * 1e3;
+  const added = ((2 / 3) * Math.PI * 6.674e-11 * density ** 2 * radius ** 2) / 1e9;
+  const { top, bottom } = core?.interior?.pressure ?? {};
+  expect(bottom?.value).toBe(Math.round((top?.value ?? NaN) + added));
 });
 
 it('en el Sol solo fluye la zona convectiva', () => {

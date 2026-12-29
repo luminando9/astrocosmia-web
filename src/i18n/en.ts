@@ -108,6 +108,7 @@ export const en: Translation = {
       liquid: 'Liquid',
       denseFluid: 'Dense fluid: gas turns gradually into liquid',
       metallicFluid: 'Fluid that conducts electricity like a metal',
+      conductingFluid: 'Hot fluid that conducts electricity',
       stableFluid: 'Fluid in stable layers that hardly mix',
     },
     substances: {
@@ -119,6 +120,10 @@ export const en: Translation = {
       iron: 'iron',
       nickel: 'nickel',
       lightElements: 'lighter elements',
+      sulfur: 'sulphur',
+      water: 'water',
+      carbon: 'carbon',
+      nitrogen: 'nitrogen',
     },
   },
   bodies: {
@@ -149,6 +154,11 @@ export const en: Translation = {
       name: 'Mercury',
       sceneLabel: '3D model of Mercury',
       scaleNote: 'Layers to scale. The crust is the thin line at the edge.',
+      interiorNotes: {
+        crust: 'The temperature at the top is an average: it exceeds 400 °C in sunlight and is extremely cold at night. There is almost no atmosphere: the pressure is at most the one shown.',
+        mantle: 'It is solid rock, not lava, and very thin for the size of the planet.',
+        core: 'At least its outer part is moving liquid metal, which generates Mercury’s magnetic field. The centre may be solid.',
+      },
       layersNote:
         'The core takes up most of the planet. There is evidence that its centre is solid, but its size is poorly known and it is not drawn here.',
       layerProperties: {
@@ -164,6 +174,11 @@ export const en: Translation = {
       name: 'Venus',
       sceneLabel: '3D model of Venus',
       scaleNote: 'Layers to scale. The crust is the thin line at the edge.',
+      interiorNotes: {
+        crust: 'This is the hottest surface of any planet, because of the greenhouse effect of its atmosphere.',
+        mantle: 'It is solid rock, not lava. The temperature at the top is the one beneath the rigid part.',
+        core: 'It is not known whether it is liquid, solid or both. It is drawn still because Venus does not generate its own magnetic field.',
+      },
       layersNote:
         'The interior of Venus is poorly known: these figures come from a simple two-layer model. Another study puts the core radius between 2930 and 4350 km. There could be a solid inner core, which is not drawn here.',
       properties: { rotationPeriod: 'Rotation period (relative to the stars), in the opposite direction to Earth' },
@@ -220,6 +235,11 @@ export const en: Translation = {
       name: 'Mars',
       sceneLabel: '3D model of Mars',
       scaleNote: 'Layers to scale. The crust is the thin line at the edge.',
+      interiorNotes: {
+        crust: 'The temperature at the top is the surface average.',
+        mantle: 'It is solid rock, not lava. Next to the core it may be partly molten.',
+        core: 'It is liquid metal, perhaps with a solid centre. It is drawn still because Mars no longer generates a global magnetic field.',
+      },
       layersNote:
         'The interior of Mars is still being studied, and studies disagree on the size of the core. One from 2025 also detects a solid inner core about 613 km in radius, which is not drawn here.',
       layerProperties: {
@@ -381,7 +401,11 @@ export const en: Translation = {
     saturn: {
       name: 'Saturn',
       sceneLabel: '3D model of Saturn',
-      scaleNote: 'Layers to scale. In reality the core fades out gradually.',
+      scaleNote: 'Layers to scale. The core fades out gradually, and the width of that change is illustrative.',
+      interiorNotes: {
+        envelope: 'The figures at the top are for the level where the pressure is 1 bar, similar to that of the air on Earth. Those at the bottom are approximate.',
+        diluteCore: 'It has no clear edge. Its layers are stable: they hardly rise or sink.',
+      },
       layersNote:
         'Saturn has no solid surface. Waves in its rings show that the core is dilute: a mixture of ice, rock, hydrogen and helium that fades out at about 60% of the radius. Within the envelope, hydrogen becomes metallic at some depth, which is not drawn here. Other models propose a smaller, compact core.',
       properties: {
@@ -522,6 +546,12 @@ export const en: Translation = {
       name: 'Uranus',
       sceneLabel: '3D model of Uranus',
       scaleNote: 'Layers to scale. The real boundaries may be less sharp.',
+      interiorNotes: {
+        envelope: 'The figures at the top are for the level where the pressure is 1 bar, similar to that of the air on Earth.',
+        waterLayer: 'It is neither ice nor an ocean like those on Earth, but very hot, compressed water mixed with hydrogen. The magnetic field would be generated here.',
+        carbonLayer: 'It contains less hydrogen the deeper it is, which is why it hardly mixes.',
+        rockyCore: 'Other calculations by the same author give a much smaller core or none, and a colder interior.',
+      },
       layersNote:
         'The interior of Uranus is poorly known: only one spacecraft, Voyager 2, has visited it, in 1986. These layers come from a model in which water separates from carbon and nitrogen compounds, like oil from water. It fits the measured gravity and could explain the planet’s strange magnetic field, but other models propose different structures.',
       properties: {
@@ -649,6 +679,12 @@ export const en: Translation = {
       name: 'Neptune',
       sceneLabel: '3D model of Neptune',
       scaleNote: 'Layers to scale. The real boundaries may be less sharp.',
+      interiorNotes: {
+        envelope: 'The figures at the top are for the level where the pressure is 1 bar, similar to that of the air on Earth.',
+        waterLayer: 'It is neither ice nor an ocean like those on Earth, but very hot, compressed water mixed with hydrogen. The magnetic field would be generated here.',
+        carbonLayer: 'It contains less hydrogen the deeper it is, which is why it hardly mixes.',
+        rockyCore: 'Other calculations by the same author give a colder interior.',
+      },
       layersNote:
         'The interior of Neptune is poorly known: only one spacecraft, Voyager 2, has visited it, in 1989. These layers come from the same model as those of Uranus, in which water separates from carbon and nitrogen compounds. It fits the measured gravity and could explain the planet’s strange magnetic field, but other models propose different structures.',
       properties: {

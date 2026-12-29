@@ -97,6 +97,86 @@
           "date": null,
           "confidence": null
         }
+      },
+      "interior": {
+        "material": "rock",
+        "flows": false,
+        "state": {
+          "id": "solid",
+          "source": "NASA Science – Venus: Facts",
+          "url": "https://science.nasa.gov/venus/venus-facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "silicates",
+              "share": null
+            }
+          ],
+          "source": "Shah et al. (2022), ApJ",
+          "url": "https://arxiv.org/abs/2112.03225",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "temperature": {
+          "top": {
+            "value": 737,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "NASA NSSDCA – Venus Fact Sheet",
+            "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+            "date": "2026-12-29",
+            "confidence": "high"
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 9200000,
+            "unit": "Pa",
+            "uncertainty": null,
+            "source": "NASA NSSDCA – Venus Fact Sheet",
+            "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+            "date": "2026-12-29",
+            "confidence": "high",
+            "calculated": true
+          },
+          "bottom": {
+            "value": null,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "NASA Science – Venus: Facts",
+          "url": "https://science.nasa.gov/venus/venus-facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        }
       }
     },
     {
@@ -121,6 +201,87 @@
           "date": "2026-12-28",
           "confidence": "low"
         }
+      },
+      "interior": {
+        "material": "rock",
+        "flows": false,
+        "state": {
+          "id": "deformableSolid",
+          "source": "Del Genio et al. (2020)",
+          "url": "https://arxiv.org/abs/1807.04776",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "ironMagnesiumSilicates",
+              "share": null
+            }
+          ],
+          "source": "Shah et al. (2022), ApJ",
+          "url": "https://arxiv.org/abs/2112.03225",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "temperature": {
+          "top": {
+            "value": 1700,
+            "unit": "K",
+            "uncertainty": 100,
+            "source": "Shah et al. (2022), ApJ",
+            "url": "https://arxiv.org/abs/2112.03225",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": null,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "bottom": {
+            "value": 115,
+            "unit": "GPa",
+            "uncertainty": 12,
+            "source": "Dumoulin et al. (2017), en Del Genio et al. (2020)",
+            "url": "https://arxiv.org/abs/1807.04776",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "NASA Science – Venus: Facts",
+          "url": "https://science.nasa.gov/venus/venus-facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        }
       }
     },
     {
@@ -143,6 +304,86 @@
           "url": "https://doi.org/10.1038/s41550-021-01339-7",
           "date": "2026-12-28",
           "confidence": "low"
+        }
+      },
+      "interior": {
+        "material": "liquidMetal",
+        "flows": false,
+        "state": null,
+        "composition": {
+          "parts": [
+            {
+              "substance": "iron",
+              "share": null
+            },
+            {
+              "substance": "lightElements",
+              "share": null
+            }
+          ],
+          "source": "Shah et al. (2022), ApJ",
+          "url": "https://arxiv.org/abs/2112.03225",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "temperature": {
+          "top": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "bottom": {
+            "value": 4500,
+            "unit": "K",
+            "uncertainty": 1210,
+            "source": "Shah et al. (2022), ApJ",
+            "url": "https://arxiv.org/abs/2112.03225",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 115,
+            "unit": "GPa",
+            "uncertainty": 12,
+            "source": "Dumoulin et al. (2017), en Del Genio et al. (2020)",
+            "url": "https://arxiv.org/abs/1807.04776",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 285,
+            "unit": "GPa",
+            "uncertainty": 14,
+            "source": "Dumoulin et al. (2017), en Shah et al. (2022), ApJ",
+            "url": "https://arxiv.org/abs/2112.03225",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "NASA Science – Venus: Facts",
+          "url": "https://science.nasa.gov/venus/venus-facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
         }
       }
     }

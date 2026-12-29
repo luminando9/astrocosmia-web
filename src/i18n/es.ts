@@ -108,6 +108,7 @@ export const es: Translation = {
       liquid: 'Líquido',
       denseFluid: 'Fluido denso: el gas pasa a líquido poco a poco',
       metallicFluid: 'Fluido que conduce la electricidad como un metal',
+      conductingFluid: 'Fluido caliente que conduce la electricidad',
       stableFluid: 'Fluido en capas estables, que casi no se mezclan',
     },
     substances: {
@@ -119,6 +120,10 @@ export const es: Translation = {
       iron: 'hierro',
       nickel: 'níquel',
       lightElements: 'elementos más ligeros',
+      sulfur: 'azufre',
+      water: 'agua',
+      carbon: 'carbono',
+      nitrogen: 'nitrógeno',
     },
   },
   bodies: {
@@ -149,6 +154,11 @@ export const es: Translation = {
       name: 'Mercurio',
       sceneLabel: 'Modelo 3D de Mercurio',
       scaleNote: 'Capas a escala. La corteza es la línea fina del borde.',
+      interiorNotes: {
+        crust: 'La temperatura de arriba es una media: al sol se superan los 400 °C y de noche hace muchísimo frío. Casi no hay atmósfera: la presión es, como mucho, la indicada.',
+        mantle: 'Es roca sólida, no lava, y es muy fino para el tamaño del planeta.',
+        core: 'Al menos por fuera es metal líquido en movimiento, que genera el campo magnético de Mercurio. El centro puede ser sólido.',
+      },
       layersNote:
         'El núcleo ocupa la mayor parte del planeta. Hay indicios de que su centro es sólido, pero su tamaño se conoce mal y aquí no se dibuja.',
       layerProperties: {
@@ -164,6 +174,11 @@ export const es: Translation = {
       name: 'Venus',
       sceneLabel: 'Modelo 3D de Venus',
       scaleNote: 'Capas a escala. La corteza es la línea fina del borde.',
+      interiorNotes: {
+        crust: 'Es la superficie más caliente de todos los planetas, por el efecto invernadero de su atmósfera.',
+        mantle: 'Es roca sólida, no lava. La temperatura de arriba es la de debajo de la parte rígida.',
+        core: 'No se sabe si es líquido, sólido o ambas cosas. Se dibuja quieto porque Venus no genera un campo magnético propio.',
+      },
       layersNote:
         'El interior de Venus se conoce muy mal: estas cifras salen de un modelo sencillo de dos capas. Otro estudio sitúa el radio del núcleo entre 2930 y 4350 km. Podría haber un núcleo interno sólido, que aquí no se dibuja.',
       properties: { rotationPeriod: 'Periodo de rotación (respecto a las estrellas), en sentido contrario al de la Tierra' },
@@ -220,6 +235,11 @@ export const es: Translation = {
       name: 'Marte',
       sceneLabel: 'Modelo 3D de Marte',
       scaleNote: 'Capas a escala. La corteza es la línea fina del borde.',
+      interiorNotes: {
+        crust: 'La temperatura de arriba es la media de la superficie.',
+        mantle: 'Es roca sólida, no lava. Junto al núcleo podría estar en parte fundida.',
+        core: 'Es metal líquido, quizá con un centro sólido. Se dibuja quieto porque Marte ya no genera un campo magnético global.',
+      },
       layersNote:
         'El interior de Marte aún se investiga y los estudios no coinciden en el tamaño del núcleo. Uno de 2025 detecta además un núcleo interno sólido de unos 613 km de radio, que aquí no se dibuja.',
       layerProperties: {
@@ -381,7 +401,11 @@ export const es: Translation = {
     saturn: {
       name: 'Saturno',
       sceneLabel: 'Modelo 3D de Saturno',
-      scaleNote: 'Capas a escala. En realidad el núcleo se difumina poco a poco.',
+      scaleNote: 'Capas a escala. El núcleo se difumina poco a poco, y la anchura de ese cambio es ilustrativa.',
+      interiorNotes: {
+        envelope: 'Los datos de arriba son los del nivel donde la presión es de 1 bar, parecida a la del aire en la Tierra. Los de abajo son aproximados.',
+        diluteCore: 'No tiene un borde claro. Sus capas son estables: casi no suben ni bajan.',
+      },
       layersNote:
         'Saturno no tiene una superficie sólida. Las ondas de sus anillos indican que el núcleo está diluido: es una mezcla de hielo, roca, hidrógeno y helio que se difumina hasta cerca del 60 % del radio. En la envoltura, el hidrógeno pasa a ser metálico a cierta profundidad, que aquí no se dibuja. Otros modelos proponen un núcleo más pequeño y compacto.',
       properties: {
@@ -522,6 +546,12 @@ export const es: Translation = {
       name: 'Urano',
       sceneLabel: 'Modelo 3D de Urano',
       scaleNote: 'Capas a escala. En la realidad, los límites pueden ser menos nítidos.',
+      interiorNotes: {
+        envelope: 'Los datos de arriba son los del nivel donde la presión es de 1 bar, parecida a la del aire en la Tierra.',
+        waterLayer: 'No es hielo ni un océano como los de la Tierra, sino agua muy caliente y comprimida, mezclada con hidrógeno. Aquí se generaría el campo magnético.',
+        carbonLayer: 'Tiene menos hidrógeno cuanto más abajo, y por eso casi no se mezcla.',
+        rockyCore: 'Otros cálculos del mismo autor dan un núcleo mucho menor o ninguno, y un interior más frío.',
+      },
       layersNote:
         'El interior de Urano se conoce muy mal: solo lo ha visitado una sonda, la Voyager 2, en 1986. Estas capas son las de un modelo en el que el agua se separa de los compuestos de carbono y nitrógeno, como el aceite del agua. Encaja con la gravedad medida y puede explicar su extraño campo magnético, pero otros modelos proponen otros repartos.',
       properties: {
@@ -649,6 +679,12 @@ export const es: Translation = {
       name: 'Neptuno',
       sceneLabel: 'Modelo 3D de Neptuno',
       scaleNote: 'Capas a escala. En la realidad, los límites pueden ser menos nítidos.',
+      interiorNotes: {
+        envelope: 'Los datos de arriba son los del nivel donde la presión es de 1 bar, parecida a la del aire en la Tierra.',
+        waterLayer: 'No es hielo ni un océano como los de la Tierra, sino agua muy caliente y comprimida, mezclada con hidrógeno. Aquí se generaría el campo magnético.',
+        carbonLayer: 'Tiene menos hidrógeno cuanto más abajo, y por eso casi no se mezcla.',
+        rockyCore: 'Otros cálculos del mismo autor dan un interior más frío.',
+      },
       layersNote:
         'El interior de Neptuno se conoce muy mal: solo lo ha visitado una sonda, la Voyager 2, en 1989. Estas capas son las del mismo modelo que las de Urano, en el que el agua se separa de los compuestos de carbono y nitrógeno. Encaja con la gravedad medida y puede explicar su extraño campo magnético, pero otros modelos proponen otros repartos.',
       properties: {
