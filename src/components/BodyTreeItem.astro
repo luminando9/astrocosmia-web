@@ -17,11 +17,12 @@ const current = id === bodyId;
 const isParent = children.length > 0;
 // El Sol siempre muestra sus planetas.
 const foldable = isParent && kind !== 'star';
-const expanded = !foldable || current || children.some((child) => child.id === bodyId);
+/** Su satélite es el astro actual. */
+const holdsCurrent = foldable && children.some((child) => child.id === bodyId);
 const branchId = `${id}-branch`;
 ---
 
-<li role="none" class:list={[kind, { foldable }]}>
+<li role="none" class:list={[kind, { foldable, 'holds-current': holdsCurrent }]}>
   {
     foldable && (
       <span class="arrow" aria-hidden="true">
@@ -35,10 +36,10 @@ const branchId = `${id}-branch`;
     role="treeitem"
     href={pageUrl(locale, id)}
     aria-level={level}
-    aria-expanded={isParent ? String(expanded) as 'true' | 'false' : undefined}
+    aria-expanded={isParent ? foldable ? 'false' : 'true' : undefined}
     aria-owns={isParent ? branchId : undefined}
     aria-current={current ? 'page' : undefined}
-    tabindex={current ? 0 : -1}
+    tabindex={(current && kind !== 'moon') || holdsCurrent ? 0 : -1}
     data-body={id}
     data-foldable={foldable ? '' : undefined}
   >
@@ -67,7 +68,7 @@ const branchId = `${id}-branch`;
   </a>
   {
     isParent && (
-      <ul role="group" id={branchId} hidden={!expanded}>
+      <ul role="group" id={branchId} hidden={foldable}>
         {children.map((child) => (
           <Astro.self node={child} level={level + 1} bodyId={bodyId} locale={locale} />
         ))}
@@ -184,12 +185,17 @@ const branchId = `${id}-branch`;
 
   a:hover,
   .arrow:hover,
-  a[aria-current] {
+  a[aria-current],
+  .holds-current > a {
     color: var(--text);
   }
 
-  a[aria-current] {
+  a[aria-current],
+  .holds-current > a {
     background: var(--line);
+  }
+
+  a[aria-current] {
     box-shadow: inset 2px 0 var(--accent);
   }
 
@@ -198,6 +204,83 @@ const branchId = `${id}-branch`;
     li {
       --row: 2.75rem;
       --arrow: 2.75rem;
+    }
+  }
+
+  /* Una fila con el Sol y los planetas. Los satélites cuelgan de su planeta, por encima de la escena. */
+  @media (min-width: 48rem) {
+    .foldable {
+      --arrow: 1.25rem;
+    }
+
+    @media (pointer: coarse) {
+      .foldable {
+        --arrow: 2.75rem;
+      }
+    }
+
+    .star,
+    .star > ul,
+    .planet,
+    .dwarfPlanet {
+      display: flex;
+      align-items: center;
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .planet,
+    .dwarfPlanet {
+      padding: 0;
+    }
+
+    .star > ul > li::before {
+      content: none;
+    }
+
+    .star > ul > li::after {
+      position: static;
+      flex: none;
+      order: -1;
+      width: 0.75rem;
+    }
+
+    .star > ul .arrow {
+      order: 1;
+      width: var(--arrow);
+    }
+
+    .arrow svg {
+      transform: rotate(90deg);
+    }
+
+    .foldable:has(> a[aria-expanded='true']) > .arrow svg {
+      transform: rotate(-90deg);
+    }
+
+    :is(.star, .planet, .dwarfPlanet) > a[aria-current],
+    .holds-current > a {
+      box-shadow: inset 0 -2px var(--accent);
+    }
+
+    .foldable > ul {
+      position: fixed;
+      z-index: 2;
+      top: var(--top, 0);
+      left: var(--left, 0);
+      max-height: calc(100dvh - var(--top, 0px) - 0.5rem);
+      margin: 0;
+      padding: 0 0.35rem 0.35rem 0;
+      border: 1px solid var(--line);
+      border-top: 0;
+      border-radius: 0 0 0.4rem 0.4rem;
+      background: var(--surface);
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .foldable > ul > li {
+      margin-left: calc(var(--trunk, 1rem) - 1px);
     }
   }
 </style>

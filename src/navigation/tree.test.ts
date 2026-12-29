@@ -50,21 +50,22 @@ it('tienen flecha los planetas con satélites y ningún otro astro', async () =>
   for (const id of MOONLESS) expect(foldable).not.toContain(id);
 });
 
-it.each([
-  ['jupiter', 'jupiter'],
-  ['titan', 'saturn'],
-  ['venus', null],
-  ['sun', null],
-] as const)('en la página de %s solo está abierta la rama de %s', async (bodyId, branch) => {
-  const { items } = await render(bodyId);
-  const open = items.filter((item) => 'data-foldable' in item && item['aria-expanded'] === 'true');
-  expect(open.map((item) => item['data-body'])).toEqual(branch ? [branch] : []);
+it.each(['earth', 'titan', 'sun'] as const)('la página de %s empieza con todas las ramas cerradas', async (bodyId) => {
+  const { html, items } = await render(bodyId);
+  const foldable = items.filter((item) => 'data-foldable' in item);
+  expect(foldable.every((item) => item['aria-expanded'] === 'false')).toBe(true);
+  expect(html.match(/<ul[^>]*role="group"[^>]*\shidden/g)).toHaveLength(foldable.length);
 });
 
-it('marca el astro actual, el único al que se llega con el tabulador', async () => {
-  const { items } = await render('titan');
-  expect(items.filter((item) => 'aria-current' in item).map((item) => item['data-body'])).toEqual(['titan']);
-  expect(items.filter(({ tabindex }) => tabindex === '0').map((item) => item['data-body'])).toEqual(['titan']);
+it.each([
+  ['jupiter', 'jupiter', 0],
+  ['titan', 'saturn', 1],
+  ['venus', 'venus', 0],
+] as const)('en la página de %s se resalta y se alcanza con el tabulador %s', async (bodyId, inRow, planets) => {
+  const { html, items } = await render(bodyId);
+  expect(items.filter((item) => 'aria-current' in item).map((item) => item['data-body'])).toEqual([bodyId]);
+  expect(items.filter(({ tabindex }) => tabindex === '0').map((item) => item['data-body'])).toEqual([inRow]);
+  expect(html.match(/holds-current/g) ?? []).toHaveLength(planets);
 });
 
 it('los atributos ARIA describen los niveles y las ramas', async () => {

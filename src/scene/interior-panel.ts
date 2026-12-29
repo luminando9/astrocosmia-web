@@ -1,13 +1,10 @@
 import type { InteriorControls } from './index';
 import type { Quality } from './interior';
+import { shiftBeside } from './interior-room';
 
 const QUALITY_KEY = 'interior-quality';
 /** Si el puntero se mueve más píxeles entre pulsar y soltar, es un giro y no un clic. */
 const CLICK_TRAVEL = 6;
-/** Ancho desde el que los datos van junto al corte, como en InteriorPanel.astro. */
-const WIDE = '(min-width: 64rem)';
-/** Píxeles que se aparta el astro para dejarles sitio. */
-const WIDE_SHIFT = 72;
 
 /** Conecta el corte detallado con src/components/InteriorPanel.astro y con los botones de la leyenda. */
 export function connectInteriorPanel(section: HTMLElement, scene: HTMLElement, interior: InteriorControls) {
@@ -15,7 +12,8 @@ export function connectInteriorPanel(section: HTMLElement, scene: HTMLElement, i
   const articles = [...section.querySelectorAll<HTMLElement>('#layer-info article')];
   const buttons = [...section.querySelectorAll<HTMLButtonElement>('#layer-legend button')];
   const lens = section.querySelector<HTMLElement>('#lens');
-  const wide = window.matchMedia(WIDE);
+  /** Los datos van junto al corte, y no debajo. */
+  let beside = false;
   let shown: number | null = null;
   /** Con un clic, la capa se queda fija para poder leer y abrir las fuentes. */
   let pinned = false;
@@ -24,7 +22,7 @@ export function connectInteriorPanel(section: HTMLElement, scene: HTMLElement, i
     pinned = pin && layer !== null;
     buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(pinned && index === layer)));
     // Debajo del corte, el panel movería la página: solo se abre con un clic.
-    if (info) info.hidden = layer === null || !(pinned || wide.matches);
+    if (info) info.hidden = layer === null || !(pinned || beside);
     if (layer === shown) return;
     shown = layer;
     interior.highlight(layer);
@@ -107,9 +105,19 @@ export function connectInteriorPanel(section: HTMLElement, scene: HTMLElement, i
     frame.addEventListener('click', (event) => toggle(layerUnder(event)));
   }
 
-  const makeRoom = (): void => interior.setShift(wide.matches ? WIDE_SHIFT : 0);
-  wide.addEventListener('change', makeRoom);
-  makeRoom();
+  /** Decide dónde van los datos según el sitio que deja el astro. */
+  const makeRoom = (): void => {
+    // Se mide como si fueran al lado: debajo quitarían alto a la escena.
+    section.dataset.info = 'beside';
+    const shift = shiftBeside(scene.clientWidth, scene.clientHeight);
+    beside = shift !== null;
+    section.dataset.info = beside ? 'beside' : 'below';
+    interior.setShift(shift ?? 0);
+    if (info && !beside && !pinned) info.hidden = true;
+  };
+  new ResizeObserver(() => {
+    if (section.dataset.open === 'true') makeRoom();
+  }).observe(section);
   new ResizeObserver(() => {
     section.style.setProperty('--scene-height', `${scene.clientHeight}px`);
   }).observe(scene);
@@ -134,6 +142,7 @@ export function connectInteriorPanel(section: HTMLElement, scene: HTMLElement, i
   return {
     setOpen: (open: boolean): void => {
       section.dataset.open = String(open);
+      if (open) makeRoom();
       if (lens) lens.hidden = !open;
       if (!open) show(null);
     },

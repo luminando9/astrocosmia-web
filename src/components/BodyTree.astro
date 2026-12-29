@@ -11,76 +11,29 @@ interface Props {
 
 const { bodyId, locale } = Astro.props;
 const t = translations[locale];
-// Por debajo de este ancho no caben el árbol, la escena y la ficha: el árbol se abre por encima. Igual que en los estilos.
-const wide = '(min-width: 80rem)';
+// Ancho desde el que el árbol es una fila bajo el título. Igual que en los estilos.
+const row = '(min-width: 48rem)';
 ---
 
 <div id="navigation-backdrop"></div>
-<nav id="navigation" aria-label={t.navigation} data-wide={wide}>
+<nav id="navigation" aria-label={t.navigation} data-row={row}>
   <button type="button" id="navigation-close" aria-label={t.interior.close}>×</button>
-  <ul role="tree" aria-label={t.navigation}>
+  <ul role="tree" aria-label={t.navigation} aria-orientation="horizontal">
     <BodyTreeItem node={BODY_TREE} level={1} bodyId={bodyId} locale={locale} />
   </ul>
 </nav>
 
-<script is:inline>
-  // Va aquí y no en un módulo para que la página se dibuje ya con el estado guardado, sin saltos.
-  (() => {
-    const panel = document.querySelector('#navigation');
-    const read = (key) => {
-      try {
-        return localStorage.getItem(key);
-      } catch {
-        return null;
-      }
-    };
-    if (read('navigation-hidden') === 'true') document.documentElement.dataset.navHidden = '';
-    let stored = [];
-    try {
-      stored = JSON.parse(read('open-branches') ?? '[]');
-    } catch {
-      // Un valor estropeado cuenta como si no hubiera nada guardado.
-    }
-    const open = [];
-    for (const item of panel.querySelectorAll('[data-foldable]')) {
-      // La rama del astro actual ya viene abierta.
-      const expanded =
-        item.getAttribute('aria-expanded') === 'true' ||
-        (Array.isArray(stored) && stored.includes(item.dataset.body));
-      item.setAttribute('aria-expanded', String(expanded));
-      item.parentElement.querySelector('[role="group"]').hidden = !expanded;
-      if (expanded) open.push(item.dataset.body);
-    }
-    try {
-      localStorage.setItem('open-branches', JSON.stringify(open));
-    } catch {
-      // Sin permiso para guardar datos, no se recordará.
-    }
-    const shown = matchMedia(panel.dataset.wide).matches && !('navHidden' in document.documentElement.dataset);
-    document.querySelector('#navigation-toggle')?.setAttribute('aria-expanded', String(shown));
-    const current = panel.querySelector('[aria-current]');
-    if (current) {
-      const { top, bottom } = current.getBoundingClientRect();
-      const area = panel.getBoundingClientRect();
-      if (bottom > area.bottom) panel.scrollTop += (top + bottom - area.top - area.bottom) / 2;
-    }
-  })();
-</script>
-
 <script>
   import { connectBodyTree } from '../navigation/panel';
 
-  const panel = document.querySelector<HTMLElement>('#navigation');
+  const nav = document.querySelector<HTMLElement>('#navigation');
   const toggle = document.querySelector<HTMLElement>('#navigation-toggle');
-  if (panel && toggle) connectBodyTree(panel, toggle);
+  if (nav && toggle) connectBodyTree(nav, toggle);
 </script>
 
 <style>
   #navigation {
-    padding: 0.75rem;
     background: var(--surface);
-    overflow-y: auto;
-    overscroll-behavior: contain;
     scrollbar-width: thin;
   }
 
@@ -102,27 +55,35 @@ const wide = '(min-width: 80rem)';
     cursor: pointer;
   }
 
-  @media (min-width: 80rem) {
+  @media (min-width: 48rem) {
     #navigation {
       flex: none;
-      width: 15rem;
-      border-right: 1px solid var(--line);
+      padding: 0 1rem;
+      border-bottom: 1px solid var(--line);
+      background: none;
+      overflow-x: auto;
+    }
+
+    ul {
+      width: max-content;
     }
 
     #navigation-close,
-    #navigation-backdrop,
-    :global([data-nav-hidden]) #navigation {
+    #navigation-backdrop {
       display: none;
     }
   }
 
-  @media (max-width: 79.99rem) {
+  @media (max-width: 47.99rem) {
     #navigation {
       position: fixed;
       z-index: 2;
       inset: 0 auto 0 0;
       width: min(19rem, 85vw);
+      padding: 0.75rem;
       border-right: 1px solid var(--line);
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
 
     #navigation-backdrop {

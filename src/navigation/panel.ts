@@ -1,14 +1,23 @@
 import { treeAction } from './keyboard';
 
-/** Da vida al árbol de astros. El estado inicial lo pone el script de BodyTree.astro, antes de dibujar la página. */
-export function connectBodyTree(panel: HTMLElement, toggle: HTMLElement): void {
+/** Sitio que se deja a la derecha del icono de un planeta para que quepan sus satélites, en píxeles. */
+const BRANCH_ROOM = 160;
+
+/** Da vida al árbol de astros: una fila bajo el título o, en pantallas estrechas, un cajón con el árbol en vertical. */
+export function connectBodyTree(nav: HTMLElement, toggle: HTMLElement): void {
   const root = document.documentElement;
-  const tree = panel.querySelector<HTMLElement>('[role="tree"]');
+  const tree = nav.querySelector<HTMLElement>('[role="tree"]');
   if (!tree) return;
   const items = [...tree.querySelectorAll<HTMLElement>('[role="treeitem"]')];
-  const wide = window.matchMedia(panel.dataset.wide ?? '');
+  const row = window.matchMedia(nav.dataset.row ?? '');
+  const current = items.find((item) => item.ariaCurrent === 'page');
+  /** Planeta con la rama abierta. Solo puede haber uno. */
+  let opened: HTMLElement | null = null;
+
   const branchOf = (item: HTMLElement): HTMLElement | null =>
     item.parentElement?.querySelector<HTMLElement>(':scope > [role="group"]') ?? null;
+  const planetOf = (item: HTMLElement): HTMLElement | null =>
+    items.find((other) => isFoldable(other) && branchOf(other)?.contains(item)) ?? null;
   const isVisible = (item: HTMLElement): boolean => !item.parentElement?.closest('[role="group"][hidden]');
   const isFoldable = (item: HTMLElement): boolean => 'foldable' in item.dataset;
 
@@ -17,103 +26,137 @@ export function connectBodyTree(panel: HTMLElement, toggle: HTMLElement): void {
     for (const item of items) item.tabIndex = item === target ? 0 : -1;
   };
 
-  const setExpanded = (item: HTMLElement, expanded: boolean): void => {
-    const branch = branchOf(item);
-    if (!branch) return;
-    const reachable = items.find(({ tabIndex }) => tabIndex === 0);
-    if (!expanded && reachable && branch.contains(reachable)) {
-      const hadFocus = reachable === document.activeElement;
-      makeReachable(item);
-      if (hadFocus) item.focus();
-    }
-    item.setAttribute('aria-expanded', String(expanded));
-    branch.hidden = !expanded;
-    const open = items.filter((other) => isFoldable(other) && other.ariaExpanded === 'true');
-    store('open-branches', JSON.stringify(open.map(({ dataset }) => dataset.body)));
+  /** Coloca los satélites bajo su planeta. Van por encima de la página para que la fila no los recorte. */
+  const place = (): void => {
+    const branch = opened && branchOf(opened);
+    const icon = opened?.querySelector('.icon')?.getBoundingClientRect();
+    if (!row.matches || !branch || !icon) return;
+    const bar = nav.getBoundingClientRect();
+    const center = icon.left + icon.width / 2;
+    if (center < bar.left || center > bar.right) return close();
+    const left = Math.max(8, opened?.getBoundingClientRect().left ?? 0);
+    branch.style.setProperty('--left', `${left}px`);
+    branch.style.setProperty('--top', `${bar.bottom}px`);
+    branch.style.setProperty('--trunk', `${Math.max(8, center - left)}px`);
   };
 
-  const isShown = (): boolean => (wide.matches ? !('navHidden' in root.dataset) : 'navOpen' in root.dataset);
-
-  const show = (shown: boolean): void => {
-    if (wide.matches) {
-      root.toggleAttribute('data-nav-hidden', !shown);
-      store('navigation-hidden', String(!shown));
-    } else {
-      root.toggleAttribute('data-nav-open', shown);
-    }
-    update();
+  const close = (): void => {
+    const branch = opened && branchOf(opened);
+    if (!opened || !branch) return;
+    const planet = opened;
+    opened = null;
+    if (branch.contains(document.activeElement)) planet.focus();
+    if (items.some((item) => item.tabIndex === 0 && branch.contains(item))) makeReachable(planet);
+    planet.setAttribute('aria-expanded', 'false');
+    branch.hidden = true;
   };
 
-  const update = (): void => {
-    toggle.setAttribute('aria-expanded', String(isShown()));
+  const open = (planet: HTMLElement): void => {
+    const branch = branchOf(planet);
+    if (!branch || planet === opened) return;
+    close();
+    opened = planet;
+    planet.setAttribute('aria-expanded', 'true');
+    branch.hidden = false;
+    if (!row.matches) return;
+    const { left, right } = planet.getBoundingClientRect();
+    const hiddenRight = Math.max(right, left + BRANCH_ROOM) - nav.getBoundingClientRect().right;
+    if (hiddenRight > 0) nav.scrollLeft += hiddenRight;
+    else if (left < 0) nav.scrollLeft += left;
+    place();
+  };
+
+  const isDrawerOpen = (): boolean => 'navOpen' in root.dataset;
+  const showDrawer = (shown: boolean): void => {
+    root.toggleAttribute('data-nav-open', shown);
+    toggle.setAttribute('aria-expanded', String(shown));
     // Con el árbol encima de la página, lo de debajo no se puede usar.
-    const covered = !wide.matches && isShown();
-    for (const element of document.querySelectorAll('header, main')) element.toggleAttribute('inert', covered);
+    for (const element of document.querySelectorAll('header, main')) element.toggleAttribute('inert', shown);
   };
-
   const closeDrawer = (): void => {
-    if (wide.matches || !isShown()) return;
-    show(false);
+    if (!isDrawerOpen()) return;
+    showDrawer(false);
     toggle.focus();
   };
 
   toggle.addEventListener('click', () => {
-    show(!isShown());
-    if (!wide.matches) items.find(({ tabIndex }) => tabIndex === 0)?.focus();
+    showDrawer(true);
+    if (!current) return;
+    // El árbol se abre por la rama del astro actual.
+    const planet = isFoldable(current) ? current : planetOf(current);
+    if (planet) open(planet);
+    makeReachable(current);
+    current.focus();
   });
-  panel.querySelector('#navigation-close')?.addEventListener('click', closeDrawer);
+  nav.querySelector('#navigation-close')?.addEventListener('click', closeDrawer);
   document.querySelector('#navigation-backdrop')?.addEventListener('click', closeDrawer);
-  panel.addEventListener('keydown', ({ key }) => {
-    if (key === 'Escape') closeDrawer();
+
+  document.addEventListener('keydown', ({ key }) => {
+    if (key !== 'Escape') return;
+    if (row.matches) close();
+    else closeDrawer();
   });
-  wide.addEventListener('change', () => {
-    root.removeAttribute('data-nav-open');
-    update();
-  });
+  const closeFromOutside = ({ target }: Event): void => {
+    if (row.matches && opened && !(target instanceof Node && opened.parentElement?.contains(target))) close();
+  };
+  document.addEventListener('pointerdown', closeFromOutside, { capture: true });
+  document.addEventListener('focusin', closeFromOutside);
+  nav.addEventListener('scroll', place);
+  window.addEventListener('resize', place);
+
+  const useLayout = (): void => {
+    close();
+    showDrawer(false);
+    tree.setAttribute('aria-orientation', row.matches ? 'horizontal' : 'vertical');
+    // Si la fila no cabe entera, se centra el astro actual.
+    const shown = current && (isVisible(current) ? current : planetOf(current));
+    if (!row.matches || !shown) return;
+    const { left, width } = shown.getBoundingClientRect();
+    nav.scrollLeft += left + width / 2 - nav.clientWidth / 2;
+  };
+  row.addEventListener('change', useLayout);
+  useLayout();
 
   tree.addEventListener('focusin', ({ target }) => {
     if (target instanceof HTMLElement && items.includes(target)) makeReachable(target);
   });
   tree.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
-    const arrow = event.target.closest('.arrow');
-    if (arrow) {
-      const item = arrow.parentElement?.querySelector<HTMLElement>(':scope > [role="treeitem"]');
-      if (item) setExpanded(item, item.ariaExpanded !== 'true');
+    const planet = event.target
+      .closest('.arrow')
+      ?.parentElement?.querySelector<HTMLElement>(':scope > [role="treeitem"]');
+    if (planet) {
+      if (planet === opened) close();
+      else open(planet);
+      planet.focus({ preventScroll: true, focusVisible: false });
       return;
     }
     const link = event.target.closest('a');
-    if (!link || wide.matches || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
     // El astro actual ya está a la vista: basta con cerrar el árbol.
-    if (link.ariaCurrent === 'page') event.preventDefault();
+    if (link === current) event.preventDefault();
+    close();
     closeDrawer();
   });
   tree.addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     const visible = items.filter(isVisible);
     const index = visible.findIndex((item) => item === event.target);
-    const action = treeAction(
-      event.key,
-      visible.map((item) => ({
-        level: Number(item.ariaLevel),
-        expanded: isFoldable(item) ? item.ariaExpanded === 'true' : null,
-      })),
-      index,
-    );
     const item = visible[index];
     if (!item) return;
+    const action = treeAction(
+      event.key,
+      visible.map((other) => ({
+        level: Number(other.ariaLevel),
+        expanded: isFoldable(other) ? other === opened : null,
+      })),
+      index,
+      row.matches,
+    );
     // Las teclas del árbol no desplazan la página, aunque no haya adónde ir.
     if (/^(Arrow(Up|Down|Left|Right)|Home|End)$/.test(event.key)) event.preventDefault();
     if (action?.type === 'focus') visible[action.index]?.focus();
-    else if (action) setExpanded(item, action.type === 'expand');
+    else if (action?.type === 'expand') open(item);
+    else if (action) close();
   });
-}
-
-// Sin permiso para guardar datos, el estado dura lo que la página.
-function store(key: string, value: string): void {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    // No pasa nada: solo no se recordará.
-  }
 }

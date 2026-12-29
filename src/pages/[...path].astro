@@ -96,44 +96,42 @@ const detailedInterior = layers.length > 0 && layers.every(({ interior }) => int
         />
       </div>
     </header>
-    <div class="layout">
-      <BodyTree bodyId={bodyId} locale={locale} />
-      <main>
-        <section aria-label={texts.sceneLabel}>
-          <div
-            id="scene"
-            data-body={bodyId}
-            data-axial-tilt={axialTilt ?? 0}
-            data-moons={JSON.stringify(sceneMoons)}
-            data-layers={JSON.stringify(toSceneLayers(layers))}
-          >
+    <BodyTree bodyId={bodyId} locale={locale} />
+    <main>
+      <section aria-label={texts.sceneLabel}>
+        <div
+          id="scene"
+          data-body={bodyId}
+          data-axial-tilt={axialTilt ?? 0}
+          data-moons={JSON.stringify(sceneMoons)}
+          data-layers={JSON.stringify(toSceneLayers(layers))}
+        >
+        </div>
+        <div id="scene-controls" data-view="planet">
+          <div class="buttons">
+            <button type="button" id="interior-toggle" aria-pressed="false">{t.showInterior}</button>
+            {
+              sceneMoons.length > 0 && (
+                <button type="button" id="moons-toggle" role="switch" aria-checked="false" aria-controls="moon-controls">
+                  <span class="track" />
+                  {t.showMoons}
+                </button>
+              )
+            }
           </div>
-          <div id="scene-controls" data-view="planet">
-            <div class="buttons">
-              <button type="button" id="interior-toggle" aria-pressed="false">{t.showInterior}</button>
-              {
-                sceneMoons.length > 0 && (
-                  <button type="button" id="moons-toggle" role="switch" aria-checked="false" aria-controls="moon-controls">
-                    <span class="track" />
-                    {t.showMoons}
-                  </button>
-                )
-              }
-            </div>
-            {sceneMoons.length > 0 && <MoonControls moons={sceneMoons} locale={locale} />}
-            {detailedInterior && <div id="interior" hidden><InteriorPanel bodyId={bodyId} locale={locale} /></div>}
-            {MOONLESS.includes(bodyId) && <p class="moonless">{t.noMoons}</p>}
-            <div class="notes">
-              <p id="scene-hint">{t.sceneHint} {axialTilt === null ? t.uprightAxisHint : t.axisHint}</p>
-              <div id="layer-legend"><LayerLegend bodyId={bodyId} locale={locale} /></div>
-              {sceneMoons.length > 0 && <p id="moons-hint">{t.moonsHint}</p>}
-            </div>
+          {sceneMoons.length > 0 && <MoonControls moons={sceneMoons} locale={locale} />}
+          {detailedInterior && <div id="interior" hidden><InteriorPanel bodyId={bodyId} locale={locale} /></div>}
+          {MOONLESS.includes(bodyId) && <p class="moonless">{t.noMoons}</p>}
+          <div class="notes">
+            <p id="scene-hint">{t.sceneHint} {axialTilt === null ? t.uprightAxisHint : t.axisHint}</p>
+            <div id="layer-legend"><LayerLegend bodyId={bodyId} locale={locale} /></div>
+            {sceneMoons.length > 0 && <p id="moons-hint">{t.moonsHint}</p>}
           </div>
-          <p id="scene-error" role="alert" hidden>{t.sceneError}</p>
-        </section>
-        <BodyPanel bodyId={bodyId} locale={locale} />
-      </main>
-    </div>
+        </div>
+        <p id="scene-error" role="alert" hidden>{t.sceneError}</p>
+      </section>
+      <BodyPanel bodyId={bodyId} locale={locale} />
+    </main>
   </body>
 </html>
 
@@ -223,15 +221,8 @@ const detailedInterior = layers.length > 0 && layers.every(({ interior }) => int
     color: var(--text);
   }
 
-  .layout {
-    display: flex;
-    flex: 1;
-    min-height: 0;
-  }
-
   main {
     flex: 1;
-    min-width: 0;
   }
 
   section {
@@ -366,6 +357,16 @@ const detailedInterior = layers.length > 0 && layers.every(({ interior }) => int
   @media (min-width: 48rem) {
     body {
       height: 100dvh;
+    }
+
+    /* La línea de separación va debajo de la fila de astros. */
+    header {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    #navigation-toggle {
+      display: none;
     }
 
     main {

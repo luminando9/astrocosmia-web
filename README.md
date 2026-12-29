@@ -33,9 +33,9 @@ El español está en `/`, el francés en `/fr/` y el inglés en `/en/`. Los dem�
 
 El menú es un árbol: el Sol, sus planetas y los satélites de cada uno. Sale de las listas de `src/data/index.ts` y su código está en `src/navigation`.
 
-- La flecha despliega y el nombre abre la página. Con el teclado: flechas, Inicio y Fin para moverse y desplegar, e Intro para abrir.
-- Por debajo de 1280 px de ancho se abre por encima de la página con el botón de la barra. En pantallas más anchas es un panel fijo que se puede ocultar.
-- El navegador recuerda las ramas abiertas y si el panel está oculto.
+- Es una fila bajo el título, con los satélites en vertical por encima de la escena. Si no cabe, se desplaza a los lados. Por debajo de 768 px de ancho es un árbol vertical que se abre con el botón de menú.
+- La flecha despliega y el nombre abre la página. Solo hay una rama abierta a la vez.
+- Con el teclado: flechas, Inicio y Fin para moverse y desplegar, Intro para abrir y Escape para cerrar.
 
 Para añadir un astro: su JSON y su entrada en `src/data`, su aspecto en `src/scene/looks.ts` y sus textos en `src/i18n`. TypeScript señala lo que falte.
 
