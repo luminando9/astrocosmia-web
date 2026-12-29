@@ -1,0 +1,32 @@
+{
+  "points": 1025,
+  "spacing": 1,
+  "base": -2173.4305,
+  "step": 0.00434201783,
+  "walkable": {
+    "minX": -220,
+    "maxX": 260,
+    "minZ": -260,
+    "maxZ": 220
+  },
+  "closerPhoto": {
+    "minX": -364,
+    "minZ": -404,
+    "size": 768
+  },
+  "farPhoto": {
+    "minX": -1920,
+    "minZ": -3000,
+    "width": 3840,
+    "depth": 5120
+  },
+  "start": {
+    "x": 86,
+    "z": -38
+  },
+  "centre": {
+    "latitude": 26.04676,
+    "longitude": 3.60101
+  },
+  "checked": "2026-12-29"
+}

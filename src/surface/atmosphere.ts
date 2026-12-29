@@ -1,39 +1,50 @@
-import { Mesh, PlaneGeometry, ShaderMaterial, type Vector3, type WebGLProgramParametersWithUniforms } from 'three';
-
-/**
- * Colores del cielo medidos en la panorámica PIA20840 de Curiosity, con el color ajustado por la NASA.
- * La foto solo llega a unos 25° de altura: más arriba, el cielo está recreado.
- */
-const HORIZON = [186, 158, 143];
-const MIDDLE = [204, 194, 185];
-const HIGH = [172, 163, 157];
-const NEAR_SUN = [246, 249, 251];
-/** Metros a los que la bruma tapa dos tercios de lo que hay detrás. Elegido para parecerse a la foto. */
-const HAZE_LENGTH = 13000;
+import {
+  Mesh,
+  PlaneGeometry,
+  ShaderMaterial,
+  SphereGeometry,
+  type Texture,
+  type Vector3,
+  type WebGLProgramParametersWithUniforms,
+} from 'three';
+import type { Colour, HazySky, SkyBody } from './places/place';
 
 export interface Atmosphere {
   /** El cielo, que ocupa todo el fondo. */
   sky: Mesh;
-  /** Añade la bruma a un material Lambert. Debe aplicarse dentro de `onBeforeCompile`. */
+  /** Añade la bruma a un material Lambert, si hay. Debe aplicarse dentro de `onBeforeCompile`. */
   addHaze: (shader: WebGLProgramParametersWithUniforms) => void;
 }
 
-const glsl = (colour: readonly number[]): string => `vec3(${colour.map((value) => (value / 255).toFixed(4)).join(', ')})`;
+const RADIAN = Math.PI / 180;
+const glsl = (colour: Colour): string => `vec3(${colour.map((value) => (value / 255).toFixed(4)).join(', ')})`;
 
-/** Cielo y bruma con el mismo color, para que lo lejano se funda con el cielo. `sun` mide 1 y apunta al sol. */
-export function createAtmosphere(sun: Vector3): Atmosphere {
+/** Dirección, de longitud 1, de algo que está a ese azimut (desde el norte hacia el este) y a esa altura. */
+export function towards(azimuth: number, height: number): [number, number, number] {
+  const [a, h] = [azimuth * RADIAN, height * RADIAN];
+  return [Math.sin(a) * Math.cos(h), Math.sin(h), -Math.cos(a) * Math.cos(h)];
+}
+
+/**
+ * Cielo y bruma con el mismo color, para que lo lejano se funda con el cielo. Sin atmósfera (`hazy` null),
+ * negro y sin bruma. `sun` mide 1 y apunta al sol; `sunSize` son los grados que ocupa.
+ */
+export function createAtmosphere(sun: Vector3, sunSize: number, hazy: HazySky | null): Atmosphere {
   // Los colores son los de la pantalla: se mezclan después de la conversión de Three.js.
   const functions = /* glsl */ `
 const vec3 SUN = vec3(${sun.toArray().map((value) => value.toFixed(5)).join(', ')});
 
 vec3 skyColour(vec3 direction) {
+  ${hazy ? `
   float height = max(direction.y, 0.0);
-  vec3 colour = mix(${glsl(HORIZON)}, ${glsl(MIDDLE)}, smoothstep(0.0, 0.13, height));
-  colour = mix(colour, ${glsl(HIGH)}, smoothstep(0.2, 0.75, height));
+  vec3 colour = mix(${glsl(hazy.horizon)}, ${glsl(hazy.middle)}, smoothstep(0.0, 0.13, height));
+  colour = mix(colour, ${glsl(hazy.high)}, smoothstep(0.2, 0.75, height));
   float towards = max(dot(direction, SUN), 0.0);
-  return mix(colour, ${glsl(NEAR_SUN)}, 0.85 * smoothstep(0.35, 1.0, towards) * smoothstep(-0.05, 0.15, height));
+  return mix(colour, ${glsl(hazy.nearSun)}, 0.85 * smoothstep(0.35, 1.0, towards) * smoothstep(-0.05, 0.15, height));` : `
+  return vec3(0.0);`}
 }
 `;
+  const radius = Math.sin((sunSize / 2) * RADIAN);
   const sky = new Mesh(
     new PlaneGeometry(2, 2),
     new ShaderMaterial({
@@ -51,12 +62,15 @@ ${functions}
 void main() {
   vec3 direction = normalize(vDirection);
   vec3 colour = skyColour(direction);
-  // El disco del sol, con su tamaño real visto desde Marte: un tercio de grado.
   float towards = dot(direction, SUN);
-  colour = mix(colour, vec3(1.0), smoothstep(0.985, 1.0, towards) * 0.7);
-  colour = mix(colour, vec3(1.0), smoothstep(0.9999943, 0.9999962, towards));
-  // Un poco de ruido evita escalones en los degradados.
-  colour += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+  ${hazy && !hazy.overcast ? 'colour = mix(colour, vec3(1.0), smoothstep(0.985, 1.0, towards) * 0.7);' : ''}
+  // El disco del sol, con el tamaño con que se ve desde ese astro.
+  float off = towards > 0.0 ? length(cross(direction, SUN)) : 1.0;
+  ${hazy ? '' : `// Un halo mínimo, el de cualquier cámara: sin aire, el cielo es negro hasta el borde.
+  colour += vec3(0.5) * exp(-max(off - ${radius.toFixed(6)}, 0.0) / ${(radius * 0.7).toFixed(6)});`}
+  ${hazy?.overcast ? '' : `colour = mix(vec3(1.0), colour, smoothstep(${(radius * 0.9).toFixed(6)}, ${(radius * 1.1).toFixed(6)}, off));`}
+  ${hazy ? `// Un poco de ruido evita escalones en los degradados.
+  colour += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;` : ''}
   gl_FragColor = vec4(colour, 1.0);
 }`,
     }),
@@ -68,6 +82,7 @@ void main() {
   return {
     sky,
     addHaze: (shader) => {
+      if (!hazy) return;
       shader.fragmentShader = shader.fragmentShader
         .replace('void main() {', `${functions}\nvoid main() {`)
         .replace(
@@ -76,9 +91,52 @@ void main() {
             float away = length(vViewPosition);
             vec3 direction = (-vViewPosition / away) * mat3(viewMatrix);
             direction.y = max(direction.y, 0.02);
-            gl_FragColor.rgb = mix(skyColour(direction), gl_FragColor.rgb, exp(-away / ${HAZE_LENGTH}.0));
+            gl_FragColor.rgb = mix(skyColour(direction), gl_FragColor.rgb, exp(-away / ${hazy.hazeLength.toFixed(1)}));
           }`,
         );
+    },
+  };
+}
+
+/** Metros a los que se dibujan los astros del cielo, detrás de todo el relieve. */
+const SKY_DISTANCE = 55000;
+
+/**
+ * Un astro en el cielo, con su tamaño y su fase: la parte iluminada es la que mira al sol. `follow` lo
+ * mantiene a la misma distancia de quien mira.
+ */
+export function createSkyBody(
+  { azimuth, height, size }: Omit<SkyBody, 'texture'>, texture: Texture, sun: Vector3,
+): { mesh: Mesh; follow: (from: Vector3) => void } {
+  const mesh = new Mesh(
+    new SphereGeometry(SKY_DISTANCE * Math.sin((size / 2) * RADIAN), 32, 24),
+    new ShaderMaterial({
+      uniforms: { map: { value: texture }, sun: { value: sun } },
+      vertexShader: /* glsl */ `
+varying vec2 vUv;
+varying vec3 vNormal;
+void main() {
+  vUv = uv;
+  vNormal = mat3(modelMatrix) * normal;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`,
+      fragmentShader: /* glsl */ `
+uniform sampler2D map;
+uniform vec3 sun;
+varying vec2 vUv;
+varying vec3 vNormal;
+void main() {
+  gl_FragColor = vec4(texture2D(map, vUv).rgb * 7.0 * max(dot(normalize(vNormal), sun), 0.0), 1.0);
+  #include <colorspace_fragment>
+}`,
+    }),
+  );
+  mesh.frustumCulled = false;
+  const direction = towards(azimuth, height);
+  return {
+    mesh,
+    follow: ({ x, y, z }) => {
+      mesh.position.set(x + direction[0] * SKY_DISTANCE, y + direction[1] * SKY_DISTANCE, z + direction[2] * SKY_DISTANCE);
     },
   };
 }

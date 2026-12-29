@@ -1,4 +1,5 @@
-import { startSurface, type Quality, type SurfaceControls } from './scene';
+import { loadPlace, type PlaceId } from './places/load';
+import { startSurface, type Quality, type StopView, type SurfaceControls } from './scene';
 
 const QUALITY_KEY = 'surface-quality';
 /** Por la posición de la tecla, no por su letra: en un teclado francés son Z, Q, S y D. */
@@ -13,7 +14,7 @@ const KEYS: Record<string, [forward: number, right: number]> = {
   ArrowRight: [0, 1],
 };
 
-/** Conecta la escena con src/pages/[...locale]/mars/surface.astro. */
+/** Conecta la escena con src/pages/[...locale]/[place]/surface.astro. */
 export async function connectSurface(page: HTMLElement): Promise<void> {
   const find = <T extends HTMLElement>(selector: string): T => {
     const element = page.querySelector<T>(selector);
@@ -33,9 +34,29 @@ export async function connectSurface(page: HTMLElement): Promise<void> {
   };
   showQuality(stored ?? 'high');
 
+  const markers = [...page.querySelectorAll<HTMLButtonElement>('.marker')];
+  /** La parada que se puede abrir desde donde se está, la más cercana. */
+  let reachable: number | null = null;
+  const showStops = (stops: readonly StopView[]): void => {
+    reachable = null;
+    stops.forEach(({ at, metres, reachable: near }, i) => {
+      const marker = markers[i];
+      if (!marker) return;
+      marker.hidden = at === null;
+      marker.toggleAttribute('data-reachable', near);
+      if (near && metres < (stops[reachable ?? -1]?.metres ?? Infinity)) reachable = i;
+      if (!at) return;
+      marker.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px) translate(-50%, -115%)`;
+      const label = marker.querySelector('.metres');
+      const text = String(Math.round(metres));
+      if (label && label.textContent !== text) label.textContent = text;
+    });
+  };
+
   let surface: SurfaceControls;
   try {
-    surface = await startSurface(view, stored ?? 'high', {
+    surface = await startSurface(view, await loadPlace(page.dataset.place as PlaceId), stored ?? 'high', {
+      onStops: showStops,
       onObstacle: (met) => {
         obstacle.textContent = met === null ? '' : (obstacle.dataset[met] ?? '');
       },
@@ -71,6 +92,8 @@ export async function connectSurface(page: HTMLElement): Promise<void> {
 
   const pressed = new Set<string>();
   let running = false;
+  // Con el dedo no se captura el cursor: se camina con la palanca y se mira arrastrando.
+  let touching = false;
   const updateMove = (): void => {
     let [forward, right] = [0, 0];
     for (const code of pressed) {
@@ -78,27 +101,30 @@ export async function connectSurface(page: HTMLElement): Promise<void> {
       right += KEYS[code]?.[1] ?? 0;
     }
     // Dos teclas para lo mismo, como W y la flecha, no van más rápido.
-    surface.setMove(Math.sign(forward), Math.sign(right), running);
+    surface.setMove(Math.sign(forward), Math.sign(right), running ? 1 : 0);
   };
   const release = (): void => {
     pressed.clear();
     running = false;
+    surface.setJump(false);
     updateMove();
   };
-  const isWalking = (): boolean => document.pointerLockElement === view;
+  const isLocked = (): boolean => document.pointerLockElement === view;
 
   window.addEventListener('keydown', (event) => {
     running = event.shiftKey;
-    if (isWalking() && event.code in KEYS && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      event.preventDefault();
-      pressed.add(event.code);
+    if (isLocked() && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (event.code in KEYS) pressed.add(event.code);
+      if (event.code === 'Space') surface.setJump(true);
+      if (event.code in KEYS || event.code === 'Space') event.preventDefault();
     }
-    updateMove();
+    if (!touching) updateMove();
   });
   window.addEventListener('keyup', (event) => {
     running = event.shiftKey;
     pressed.delete(event.code);
-    updateMove();
+    if (event.code === 'Space') surface.setJump(false);
+    if (!touching) updateMove();
   });
   window.addEventListener('blur', release);
 
@@ -110,38 +136,152 @@ export async function connectSurface(page: HTMLElement): Promise<void> {
       console.warn('El navegador no ha dejado capturar el cursor', error);
     }
   };
-  start.addEventListener('click', () => void capture());
-  document.addEventListener('pointerlockchange', () => {
-    const walking = isWalking();
+  const setWalking = (walking: boolean): void => {
     page.dataset.state = walking ? 'walking' : 'paused';
     surface.setActive(walking);
     if (!walking) {
       release();
       start.focus();
     }
+  };
+  start.addEventListener('click', (event) => {
+    touching = event instanceof PointerEvent && event.pointerType === 'touch';
+    page.toggleAttribute('data-touch', touching);
+    if (touching) setWalking(true);
+    else void capture();
   });
+  // Al abrir una foto se libera el cursor, para poder pulsar los botones y los enlaces.
+  let viewing = false;
+  document.addEventListener('pointerlockchange', () => {
+    if (!viewing) setWalking(isLocked());
+  });
+  const status = find('#stop-status');
+  const openStop = async (index: number): Promise<void> => {
+    if (viewing) return;
+    viewing = true;
+    surface.setActive(false);
+    release();
+    if (document.pointerLockElement) document.exitPointerLock();
+    page.dataset.state = 'paused';
+    // Si se empezara a caminar mientras carga, la foto se abriría en medio del paseo.
+    start.disabled = true;
+    status.textContent = status.dataset.loading ?? '';
+    try {
+      await surface.openStop(index);
+      status.textContent = '';
+      page.dataset.state = 'photo';
+      for (const section of page.querySelectorAll<HTMLElement>('.stop')) {
+        section.toggleAttribute('data-open', section.dataset.stop === String(index));
+      }
+      page.querySelector<HTMLElement>('.stop[data-open] .close-stop')?.focus();
+    } catch (error) {
+      console.error(error);
+      viewing = false;
+      status.textContent = status.dataset.error ?? '';
+    } finally {
+      start.disabled = false;
+    }
+  };
+  /** `resume`: seguir caminando; si no, se queda en pausa. */
+  const closeStop = (resume: boolean): void => {
+    viewing = false;
+    surface.closeStop();
+    setWalking(resume && touching);
+    if (resume && !touching) void capture();
+  };
+  for (const button of page.querySelectorAll<HTMLElement>('.marker, .open-stop')) {
+    button.addEventListener('click', () => void openStop(Number(button.dataset.stop)));
+  }
+  for (const button of page.querySelectorAll('.close-stop')) button.addEventListener('click', () => closeStop(true));
+  document.addEventListener('mousedown', ({ button }) => {
+    if (button === 0 && isLocked() && reachable !== null) void openStop(reachable);
+  });
+  window.addEventListener('keydown', (event) => {
+    if (event.code === 'KeyE' && isLocked() && reachable !== null) void openStop(reachable);
+    if (page.dataset.state !== 'photo') return;
+    if (event.key === 'Escape') closeStop(false);
+    const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+    if (!arrow) return;
+    event.preventDefault();
+    surface.look((arrow[0] ?? 0) * 30, (arrow[1] ?? 0) * 30);
+  });
+  view.addEventListener('wheel', (event) => {
+    if (page.dataset.state !== 'photo') return;
+    event.preventDefault();
+    surface.zoom(Math.exp(event.deltaY * 0.001));
+  }, { passive: false });
+  find('#pause').addEventListener('click', () => {
+    touching = false;
+    setWalking(false);
+  });
+  connectTouch(find('#stick'), find('#jump'), surface);
 
   document.addEventListener('mousemove', ({ movementX, movementY }) => {
-    if (isWalking()) surface.look(movementX, movementY);
+    if (isLocked()) surface.look(movementX, movementY);
   });
   // Sin capturar el cursor, como en una pantalla táctil, se mira arrastrando.
-  let drag: { id: number; x: number; y: number } | null = null;
+  const fingers = new Map<number, { x: number; y: number }>();
+  const spread = (): number => {
+    const [a, b] = [...fingers.values()];
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+  };
   view.addEventListener('pointerdown', ({ pointerId, clientX, clientY }) => {
-    if (isWalking()) return;
-    drag = { id: pointerId, x: clientX, y: clientY };
+    if (isLocked()) return;
+    fingers.set(pointerId, { x: clientX, y: clientY });
     view.setPointerCapture(pointerId);
   });
   view.addEventListener('pointermove', ({ pointerId, clientX, clientY }) => {
-    if (drag?.id !== pointerId) return;
-    // Al revés que con el ratón: se arrastra el paisaje.
-    surface.look((drag.x - clientX) * 1.5, (drag.y - clientY) * 1.5);
-    drag = { id: pointerId, x: clientX, y: clientY };
+    const last = fingers.get(pointerId);
+    if (!last) return;
+    const before = spread();
+    fingers.set(pointerId, { x: clientX, y: clientY });
+    // Con dos dedos se acerca la foto. Al revés que con el ratón: se arrastra el paisaje.
+    if (before > 0) surface.zoom(before / Math.max(1, spread()));
+    else surface.look((last.x - clientX) * 1.5, (last.y - clientY) * 1.5);
   });
-  const endDrag = (): void => {
-    drag = null;
+  const endDrag = ({ pointerId }: PointerEvent): void => {
+    fingers.delete(pointerId);
   };
   view.addEventListener('pointerup', endDrag);
   view.addEventListener('pointercancel', endDrag);
+}
+
+/** Parte del recorrido de la palanca en la que aún no se camina, y desde la que se empieza a correr. */
+const STICK_REST = 0.15;
+const STICK_RUN = 0.75;
+
+function connectTouch(stick: HTMLElement, jump: HTMLElement, surface: SurfaceControls): void {
+  const knob = stick.querySelector('span');
+  let finger: number | null = null;
+  const follow = ({ clientX, clientY }: PointerEvent): void => {
+    const { left, top, width } = stick.getBoundingClientRect();
+    const radius = width / 2;
+    const [x, y] = [(clientX - left) / radius - 1, (clientY - top) / radius - 1];
+    const length = Math.hypot(x, y);
+    const shown = Math.min(1, 1 / (length || 1)) * radius * 0.6;
+    if (knob) knob.style.translate = `${x * shown}px ${y * shown}px`;
+    if (length < STICK_REST) surface.setMove(0, 0, 0);
+    else surface.setMove(-y, x, Math.min(1, Math.max(0, (length - STICK_RUN) / (1 - STICK_RUN))));
+  };
+  const rest = (): void => {
+    finger = null;
+    if (knob) knob.style.translate = '';
+    surface.setMove(0, 0, 0);
+  };
+  stick.addEventListener('pointerdown', (event) => {
+    finger = event.pointerId;
+    stick.setPointerCapture(finger);
+    follow(event);
+  });
+  stick.addEventListener('pointermove', (event) => {
+    if (event.pointerId === finger) follow(event);
+  });
+  for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) stick.addEventListener(end, rest);
+  jump.addEventListener('pointerdown', ({ pointerId }) => {
+    jump.setPointerCapture(pointerId);
+    surface.setJump(true);
+  });
+  for (const end of ['pointerup', 'pointercancel']) jump.addEventListener(end, () => surface.setJump(false));
 }
 
 // Sin permiso para guardar datos, la elección dura lo que la página.

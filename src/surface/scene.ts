@@ -8,32 +8,24 @@ import {
   MeshLambertMaterial,
   PerspectiveCamera,
   Scene,
+  SRGBColorSpace,
+  TextureLoader,
   Vector3,
   WebGLRenderer,
   type Material,
   type Texture,
 } from 'three';
-import heightsUrl from '../assets/gale/heights.bin?url';
-import distanceUrl from '../assets/gale/distance.bin?url';
-import distanceInfo from '../assets/gale/distance.json';
-import closerPhotoUrl from '../assets/gale/photo-closer.ktx2?url';
-import photoUrl from '../assets/gale/photo.ktx2?url';
-import gravelUrl from '../assets/gale/gravel.ktx2?url';
-import gravelNormalUrl from '../assets/gale/gravel-normal.ktx2?url';
-import rockUrl from '../assets/gale/rock.ktx2?url';
-import rockNormalUrl from '../assets/gale/rock-normal.ktx2?url';
-import sandUrl from '../assets/gale/sand.ktx2?url';
-import sandNormalUrl from '../assets/gale/sand-normal.ktx2?url';
-import info from '../assets/gale/terrain.json';
-import toneUrl from '../assets/gale/tone.bin?url';
-import { createAtmosphere, type Atmosphere } from './atmosphere';
+import { createAtmosphere, createSkyBody, towards } from './atmosphere';
 import { buildDistance } from './distance';
-import { createGroundMaterial, DISTANT_TONE, GROUND_KINDS, toneColour, type GroundKind } from './ground-material';
+import { createDistantMaterial, createGroundMaterial, linear } from './ground-material';
+import { move, startMotion } from './motion';
+import { GROUND_KINDS, type GroundKind, type LightSettings, type Place } from './places/place';
+import { createMarker, loadPanorama, MARKER_HEIGHT } from './panorama';
 import { createStones, type Stones } from './stones';
 import { createStonesView, type StonesView } from './stones-view';
 import { buildChunk, CHUNK_CELLS, chunkIndex, createTerrain, LEVEL_STEPS, levelFor, type Terrain } from './terrain';
 import { createTextureLoading } from './textures';
-import { EYE_HEIGHT, heading, RUN_SPEED, walk, WALK_SPEED, type Obstacle } from './walk';
+import { EYE_HEIGHT, heading, RUN_SPEED, WALK_SPEED, type Obstacle } from './walk';
 
 export type Quality = 'low' | 'high';
 
@@ -48,24 +40,17 @@ const SETTINGS: Record<Quality, Settings> = {
   low: { maxPixelRatio: 0.75, levels: [70, 180] },
 };
 
-const COLOURS: Record<GroundKind, string> = { sand: sandUrl, gravel: gravelUrl, rock: rockUrl };
-const NORMALS: Record<GroundKind, string> = { sand: sandNormalUrl, gravel: gravelNormalUrl, rock: rockNormalUrl };
-
-/**
- * De dónde viene el sol, en grados desde el norte hacia el este: el mismo lado que en la foto, estimado
- * con el brillo de sus laderas. La altura es ilustrativa.
- */
-const SUN_AZIMUTH = 299;
-const SUN_HEIGHT = 36;
 /** Las piedras dan sombra hasta estos metros, y se recalcula cada pocos pasos. */
 const SHADOW_REACH = 32;
 const SHADOW_STEP = 4;
 const FIELD_OF_VIEW = 65;
+/** Al mirar la foto de una parada se puede acercar y alejar entre estos grados. */
+const ZOOM: readonly [number, number] = [20, 85];
+/** Se puede abrir una parada si se mira hacia ella, con este margen en radianes, o si se está a estos metros. */
+const AIM = 0.09;
+const CLOSE = 4;
 const LOOK_SPEED = 0.0022;
 const MAX_PITCH = 1.45;
-/** Hacia dónde se mira al empezar: una de las colinas, al suroeste. */
-const START_YAW = 2.67;
-const START_PITCH = -0.03;
 /**
  * Mientras se camina se mide la fluidez. Si es poca, se baja la resolución por pasos y, si no basta, se
  * avisa. Tras cada cambio se descartan unos fotogramas.
@@ -83,21 +68,40 @@ export interface SurfaceControls {
   /** Con false se deja de mover: el ratón vuelve a la página. */
   setActive: (active: boolean) => void;
   look: (dx: number, dy: number) => void;
-  /** Teclas pulsadas: adelante y derecha, de -1 a 1. */
-  setMove: (forward: number, right: number, run: boolean) => void;
+  /** Hacia dónde se quiere ir, adelante y derecha, de -1 a 1; `speed`, de 0 a 1, entre caminar y correr. */
+  setMove: (forward: number, right: number, speed: number) => void;
+  /** Con true, salta en cuanto pisa el suelo. */
+  setJump: (jump: boolean) => void;
+  /** Muestra la foto de una parada, con la misma mirada que en el paseo. Falla si no se puede cargar. */
+  openStop: (stop: number) => Promise<void>;
+  closeStop: () => void;
+  /** Con la foto abierta, la acerca (menos de 1) o la aleja. */
+  zoom: (factor: number) => void;
+}
+
+/** Dónde se ve en la pantalla el poste de una parada. */
+export interface StopView {
+  /** Píxeles desde la esquina superior izquierda. Null si queda detrás. */
+  at: { x: number; y: number } | null;
+  metres: number;
+  /** Si se mira hacia ella o está al lado. */
+  reachable: boolean;
 }
 
 export interface SurfaceEvents {
+  /** En cada fotograma del paseo, si hay paradas. */
+  onStops: (stops: readonly StopView[]) => void;
   onObstacle: (obstacle: Obstacle | null) => void;
   onSlow: () => void;
   onFrames?: (perSecond: number) => void;
 }
 
-/** Carga los datos de la zona y la dibuja en `container`. Falla si no hay WebGL o no se pueden cargar. */
+/** Carga los datos de un lugar y lo dibuja en `container`. Falla si no hay WebGL o no se pueden cargar. */
 export async function startSurface(
   container: HTMLElement,
+  place: Place,
   initialQuality: Quality,
-  { onObstacle, onSlow, onFrames }: SurfaceEvents,
+  { onObstacle, onSlow, onFrames, onStops }: SurfaceEvents,
 ): Promise<SurfaceControls> {
   const renderer = new WebGLRenderer({ antialias: true });
   const scene = new Scene();
@@ -105,20 +109,16 @@ export async function startSurface(
   // de otras.
   const distant = new Scene();
   renderer.autoClear = false;
-  const [azimuth, altitude] = [(SUN_AZIMUTH * Math.PI) / 180, (SUN_HEIGHT * Math.PI) / 180];
-  const towardsSun = new Vector3(
-    Math.sin(azimuth) * Math.cos(altitude),
-    Math.sin(altitude),
-    -Math.cos(azimuth) * Math.cos(altitude),
-  );
-  const atmosphere = createAtmosphere(towardsSun);
-  distant.add(atmosphere.sky, ...createLights(towardsSun).all);
-  const { sun, all: lights } = createLights(towardsSun);
+  const { light: lightSettings } = place;
+  const towardsSun = new Vector3(...towards(lightSettings.azimuth, lightSettings.height));
+  const atmosphere = createAtmosphere(towardsSun, lightSettings.sunSize, place.sky);
+  distant.add(atmosphere.sky, ...createLights(towardsSun, lightSettings).all);
+  const { sun, all: lights } = createLights(towardsSun, lightSettings);
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, {
     left: -SHADOW_REACH, right: SHADOW_REACH, top: SHADOW_REACH, bottom: -SHADOW_REACH, near: 1, far: 200,
   });
-  sun.shadow.radius = 1.6;
+  sun.shadow.radius = lightSettings.shadow.blur;
   sun.shadow.normalBias = 0.02;
   sun.shadow.bias = -0.0001;
   sun.shadow.autoUpdate = false;
@@ -127,13 +127,18 @@ export async function startSurface(
 
   let quality = initialQuality;
   const { load } = createTextureLoading(renderer);
-  const loadKinds = async (urls: Record<GroundKind, string>): Promise<Record<GroundKind, Texture>> => {
-    const textures = await Promise.all(GROUND_KINDS.map((kind) => load(urls[kind], { repeat: true, anisotropy: 4 })));
+  const { kinds } = place.ground;
+  const loadKinds = async (which: 'texture' | 'relief'): Promise<Record<GroundKind, Texture>> => {
+    const textures = await Promise.all(GROUND_KINDS.map((kind) => load(kinds[kind][which], { repeat: true, anisotropy: 4 })));
     return Object.fromEntries(GROUND_KINDS.map((kind, i) => [kind, textures[i]])) as Record<GroundKind, Texture>;
   };
-  const [heights, photo] = await Promise.all([loadData(heightsUrl), load(photoUrl, { anisotropy: 8 })]);
-  const terrain = createTerrain(info, new Uint16Array(heights));
-  const surface = createGroundMaterial(photo, terrain.size, atmosphere, info.closerPhoto);
+  const [heights, photo] = await Promise.all([
+    loadData(place.terrain.heights),
+    load(place.photo.whole, { anisotropy: 8 }),
+  ]);
+  const { start, walkable } = place.terrain;
+  const terrain = createTerrain(place.terrain, new Uint16Array(heights));
+  const surface = createGroundMaterial(photo, terrain.size, atmosphere, place);
   surface.setHigh(quality === 'high');
   const setShadows = (): void => {
     sun.castShadow = quality === 'high';
@@ -143,14 +148,16 @@ export async function startSurface(
   const ground = createGround(terrain, surface.material);
   scene.add(ground.object);
 
-  const walker = { ...info.start };
+  const walker = startMotion(terrain, start);
   const camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 1600);
-  const distantCamera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 60, 60000);
+  const distantCamera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 60, 110000);
   camera.rotation.order = distantCamera.rotation.order = 'YXZ';
   let stones: { all: Stones; view: StonesView } | null = null;
   const shadowAt = new Vector3(Infinity, 0, 0);
-  let [yaw, pitch] = [START_YAW, START_PITCH];
-  let move = { forward: 0, right: 0, run: false };
+  let { yaw, pitch } = place.view;
+  let wanted = { forward: 0, right: 0, speed: 0 };
+  let jump = false;
+  const skyBodies: ReturnType<typeof createSkyBody>[] = [];
   let active = false;
   let obstacle: Obstacle | null = null;
   let sinceObstacle = 0;
@@ -159,10 +166,11 @@ export async function startSurface(
   let counter = { frames: 0, seconds: 0 };
 
   const placeCamera = (): void => {
-    camera.position.set(walker.x, terrain.heightAt(walker.x, walker.z) + EYE_HEIGHT, walker.z);
+    camera.position.set(walker.x, walker.y + EYE_HEIGHT, walker.z);
     camera.rotation.set(pitch, yaw, 0);
     distantCamera.position.copy(camera.position);
     distantCamera.rotation.copy(camera.rotation);
+    for (const { follow } of skyBodies) follow(camera.position);
   };
   const updateShadow = (): void => {
     if (Math.hypot(shadowAt.x - camera.position.x, shadowAt.z - camera.position.z) < SHADOW_STEP) return;
@@ -187,16 +195,53 @@ export async function startSurface(
     renderer.render(distant, distantCamera);
     gl.depthRange(0, 1);
   };
+  const markers = place.stops.map(({ x, z }) => {
+    const marker = createMarker();
+    marker.position.set(x, terrain.heightAt(x, z), z);
+    scene.add(marker);
+    return marker;
+  });
+  const photoCamera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 1, 200);
+  photoCamera.rotation.order = 'YXZ';
+  const photos = new Map<string, Promise<Scene>>();
+  let panorama: Scene | null = null;
+  const locate = new Vector3();
+  const showStops = (): void => {
+    if (markers.length === 0) return;
+    onStops(markers.map(({ position }) => {
+      const metres = Math.hypot(position.x - walker.x, position.z - walker.z);
+      locate.copy(position).setY(position.y + MARKER_HEIGHT);
+      camera.updateMatrixWorld();
+      const inView = locate.clone().applyMatrix4(camera.matrixWorldInverse);
+      // Basta con mirar a cualquier altura del poste.
+      const aimed = inView.z < 0 && Math.abs(Math.atan2(inView.x, -inView.z)) < AIM && Math.abs(pitch) < 0.7;
+      locate.project(camera);
+      return {
+        at: inView.z < 0
+          ? { x: ((locate.x + 1) / 2) * container.clientWidth, y: ((1 - locate.y) / 2) * container.clientHeight }
+          : null,
+        metres,
+        reachable: aimed || metres < CLOSE,
+      };
+    }));
+  };
+  const renderPhoto = (shown: Scene): void => {
+    photoCamera.rotation.set(pitch, yaw, 0);
+    renderer.clear();
+    renderer.render(shown, photoCamera);
+  };
   const updateGround = (): void => ground.update(camera.position, SETTINGS[quality].levels);
   const resize = (): void => {
     const { clientWidth: width, clientHeight: height } = container;
     if (width === 0 || height === 0) return;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, SETTINGS[quality].maxPixelRatio) * resolution);
     renderer.setSize(width, height);
-    camera.aspect = distantCamera.aspect = width / height;
+    camera.aspect = distantCamera.aspect = photoCamera.aspect = width / height;
     camera.updateProjectionMatrix();
     distantCamera.updateProjectionMatrix();
-    render();
+    photoCamera.updateProjectionMatrix();
+    if (panorama) renderPhoto(panorama);
+    else render();
   };
 
   const measure = (seconds: number): void => {
@@ -221,19 +266,22 @@ export async function startSurface(
     resize();
   };
 
+  const around = {
+    terrain, gravity: place.gravity, bounds: walkable,
+    blocker: (x: number, z: number) => stones?.all.touching(x, z) ?? null,
+  };
   let previous: number | null = null;
   const animate = (time: number): void => {
     const seconds = previous === null ? 0 : (time - previous) / 1000;
     previous = time;
     measure(seconds);
+    if (panorama) return renderPhoto(panorama);
     surface.update(Math.min(seconds, 0.1));
-    const direction = active ? heading(move.forward, move.right, yaw) : null;
-    let met: Obstacle | null = null;
-    if (direction) {
-      // Tras una pausa larga no se da un salto.
-      const distance = Math.min(seconds, 0.1) * (move.run ? RUN_SPEED : WALK_SPEED);
-      met = walk(terrain, walker, direction, distance, info.walkable, stones?.all.touching);
-    }
+    const direction = active ? heading(wanted.forward, wanted.right, yaw) : null;
+    const pace = WALK_SPEED + (RUN_SPEED - WALK_SPEED) * wanted.speed;
+    // Tras una pausa larga no se da un salto. En pausa, quien está en el aire acaba de caer.
+    const met = move(
+      walker, direction ? [direction[0] * pace, direction[1] * pace] : [0, 0], active && jump, Math.min(seconds, 0.1), around);
     sinceObstacle = met ? 0 : sinceObstacle + seconds;
     if (met !== obstacle && (met || sinceObstacle > OBSTACLE_SECONDS)) onObstacle((obstacle = met));
     placeCamera();
@@ -241,33 +289,51 @@ export async function startSurface(
     stones?.view.update(walker.x, walker.z);
     updateShadow();
     render();
+    showStops();
   };
 
   // Ya se puede caminar: lo demás aparece según se carga. Si algo falla, queda la foto.
   const warn = (error: unknown): void => console.warn('No se ha podido cargar una textura del suelo', error);
-  const rock = loadKinds(COLOURS).then((textures) => {
+  const rock = loadKinds('texture').then((textures) => {
     surface.setDetail(textures);
     return textures.rock;
   });
   rock.catch(warn);
-  loadData(distanceUrl).then((data) => distant.add(...createDistance(data, terrain.size, atmosphere)), warn);
-  Promise.all([loadData(toneUrl), rock]).then(([data, texture]) => {
+  const far = createDistantMaterial(place, atmosphere);
+  loadData(place.distance.heights).then((data) => distant.add(...createDistance(place, data, terrain.size, far.material)), warn);
+  if (place.photo.far) load(place.photo.far.url, { anisotropy: 4 }).then(far.setPhoto, warn);
+  for (const body of place.bodies) {
+    new TextureLoader().loadAsync(body.texture).then((texture) => {
+      texture.colorSpace = SRGBColorSpace;
+      const seen = createSkyBody(body, texture, towardsSun);
+      skyBodies.push(seen);
+      distant.add(seen.mesh);
+    }, warn);
+  }
+  let relief: Promise<Record<GroundKind, Texture>> | null = null;
+  Promise.all([loadData(place.stones.map), rock]).then(([data, texture]) => {
     const values = new Uint8Array(data);
     const points = Math.sqrt(values.length);
-    const all = createStones(terrain, { values, points, spacing: terrain.size / points }, info.start);
-    const view = createStonesView(all, terrain, atmosphere);
+    const all = createStones(terrain, { values, points, spacing: terrain.size / points }, place.stones, [start, ...place.stops]);
+    const view = createStonesView(all, terrain, place, atmosphere, towardsSun, {
+      shadowReach: SHADOW_REACH,
+      farGround: () => SETTINGS[quality].levels[0],
+    });
     view.setHigh(quality === 'high');
     view.setTexture(texture);
     scene.add(view.object);
     stones = { all, view };
+    relief?.then(({ rock: normal }) => view.setRelief(normal), warn);
     shadowAt.x = Infinity;
   }, warn);
   let highRequested = false;
   const loadHigh = (): void => {
     if (highRequested || quality !== 'high') return;
     highRequested = true;
-    load(closerPhotoUrl, { anisotropy: 8 }).then(surface.setCloserPhoto, warn);
-    loadKinds(NORMALS).then(surface.setRelief, warn);
+    load(place.photo.closer.url, { anisotropy: 8 }).then(surface.setCloserPhoto, warn);
+    relief = loadKinds('relief');
+    relief.then(surface.setRelief, warn);
+    relief.then(({ rock: texture }) => stones?.view.setRelief(texture), warn);
   };
   loadHigh();
 
@@ -298,11 +364,36 @@ export async function startSurface(
       active = value;
     },
     look: (dx, dy) => {
-      yaw -= dx * LOOK_SPEED;
-      pitch = Math.min(MAX_PITCH, Math.max(-MAX_PITCH, pitch - dy * LOOK_SPEED));
+      // Con la foto acercada, el mismo gesto gira menos.
+      const speed = LOOK_SPEED * (panorama ? photoCamera.fov / FIELD_OF_VIEW : 1);
+      yaw -= dx * speed;
+      pitch = Math.min(MAX_PITCH, Math.max(-MAX_PITCH, pitch - dy * speed));
     },
-    setMove: (forward, right, run) => {
-      move = { forward, right, run };
+    setMove: (forward, right, speed) => {
+      wanted = { forward, right, speed };
+    },
+    setJump: (value) => {
+      jump = value;
+    },
+    openStop: async (index) => {
+      const stop = place.stops[index];
+      if (!stop) return;
+      const key = `${index} ${quality}`;
+      let loading = photos.get(key);
+      if (!loading) photos.set(key, (loading = loadPanorama(stop.frame, stop.images[quality])));
+      // Si falla, la próxima vez se vuelve a intentar.
+      loading.catch(() => photos.delete(key));
+      panorama = await loading;
+    },
+    closeStop: () => {
+      panorama = null;
+      photoCamera.fov = FIELD_OF_VIEW;
+      photoCamera.updateProjectionMatrix();
+    },
+    zoom: (factor) => {
+      if (!panorama) return;
+      photoCamera.fov = Math.min(ZOOM[1], Math.max(ZOOM[0], photoCamera.fov * factor));
+      photoCamera.updateProjectionMatrix();
     },
   };
 }
@@ -313,18 +404,15 @@ async function loadData(url: string): Promise<ArrayBuffer> {
   return response.arrayBuffer();
 }
 
-/** El sol y la luz que reparte el polvo del cielo. */
-function createLights(towardsSun: Vector3) {
-  const sun = new DirectionalLight(0xfffaf3, 3);
+/** El sol y la luz que llega del cielo y del suelo. */
+function createLights(towardsSun: Vector3, { colour, strength, fill }: LightSettings) {
+  const sun = new DirectionalLight(linear(colour), strength);
   sun.position.copy(towardsSun);
-  return { sun, all: [sun, new HemisphereLight(0xf6ece4, 0xa07a66, 1.35)] };
+  return { sun, all: [sun, new HemisphereLight(linear(fill.sky), linear(fill.ground), fill.strength)] };
 }
 
-/** El relieve lejano, de un solo color: no hay foto de él. */
-function createDistance(data: ArrayBuffer, inner: number, atmosphere: Atmosphere): Mesh[] {
-  const material = new MeshLambertMaterial({ color: toneColour(DISTANT_TONE) });
-  material.onBeforeCompile = atmosphere.addHaze;
-  return buildDistance(distanceInfo, new Uint16Array(data), inner).map(({ positions, normals, index }) => {
+function createDistance({ distance, radius }: Place, data: ArrayBuffer, inner: number, material: Material): Mesh[] {
+  return buildDistance(distance, new Uint16Array(data), inner, radius).map(({ positions, normals, index }) => {
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(positions, 3));
     geometry.setAttribute('normal', new BufferAttribute(normals, 3));

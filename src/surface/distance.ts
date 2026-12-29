@@ -13,13 +13,13 @@ export interface DistanceLayer {
   index: Uint32Array;
 }
 
-const MARS_RADIUS = 3396190;
-
 /**
  * Relieve lejano en capas, sin lo que ya cubre la capa más fina ni el terreno cercano, de lado `inner`.
- * Lo baja según la curvatura de Marte: 13 m a 10 km, 160 m a 33 km.
+ * Lo baja según la curvatura del astro, de radio `radius`: en Marte, 13 m a 10 km y 160 m a 33 km.
  */
-export function buildDistance({ base, step, layers }: DistanceInfo, values: Uint16Array, inner: number): DistanceLayer[] {
+export function buildDistance(
+  { base, step, layers }: DistanceInfo, values: Uint16Array, inner: number, radius: number,
+): DistanceLayer[] {
   let first = 0;
   let hole = { west: -inner / 2, north: -inner / 2, east: inner / 2, south: inner / 2 };
   const built = layers.map(({ spacing, west, north, width, height }) => {
@@ -35,7 +35,7 @@ export function buildDistance({ base, step, layers }: DistanceInfo, values: Uint
         const i = row * width + column;
         const own = valueAt(column, row);
         const [x, z] = [west + column * spacing, north + row * spacing];
-        positions.set([x, base + own * step - (x * x + z * z) / (2 * MARS_RADIUS), z], i * 3);
+        positions.set([x, base + own * step - (x * x + z * z) / (2 * radius), z], i * 3);
         // Junto a los huecos sin datos no se inventa una pendiente.
         const slope = (before: number, after: number): number =>
           before && after ? ((after - before) * step) / (2 * spacing) : 0;

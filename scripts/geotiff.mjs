@@ -1,9 +1,21 @@
-// Lee partes de un GeoTIFF enorme sin descargarlo entero. Lo usan los guiones que descargan zonas de Marte.
+// Lee partes de un GeoTIFF enorme sin descargarlo entero. Lo usan los guiones que descargan zonas de Marte, Venus y la Tierra.
+import { open } from 'node:fs/promises';
 
 let downloaded = 0;
 export const downloadedBytes = () => downloaded;
 
+/** `url`: una dirección o la ruta completa de un archivo ya descargado. */
 export async function read(url, start, length) {
+  if (url.startsWith('/')) {
+    const file = await open(url);
+    try {
+      const data = Buffer.alloc(length);
+      const { bytesRead } = await file.read(data, 0, length, start);
+      return data.subarray(0, bytesRead);
+    } finally {
+      await file.close();
+    }
+  }
   for (let attempt = 1; ; attempt++) {
     try {
       const response = await fetch(url, {
@@ -125,4 +137,47 @@ export async function inTurns(tasks) {
   await Promise.all(Array.from({ length: 3 }, async () => {
     while (pending.length > 0) await pending.shift()();
   }));
+}
+
+/** Deshace el predictor de coma flotante (3): cada fila guarda las diferencias, con los bytes separados por peso. */
+function undoFloatPredictor(tile, width) {
+  const bytes = width * 4;
+  for (let row = 0; row < tile.length; row += bytes) {
+    const line = tile.subarray(row, row + bytes);
+    for (let i = 1; i < bytes; i++) line[i] = (line[i] + line[i - 1]) & 255;
+    const mixed = Buffer.from(line);
+    for (let i = 0; i < width; i++) for (let b = 0; b < 4; b++) line[i * 4 + b] = mixed[(3 - b) * width + i];
+  }
+}
+
+/** Ventana de un GeoTIFF de alturas en teselas LZW. Lo que queda fuera de la imagen es NaN. */
+export async function readFloatWindow(url, { left, top, width, height }) {
+  const tags = await readTags(url);
+  const [columns, rows, tile] = [256, 257, 322].map((tag) => tags[tag].values[0]);
+  if (tags[259].values[0] !== 5 || tags[258].values[0] !== 32) throw new Error('El formato ha cambiado');
+  const predictor = tags[317]?.values[0] ?? 1;
+  const across = Math.ceil(columns / tile);
+  const result = new Float32Array(width * height).fill(NaN);
+  const [firstX, lastX] = [Math.max(0, Math.floor(left / tile)), Math.floor((Math.min(columns, left + width) - 1) / tile)];
+  const [firstY, lastY] = [Math.max(0, Math.floor(top / tile)), Math.floor((Math.min(rows, top + height) - 1) / tile)];
+  await inTurns(Array.from({ length: Math.max(0, lastY - firstY + 1) }, (_, k) => async () => {
+    const tileY = firstY + k;
+    const count = lastX - firstX + 1;
+    if (count <= 0) return;
+    const [offsets, sizes] = await Promise.all([324, 325].map((tag) => readTable(url, tags[tag], tileY * across + firstX, count)));
+    for (let n = 0; n < count; n++) {
+      if (sizes[n] === 0) continue;
+      const data = unpackLzw(await read(url, offsets[n], sizes[n]), tile * tile * 4);
+      if (predictor === 3) undoFloatPredictor(data, tile);
+      for (let y = 0; y < tile; y++) {
+        for (let x = 0; x < tile; x++) {
+          const [toX, toY] = [(firstX + n) * tile + x - left, tileY * tile + y - top];
+          if (toX < 0 || toX >= width || toY < 0 || toY >= height) continue;
+          const value = data.readFloatLE((y * tile + x) * 4);
+          if (value > -9000) result[toY * width + toX] = value;
+        }
+      }
+    }
+  }));
+  return { values: result, tags };
 }

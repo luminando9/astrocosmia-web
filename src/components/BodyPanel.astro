@@ -4,6 +4,7 @@ import { LAYERS_NOTE_SOURCES } from '../data/sources';
 import { translations, type Locale } from '../i18n';
 import { surfaceTexts, surfaceUrl } from '../i18n/surface';
 import { LAYER_PROPERTY_KEYS, PROPERTY_KEYS } from '../schema/body';
+import { isPlace } from '../surface/places/load';
 import ImageCredits from './ImageCredits.astro';
 import MeasurementList from './MeasurementList.astro';
 
@@ -21,7 +22,7 @@ const noteSource = LAYERS_NOTE_SOURCES[bodyId];
 
 <aside aria-labelledby="body-name">
   <h2 id="body-name">{texts.name}</h2>
-  {bodyId === 'mars' && <a class="surface" href={surfaceUrl(locale)}>{surfaceTexts[locale].enter}</a>}
+  {isPlace(bodyId) && <a class="surface" href={surfaceUrl(locale, bodyId)}>{surfaceTexts[locale].enter}</a>}
   <MeasurementList
     locale={locale}
     items={PROPERTY_KEYS.map((key) => ({

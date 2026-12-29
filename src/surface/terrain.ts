@@ -1,6 +1,6 @@
 // Este archivo no depende de Three.js. Unidades: metros. +X es el este, +Z el sur e Y la altura.
 
-/** Descripción de los datos, generada por scripts/prepare-mars-surface.mjs. */
+/** Descripción de los datos, generada por los scripts prepare-*-surface.mjs. */
 export interface TerrainInfo {
   /** Puntos por lado de la cuadrícula de alturas. */
   points: number;
@@ -18,8 +18,8 @@ export interface Terrain {
   points: number;
   /** Altura de un punto de la cuadrícula; fuera de ella, la del borde. */
   at: (column: number, row: number) => number;
-  /** Altura del suelo dibujado con todo el detalle. */
-  heightAt: (x: number, z: number) => number;
+  /** Altura del suelo dibujado. Con `step`, la del nivel de detalle que se salta esas celdas. */
+  heightAt: (x: number, z: number, step?: number) => number;
   /** Cuánto sube el suelo por metro hacia el este y hacia el sur. */
   gradientAt: (x: number, z: number) => [number, number];
 }
@@ -31,20 +31,22 @@ export function createTerrain({ points, spacing, base, step }: TerrainInfo, valu
   const at = (column: number, row: number): number =>
     base + (values[clamp(row) * points + clamp(column)] ?? 0) * step;
 
-  const heightAt = (x: number, z: number): number => {
-    const u = clamp((x + size / 2) / spacing);
-    const v = clamp((z + size / 2) / spacing);
-    const column = Math.min(Math.floor(u), points - 2);
-    const row = Math.min(Math.floor(v), points - 2);
+  const heightAt = (x: number, z: number, skip = 1): number => {
+    const u = clamp((x + size / 2) / spacing) / skip;
+    const v = clamp((z + size / 2) / spacing) / skip;
+    const last = (points - 1) / skip - 1;
+    const column = Math.min(Math.floor(u), last);
+    const row = Math.min(Math.floor(v), last);
     const [s, t] = [u - column, v - row];
+    const corner = (dx: number, dy: number): number => at((column + dx) * skip, (row + dy) * skip);
     // Cada celda se dibuja con dos triángulos (ver `chunkIndex`): se usa el que hay en ese punto.
-    const [northEast, southWest] = [at(column + 1, row), at(column, row + 1)];
+    const [northEast, southWest] = [corner(1, 0), corner(0, 1)];
     if (s + t <= 1) {
-      const corner = at(column, row);
-      return corner + s * (northEast - corner) + t * (southWest - corner);
+      const northWest = corner(0, 0);
+      return northWest + s * (northEast - northWest) + t * (southWest - northWest);
     }
-    const corner = at(column + 1, row + 1);
-    return corner + (1 - s) * (southWest - corner) + (1 - t) * (northEast - corner);
+    const southEast = corner(1, 1);
+    return southEast + (1 - s) * (southWest - southEast) + (1 - t) * (northEast - southEast);
   };
 
   return {

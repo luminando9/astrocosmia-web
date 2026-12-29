@@ -6,38 +6,17 @@ import {
   RepeatWrapping,
   SRGBColorSpace,
   Vector3,
+  Vector4,
   type Texture,
 } from 'three';
 import type { Atmosphere } from './atmosphere';
-
-export const GROUND_KINDS = ['sand', 'gravel', 'rock'] as const;
-export type GroundKind = (typeof GROUND_KINDS)[number];
-
-/** Tono medio de cada textura, el mismo que en scripts/prepare-mars-ground.mjs. */
-export const GROUND_COLOURS: Record<GroundKind, [number, number, number]> = {
-  sand: [62, 48, 42],
-  gravel: [80, 61, 52],
-  rock: [139, 98, 82],
-};
-
-/**
- * Tono que se da a la foto, en blanco y negro: de más oscuro a más claro, con el brillo al que corresponde.
- * Son los de la arena y la roca en la panorámica PIA20840 de Curiosity, con el color ajustado por la NASA.
- */
-export const PHOTO_TONES = [
-  { at: 0, colour: [44, 35, 31] },
-  { at: 0.3, colour: [62, 48, 42] },
-  { at: 0.65, colour: [139, 98, 82] },
-  { at: 1, colour: [205, 158, 138] },
-] as const;
-/** Brillo que se da al relieve lejano, del que no hay foto. */
-export const DISTANT_TONE = 0.6;
+import { GROUND_KINDS, type Colour, type GroundKind, type GroundSettings, type Place } from './places/place';
 
 /** Color que corresponde a un brillo de la foto, el mismo que calcula el material. */
-export function toneColour(tone: number): Color {
-  const colour = linear(PHOTO_TONES[0].colour);
-  PHOTO_TONES.forEach(({ at, colour: next }, i) => {
-    const before = PHOTO_TONES[i - 1]?.at ?? -1;
+export function toneColour({ tones }: Pick<GroundSettings, 'tones'>, tone: number): Color {
+  const colour = linear(tones[0].colour);
+  tones.forEach(({ at, colour: next }, i) => {
+    const before = tones[i - 1]?.at ?? -1;
     colour.lerp(linear(next), Math.min(1, Math.max(0, (tone - before) / (at - before))));
   });
   return colour;
@@ -75,22 +54,21 @@ function createNoise(): DataTexture {
   return texture;
 }
 
-export const linear = ([red, green, blue]: readonly [number, number, number]): Color =>
+export const linear = ([red, green, blue]: Colour): Color =>
   new Color().setRGB(red / 255, green / 255, blue / 255, SRGBColorSpace);
 
 /**
- * Material del terreno: la foto en gris tomada desde órbita y, de cerca, arena, grava o roca según la pendiente
- * y el tono de esa foto. El terreno debe estar en metros, con +Y hacia arriba y sin transformar.
+ * Material del terreno: la foto tomada desde arriba y, de cerca, los materiales del suelo de cada
+ * astro, repartidos según `ground.pattern`. El terreno debe estar en metros, con +Y hacia arriba y sin transformar.
  *
  * Las texturas solo aclaran u oscurecen el tono de la foto. Con la distancia se promedian hasta no
  * cambiarlo, así que no hay una línea donde acaban.
  */
 export function createGroundMaterial(
-  photo: Texture,
-  size: number,
-  atmosphere: Atmosphere,
-  closer: { minX: number; minZ: number; size: number },
+  whole: Texture, size: number, atmosphere: Atmosphere, { ground, photo }: Pick<Place, 'ground' | 'photo'>,
 ): GroundMaterial {
+  const { kinds } = ground;
+  const { closer } = photo;
   const uniforms: Record<string, { value: unknown }> = {
     closerPhoto: { value: null },
     closerFrame: { value: new Vector3(closer.minX, closer.minZ, closer.size) },
@@ -99,16 +77,15 @@ export function createGroundMaterial(
     reliefAmount: { value: 0 },
     noiseMap: { value: createNoise() },
     groundSize: { value: size },
-    toneAt: { value: PHOTO_TONES.map(({ at }) => at) },
-    toneColour: { value: PHOTO_TONES.map(({ colour }) => linear(colour)) },
+    ...toneUniforms(ground),
   };
   for (const kind of GROUND_KINDS) {
     uniforms[`${kind}Map`] = { value: null };
     uniforms[`${kind}Normal`] = { value: null };
-    uniforms[`${kind}Mean`] = { value: linear(GROUND_COLOURS[kind]) };
+    uniforms[`${kind}Mean`] = { value: linear(kinds[kind].colour) };
   }
 
-  const material = new MeshLambertMaterial({ map: photo });
+  const material = new MeshLambertMaterial({ map: whole });
   material.defines = { GROUND_HIGH: 1 };
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
@@ -116,8 +93,8 @@ export function createGroundMaterial(
       .replace('void main() {', 'varying vec3 vGround;\nvarying vec3 vUpward;\nvoid main() {')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGround = position;\nvUpward = normal;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', `${groundFunctions}\nvoid main() {`)
-      .replace('#include <map_fragment>', groundColour)
+      .replace('void main() {', `${groundFunctions}\n${patterns[ground.pattern].functions}\nvoid main() {`)
+      .replace('#include <map_fragment>', groundColour(ground, photo))
       .replace('#include <normal_fragment_maps>', groundNormal);
     atmosphere.addHaze(shader);
   };
@@ -148,14 +125,7 @@ export function createGroundMaterial(
   };
 }
 
-const groundFunctions = /* glsl */ `
-varying vec3 vGround;
-varying vec3 vUpward;
-uniform sampler2D closerPhoto, sandMap, gravelMap, rockMap, sandNormal, gravelNormal, rockNormal;
-uniform vec3 closerFrame, sandMean, gravelMean, rockMean;
-uniform sampler2D noiseMap;
-uniform float groundSize;
-uniform float closerAmount, detailAmount, reliefAmount;
+const photoColour = /* glsl */ `
 uniform float toneAt[4];
 uniform vec3 toneColour[4];
 
@@ -166,6 +136,59 @@ vec3 photoColour(float tone) {
   }
   return colour;
 }
+`;
+
+const toneUniforms = ({ tones }: GroundSettings) => ({
+  toneAt: { value: tones.map(({ at }) => at) },
+  toneColour: { value: tones.map(({ colour }) => linear(colour)) },
+});
+
+/** Material del relieve lejano: de un solo color o, donde la haya, con la foto de los alrededores. */
+export function createDistantMaterial({ ground, photo }: Place, atmosphere: Atmosphere) {
+  const material = new MeshLambertMaterial({ color: toneColour(ground, ground.distantTone) });
+  material.onBeforeCompile = atmosphere.addHaze;
+  const { far } = photo;
+  return {
+    material,
+    setPhoto: (texture: Texture): void => {
+      if (!far) return;
+      material.color.set(0xffffff);
+      material.onBeforeCompile = (shader) => {
+        Object.assign(shader.uniforms, toneUniforms(ground), {
+          farPhoto: { value: texture }, farFrame: { value: new Vector4(far.minX, far.minZ, far.width, far.depth) },
+        });
+        shader.vertexShader = shader.vertexShader
+          .replace('void main() {', 'varying vec3 vGround;\nvoid main() {')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGround = position;');
+        shader.fragmentShader = shader.fragmentShader
+          .replace('void main() {', `varying vec3 vGround;\nuniform sampler2D farPhoto;\nuniform vec4 farFrame;\n${photoColour}\nvoid main() {`)
+          .replace('#include <map_fragment>', `
+            vec2 farAt = (vGround.xz - farFrame.xy) / farFrame.zw;
+            vec2 farRim = min(farAt, 1.0 - farAt);
+            float farShare = smoothstep(0.0, 0.03, min(farRim.x, farRim.y));
+            vec3 farPixel = texture2D(farPhoto, vec2(farAt.x, 1.0 - farAt.y)).rgb;
+            diffuseColor.rgb *= ${photo.colour
+    ? `mix(photoColour(${ground.distantTone.toFixed(3)}), farPixel, farShare)`
+    : `photoColour(mix(${ground.distantTone.toFixed(3)}, farPixel.g, farShare))`};`)
+          // Como en el terreno cercano: la foto ya tiene las luces y sombras de las laderas.
+          .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(normal + farShare * viewMatrix[1].xyz);');
+        atmosphere.addHaze(shader);
+      };
+      material.customProgramCacheKey = () => 'distant-photo';
+      material.needsUpdate = true;
+    },
+  };
+}
+
+const groundFunctions = /* glsl */ `
+${photoColour}
+varying vec3 vGround;
+varying vec3 vUpward;
+uniform sampler2D closerPhoto, fineMap, coarseMap, rockMap, fineNormal, coarseNormal, rockNormal;
+uniform vec3 closerFrame, fineMean, coarseMean, rockMean;
+uniform sampler2D noiseMap;
+uniform float groundSize;
+uniform float closerAmount, detailAmount, reliefAmount;
 
 float groundHash(vec2 cell) {
   vec3 mixed = fract(vec3(cell.xyx) * 0.1031);
@@ -179,30 +202,6 @@ vec4 groundNoise(vec2 at) {
   vec2 cell = floor(at);
   vec2 part = fract(at);
   return textureLod(noiseMap, (cell + part * part * (3.0 - 2.0 * part) + 0.5) / ${NOISE_SIZE}.0, 0.0);
-}
-
-// Placas con esquinas, como las de la roca de la zona: un valor de 0 a 1 por placa y lo que falta hasta
-// la grieta más cercana.
-vec2 groundPlates(vec2 at) {
-  vec2 cell = floor(at);
-  vec2 part = fract(at);
-  float nearest = 8.0;
-  float second = 8.0;
-  float value = 0.0;
-  for (int y = -1; y <= 1; y++) {
-    for (int x = -1; x <= 1; x++) {
-      vec2 next = vec2(float(x), float(y));
-      float random = groundHash(cell + next);
-      vec2 away = next + 0.15 + 0.7 * vec2(random, fract(random * 57.31)) - part;
-      float squared = dot(away, away);
-      if (squared < nearest) {
-        second = nearest;
-        nearest = squared;
-        value = fract(random * 91.7);
-      } else second = min(second, squared);
-    }
-  }
-  return vec2(value, sqrt(second) - sqrt(nearest));
 }
 
 // Suelo visto desde arriba o, en una pared, de lado. \`right\` y \`up\` son los ejes de la textura en el mundo.
@@ -246,8 +245,8 @@ void addGround(
 }
 `;
 
-const groundColour = /* glsl */ `
-float photoTone = texture2D(map, vMapUv).g;
+const groundColour = ({ pattern, kinds, distantTone }: GroundSettings, { far, colour }: Place['photo']): string => /* glsl */ `
+vec3 photoPixel = texture2D(map, vMapUv).rgb;
 vec3 groundTilt = vec3(0.0);
 {
   float distance = length(vViewPosition);
@@ -260,58 +259,46 @@ vec3 groundTilt = vec3(0.0);
       vec2 border = min(inside, 1.0 - inside);
       float share = closerAmount * smoothstep(0.0, 0.05, min(border.x, border.y));
       if (share > 0.0) {
-        float closer = textureGrad(
+        vec3 closer = textureGrad(
           closerPhoto, vec2(inside.x, 1.0 - inside.y),
-          vec2(dx.x, -dx.z) / closerFrame.z, vec2(dy.x, -dy.z) / closerFrame.z).g;
-        photoTone = mix(photoTone, closer, share);
+          vec2(dx.x, -dx.z) / closerFrame.z, vec2(dy.x, -dy.z) / closerFrame.z).rgb;
+        photoPixel = mix(photoPixel, closer, share);
       }
     }
   #endif
-  // La foto se acaba en el borde: antes se va igualando al tono del relieve lejano, que no tiene foto.
+  float photoTone = photoPixel.g;
+  ${far ? '' : `// La foto se acaba en el borde: antes se va igualando al tono del relieve lejano, que no tiene foto.
   float rim = groundSize * 0.5 - max(abs(vGround.x), abs(vGround.z));
-  photoTone = mix(${DISTANT_TONE}, photoTone, smoothstep(4.0, 90.0, rim));
-  diffuseColor.rgb *= photoColour(photoTone);
+  photoTone = mix(${distantTone.toFixed(3)}, photoTone, smoothstep(4.0, 90.0, rim));`}
+  diffuseColor.rgb *= ${colour ? 'photoPixel' : 'photoColour(photoTone)'};
   float presence = detailAmount * (1.0 - smoothstep(60.0, 160.0, distance));
   if (presence > 0.0) {
     // Tono de la foto, de 0 a 1, en un metro a la redonda.
     float tone = textureLod(map, vMapUv, 1.0).g;
     float steep = length(upward.xz) / max(upward.y, 0.05);
     vec4 broad = groundNoise(vGround.xz * 0.6);
-    vec4 fine = groundNoise(vGround.xz * 9.0);
-    vec2 plates = groundPlates(vGround.xz * vec2(0.9, 1.3) + 0.1 * fine.xy + 0.7 * broad.yz);
-    float uneven = 0.4 * broad.x + 0.55 * plates.x + 0.05 * fine.x - 0.5;
-    float rough = tone + 0.5 * smoothstep(0.25, 0.7, steep) + 0.45 * uneven;
-    // Los límites son nítidos de cerca y se suavizan en cuanto no caben en un píxel.
-    float blur = clamp(0.4 * max(length(dx), length(dy)), 0.006, 0.2);
-    // En las grietas entre placas no asoma la roca. Unas son anchas, otras finas y otras están cerradas.
-    float open = smoothstep(0.25, 0.75, broad.w) * (1.0 - smoothstep(0.04, 0.16, max(length(dx), length(dy))));
-    float crack = 0.22 * open * (1.0 - smoothstep(0.02, 0.03 + 0.12 * open, plates.y));
-    float rock = smoothstep(0.57 - blur, 0.57 + blur, rough - crack);
-    float sand = (1.0 - smoothstep(0.43, 0.49, rough)) * (1.0 - rock);
-    float gravel = 1.0 - rock - sand;
-    // La roca sobresale un poco: el suelo se oscurece junto a ella.
-    float foot = smoothstep(0.52, 0.57, rough) * (1.0 - rock) * (1.0 - smoothstep(10.0, 40.0, distance));
-
+    vec4 small = groundNoise(vGround.xz * 9.0);
+    ${patterns[pattern].shares}
     GroundPlane plane = GroundPlane(
       vec2(vGround.x, -vGround.z), vec2(dx.x, -dx.z), vec2(dy.x, -dy.z), vec3(1.0, 0.0, 0.0), vec3(0.0, 0.0, -1.0));
     GroundPlane wall = plane;
-    if (steep + 0.3 * uneven > 1.0) {
+    if (rock > 0.01 && steep > 0.85) {
       if (abs(upward.x) > abs(upward.z)) wall = GroundPlane(vGround.zy, dx.zy, dy.zy, vec3(0.0, 0.0, 1.0), vec3(0.0, 1.0, 0.0));
       else wall = GroundPlane(vGround.xy, dx.xy, dy.xy, vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0));
     }
 
-    // De cerca, cada material tiene además su propio tono.
-    float own = 0.65 * detailAmount * (1.0 - smoothstep(6.0, 70.0, distance));
-    diffuseColor.rgb = mix(diffuseColor.rgb, sand * sandMean + gravel * gravelMean + rock * rockMean, own);
+    // De cerca, cada material tiene además su propio tono. Una foto en color ya lo trae casi todo.
+    float own = ${colour ? '0.25' : '0.65'} * detailAmount * (1.0 - smoothstep(6.0, 70.0, distance));
+    diffuseColor.rgb = mix(diffuseColor.rgb, fine * fineMean + coarse * coarseMean + rock * rockMean, own);
     diffuseColor.rgb *= 1.0 - 0.35 * foot * detailAmount;
 
     vec3 detail = vec3(0.0);
     float near = 1.0 - smoothstep(15.0, 45.0, distance);
     if (near > 0.0) {
       float place = 8.0 * broad.y;
-      if (sand > 0.01) addGround(sandMap, sandNormal, sandMean, plane, 0.7, sand, near, place, detail, groundTilt);
-      if (gravel > 0.01) addGround(gravelMap, gravelNormal, gravelMean, plane, 0.9, gravel, near, place, detail, groundTilt);
-      if (rock > 0.01) addGround(rockMap, rockNormal, rockMean, wall, 0.6, rock, near, place, detail, groundTilt);
+      if (fine > 0.01) addGround(fineMap, fineNormal, fineMean, plane, ${kinds.fine.scale.toFixed(3)}, fine, near, place, detail, groundTilt);
+      if (coarse > 0.01) addGround(coarseMap, coarseNormal, coarseMean, plane, ${kinds.coarse.scale.toFixed(3)}, coarse, near, place, detail, groundTilt);
+      if (rock > 0.01) addGround(rockMap, rockNormal, rockMean, wall, ${kinds.rock.scale.toFixed(3)}, rock, near, place, detail, groundTilt);
       diffuseColor.rgb *= mix(vec3(1.0), detail, detailAmount * near);
     }
     #ifdef GROUND_HIGH
@@ -320,8 +307,8 @@ vec3 groundTilt = vec3(0.0);
       float wide = presence * smoothstep(4.0, 14.0, distance);
       if (wide > 0.0) {
         float place = 8.0 * groundNoise(vGround.xz * 0.07 + 17.0).x;
-        if (sand > 0.01) addGround(sandMap, sandNormal, sandMean, plane, 0.09, sand, 0.0, place, detail, groundTilt);
-        if (gravel > 0.01) addGround(sandMap, sandNormal, sandMean, plane, 0.09, gravel, 0.0, place, detail, groundTilt);
+        if (fine > 0.01) addGround(fineMap, fineNormal, fineMean, plane, 0.09, fine, 0.0, place, detail, groundTilt);
+        if (coarse > 0.01) addGround(fineMap, fineNormal, fineMean, plane, 0.09, coarse, 0.0, place, detail, groundTilt);
         if (rock > 0.01) addGround(rockMap, rockNormal, rockMean, wall, 0.09, rock, 0.0, place, detail, groundTilt);
         diffuseColor.rgb *= mix(vec3(1.0), detail, wide);
       }
@@ -339,3 +326,92 @@ const groundNormal = /* glsl */ `
   normal = normalize(normal + tilt - dot(tilt, normal) * normal);
 }
 `;
+
+/** Reparto de los materiales. Cada uno define `fine`, `coarse`, `rock` (que suman 1) y `foot`. */
+const patterns: Record<GroundSettings['pattern'], { functions: string; shares: string }> = {
+  slabs: {
+    functions: /* glsl */ `
+// Placas con esquinas, como las de la roca de la zona: un valor de 0 a 1 por placa y lo que falta hasta
+// la grieta más cercana.
+vec2 groundPlates(vec2 at) {
+  vec2 cell = floor(at);
+  vec2 part = fract(at);
+  float nearest = 8.0;
+  float second = 8.0;
+  float value = 0.0;
+  for (int y = -1; y <= 1; y++) {
+    for (int x = -1; x <= 1; x++) {
+      vec2 next = vec2(float(x), float(y));
+      float random = groundHash(cell + next);
+      vec2 away = next + 0.15 + 0.7 * vec2(random, fract(random * 57.31)) - part;
+      float squared = dot(away, away);
+      if (squared < nearest) {
+        second = nearest;
+        nearest = squared;
+        value = fract(random * 91.7);
+      } else second = min(second, squared);
+    }
+  }
+  return vec2(value, sqrt(second) - sqrt(nearest));
+}
+`,
+    shares: /* glsl */ `
+    vec2 plates = groundPlates(vGround.xz * vec2(0.9, 1.3) + 0.1 * small.xy + 0.7 * broad.yz);
+    float uneven = 0.4 * broad.x + 0.55 * plates.x + 0.05 * small.x - 0.5;
+    float rough = tone + 0.5 * smoothstep(0.25, 0.7, steep) + 0.45 * uneven;
+    // Los límites son nítidos de cerca y se suavizan en cuanto no caben en un píxel.
+    float blur = clamp(0.4 * max(length(dx), length(dy)), 0.006, 0.2);
+    // En las grietas entre placas no asoma la roca. Unas son anchas, otras finas y otras están cerradas.
+    float open = smoothstep(0.25, 0.75, broad.w) * (1.0 - smoothstep(0.04, 0.16, max(length(dx), length(dy))));
+    float crack = 0.22 * open * (1.0 - smoothstep(0.02, 0.03 + 0.12 * open, plates.y));
+    float rock = smoothstep(0.57 - blur, 0.57 + blur, rough - crack);
+    float fine = (1.0 - smoothstep(0.43, 0.49, rough)) * (1.0 - rock);
+    float coarse = 1.0 - rock - fine;
+    // La roca sobresale un poco: el suelo se oscurece junto a ella.
+    float foot = smoothstep(0.52, 0.57, rough) * (1.0 - rock) * (1.0 - smoothstep(10.0, 40.0, distance));
+`,
+  },
+  regolith: {
+    functions: /* glsl */ `
+// Cráteres pequeños y gastados: uno por celda, o ninguno. Devuelve cuánto se inclina el suelo.
+vec2 groundCraters(vec2 at, float cell, float depth) {
+  vec2 own = floor(at / cell);
+  float random = groundHash(own + cell);
+  if (random > 0.55) return vec2(0.0);
+  vec2 shift = vec2(fract(random * 57.31), fract(random * 191.7));
+  float size = cell * mix(0.1, 0.27, fract(random * 23.7) * fract(random * 311.3));
+  vec2 away = at - (own + 0.5 + 0.4 * (shift - 0.5)) * cell;
+  float r = length(away) / size;
+  // Cóncavo por dentro y con un borde bajo que se pierde hacia fuera.
+  float slope = r * smoothstep(1.15, 0.6, r) - 0.35 * smoothstep(0.85, 1.1, r) * smoothstep(1.7, 1.1, r);
+  return depth * slope * away / max(length(away), 0.001);
+}
+`,
+    shares: /* glsl */ `
+    float grainSize = max(length(dx), length(dy));
+    float uneven = 0.55 * broad.x + 0.3 * groundNoise(vGround.xz * 2.7).y + 0.15 * small.x;
+    // Los terrones asoman a ratos y, sobre todo, en las laderas, donde el polvo resbala.
+    float edge = clamp(0.5 * grainSize, 0.09, 0.3);
+    float coarse = smoothstep(0.62 - edge, 0.62 + edge, uneven + 0.4 * smoothstep(0.2, 0.6, steep));
+    float fine = 1.0 - coarse;
+    float rock = 0.0;
+    float foot = 0.0;
+    vec2 bowls = groundCraters(vGround.xz, 0.9, 0.3) * (1.0 - smoothstep(0.02, 0.09, grainSize));
+    bowls += groundCraters(vGround.xz + 31.7, 3.1, 0.34) * (1.0 - smoothstep(0.08, 0.35, grainSize));
+    bowls += groundCraters(vGround.xz - 11.3, 8.3, 0.3) * (1.0 - smoothstep(0.2, 0.8, grainSize));
+    groundTilt.xz -= bowls * detailAmount;
+`,
+  },
+  desert: {
+    functions: '',
+    shares: /* glsl */ `
+    float uneven = 0.5 * broad.x + 0.35 * groundNoise(vGround.xz * 2.3).y + 0.15 * small.x;
+    float edge = clamp(0.5 * max(length(dx), length(dy)), 0.07, 0.3);
+    float rock = smoothstep(0.55, 0.9, steep + 0.3 * (uneven - 0.5));
+    // La grava se junta a ratos y al pie de las cuestas.
+    float coarse = (1.0 - rock) * smoothstep(0.6 - edge, 0.6 + edge, uneven + 0.5 * smoothstep(0.15, 0.5, steep));
+    float fine = 1.0 - rock - coarse;
+    float foot = 0.0;
+`,
+  },
+};

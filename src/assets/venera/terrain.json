@@ -1,0 +1,26 @@
+{
+  "points": 1025,
+  "spacing": 1,
+  "base": 1398.3672,
+  "step": 0.000735382201,
+  "walkable": {
+    "minX": -240,
+    "maxX": 240,
+    "minZ": -240,
+    "maxZ": 240
+  },
+  "closerPhoto": {
+    "minX": -384,
+    "minZ": -384,
+    "size": 768
+  },
+  "start": {
+    "x": 80,
+    "z": -60
+  },
+  "centre": {
+    "latitude": -13.25,
+    "longitude": 310
+  },
+  "checked": "2026-12-29"
+}

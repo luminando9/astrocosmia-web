@@ -150,9 +150,23 @@ Todos los astros tienen además `interior` en cada capa: material, si fluye, est
 - **Profundidad:** se calcula a la misma escala que el dibujo, así que hereda el redondeo de los espesores. En la Tierra difiere menos de un 1 % de las cifras habituales.
 - **Calidad:** la baja usa menos detalle y menos resolución. También limita la superficie a 2048 píxeles; la alta carga la grande (8192 si el original llega) después de la pequeña, y solo la del astro de la página. Al abrir el corte se mide la fluidez y, si es poca, se elige sola. La elección manual se recuerda en el navegador.
 
-## Caminar por Marte
+## Explorar superficies
 
-Prototipo en `/mars/surface/` (también en `/fr/` y `/en/`), con un botón en la ficha de Marte. Muestra Murray Buttes, en el cráter Gale, por donde pasó Curiosity. Su código está en `src/surface`, sus textos en `src/i18n/surface.ts` y sus datos en `src/assets/gale` (6,4 MB), que solo se cargan en esa página.
+Cada astro con superficie explorable tiene una página `/<astro>/surface/` (también en `/fr/` y `/en/`) y un botón en su ficha. Por ahora, Mercurio, Venus, la Tierra, la Luna y Marte. El código común está en `src/surface`, y los textos comunes, en `src/i18n/surface.ts`.
+
+**Añadir un lugar** es escribir un archivo en `src/surface/places`, como `mars.ts` o `moon.ts`, y nombrarlo en `load.ts`. Define terreno, texturas, gravedad (de `src/data`), cielo, luz, astros visibles, piedras, fuentes, licencias, fidelidad y textos. El tipo `Place`, en `place.ts`, explica cada campo. Sus datos van en su propia carpeta de `src/assets`, pesan menos de 10 MB y solo se cargan al entrar en su página. `places.test.ts` comprueba todos los lugares.
+
+- **Fidelidad:** «Medido», «Parcial» o «Recreado», siempre a la vista
+- **Suelo:** la foto desde arriba da el tono de cada punto, y tres texturas (`fine`, `coarse` y `rock`), el detalle cercano. `pattern` decide cómo se reparten. Si la foto es en color, `photo.colour` hace que se use tal cual; si no, se tiñe con `tones`
+- **Cielo:** `null` sin atmósfera. Con ella, `sky` da los colores y la distancia de la bruma; `overcast` oculta el Sol tras las nubes
+- **Gravedad:** decide la altura y la duración del salto, y lo que cuesta arrancar y frenar (`src/surface/motion.ts`). El impulso del salto (2,2 m/s) y el agarre son elegidos e iguales en todos los astros
+- **Piedras:** `src/surface/stone-shape.ts` define seis modelos irregulares, con cuatro niveles de detalle. Todo el contorno de su base queda bajo el suelo, así que ninguna flota, tampoco en cuesta ni donde el terreno se dibuja con menos puntos; hay un test que lo comprueba con las mallas y los relieves reales. Cada una lleva una sombra de contacto, y más allá de las sombras calculadas (32 m), o en calidad baja, también una mancha con la dirección del sol
+- **Paradas:** `stops` sitúa fotos de las misiones donde se tomaron. Cada una indica qué parte del horizonte ocupa, en grados, y se abre alrededor de quien mira con su orientación real (`src/surface/panorama.ts`). Lo que falta no se rellena
+- **Pantallas táctiles:** palanca para caminar, botón para saltar y arrastrar para mirar
+
+### Marte: Murray Buttes
+
+Cráter Gale, por donde pasó Curiosity. Datos en `src/assets/gale` (9,2 MB, de los que 2,7 son la panorámica, que solo se descarga al abrirla).
 
 Para rehacer los datos:
 
@@ -165,7 +179,7 @@ node scripts/download-curiosity.mjs      # dos fotos, en data-originals/curiosit
 node scripts/prepare-mars-ground.mjs     # texturas del suelo cercano; unos 3 minutos
 ```
 
-Las descargas piden al servidor solo las filas y teselas de la zona: los dos mosaicos completos ocupan 28 GB. El recorrido de Curiosity (`MSL_waypoints.json`) solo se usó para elegir la zona y el punto de partida.
+Las descargas piden al servidor solo las filas y teselas de la zona: los dos mosaicos completos ocupan 28 GB. El recorrido de Curiosity (`MSL_waypoints.json`) solo se usó para elegir la zona, el punto de partida y el sitio de la parada.
 
 - **Relieve:** [MSL Gale Merged DEM 1m](https://astrogeology.usgs.gov/search/map/mars_msl_gale_merged_dem_1m), de Parker y Calef (2016)
 - **Foto:** [MSL Gale Merged Orthophoto Mosaic 25cm](https://astrogeology.usgs.gov/search/map/mars_msl_gale_merged_orthophoto_mosaic_25cm), de Calef y Parker (2016). Los dos, sin restricciones de uso; piden citar a sus autores
@@ -175,6 +189,7 @@ Las descargas piden al servidor solo las filas y teselas de la zona: los dos mos
 - **Zona:** 480 x 480 m con centro en 4,693° S, 137,350° E, dentro de un recorte de 1024 x 1024 m
 - **Resolución real:** ambos mosaicos rellenan con datos peores donde falta HiRISE. Aquí no: el análisis de frecuencias da detalle hasta unos 4 m en el relieve y menos de 1 m en la foto. Las alturas del recorrido de Curiosity difieren de las del relieve 1 cm de mediana
 - **Costura:** al este de la zona se unen dos pares de fotos, con un escalón de casi 1 m. Se dejó fuera de lo transitable, pero se ve a lo lejos
+- **Parada:** la panorámica PIA20840 (4 de septiembre de 2016, sol 1451, ojo izquierdo de la Mastcam) se abre en 360° desde el poste. Está donde acabó el trayecto del sol 1448 según el [recorrido de la NASA](https://mars.nasa.gov/mmgis-maps/MSL/Layers/json/MSL_waypoints.json): 137,3531285° E, 4,69417326° S. El perfil de las colinas de la foto encaja ahí con el relieve medido, con el norte en los bordes. `node scripts/prepare-mars-panorama.mjs` solo cambia su tamaño; lo que la cámara no fotografió queda en negro
 - **Cambios en los datos:** en la foto orbital se corrigen unas motas blancas en las sombras negras, y se guarda en gris. El color se le da al dibujarla, con los tonos de la panorámica, que la NASA ajustó a la luz de la Tierra. El relieve no se toca
 - **Qué está recreado:** las texturas de arena, grava y roca se hacen recosiendo trozos del autorretrato, y su relieve se estima con el brillo. `src/surface/ground-material.ts` elige una u otra según la pendiente y el brillo de la foto orbital. La forma de las placas de roca y sus grietas es inventada
 - **Texturas:** KTX2 (ETC1S), creadas con `ktx2-encoder`, que solo se usa en los guiones. El navegador las lee con el descompresor que trae Three.js. Primero se cargan el relieve y la foto entera a 0,5 m por píxel; después, el suelo cercano y, en calidad alta, su relieve y la foto a 0,25 m por píxel de los alrededores de la zona transitable
@@ -183,6 +198,71 @@ Las descargas piden al servidor solo las filas y teselas de la zona: los dos mos
 - **Cielo y bruma:** colores medidos en la panorámica, que llega a unos 25° de altura; por encima se recrean. `src/surface/atmosphere.ts` usa el mismo color para los dos, así que lo lejano se funde con el cielo
 - **Piedras:** `src/surface/stones.ts` las reparte siempre igual, con más donde la foto orbital es clara y al pie de las laderas. Las de más de 50 cm cierran el paso
 - **Calidad:** la alta añade el relieve de las texturas, la foto detallada y las sombras de las piedras. Si al caminar baja de unas 30 imágenes por segundo, reduce la resolución por pasos hasta un 60 % y, si no basta, pasa a la baja. La elección manual manda sobre ese último cambio
+
+### Luna: Hadley
+
+Borde de la grieta Hadley, junto al cráter Elbow, por donde pasó el Apolo 15. Datos en `src/assets/hadley` (5,2 MB).
+
+```sh
+node scripts/download-moon.mjs           # unos 254 MB, en data-originals/hadley (git la ignora)
+node scripts/prepare-moon-surface.mjs    # relieve, fotos orbitales y mapa de rocas
+node scripts/prepare-moon-ground.mjs     # texturas del polvo, los terrones y las piedras
+```
+
+- **Relieve cercano:** [NAC_DTM_APOLLO15](https://data.lroc.im-ldi.com/lroc/view_rdr/NAC_DTM_APOLLO15), un punto cada 2 m, interpolado a 1 m. Error respecto al altímetro LOLA: 1,74 m (RMS)
+- **Foto orbital:** M111571816, 0,5 m por píxel en 1 km y 2,5 m en los alrededores. [Dominio público](https://lroc.im-ldi.com/about/terms) por venir del archivo PDS. Crédito: NASA/GSFC/Intuitive Machines
+- **Relieve lejano:** SLDEM2015, 59 m por punto, [dominio público según el USGS](https://astrogeology.usgs.gov/search/map/moon_lro_lola_selene_kaguya_tc_dem_merge_60n60s_59m). Entre él y el de LROC hay 2,6 m de mediana; se pasa de uno a otro poco a poco
+- **Texturas:** fotos [AS11-40-5878](https://images.nasa.gov/details/as11-40-5878) (polvo), [AS15-88-11894](https://images.nasa.gov/details/as15-88-11894) (terrones) y [AS17-137-20910](https://images.nasa.gov/details/as17-137-20910) (piedras). [Normas de la NASA](https://www.nasa.gov/nasa-brand-center/images-and-media/)
+- **Luz:** la del momento de la foto orbital, según su [ficha](https://data.lroc.im-ldi.com/lroc/view_lroc/LRO-L-LROC-3-CDR-V1.0/M111571816RC). La Tierra está en su posición media, con la fase que da ese Sol
+- **Qué está recreado:** el reparto de polvo y terrones, los cráteres de menos de unos metros (solo cambian la luz, no el relieve) y las piedras. Hay más piedras donde la foto orbital muestra rocas
+
+### Mercurio: hondonadas de Sholem Aleichem
+
+Borde de una de las hondonadas de la cuenca Sholem Aleichem, en 51,98° N, 271,93° E. Datos en `src/assets/sholem-aleichem` (4,2 MB).
+
+```sh
+node scripts/download-mercury.mjs        # unos 67 MB, en data-originals/sholem-aleichem (git la ignora)
+node scripts/prepare-mercury-surface.mjs # relieve, foto orbital y mapa de piedras; un par de minutos
+node scripts/prepare-mercury-ground.mjs  # texturas del suelo cercano
+```
+
+- **Relieve cercano (parcial):** [Tenthoff, Wohlfarth y Wöhler (2020)](https://www.mdpi.com/2072-4292/12/23/3989), CC BY 4.0. No está medido: se calculó a partir del brillo y las sombras de una sola foto, con un punto cada 3,3 m. Se interpola a 1 m
+- **Foto y luz:** imagen EN1051631967M de MESSENGER, del [archivo PDS](https://ode.rsl.wustl.edu/mercury/). El Sol está donde indica su etiqueta, con su tamaño a esa distancia
+- **Relieve lejano:** [mapa global de 665 m](https://astrogeology.usgs.gov/search/map/mercury_messenger_global_dem_665m), de Becker y otros (2016); pide citar a sus autores. El relieve cercano se sube 2,1 m para que encaje
+- **Qué está recreado:** las texturas, inventadas sin fotos porque nadie ha fotografiado ese suelo de cerca; los cráteres pequeños; las piedras, y el tono pardo
+
+### Venus: región de Venera 14
+
+Llanura en 13,25° S, 310° E. La posición de la sonda solo se conoce con un margen de unos 150 km ([Ghail y otros, 2017](https://arxiv.org/abs/1703.09010)). Datos en `src/assets/venera` (4,3 MB).
+
+```sh
+node scripts/download-venus.mjs          # unos 67 MB, en data-originals/venera (git la ignora)
+node scripts/prepare-venus-surface.mjs   # pendiente medida, con ondulaciones y tonos inventados
+node scripts/prepare-venus-ground.mjs    # texturas del suelo cercano
+```
+
+- **Lo medido:** solo la altura general, con un punto cada 4,6 km ([altimetría de Magellan](https://astrogeology.usgs.gov/search/map/venus_magellan_global_topography_4641m), de dominio público). El paseo entero cabe entre dos puntos
+- **Qué está recreado:** todo lo demás. La roca en láminas con suelo suelto sigue lo que Ghail y otros (2017) dicen de las fotos de Venera 10, 13 y 14
+- **Color:** se basa en el de las [vistas de Venus de la NASA](https://science.nasa.gov/photojournal/venus-3-d-perspective-view-of-maat-mons-2/), que sigue las imágenes de Venera 13 y 14. Los tonos exactos, la luz y la distancia de la bruma son elegidos
+- **Fotos de Venera:** no se usan. La [NASA](https://nssdc.gsfc.nasa.gov/photo_gallery/photogallery-venus.html) avisa de que no son necesariamente de dominio público; solo se enlaza su página
+
+### Tierra: Meteor Crater
+
+Borde sur del cráter, en 35,02° N, 111,02° O. Datos en `src/assets/meteor-crater` (6,8 MB).
+
+```sh
+node scripts/download-earth.mjs          # unos 225 MB, en data-originals/meteor-crater (git la ignora)
+node scripts/prepare-earth-surface.mjs   # relieve, fotos aéreas y mapa de piedras; casi 5 minutos
+node scripts/prepare-earth-ground.mjs    # texturas del suelo cercano
+```
+
+- **Relieve cercano:** USGS 3DEP, proyecto [AZ_NorthEast_D23](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/AZ_NorthEast_D23/metadata/USGS_1M_12_x49y388_AZ_NorthEast_D23.xml), medido con láser desde un avión en 2023. Un punto cada metro; no se cambia
+- **Relieve lejano:** USGS, 1 segundo de arco, reducido a un punto cada 8, 32, 200 y 600 m. Llega a 77 km para incluir las montañas San Francisco
+- **Foto aérea:** [NAIP](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer), 27 de junio de 2023, 30 cm por píxel. Se usa a 37 cm cerca, 1 m en el kilómetro central y 2,5 m hasta los 4 km. Es de dominio público, como el relieve; se pide citar al USGS y al USDA
+- **Texturas:** [Dry Ground Rocks](https://polyhaven.com/a/dry_ground_rocks), [Rocky Trail](https://polyhaven.com/a/rocky_trail) y [Rock Boulder Dry](https://polyhaven.com/a/rock_boulder_dry), de Poly Haven (CC0). Son fotos de otros lugares
+- **Luz:** el Sol está al oeste, como indican las sombras de la foto. La hora no consta, así que su altura (unos 46°) es una estimación
+- **Bruma:** con el alcance visual medio de [Petrified Forest](https://www.nps.gov/articles/airprofiles-pefo.htm), 120 millas. El cielo es recreado
+- **Qué falta:** los arbustos y árboles solo aparecen en la foto
 
 ## Inclinación del eje
 

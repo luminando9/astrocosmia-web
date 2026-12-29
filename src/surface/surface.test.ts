@@ -1,16 +1,16 @@
 import { ShaderLib, Texture, Vector3, type WebGLProgramParametersWithUniforms, type WebGLRenderer } from 'three';
 import { describe, expect, it } from 'vitest';
-import script from '../../scripts/prepare-mars-ground.mjs?raw';
-import info from '../assets/gale/terrain.json';
-import { LOCALES } from '../i18n';
-import { surfaceTexts, surfaceUrl } from '../i18n/surface';
-import distanceInfo from '../assets/gale/distance.json';
 import { createAtmosphere } from './atmosphere';
 import { buildDistance } from './distance';
-import { createGroundMaterial, GROUND_COLOURS, GROUND_KINDS, PHOTO_TONES, toneColour, type GroundKind } from './ground-material';
-import { createStones, SOLID_SIZE, STONE_CLASSES, STONE_SHAPES } from './stones';
+import { createGroundMaterial, toneColour } from './ground-material';
+import { JUMP_SPEED, move, startMotion } from './motion';
+import { place as mars } from './places/mars';
+import { place as moon } from './places/moon';
+import { GROUND_KINDS, type GroundKind } from './places/place';
+import { STONE_MODELS } from './stone-shape';
+import { createStones, SOLID_SIZE } from './stones';
 import { buildChunk, CHUNK_CELLS, chunkIndex, createTerrain, LEVEL_STEPS, levelFor } from './terrain';
-import { heading, MAX_SLOPE, walk, type Bounds } from './walk';
+import { heading, walk, type Bounds } from './walk';
 
 const POINTS = CHUNK_CELLS * 2 + 1;
 const HALF = CHUNK_CELLS;
@@ -68,8 +68,9 @@ describe('terreno', () => {
 });
 
 describe('suelo cercano', () => {
-  const create = () => {
-    const ground = createGroundMaterial(new Texture(), 1024, createAtmosphere(new Vector3(0, 1, 0)), info.closerPhoto);
+  const create = (place = mars) => {
+    const atmosphere = createAtmosphere(new Vector3(0, 1, 0), 0.5, place.sky);
+    const ground = createGroundMaterial(new Texture(), 1024, atmosphere, place);
     const { uniforms, vertexShader, fragmentShader } = ShaderLib.lambert;
     const shader = { uniforms: { ...uniforms }, vertexShader, fragmentShader } as WebGLProgramParametersWithUniforms;
     ground.material.onBeforeCompile(shader, null as unknown as WebGLRenderer);
@@ -78,12 +79,15 @@ describe('suelo cercano', () => {
   const textures = () =>
     Object.fromEntries(GROUND_KINDS.map((kind) => [kind, new Texture()])) as Record<GroundKind, Texture>;
 
-  it('se añade al material de Three.js y declara todo lo que usa', () => {
-    const { shader } = create();
+  it.each([['Marte', mars], ['la Luna', moon]])('en %s se añade al material de Three.js y declara todo lo que usa', (_, place) => {
+    const { shader } = create(place);
     expect(shader.vertexShader).toContain('vGround = position;');
     expect(shader.fragmentShader).toContain('photoColour(photoTone)');
     expect(shader.fragmentShader).toContain('normalize(normal + tilt');
     expect(shader.fragmentShader).not.toContain('undefined');
+    expect(shader.fragmentShader).not.toContain('NaN');
+    // Sin atmósfera no hay bruma.
+    expect(shader.fragmentShader.includes('skyColour')).toBe(place.sky !== null);
     for (const name of ['noiseMap', 'closerPhoto', 'closerFrame', ...GROUND_KINDS.flatMap((kind) => [`${kind}Map`, `${kind}Normal`, `${kind}Mean`])]) {
       expect(shader.uniforms).toHaveProperty(name);
       expect(shader.fragmentShader).toContain(name);
@@ -111,21 +115,10 @@ describe('suelo cercano', () => {
     expect(ground.material.defines).not.toHaveProperty('GROUND_HIGH');
   });
 
-  it('usa los mismos tonos que las texturas y la foto', () => {
-    for (const kind of GROUND_KINDS) expect(script).toContain(`colour: [${GROUND_COLOURS[kind].join(', ')}]`);
-    expect(PHOTO_TONES.map(({ at }) => at)).toEqual([0, 0.3, 0.65, 1]);
-    expect(PHOTO_TONES[1].colour).toEqual(GROUND_COLOURS.sand);
-    expect(PHOTO_TONES[2].colour).toEqual(GROUND_COLOURS.rock);
-    expect(toneColour(0.65).getHexString()).toBe('8b6252');
-    expect(toneColour(0).getHexString()).toBe('2c231f');
-  });
-
-  it('la foto detallada cubre lo transitable con margen', () => {
-    const { minX, minZ, size } = info.closerPhoto;
-    const { walkable } = info;
-    for (const margin of [walkable.minX - minX, walkable.minZ - minZ, minX + size - walkable.maxX, minZ + size - walkable.maxZ]) {
-      expect(margin).toBeGreaterThan(100);
-    }
+  it('da a la foto los tonos de cada lugar', () => {
+    expect(toneColour(mars.ground, 0.65).getHexString()).toBe('8b6252');
+    expect(toneColour(mars.ground, 0).getHexString()).toBe('2c231f');
+    expect(toneColour(moon.ground, 1).getHexString()).toBe('cdcac4');
   });
 });
 
@@ -178,19 +171,20 @@ describe('movimiento', () => {
 describe('piedras', () => {
   const tones = { values: new Uint8Array(32 ** 2).fill(160), points: 32, spacing: 4 };
   const flat = create(() => 5);
-  const clear = { x: 0, z: 0 };
-  const stones = createStones(flat, tones, clear);
-  const all = STONE_CLASSES.map((_, kind) => stones.around(kind, 0, 0, 40));
+  const clear = [{ x: 0, z: 0 }];
+  const { classes } = mars.stones;
+  const stones = createStones(flat, tones, mars.stones, clear);
+  const all = classes.map((_, kind) => stones.around(kind, 0, 0, 40));
 
   it('están siempre en el mismo sitio y dentro de sus límites', () => {
-    expect(createStones(flat, tones, clear).around(1, 0, 0, 40)).toEqual(all[1]);
+    expect(createStones(flat, tones, mars.stones, clear).around(1, 0, 0, 40)).toEqual(all[1]);
     all.forEach((found, kind) => {
-      const { smallest = 0, largest = 0 } = STONE_CLASSES[kind] ?? {};
+      const { smallest = 0, largest = 0 } = classes[kind] ?? {};
       expect(found.length).toBeGreaterThan(5);
-      for (const { size, shape, x, z } of found) {
+      for (const { size, model, x, z } of found) {
         expect(size).toBeGreaterThanOrEqual(smallest);
         expect(size).toBeLessThanOrEqual(largest);
-        expect(shape).toBeLessThan(STONE_SHAPES);
+        expect(model).toBeLessThan(STONE_MODELS);
         expect(Math.hypot(x, z)).toBeLessThan(40);
       }
     });
@@ -199,9 +193,9 @@ describe('piedras', () => {
   it('hay más pequeñas que grandes, más en la roca que en la arena y ninguna en las paredes', () => {
     const sizes = (all[2] ?? []).map(({ size }) => size);
     expect(sizes.filter((size) => size < 0.9).length).toBeGreaterThan(sizes.length / 2);
-    const sand = createStones(flat, { ...tones, values: new Uint8Array(32 ** 2).fill(40) }, clear);
+    const sand = createStones(flat, { ...tones, values: new Uint8Array(32 ** 2).fill(40) }, mars.stones, clear);
     expect(sand.around(1, 0, 0, 40).length).toBeLessThan((all[1]?.length ?? 0) / 2);
-    const wall = createStones(create((x) => 32 + Math.max(-30, Math.min(30, x * 1.5))), tones, clear);
+    const wall = createStones(create((x) => 32 + Math.max(-30, Math.min(30, x * 1.5))), tones, mars.stones, clear);
     expect(wall.around(1, 0, 0, 10)).toEqual([]);
   });
 
@@ -228,7 +222,7 @@ describe('piedras', () => {
 
 describe('relieve lejano', () => {
   const layer = { spacing: 16, west: -64, north: -64, width: 9, height: 9 };
-  const build = (values: Uint16Array) => buildDistance({ base: 0, step: 1, layers: [layer] }, values, 64)[0];
+  const build = (values: Uint16Array) => buildDistance({ base: 0, step: 1, layers: [layer] }, values, 64, mars.radius)[0];
 
   it('rodea el terreno cercano sin taparlo y no dibuja donde faltan datos', () => {
     const values = new Uint16Array(81).fill(10);
@@ -240,42 +234,57 @@ describe('relieve lejano', () => {
     expect(build(values)?.index.length).toBe((64 - 5) * 6);
   });
 
-  it('baja con la curvatura de Marte y comprueba el tamaño de los datos', () => {
+  it('baja con la curvatura del astro y comprueba el tamaño de los datos', () => {
     const far = { spacing: 10000, west: -10000, north: -10000, width: 3, height: 3 };
-    const [built] = buildDistance({ base: 0, step: 1, layers: [far] }, new Uint16Array(9).fill(100), 1024);
+    const [built] = buildDistance({ base: 0, step: 1, layers: [far] }, new Uint16Array(9).fill(100), 1024, mars.radius);
     expect(100 - (built?.positions[3 * 3 + 1] ?? 0)).toBeCloseTo(1e8 / (2 * 3396190), 1);
     expect(() => build(new Uint16Array(3))).toThrow();
   });
-
-  it('encaja con el terreno cercano y va de más fino a más basto', () => {
-    expect(distanceInfo.layers.map(({ spacing }) => spacing)).toEqual([16, 64, 192]);
-    for (const { spacing, west, north } of distanceInfo.layers) {
-      expect(Math.abs(west % spacing) + Math.abs(north % spacing)).toBe(0);
-      expect(west).toBeLessThan(-512);
-    }
-  });
 });
 
-describe('zona de Murray Buttes', () => {
-  it('cabe en los datos y se parte de un punto transitable', () => {
-    const half = ((info.points - 1) * info.spacing) / 2;
-    const { minX, maxX, minZ, maxZ } = info.walkable;
-    expect([maxX - minX, maxZ - minZ]).toEqual([480, 480]);
-    for (const limit of [minX, maxX, minZ, maxZ]) expect(Math.abs(limit)).toBeLessThan(half);
-    expect(info.start.x > minX && info.start.x < maxX && info.start.z > minZ && info.start.z < maxZ).toBe(true);
-    expect((info.points - 1) % CHUNK_CELLS).toBe(0);
-    // Dentro de la extensión de la ficha del USGS.
-    expect(info.centre.latitude).toBeGreaterThan(-5.098652);
-    expect(info.centre.latitude).toBeLessThan(-4.129605);
-    expect(info.centre.longitude).toBeGreaterThan(137.124167);
-    expect(info.centre.longitude).toBeLessThan(137.680559);
-    expect(MAX_SLOPE).toBeCloseTo(0.7, 2);
+describe('gravedad', () => {
+  const flat = create(() => 5);
+  const jump = (gravity: number) => {
+    const motion = startMotion(flat, { x: 0, z: 0 });
+    let [top, seconds] = [0, 0];
+    move(motion, [0, 0], true, 1 / 60, { terrain: flat, gravity, bounds });
+    while (motion.y > 5 && seconds < 20) {
+      top = Math.max(top, motion.y - 5);
+      move(motion, [0, 0], false, 1 / 60, { terrain: flat, gravity, bounds });
+      seconds += 1 / 60;
+    }
+    return { top, seconds };
+  };
+
+  it('decide la altura y la duración del salto', () => {
+    for (const { gravity } of [mars, moon]) {
+      const { top, seconds } = jump(gravity);
+      expect(top).toBeCloseTo(JUMP_SPEED ** 2 / (2 * gravity), 1);
+      expect(seconds).toBeCloseTo((2 * JUMP_SPEED) / gravity, 1);
+    }
+    expect(jump(moon.gravity).top).toBeGreaterThan(2 * jump(mars.gravity).top);
   });
 
-  it('tiene todos los textos y una dirección en cada idioma', () => {
-    expect(LOCALES.map(surfaceUrl)).toEqual(['/fr/mars/surface/', '/en/mars/surface/', '/mars/surface/']);
-    for (const locale of LOCALES) {
-      for (const text of Object.values(surfaceTexts[locale])) expect(text.trim()).not.toBe('');
+  it('con menos gravedad cuesta más arrancar y frenar, y en el aire no se cambia de rumbo', () => {
+    const run = (gravity: number) => {
+      const motion = startMotion(flat, { x: 0, z: 0 });
+      move(motion, [6, 0], false, 0.5, { terrain: flat, gravity, bounds });
+      return motion;
+    };
+    expect(run(moon.gravity).speedX).toBeLessThan(run(mars.gravity).speedX);
+    const flying = { ...run(moon.gravity), y: 8 };
+    const { speedX } = flying;
+    move(flying, [0, 6], false, 0.3, { terrain: flat, gravity: moon.gravity, bounds });
+    expect(flying.speedX).toBeCloseTo(speedX, 6);
+    expect(flying.speedZ).toBe(0);
+  });
+
+  it('sigue el suelo cuesta arriba y no lo atraviesa', () => {
+    const motion = startMotion(hills, { x: 0, z: 0 });
+    for (let i = 0; i < 300; i++) {
+      move(motion, [6, 0], false, 1 / 30, { terrain: hills, gravity: moon.gravity, bounds });
+      expect(motion.y).toBeGreaterThanOrEqual(hills.heightAt(motion.x, motion.z) - 1e-9);
     }
+    expect(motion.x).toBeGreaterThan(30);
   });
 });

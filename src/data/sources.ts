@@ -212,14 +212,3 @@ export const LAYERS_NOTE_SOURCES: Partial<Record<BodyId, { label: string; url: s
   triton: { label: 'He et al. (2026)', url: 'https://arxiv.org/abs/2608.29784' },
   charon: { label: 'Bagheri et al. (2022), Icarus', url: 'https://arxiv.org/abs/2109.13206' },
 };
-
-/** Origen de los datos de la página para caminar por Marte. */
-export const SURFACE_SOURCES = {
-  elevation: `${ASTROPEDIA}/mars_msl_gale_merged_dem_1m`,
-  photo: `${ASTROPEDIA}/mars_msl_gale_merged_orthophoto_mosaic_25cm`,
-  route: 'https://mars.nasa.gov/mmgis-maps/MSL/Layers/json/MSL_waypoints.json',
-  selfPortrait: 'https://science.nasa.gov/photojournal/curiosity-self-portrait-at-murray-buttes/',
-  panorama: 'https://science.nasa.gov/photojournal/rovers-panorama-taken-amid-murray-buttes-on-mars/',
-  jplPolicy: 'https://www.jpl.nasa.gov/jpl-image-use-policy/',
-  msssPolicy: 'https://www.msss.com/policies/index.html',
-};
