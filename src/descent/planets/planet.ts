@@ -45,7 +45,7 @@ export interface DeepLayer {
   look: InsideLook;
 }
 
-/** Del final de las medidas al centro del planeta. */
+/** Hasta el centro: en un planeta sin suelo, desde donde acaba el perfil de su atmósfera; en uno rocoso, desde la superficie. */
 export interface Deep {
   layers: Body['layers'];
   table: JourneyTable;
@@ -53,6 +53,8 @@ export interface Deep {
   about: Partial<Record<LayerId, DeepLayer>>;
   /** Número del dibujo de los materiales en el corte de la ficha. */
   seed: number;
+  /** Lo más hondo a lo que se ha llegado, en kilómetros. Sin él, hasta donde empieza la tabla. */
+  reached?: number;
   /** Más cerca del centro que estos kilómetros, los modelos no coinciden en lo que hay. */
   disputedCore?: number;
   /** De dónde salen las cifras, y dónde se comparan los modelos. */
@@ -61,8 +63,13 @@ export interface Deep {
 }
 
 export interface DeepTexts {
-  /** Dónde dejó de transmitir la sonda, en el corte y en la regla de alturas. */
+  /** Hasta dónde hay medidas, en el corte y en la regla de alturas. */
   probeEnd: string;
+  /** Qué es lo medido. Solo si hay atmósfera. */
+  measured?: string;
+  /** Aviso y explicación propios, si no sirven los comunes. */
+  warning?: string;
+  reality?: string;
   /** Una frase por capa sobre lo que no está claro. */
   debate: Partial<Record<LayerId, string>>;
   /** Lo mismo, dentro de `disputedCore`. */
@@ -72,24 +79,38 @@ export interface DeepTexts {
   centre: readonly string[];
 }
 
-export interface DescentTexts {
+export interface JourneyPageTexts {
   title: string;
   description: string;
   sceneLabel: string;
   back: string;
-  notice: string;
-  /** Qué se explica al llegar abajo. */
-  end: string;
   about: readonly string[];
   /** Un texto por cada fuente, en el mismo orden. */
   sources: readonly string[];
   licence: string;
-  deep?: DeepTexts;
+  deep: DeepTexts;
 }
 
-/** Todo lo que define un descenso. Añadir otro es escribir un archivo como jupiter.ts. */
-export interface Planet {
+export interface DescentTexts extends JourneyPageTexts {
+  notice: string;
+  /** Qué se explica donde acaba el modo Realista. */
+  end: string;
+}
+
+/** Lo común a cualquier astro con viaje al centro. */
+interface Destination<Texts> {
   fidelity: Fidelity;
+  deep: Deep;
+  sources: readonly string[];
+  terms: readonly { name: string; url: string }[];
+  texts: Record<Locale, Texts>;
+}
+
+/** Un astro rocoso: el viaje empieza en su superficie. */
+export type RockyBody = Destination<JourneyPageTexts>;
+
+/** Todo lo que define un descenso. Añadir otro es escribir un archivo como jupiter.ts. */
+export interface Planet extends Destination<DescentTexts> {
   /** Dónde se tomaron las medidas: grados de latitud, norte positivo. */
   latitude: number;
   /** Longitud este, de 0 a 360, en el sistema III. Null si está pendiente de verificar. */
@@ -97,8 +118,6 @@ export interface Planet {
   /** Decimales con que se saben las dos. */
   decimals: 0 | 1;
   profile: ProfileData;
-  /** La tabla no son lecturas sueltas, sino una curva ajustada a ellas. */
-  fitted?: true;
   /** Masa de la sonda entre su superficie de frenado, kg/m². */
   dragLoad: number;
   /** Presión, en bar, a la que empieza cada modo, y velocidad de caída en el Realista, en m/s. */
@@ -107,12 +126,9 @@ export interface Planet {
   air: AirColours;
   /** Altura del Sol sobre el horizonte y diámetro con que se ve, en grados. */
   sun: { azimuth: number; height: number; size: number; colour: Colour };
-  /** Si se puede seguir hasta el centro. */
-  deep?: Deep;
-  sources: readonly string[];
-  terms: readonly { name: string; url: string }[];
-  texts: Record<Locale, DescentTexts>;
 }
+
+export const hasAir = (body: Planet | RockyBody): body is Planet => 'profile' in body;
 
 /** Nombre de la capa en la que se está a esa presión. Entre nubes, la región general. */
 export function layerAt({ clouds }: Planet, tropopause: number, pressure: number): CloudId | Region {

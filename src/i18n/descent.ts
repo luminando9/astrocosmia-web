@@ -28,7 +28,6 @@ export interface DescentPageTexts {
   layer: string;
   wind: string;
   elapsed: string;
-  source: Record<'measured' | 'fitted' | 'modelled', string>;
   layers: Record<CloudId | Region, string>;
   /** Detrás del nombre de una nube. */
   layerNote: string;
@@ -45,7 +44,7 @@ export interface DescentPageTexts {
 
 export const descentTexts: Record<Locale, DescentPageTexts> = {
   es: {
-    enter: 'Descender a la atmósfera',
+    enter: 'Descender hasta el centro',
     loading: 'Preparando las nubes…',
     start: 'Descender',
     resume: 'Seguir',
@@ -79,7 +78,6 @@ export const descentTexts: Record<Locale, DescentPageTexts> = {
     layer: 'Capa',
     wind: 'Viento medido',
     elapsed: 'Tiempo de caída',
-    source: { measured: 'Medido', fitted: 'Ajustado a medidas', modelled: 'Modelado' },
     layers: {
       stratosphere: 'Estratosfera',
       troposphere: 'Troposfera, fuera de las nubes',
@@ -106,7 +104,7 @@ export const descentTexts: Record<Locale, DescentPageTexts> = {
     },
   },
   en: {
-    enter: 'Descend into the atmosphere',
+    enter: 'Descend to the centre',
     loading: 'Preparing the clouds…',
     start: 'Descend',
     resume: 'Continue',
@@ -140,7 +138,6 @@ export const descentTexts: Record<Locale, DescentPageTexts> = {
     layer: 'Layer',
     wind: 'Measured wind',
     elapsed: 'Time falling',
-    source: { measured: 'Measured', fitted: 'Fitted to measurements', modelled: 'Modelled' },
     layers: {
       stratosphere: 'Stratosphere',
       troposphere: 'Troposphere, outside the clouds',
@@ -167,7 +164,7 @@ export const descentTexts: Record<Locale, DescentPageTexts> = {
     },
   },
   fr: {
-    enter: 'Descendre dans l’atmosphère',
+    enter: 'Descendre jusqu’au centre',
     loading: 'Préparation des nuages…',
     start: 'Descendre',
     resume: 'Continuer',
@@ -201,7 +198,6 @@ export const descentTexts: Record<Locale, DescentPageTexts> = {
     layer: 'Couche',
     wind: 'Vent mesuré',
     elapsed: 'Temps de chute',
-    source: { measured: 'Mesuré', fitted: 'Ajusté aux mesures', modelled: 'Modélisé' },
     layers: {
       stratosphere: 'Stratosphère',
       troposphere: 'Troposphère, hors des nuages',

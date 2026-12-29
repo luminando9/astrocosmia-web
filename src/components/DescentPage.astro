@@ -1,0 +1,1091 @@
+---
+import LinkTabs from './LinkTabs.astro';
+import { TIME_RATES } from '../descent/motion';
+import { isRocky, loadDestination, type PlanetId, type RockyId } from '../descent/planets/load';
+import { hasAir } from '../descent/planets/planet';
+import { createProfile } from '../descent/profile';
+import type { DeepWords } from '../descent/controls';
+import { accelerationsFor, createJourney } from '../journey/journey';
+import { CUT_RATIO } from '../journey/cut-shape';
+import { LOCALES, pageUrl, translations, type Locale } from '../i18n';
+import { descentTexts, descentUrl } from '../i18n/descent';
+import { centreUrl, journeyTexts } from '../i18n/journey';
+import { positionTexts } from '../i18n/position';
+import { surfaceTexts } from '../i18n/surface';
+import { writtenLatitude, writtenLongitude, type WrittenAngle } from '../surface/location';
+import '../styles/global.css';
+
+interface Props {
+  locale: Locale;
+  id: PlanetId | RockyId;
+}
+
+const { locale, id } = Astro.props;
+const t = translations[locale];
+const texts = descentTexts[locale];
+const common = surfaceTexts[locale];
+const words = journeyTexts[locale];
+const planet = await loadDestination(id);
+const own = planet.texts[locale];
+const { deep } = planet;
+const journey = createJourney(deep.layers, deep.table);
+const position = positionTexts[locale];
+const layerWords = Object.fromEntries(Object.entries(texts.layers).map(([key, name]) => [`data-layer-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`, name]));
+const urlIn = (option: Locale) => (isRocky(id) ? centreUrl(option, id) : descentUrl(option, id));
+
+/** Separación entre los textos de la regla de alturas, en tanto por ciento. */
+const LABEL_GAP = 7;
+/** Lo que solo tiene un planeta sin suelo: de su atmósfera hay un perfil. */
+const createAir = () => {
+  if (!hasAir(planet)) return null;
+  const { end, notice } = planet.texts[locale];
+  const profile = createProfile(planet.profile);
+  /** Sitio en la regla de alturas, en tanto por ciento desde arriba. */
+  const placeOf = (altitude: number) => ((profile.top - altitude) / (profile.top - profile.bottom)) * 100;
+  const written = ({ value, side }: WrittenAngle) =>
+    `${value.toLocaleString(locale, { minimumFractionDigits: planet.decimals, maximumFractionDigits: planet.decimals })}°${side ? ` ${position.words.sides[side]}` : ''}`;
+  const bands = planet.clouds.map((cloud) => {
+    const [top, base] = [placeOf(profile.altitudeOf(cloud.top)), placeOf(profile.altitudeOf(cloud.base))];
+    return { name: texts.layers[cloud.id], top, height: base - top, colour: `rgb(${cloud.light.join(' ')})` };
+  });
+  const measuredTo = placeOf(profile.altitudeOf(planet.profile.measuredTo));
+  /** El sitio libre más cercano para el texto del final de las medidas: que no tape el nombre de una nube. */
+  const isFree = (place: number) => bands.every(({ top, height }) => Math.abs(top + height / 2 - place) >= LABEL_GAP);
+  const labelTop = Array.from({ length: 2 * LABEL_GAP }, (_, i) => [measuredTo + i, measuredTo - i]).flat().find(isFree) ?? measuredTo;
+  return {
+    end, notice, bands, measuredTo, labelTop,
+    gravity: planet.profile.gravity.toLocaleString(locale, { maximumFractionDigits: 2 }),
+    latitude: written(writtenLatitude(planet.latitude, planet.decimals)),
+    longitude: planet.longitude === null
+      ? position.descent.pending
+      : `${written(writtenLongitude(planet.longitude, planet.decimals, 'sides'))} (${position.descent.systemThree})`,
+    colour: `rgb(${planet.air.deep.join(' ')})`,
+  };
+};
+const air = createAir();
+const rounded = (value: number | null, digits: number, unit: string) =>
+  value === null ? t.pending : `${Number(value.toPrecision(digits)).toLocaleString(locale)} ${unit}`;
+/** Lo que se sabe de la temperatura en una capa entera. */
+const writtenRange = (top: number | null, bottom: number | null) => {
+  if (top === null) return t.pending;
+  const [from, to] = [rounded(top, 2, 'K'), rounded(bottom, 2, 'K')];
+  if (bottom === null) return words.atTop(from);
+  return from === to ? words.throughout(from) : words.between(from, to);
+};
+/** Lo que el panel escribe en el interior. */
+const deepWords: DeepWords = {
+  layers: journey.layers.map(({ id: layerId, layer: { interior, properties } }) => ({
+    name: t.layers[layerId],
+    state: interior?.state ? t.interior.states[interior.state.id] : t.pending,
+    certainty: deep.about[layerId]?.certainty ?? 'hypothesis',
+    debate: own.deep.debate[layerId] ?? '',
+    temperature: writtenRange(interior?.temperature.top.value ?? null, interior?.temperature.bottom.value ?? null),
+    density: properties.meanDensity.value === null ? t.pending : words.average(rounded(properties.meanDensity.value, 3, 'kg/m³')),
+  })),
+  levels: { ...words.levels, measured: { name: words.levels.measured, meaning: own.deep.measured ?? '' } },
+  ownCalculation: words.ownCalculation,
+  towards: words.towards('#'),
+  gas: words.gas,
+  coreDebate: own.deep.coreDebate ?? '',
+  atmosphere: { name: planet.terms[0]?.name ?? '', url: planet.sources[0] ?? '' },
+  source: deep.source,
+};
+const accelerations = accelerationsFor(journey.radius);
+const reality = own.deep.reality ?? words.reality;
+const checked = hasAir(planet) ? planet.profile.checked : deep.table.checked;
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={own.description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{`${own.title} – Astrocosmia`}</title>
+  </head>
+  <body>
+    <main
+      id="descent"
+      data-state="loading"
+      data-mode="explore"
+      data-place={id}
+      data-falling={texts.falling}
+      data-rising={texts.rising}
+      data-still={texts.still}
+      data-layer-note={texts.layerNote}
+      data-deep={String(!air)}
+      {...layerWords}
+      style={air && `--air: ${air.colour}`}
+    >
+      <script type="application/json" id="deep-words" is:inline set:html={JSON.stringify(deepWords).replaceAll('<', '\\u003c')} />
+      <div id="view" role="img" aria-label={own.sceneLabel} tabindex="-1"></div>
+      <div class="top">
+        <a class="back" href={pageUrl(locale, id)}>← {own.back}</a>
+        <div class="languages">
+          <LinkTabs
+            label={t.chooseLanguage}
+            links={LOCALES.map((option) => ({
+              text: translations[option].languageName,
+              shortText: option.toUpperCase(),
+              href: urlIn(option),
+              current: option === locale,
+              lang: option,
+            }))}
+          />
+        </div>
+      </div>
+      <section id="panel" aria-label={texts.panel}>
+        <dl>
+          <div class="roomy"><dt>{position.descent.planet}</dt><dd>{t.bodies[id].name}</dd></div>
+          {air && <div><dt>{position.latitude}</dt><dd>{air.latitude}</dd></div>}
+          {air && <div><dt>{position.longitude}</dt><dd>{air.longitude}</dd></div>}
+          <div class="wide depth"><dt>{position.descent.depth}</dt><dd id="depth" data-below={position.descent.below('#')} data-above={position.descent.above('#')}></dd></div>
+          <div><dt>{words.toCentre}</dt><dd id="to-centre"></dd></div>
+          {air && <div class="roomy" data-shallow><dt>{texts.altitude}</dt><dd><span id="altitude"></span> <small>{texts.altitudeNote}</small></dd></div>}
+          <div><dt>{texts.pressure}</dt><dd id="pressure"></dd></div>
+          <div><dt>{texts.temperature}</dt><dd id="temperature"></dd></div>
+          <div><dt>{words.density}</dt><dd id="density"></dd></div>
+          <div><dt>{texts.speed}</dt><dd><span id="speed"></span> <small id="sense"></small></dd></div>
+          <div class="wide"><dt>{texts.layer}</dt><dd><span id="layer"></span> <small id="layer-note"></small></dd></div>
+          <div class="wide"><dt>{words.state}</dt><dd id="matter"></dd></div>
+          {air && <div id="wind-row" hidden><dt>{texts.wind}</dt><dd id="wind"></dd></div>}
+          {air && <div id="elapsed-row" hidden><dt>{texts.elapsed}</dt><dd id="elapsed"></dd></div>}
+        </dl>
+        <div class="certainty">
+          <p><strong id="certainty" role="status" aria-label={words.certainty}></strong> <span id="certainty-meaning"></span></p>
+          <p id="debate"></p>
+          <p>{words.source}: <a id="certainty-source" target="_blank" rel="noopener"></a></p>
+        </div>
+      </section>
+      {air && (
+        <div id="gauge" role="img" aria-label={texts.gauge}>
+          <span class="modelled" style={`top: ${air.measuredTo}%`}></span>
+          {air.bands.map(({ name, top, height, colour }) => (
+            <span class="band" style={`top: ${top}%; height: ${height}%; background: ${colour}`}><small>{name}</small></span>
+          ))}
+          <span class="probe-end" style={`top: ${air.measuredTo}%`}></span>
+          <span style={`top: ${air.labelTop}%`} class="probe-label"><small>{own.deep.probeEnd}</small></span>
+          <span id="gauge-marker"></span>
+        </div>
+      )}
+      <div id="cut" role="img" aria-label={words.cut} style={`--ratio: ${CUT_RATIO}`}>
+        <canvas height="720"></canvas>
+        <span class="probe-end"><small>{own.deep.probeEnd}</small></span>
+        {journey.layers.map(({ id: layerId, top, bottom }) => (
+          <small class="name" style={`top: ${((top + bottom) / 2 / journey.radius) * 100}%`}>{t.layers[layerId]}</small>
+        ))}
+        <span id="cut-marker"></span>
+      </div>
+      <p id="warning" role="alert" hidden>{own.deep.warning ?? words.warning}</p>
+      <div id="menu">
+        <h1>{own.title}</h1>
+        <p class="fidelity"><strong>{common.fidelity[planet.fidelity].name}</strong> {air ? texts.fidelity : words.rocky.fidelity}</p>
+        <p id="loading">{air ? texts.loading : words.rocky.loading}</p>
+        <p id="error" role="alert" hidden>{t.sceneError}</p>
+        {air && (
+          <fieldset class="modes">
+            <legend>{texts.mode}</legend>
+            {(['explore', 'realistic'] as const).map((mode) => (
+              <label>
+                <input type="radio" name="descent-mode" value={mode} checked={mode === 'explore'} autocomplete="off" />
+                <span><strong>{texts.modes[mode].name}</strong> {texts.modes[mode].meaning}</span>
+              </label>
+            ))}
+          </fieldset>
+        )}
+        <button type="button" id="start" data-start={texts.start} data-resume={texts.resume} hidden>{texts.start}</button>
+        <h2>{texts.controls}</h2>
+        {(air ? ['explore', 'realistic'] as const : ['explore'] as const).map((mode) => (
+          <div data-for={mode}>
+            <ul class="keys">{[...texts.modes[mode].keys, ...(mode === 'explore' ? words.keys : [])].map((text) => <li>{text}</li>)}</ul>
+            <ul class="touch">{[...texts.modes[mode].touch, ...(mode === 'explore' ? [words.touch] : [])].map((text) => <li>{text}</li>)}</ul>
+          </div>
+        ))}
+        {air && <p class="gravity"><strong>{common.gravity}: {air.gravity} m/s²</strong></p>}
+        <fieldset>
+          <legend>{t.interior.quality}</legend>
+          <label><input type="radio" name="surface-quality" value="low" autocomplete="off" />{t.interior.low}</label>
+          <label><input type="radio" name="surface-quality" value="high" checked autocomplete="off" />{t.interior.high}</label>
+        </fieldset>
+        <details>
+          <summary>{common.credits}</summary>
+          {own.about.map((text) => <p>{text}</p>)}
+          <p>{reality}</p>
+          <ul>{own.sources.map((text, i) => <li><a href={planet.sources[i]}>{text}</a></li>)}</ul>
+          <p>
+            {own.licence} {common.terms}{' '}
+            {planet.terms.map(({ name, url }, i) => <>{i > 0 && ', '}<a href={url}>{name}</a></>)}.
+          </p>
+          <p>{common.checked} {checked}.</p>
+        </details>
+      </div>
+      {air && (
+        <section id="end" role="status" hidden>
+          <h2>{texts.endTitle}</h2>
+          <p>{air.end}</p>
+          <div class="actions">
+            <button type="button" id="restart">{texts.restart}</button>
+            <button type="button" id="onward">{words.onward}</button>
+          </div>
+        </section>
+      )}
+      <section id="centre" role="status" hidden>
+        <h2>{own.deep.centreTitle}</h2>
+        {own.deep.centre.map((text) => <p>{text}</p>)}
+        <table>
+          <caption>{words.passed}</caption>
+          <thead>
+            <tr>{(['layer', 'depth', 'pressure', 'temperature'] as const).map((key) => <th scope="col">{words.summary[key]}</th>)}</tr>
+          </thead>
+          <tbody>
+            {journey.layers.map(({ id: layerId, top, layer }) => {
+              const { pressure, temperature } = journey.at(top);
+              return (
+                <tr>
+                  <th scope="row">{t.layers[layerId]}</th>
+                  <td>{rounded(top, 3, 'km')}</td>
+                  <td>{pressure < 1e4 ? rounded(pressure, 2, 'bar') : rounded(pressure / 1e4, 2, 'GPa')}</td>
+                  <td>{rounded(temperature ?? layer.interior?.temperature.top.value ?? null, temperature === null ? 2 : 3, 'K')}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <p>{reality}</p>
+        <p>{words.comparison}: <a href={deep.comparison.url} target="_blank" rel="noopener">{deep.comparison.name}</a></p>
+        <div class="actions">
+          <button type="button" id="again">{texts.restart}</button>
+          <button type="button" id="ascend">{texts.up}</button>
+          <a class="back" href={pageUrl(locale, id)}>{words.back}</a>
+        </div>
+      </section>
+      <div class="bottom">
+        <div id="bar">
+          <div class="group" data-for="explore">
+            <button type="button" data-direction="1">{texts.up}</button>
+            <button type="button" data-direction="0">{texts.stop}</button>
+            <button type="button" data-direction="-1">{texts.down}</button>
+            <label class="pace">
+              <span>{texts.pace}: <output id="pace-value"></output></span>
+              <input type="range" id="pace" min="0" max="100" value="62" autocomplete="off" />
+            </label>
+                <label class="acceleration">
+                  <span>{words.acceleration}</span>
+                  <select id="acceleration" autocomplete="off">
+                    {accelerations.map((factor) => <option value={factor} selected={factor === accelerations.at(-1)}>×{factor}</option>)}
+                  </select>
+                </label>
+                <button type="button" data-jump="-1" aria-label={words.previous}><span class="long">{words.previous}</span><span class="short" aria-hidden="true">⤒</span></button>
+                <button type="button" data-jump="1" aria-label={words.next}><span class="long">{words.next}</span><span class="short" aria-hidden="true">⤓</span></button>
+          </div>
+          {air && (
+            <div class="group" data-for="realistic" role="group" aria-label={texts.timeRate}>
+              <span>{texts.timeRate}</span>
+              {TIME_RATES.map((rate) => <button type="button" data-rate={rate}>×{rate}</button>)}
+            </div>
+          )}
+          <button type="button" id="pause">{texts.pause}</button>
+        </div>
+        {air && <p id="notice"><strong>{common.fidelity[planet.fidelity].name}.</strong> {air.notice}</p>}
+        <p id="deep-notice">{words.notice}</p>
+      </div>
+      {import.meta.env.DEV && <p id="frames" data-unit={common.framesPerSecond}></p>}
+    </main>
+  </body>
+</html>
+
+<script>
+  import { connectDescent } from '../descent/controls';
+
+  const page = document.querySelector<HTMLElement>('#descent');
+  if (page) void connectDescent(page);
+</script>
+
+<style>
+  body {
+    overflow: hidden;
+  }
+
+  main {
+    position: relative;
+    height: 100dvh;
+    background: var(--air, var(--background));
+  }
+
+  #view,
+  #view > :global(canvas) {
+    position: absolute;
+    inset: 0;
+    outline: none;
+    touch-action: none;
+  }
+
+  #view {
+    cursor: grab;
+  }
+
+  #view:active {
+    cursor: grabbing;
+  }
+
+  .top {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    pointer-events: none;
+  }
+
+  .top > * {
+    pointer-events: auto;
+  }
+
+  .back,
+  .languages,
+  #menu,
+  #panel,
+  #end,
+  #bar,
+  #notice,
+  #deep-notice,
+  #centre,
+  #frames {
+    border-radius: 0.4rem;
+    background: color-mix(in srgb, var(--background) 86%, transparent);
+  }
+
+  .back {
+    display: grid;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border: 1px solid var(--accent);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  #panel {
+    position: absolute;
+    top: 4.5rem;
+    left: 1rem;
+    width: 19rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    pointer-events: none;
+  }
+
+  dl {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+  }
+
+  dl div {
+    display: grid;
+    grid-template-columns: 6.75rem 1fr;
+    gap: 0.5rem;
+  }
+
+  dt,
+  small {
+    color: var(--text-soft);
+  }
+
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  dd small {
+    display: block;
+    line-height: 1.2;
+  }
+
+  small:empty {
+    display: none;
+  }
+
+  #gauge {
+    position: absolute;
+    top: 6rem;
+    right: 1.25rem;
+    bottom: 9rem;
+    width: 0.8rem;
+    border: 1px solid var(--text);
+    border-radius: 0.4rem;
+    background: color-mix(in srgb, var(--background) 70%, transparent);
+    pointer-events: none;
+  }
+
+  #gauge span {
+    position: absolute;
+    right: 0;
+    left: 0;
+  }
+
+  .band small {
+    position: absolute;
+    top: 50%;
+    right: 1.4rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: 0.3rem;
+    background: color-mix(in srgb, var(--background) 70%, transparent);
+    color: var(--text);
+    font-size: 0.75rem;
+    white-space: nowrap;
+    translate: 0 -50%;
+  }
+
+  #gauge .modelled {
+    bottom: 0;
+    background: repeating-linear-gradient(135deg, var(--pending) 0 2px, transparent 2px 6px);
+  }
+
+  #gauge #gauge-marker {
+    right: -0.4rem;
+    left: -0.4rem;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 0 1px var(--background);
+    translate: 0 -50%;
+  }
+
+  #menu {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: min(30rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 9rem);
+    overflow-y: auto;
+    padding: 1.25rem 1.5rem;
+    background: color-mix(in srgb, var(--background) 92%, transparent);
+    translate: -50% -50%;
+  }
+
+  h1 {
+    margin: 0 0 0.75rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  h2 {
+    margin: 1rem 0 0.25rem;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid var(--accent);
+    border-radius: 0.4rem;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  button[aria-pressed='true'],
+  #start,
+  #restart,
+  #again {
+    background: var(--accent);
+    color: var(--background);
+    font-weight: 600;
+  }
+
+  #start {
+    padding: 0 1.75rem;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.1rem;
+  }
+
+  .keys,
+  .touch {
+    padding: 0;
+    list-style: none;
+  }
+
+  .touch {
+    display: none;
+  }
+
+  .fidelity,
+  .gravity {
+    margin: 0.5rem 0;
+    color: var(--text-soft);
+    font-size: 0.9rem;
+  }
+
+  .fidelity strong,
+  .gravity strong {
+    color: var(--text);
+  }
+
+  .fidelity strong {
+    margin-right: 0.35rem;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--accent);
+    border-radius: 0.3rem;
+  }
+
+  fieldset {
+    margin: 1rem 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    float: left;
+    margin-right: 0.75rem;
+    padding: 0;
+    color: var(--text-soft);
+  }
+
+  label {
+    margin-right: 0.75rem;
+  }
+
+  .modes legend {
+    float: none;
+  }
+
+  .modes label {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.3rem 0;
+  }
+
+  input {
+    accent-color: var(--accent);
+  }
+
+  details {
+    color: var(--text-soft);
+    font-size: 0.85rem;
+  }
+
+  summary {
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .bottom {
+    position: absolute;
+    bottom: 0.75rem;
+    left: 50%;
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    width: calc(100vw - 2rem);
+    translate: -50%;
+    pointer-events: none;
+  }
+
+  #bar {
+    display: none;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem;
+    pointer-events: auto;
+  }
+
+  .group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .group > span {
+    padding: 0 0.5rem;
+  }
+
+  .pace {
+    display: grid;
+    width: 11rem;
+    margin: 0 0.5rem;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #notice,
+  #deep-notice {
+    margin: 0;
+    padding: 0.35rem 0.9rem;
+    color: var(--pending);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+
+  #end,
+  #centre {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(28rem, calc(100vw - 2rem));
+    padding: 1rem 1.5rem 1.25rem;
+    background: color-mix(in srgb, var(--background) 92%, transparent);
+    translate: -50% -50%;
+  }
+
+  #centre {
+    top: 46%;
+    width: min(36rem, calc(100vw - 2rem));
+    background: var(--background);
+    max-height: calc(100dvh - 13rem);
+    overflow-y: auto;
+    font-size: 0.9rem;
+  }
+
+  #centre p {
+    margin: 0.5rem 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  caption {
+    color: var(--text-soft);
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: 0.2rem 0.6rem 0.2rem 0;
+    border-bottom: 1px solid var(--line);
+    font-weight: 400;
+    text-align: left;
+  }
+
+  thead th {
+    color: var(--text-soft);
+    font-size: 0.8rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  /* Con los datos del interior hay más filas. */
+  [data-deep] #panel {
+    width: 21rem;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.875rem;
+  }
+
+  [data-deep] dl {
+    gap: 0.2rem;
+  }
+
+  .certainty {
+    margin-top: 0.6rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--line);
+    color: var(--text-soft);
+    font-size: 0.8rem;
+    line-height: 1.35;
+  }
+
+  .certainty p {
+    margin: 0 0 0.25rem;
+  }
+
+  .certainty a {
+    color: var(--accent);
+    pointer-events: auto;
+  }
+
+  #certainty {
+    margin-right: 0.25rem;
+    padding: 0.05rem 0.45rem;
+    border: 1px solid var(--accent);
+    border-radius: 0.3rem;
+    color: var(--text);
+  }
+
+  [data-certainty='model'] #certainty {
+    border-color: var(--pending);
+  }
+
+  [data-certainty='hypothesis'] #certainty {
+    border-color: var(--pending);
+    border-style: dashed;
+    color: var(--pending);
+  }
+
+  #cut {
+    position: absolute;
+    top: 6rem;
+    right: 1.25rem;
+    bottom: 9rem;
+    aspect-ratio: var(--ratio);
+    pointer-events: none;
+  }
+
+  #cut canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  #cut .name,
+  .probe-end small,
+  .probe-label small {
+    position: absolute;
+    padding: 0.05rem 0.4rem;
+    border-radius: 0.3rem;
+    background: color-mix(in srgb, var(--background) 70%, transparent);
+    color: var(--text);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  #cut .name {
+    right: calc(100% + 0.4rem);
+    translate: 0 -50%;
+  }
+
+  .probe-end {
+    height: 2px;
+    background: var(--pending);
+  }
+
+  .probe-end small,
+  .probe-label small {
+    right: 1.4rem;
+    color: var(--pending);
+    translate: 0 -50%;
+  }
+
+  /* 133 km de casi 70 000: en el corte, la sonda se quedó en la primera línea. */
+  #cut .probe-end {
+    position: absolute;
+    top: -2px;
+    right: 0;
+    left: 0;
+  }
+
+  #cut .probe-end small {
+    right: 0;
+    translate: 0 -120%;
+  }
+
+  #cut-marker {
+    position: absolute;
+    right: -0.4rem;
+    left: -0.4rem;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 0 1px var(--background);
+    translate: 0 -50%;
+  }
+
+  #warning {
+    position: absolute;
+    top: 5rem;
+    left: 50%;
+    width: max-content;
+    max-width: min(21rem, calc(100vw - 2rem));
+    margin: 0;
+    padding: 0.75rem 1.25rem;
+    border: 1px solid var(--pending);
+    border-radius: 0.4rem;
+    background: color-mix(in srgb, var(--background) 92%, transparent);
+    font-weight: 600;
+    text-align: center;
+    translate: -50%;
+    pointer-events: none;
+  }
+
+  .short {
+    display: none;
+  }
+
+  .acceleration {
+    display: grid;
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  select {
+    min-height: 1.75rem;
+    border: 1px solid var(--accent);
+    border-radius: 0.3rem;
+    background: var(--background);
+    color: var(--text);
+    font: inherit;
+  }
+
+  [data-deep='true'] :is(#gauge, #notice, [data-shallow]),
+  [data-deep='false'] :is(#cut, #deep-notice) {
+    display: none;
+  }
+
+  #end h2,
+  #centre h2 {
+    margin-top: 0;
+  }
+
+  #frames {
+    position: absolute;
+    right: 1rem;
+    bottom: 0.75rem;
+    margin: 0;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #frames:empty {
+    display: none;
+  }
+
+  [data-state='running'] #menu,
+  main:not([data-state='running']) :is(#panel, #end, #centre, #gauge, #cut, #warning),
+  [data-mode='explore'] [data-for='realistic'],
+  [data-mode='realistic'] [data-for='explore'] {
+    display: none;
+  }
+
+  [data-state='running'] #bar {
+    display: flex;
+  }
+
+  @media (pointer: coarse) {
+    .touch {
+      display: block;
+    }
+
+    .keys {
+      display: none;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    #panel {
+      top: 4.25rem;
+      width: calc(100vw - 2rem);
+      padding: 0.5rem 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    dl {
+      grid-template-columns: 1fr 1fr;
+      gap: 0.25rem 0.75rem;
+    }
+
+    dl div {
+      display: block;
+    }
+
+    /* El planeta ya está arriba, y la profundidad dice lo mismo que la altitud. */
+    dl .roomy {
+      display: none;
+    }
+
+    dl .wide {
+      grid-column: 1 / -1;
+    }
+
+    dt {
+      font-size: 0.75rem;
+    }
+
+    dd small {
+      display: inline;
+    }
+
+    #gauge {
+      top: 22rem;
+      bottom: 14rem;
+    }
+
+    #bar {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      max-width: 100%;
+    }
+
+    .group {
+      display: contents;
+    }
+
+    #bar button {
+      padding: 0 0.6rem;
+    }
+
+    .pace {
+      order: 1;
+    }
+  }
+
+  /* El interior, en un móvil: lo justo, y el corte debajo de los datos. */
+  @media (max-width: 48rem), (max-height: 34rem) {
+    [data-deep] #panel {
+      width: min(21rem, calc(100vw - 2rem));
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8rem;
+    }
+
+    [data-deep] dl {
+      grid-template-columns: 1fr 1fr;
+      gap: 0.15rem 0.75rem;
+    }
+
+    [data-deep] dl div {
+      display: block;
+    }
+
+    [data-deep] dt {
+      font-size: 0.7rem;
+      line-height: 1.2;
+    }
+
+    [data-deep] dd small {
+      display: inline;
+    }
+
+    [data-deep] dl .wide {
+      grid-column: 1 / -1;
+    }
+
+    [data-deep] :is(dl .roomy, #certainty-meaning, .long),
+    [data-deep] .certainty p:empty {
+      display: none;
+    }
+
+    [data-deep='true'] dl .depth {
+      grid-column: auto;
+    }
+
+    .certainty {
+      margin-top: 0.35rem;
+      padding-top: 0.35rem;
+      font-size: 0.75rem;
+    }
+
+    .certainty p {
+      margin: 0 0 0.15rem;
+    }
+
+    .short {
+      display: inline;
+      font-size: 1.25rem;
+    }
+
+    [data-deep] #gauge,
+    #cut {
+      top: 27.5rem;
+      bottom: 13rem;
+    }
+
+    #centre {
+      top: 50%;
+      z-index: 1;
+      max-height: calc(100dvh - 5rem);
+      font-size: 0.8rem;
+    }
+
+    #centre td,
+    #centre tbody th {
+      padding-right: 0.4rem;
+    }
+
+    /* El resumen tapa los botones, y trae los suyos. */
+    main:has(#centre:not([hidden])) :is(.bottom, #cut, #panel) {
+      visibility: hidden;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    [data-deep] #bar {
+      padding: 0.4rem;
+      gap: 0.4rem;
+    }
+
+    [data-deep] #bar button {
+      padding: 0 0.5rem;
+    }
+
+    [data-deep] #pause {
+      order: 0;
+    }
+
+    [data-deep] :is(.acceleration, [data-jump]) {
+      order: 1;
+    }
+
+    [data-deep] .acceleration {
+      font-size: 0.75rem;
+    }
+
+    [data-deep] .pace {
+      order: 1;
+      width: 7rem;
+      margin: 0 0.25rem;
+      font-size: 0.75rem;
+    }
+
+    [data-deep] .pace input {
+      width: 100%;
+      margin: 0;
+    }
+
+    #warning {
+      top: auto;
+      bottom: 13rem;
+      z-index: 1;
+    }
+  }
+
+  @media (max-height: 34rem) {
+    [data-deep] #panel {
+      top: 4rem;
+      max-height: calc(100dvh - 11rem);
+      overflow-y: auto;
+      pointer-events: auto;
+    }
+
+    [data-deep] #gauge,
+    #cut {
+      top: 5.75rem;
+      bottom: 7.5rem;
+    }
+
+    #cut .name {
+      display: none;
+    }
+
+    [data-deep] #bar {
+      gap: 0.4rem;
+      padding: 0.25rem;
+    }
+
+    [data-deep] #bar button {
+      padding: 0 0.75rem;
+    }
+
+    #warning {
+      left: 62%;
+      max-width: 16rem;
+    }
+  }
+</style>

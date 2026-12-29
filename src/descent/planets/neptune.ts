@@ -1,7 +1,9 @@
 import sun from '../../data/sun.json';
 import neptune from '../../data/neptune.json';
 import galileo from '../../assets/jupiter-descent/profile.json';
+import interior from '../../assets/neptune-descent/interior.json';
 import profile from '../../assets/neptune-descent/profile.json';
+import type { Body } from '../../schema/body';
 import { apparentSize } from '../../surface/places/sky-position';
 import type { Planet } from './planet';
 
@@ -27,28 +29,49 @@ export const planet: Planet = {
     size: apparentSize(sun.properties.meanRadius.value, neptune.properties.orbitalDistance.value),
     colour: [255, 251, 244],
   },
+  deep: {
+    // La ficha ya comprueba estos datos al compilar.
+    layers: neptune.layers as unknown as Body['layers'],
+    table: interior,
+    seed: 29,
+    about: {
+      envelope: { certainty: 'model', look: { strata: 0, drops: 0, specks: 0, flow: 1, clear: 0.6 } },
+      waterLayer: { certainty: 'hypothesis', look: { strata: 0, drops: 0, specks: 0, flow: 1.3, clear: 0.9 } },
+      carbonLayer: { certainty: 'hypothesis', look: { strata: 1, drops: 0, specks: 0.3, flow: 0.25, clear: 0.6 } },
+      rockyCore: { certainty: 'hypothesis', look: { strata: 0, drops: 0, specks: 0, flow: 0, clear: 0 } },
+    },
+    source: { name: 'Militzer (2024), Zenodo', url: 'https://doi.org/10.5281/zenodo.13937364' },
+    comparison: { name: 'Morf & Helled (2025)', url: 'https://arxiv.org/abs/2510.00175' },
+  },
   sources: [
     'https://atmos.nmsu.edu/planetary_datasets/neptune_temppres.html',
     'https://arxiv.org/abs/2201.04516',
     'https://arxiv.org/abs/2403.13399',
     'https://science.nasa.gov/resource/neptune-clouds-showing-vertical-relief/',
     'https://science.nasa.gov/neptune/neptune-facts/',
+    'https://doi.org/10.5281/zenodo.13937364',
+    'https://doi.org/10.1073/pnas.2403981121',
+    'https://arxiv.org/abs/2510.00175',
+    'https://lasers.llnl.gov/news/nif-reveals-how-hydrogen-becomes-metallic-giant-planets',
   ],
-  terms: [{ name: 'NASA PDS', url: 'https://pds-atmospheres.nmsu.edu/' }],
+  terms: [{ name: 'NASA PDS', url: 'https://pds-atmospheres.nmsu.edu/' }, { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' }],
   texts: {
     es: {
-      title: 'Descenso a la atmósfera de Neptuno',
-      description: 'Bajada en 3D por las nubes de Neptuno, con la presión, la temperatura y la altitud de cada capa.',
+      title: 'Descenso al centro de Neptuno',
+      description: 'Viaje en 3D por las nubes y el interior de Neptuno hasta su centro, con la presión, la temperatura y la densidad de cada capa.',
       sceneLabel: 'Nubes de Neptuno en 3D, recreadas',
       back: 'Volver a Neptuno',
       notice: 'Presión y temperatura: medidas hasta 6,3 bar y modeladas más abajo. Nubes: inventadas a partir de modelos.',
-      end: 'El descenso acaba aquí, a 20 bar. No has tocado suelo, porque Neptuno no tiene. La atmósfera sigue hacia abajo y se funde poco a poco con agua y otros hielos fundidos.',
+      end: 'La caída simulada acaba aquí, a 20 bar. No has tocado suelo, porque Neptuno no tiene. La atmósfera sigue hacia abajo y se funde poco a poco con agua y otros hielos fundidos.',
       about: [
         'La sonda Voyager 2 midió este perfil a unos 60 grados norte, al pasar detrás de Neptuno: la atmósfera desvió su señal de radio. Llega hasta 6,3 bar. La altitud se cuenta desde el nivel de 1 bar, casi la presión del aire al nivel del mar en la Tierra.',
         'De ahí hasta 20 bar está modelado: es un cálculo propio que nadie ha revisado. Supone que la temperatura sube con la presión al mismo ritmo que midió Galileo en Júpiter a esa temperatura, y que el gas no cambia de composición. Las cifras reales pueden ser distintas. La tabla no trae altitudes: todas están calculadas con la presión, la temperatura y la gravedad media del planeta.',
         'Las capas siguen un estudio hecho con telescopios: hielo fino de metano hacia 0,2 bar, bruma y hielo de metano entre 1 y 2, y otra capa más honda, quizá con hielo de sulfuro de hidrógeno, con la base a más de 5 o 7 bar. Aquí se dibuja entre 4 y 7.',
         'El aspecto de las nubes, su grosor y sus colores son inventados. Las capas siguen unas alturas publicadas, pero nadie ha fotografiado estas nubes desde dentro. La luz también está elegida: al bajar se oscurece mucho menos que en la realidad, para que se vea algo. El Sol tiene el tamaño con que se ve desde el planeta; su altura en el cielo es elegida.',
         'En el modo Realista se suelta una sonda desde 0,35 bar, casi la presión a la que empezó el descenso medido de Galileo en Júpiter. Ninguna sonda ha bajado aquí. La sonda es como la de Galileo, con el paracaídas abierto: su resistencia al aire sale de las velocidades y densidades que midió. Se supone que es siempre la misma y que no hay viento vertical.',
+        'De 20 bar al centro, la presión y la densidad son las del modelo de Militzer (2024), que encaja con la gravedad del planeta. Sus tablas no dan la temperatura: el panel enseña la de los límites de cada capa, según el mismo estudio, y la del centro queda pendiente. Donde se unen, a 20 bar, la densidad del modelo y la de nuestro cálculo se separan un 3 %.',
+        'La profundidad del interior se cuenta sobre el radio medio, 24 614 km, y se corrige en 3 km para que siga donde acaba el perfil. La tabla acaba a unos 190 km del centro, y desde ahí se repiten sus últimos valores.',
+        '«Modelo científico» significa que los modelos comparados coinciden en lo principal. «Hipótesis», que hay modelos sin esa capa que también encajan con las medidas, o que es un cálculo propio. Los colores, las formas y la aceleración son una elección.',
       ],
       sources: [
         'Presión y temperatura: Voyager 2, Lindal y otros (1990). NASA, archivo PDS',
@@ -56,22 +79,44 @@ export const planet: Planet = {
         'Latitud del perfil y proporción de helio: artículo arXiv 2403.13399',
         'Forma de las nubes altas, en franjas: foto PIA00058 de la Voyager 2. NASA/JPL',
         'Por qué no hay suelo: ficha de Neptuno. NASA',
+        'Interior: modelo de Militzer (2024), tablas en Zenodo',
+        'Capas y temperaturas: Militzer (2024), PNAS',
+        'Otros modelos: Morf y Helled (2025)',
+        'Por qué no se vería nada: experimento con deuterio comprimido. Laboratorio Nacional Lawrence Livermore',
       ],
-      licence: 'Las tablas son del archivo planetario de la NASA. Su página no indica una licencia; se cita a los autores. Todas las imágenes son propias de este sitio.',
+      licence: 'Las tablas son del archivo planetario de la NASA. Su página no indica una licencia; se cita a los autores. Las del interior tienen licencia CC BY 4.0; aquí se han reducido y convertido. Todas las imágenes son propias de este sitio.',
+      deep: {
+        probeEnd: 'Fin de las medidas de la Voyager 2',
+        measured: 'Deducido de cómo la atmósfera desvió la radio de la Voyager 2.',
+        debate: {
+          envelope: 'Que esta capa acabe de golpe supone que el hidrógeno y el agua se separan; otro estudio calcula que ahí no lo hacen.',
+          waterLayer: 'Muchos modelos tienen agua fluida que conduce la electricidad, pero unos ponen mucha más agua que roca y otros, al revés.',
+          carbonLayer: 'Esta capa supone que el agua se separa del carbono y del nitrógeno, como del aceite; otros modelos los dejan mezclados.',
+          rockyCore: 'Otros cálculos del mismo autor dan un interior más frío, y otros estudios, cantidades de roca muy distintas.',
+        },
+        centreTitle: 'Has llegado al centro de Neptuno',
+        centre: [
+          'En este modelo, el centro es un núcleo de roca y hierro a unos 1300 GPa. Nadie sabe si existe, y su temperatura está pendiente de verificar.',
+          'Solo está medida la parte alta de la atmósfera. El resto se deduce de la gravedad y del campo magnético que midió la Voyager 2, y encajan interiores muy distintos.',
+        ],
+      },
     },
     en: {
-      title: 'Descent into the atmosphere of Neptune',
-      description: '3D descent through the clouds of Neptune, with the pressure, temperature and altitude of each layer.',
+      title: 'Descent to the centre of Neptune',
+      description: '3D journey through the clouds and the interior of Neptune to its centre, with the pressure, temperature and density of each layer.',
       sceneLabel: 'Recreated 3D clouds of Neptune',
       back: 'Back to Neptune',
       notice: 'Pressure and temperature: measured down to 6.3 bar and modelled below. Clouds: invented from models.',
-      end: 'The descent ends here, at 20 bar. You have not touched the ground, because Neptune has none. The atmosphere continues downwards and gradually merges into water and other melted ices.',
+      end: 'The simulated fall ends here, at 20 bar. You have not touched the ground, because Neptune has none. The atmosphere continues downwards and gradually merges into water and other melted ices.',
       about: [
         'The Voyager 2 spacecraft measured this profile at about 60 degrees north, as it passed behind Neptune: the atmosphere bent its radio signal. It reaches 6.3 bar. Altitude is counted from the 1 bar level, close to the air pressure at sea level on Earth.',
         'From there to 20 bar it is modelled: it is our own calculation, which nobody has reviewed. It assumes that the temperature rises with pressure at the same rate that Galileo measured at Jupiter at that temperature, and that the composition of the gas does not change. The real figures may differ. The table has no altitudes: all of them are calculated from the pressure, the temperature and the average gravity of the planet.',
         'The layers follow a study made with telescopes: thin methane ice at around 0.2 bar, haze and methane ice between 1 and 2, and another deeper layer, perhaps with hydrogen sulfide ice, with its base below the 5 to 7 bar level. Here it is drawn between 4 and 7.',
         'The look of the clouds, their thickness and their colours are invented. The layers follow published heights, but nobody has photographed these clouds from inside. The light is also a choice: it dims on the way down much less than in reality, so that something can be seen. The Sun has the size it has from the planet; its height in the sky is a choice.',
         'In Realistic mode a probe is released at 0.35 bar, close to the pressure where the measured descent of Galileo at Jupiter began. No probe has ever descended here. The probe is like Galileo’s, with its parachute open: its air resistance comes from the speeds and densities it measured. It is assumed to be constant, with no vertical wind.',
+        'From 20 bar to the centre, pressure and density are those of the model by Militzer (2024), which fits the planet’s gravity. Its tables do not give the temperature: the panel shows the one at the limits of each layer, from the same study, and the one at the centre is still to be verified. Where they meet, at 20 bar, the density of the model and that of our calculation differ by 3%.',
+        'Depth in the interior is counted along the mean radius, 24,614 km, and corrected by 3 km to continue where the profile ends. The table ends about 190 km from the centre, and its last values are repeated from there on.',
+        '“Scientific model” means that the compared models agree on the essentials. “Hypothesis” means that some models without that layer also fit the measurements, or that it is our own calculation. The colours, the shapes and the acceleration are a choice.',
       ],
       sources: [
         'Pressure and temperature: Voyager 2, Lindal and others (1990). NASA, PDS archive',
@@ -79,22 +124,44 @@ export const planet: Planet = {
         'Latitude of the profile and share of helium: article arXiv 2403.13399',
         'Shape of the high clouds, in streaks: Voyager 2 photograph PIA00058. NASA/JPL',
         'Why there is no ground: Neptune facts page. NASA',
+        'Interior: model by Militzer (2024), tables on Zenodo',
+        'Layers and temperatures: Militzer (2024), PNAS',
+        'Other models: Morf and Helled (2025)',
+        'Why nothing would be visible: experiment with compressed deuterium. Lawrence Livermore National Laboratory',
       ],
-      licence: 'The tables come from NASA’s planetary archive. Their page does not state a licence; the authors are cited. All the images were made for this site.',
+      licence: 'The tables come from NASA’s planetary archive. Their page does not state a licence; the authors are cited. Those of the interior have a CC BY 4.0 licence; here they are reduced and converted. All the images were made for this site.',
+      deep: {
+        probeEnd: 'End of Voyager 2’s measurements',
+        measured: 'Deduced from how the atmosphere bent Voyager 2’s radio signal.',
+        debate: {
+          envelope: 'For this layer to end abruptly, hydrogen and water must separate; another study calculates that they do not do so there.',
+          waterLayer: 'Many models have fluid water that conducts electricity, but some have far more water than rock and others, the opposite.',
+          carbonLayer: 'This layer assumes that water separates from carbon and nitrogen, as it does from oil; other models keep them mixed.',
+          rockyCore: 'Other calculations by the same author give a colder interior, and other studies, very different amounts of rock.',
+        },
+        centreTitle: 'You have reached the centre of Neptune',
+        centre: [
+          'In this model, the centre is a core of rock and iron at about 1,300 GPa. Nobody knows whether it exists, and its temperature is still to be verified.',
+          'Only the upper part of the atmosphere has been measured. The rest is deduced from the gravity and the magnetic field measured by Voyager 2, and very different interiors fit them.',
+        ],
+      },
     },
     fr: {
-      title: 'Descente dans l’atmosphère de Neptune',
-      description: 'Descente en 3D à travers les nuages de Neptune, avec la pression, la température et l’altitude de chaque couche.',
+      title: 'Descente au centre de Neptune',
+      description: 'Voyage en 3D à travers les nuages et l’intérieur de Neptune jusqu’à son centre, avec la pression, la température et la densité de chaque couche.',
       sceneLabel: 'Nuages de Neptune en 3D, recréés',
       back: 'Retour à Neptune',
       notice: 'Pression et température : mesurées jusqu’à 6,3 bar et modélisées plus bas. Nuages : inventés à partir de modèles.',
-      end: 'La descente s’arrête ici, à 20 bar. Vous n’avez pas touché le sol, car Neptune n’en a pas. L’atmosphère continue vers le bas et se fond peu à peu dans de l’eau et d’autres glaces fondues.',
+      end: 'La chute simulée s’arrête ici, à 20 bar. Vous n’avez pas touché le sol, car Neptune n’en a pas. L’atmosphère continue vers le bas et se fond peu à peu dans de l’eau et d’autres glaces fondues.',
       about: [
         'La sonde Voyager 2 a mesuré ce profil à environ 60 degrés nord, en passant derrière Neptune : l’atmosphère a dévié son signal radio. Il va jusqu’à 6,3 bar. L’altitude est comptée depuis le niveau de 1 bar, presque la pression de l’air au niveau de la mer sur Terre.',
         'De là jusqu’à 20 bar, c’est modélisé : c’est notre propre calcul, que personne n’a relu. Il suppose que la température monte avec la pression au même rythme que Galileo a mesuré sur Jupiter à cette température, et que la composition du gaz ne change pas. Les chiffres réels peuvent être différents. La table ne donne pas d’altitudes : toutes sont calculées avec la pression, la température et la gravité moyenne de la planète.',
         'Les couches suivent une étude faite avec des télescopes : fine glace de méthane vers 0,2 bar, brume et glace de méthane entre 1 et 2, et une autre couche plus profonde, peut-être avec de la glace de sulfure d’hydrogène, dont la base est à plus de 5 ou 7 bar. Ici, elle est dessinée entre 4 et 7.',
         'L’aspect des nuages, leur épaisseur et leurs couleurs sont inventés. Les couches suivent des hauteurs publiées, mais personne n’a photographié ces nuages de l’intérieur. La lumière est aussi un choix : elle baisse beaucoup moins qu’en réalité, pour qu’on voie quelque chose. Le Soleil a la taille qu’il a depuis la planète ; sa hauteur dans le ciel est choisie.',
         'En mode Réaliste, une sonde est lâchée à 0,35 bar, presque la pression où a commencé la descente mesurée de Galileo sur Jupiter. Aucune sonde n’est descendue ici. La sonde est comme celle de Galileo, parachute ouvert : sa résistance à l’air vient des vitesses et des densités qu’elle a mesurées. On suppose qu’elle est constante et qu’il n’y a pas de vent vertical.',
+        'De 20 bar au centre, la pression et la densité sont celles du modèle de Militzer (2024), qui correspond à la gravité de la planète. Ses tables ne donnent pas la température : le panneau montre celle des limites de chaque couche, selon la même étude, et celle du centre reste à vérifier. Là où ils se rejoignent, à 20 bar, la densité du modèle et celle de notre calcul diffèrent de 3 %.',
+        'La profondeur de l’intérieur est comptée sur le rayon moyen, 24 614 km, et corrigée de 3 km pour continuer là où s’arrête le profil. La table s’arrête à environ 190 km du centre ; ensuite, ses dernières valeurs sont répétées.',
+        '« Modèle scientifique » signifie que les modèles comparés s’accordent sur l’essentiel. « Hypothèse », que des modèles sans cette couche correspondent aussi aux mesures, ou que c’est notre propre calcul. Les couleurs, les formes et l’accélération sont un choix.',
       ],
       sources: [
         'Pression et température : Voyager 2, Lindal et d’autres auteurs (1990). NASA, archives PDS',
@@ -102,8 +169,27 @@ export const planet: Planet = {
         'Latitude du profil et proportion d’hélium : article arXiv 2403.13399',
         'Forme des nuages élevés, en bandes : photo PIA00058 de Voyager 2. NASA/JPL',
         'Pourquoi il n’y a pas de sol : fiche de Neptune. NASA',
+        'Intérieur : modèle de Militzer (2024), tables sur Zenodo',
+        'Couches et températures : Militzer (2024), PNAS',
+        'Autres modèles : Morf et Helled (2025)',
+        'Pourquoi on ne verrait rien : expérience avec du deutérium comprimé. Laboratoire national Lawrence Livermore',
       ],
-      licence: 'Les tables viennent des archives planétaires de la NASA. Leur page n’indique pas de licence ; les auteurs sont cités. Toutes les images ont été faites pour ce site.',
+      licence: 'Les tables viennent des archives planétaires de la NASA. Leur page n’indique pas de licence ; les auteurs sont cités. Celles de l’intérieur sont sous licence CC BY 4.0 ; elles sont ici réduites et converties. Toutes les images ont été faites pour ce site.',
+      deep: {
+        probeEnd: 'Fin des mesures de Voyager 2',
+        measured: 'Déduit de la façon dont l’atmosphère a dévié la radio de Voyager 2.',
+        debate: {
+          envelope: 'Pour que cette couche s’arrête d’un coup, l’hydrogène et l’eau doivent se séparer ; une autre étude calcule qu’ils ne le font pas là.',
+          waterLayer: 'Beaucoup de modèles ont de l’eau fluide qui conduit l’électricité, mais certains ont bien plus d’eau que de roche et d’autres, l’inverse.',
+          carbonLayer: 'Cette couche suppose que l’eau se sépare du carbone et de l’azote, comme de l’huile ; d’autres modèles les laissent mélangés.',
+          rockyCore: 'D’autres calculs du même auteur donnent un intérieur plus froid, et d’autres études, des quantités de roche très différentes.',
+        },
+        centreTitle: 'Vous êtes arrivé au centre de Neptune',
+        centre: [
+          'Dans ce modèle, le centre est un noyau de roche et de fer à environ 1 300 GPa. Personne ne sait s’il existe, et sa température reste à vérifier.',
+          'Seule la partie haute de l’atmosphère a été mesurée. Le reste se déduit de la gravité et du champ magnétique mesurés par Voyager 2, et des intérieurs très différents leur correspondent.',
+        ],
+      },
     },
   },
 };

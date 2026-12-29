@@ -5,7 +5,7 @@ import { createJourney, factorAt, nextStop, type Journey, type JourneyPoint } fr
 import { toSceneLayers } from '../scene/layers';
 import { heading } from '../surface/walk';
 import { atBottom, explore, fall, type Falling, type Mode } from './motion';
-import type { Planet } from './planets/planet';
+import { hasAir, type Planet, type RockyBody } from './planets/planet';
 import { createProfile, type Air, type Profile } from './profile';
 import { createSky } from './sky';
 
@@ -31,13 +31,13 @@ const JUMP_SECONDS = 0.9;
 export interface DescentState extends Omit<Air, 'temperature' | 'density'> {
   temperature: number | null;
   density: number | null;
-  /** Kilómetros sobre el nivel de 1 bar. */
+  /** Kilómetros sobre el nivel de 1 bar o, en un astro rocoso, sobre la superficie. */
   altitude: number;
   /** m/s, positiva hacia arriba. */
   speed: number;
   /** Cuántas veces más deprisa se va de lo que marca el deslizador. */
   factor: number;
-  /** Más abajo de las medidas, si el planeta tiene su interior. */
+  /** Más abajo del perfil de la atmósfera. */
   inside: JourneyPoint | null;
   /** Segundos transcurridos en el descenso, sin las pausas. */
   elapsed: number;
@@ -47,15 +47,14 @@ export interface DescentEvents {
   onState: (state: DescentState) => void;
   /** Al llegar abajo, y con false al volver a subir. */
   onEnd: (ended: boolean) => void;
-  /** Al pasar del final de las medidas al interior, y con false al volver. */
-  onDeep?: (deep: boolean) => void;
   onSlow: () => void;
   onFrames?: (perSecond: number) => void;
 }
 
 export interface DescentControls {
-  profile: Profile;
-  journey: Journey | null;
+  /** Null en un astro rocoso: el viaje empieza en la superficie. */
+  profile: Profile | null;
+  journey: Journey;
   /** Cambia de modo y vuelve a empezar. */
   restart: (mode: Mode, altitude?: number) => void;
   setActive: (active: boolean) => void;
@@ -77,41 +76,44 @@ export interface DescentControls {
   setQuality: (quality: Quality) => void;
 }
 
-/** Dibuja la atmósfera de un planeta en `container`. Falla si no hay WebGL. */
+/** Dibuja la atmósfera y el interior de un astro en `container`. Falla si no hay WebGL. */
 export function startDescent(
-  container: HTMLElement, planet: Planet, initialQuality: Quality, { onState, onEnd, onDeep, onSlow, onFrames }: DescentEvents,
+  container: HTMLElement, body: Planet | RockyBody, initialQuality: Quality, { onState, onEnd, onSlow, onFrames }: DescentEvents,
 ): DescentControls {
   const renderer = new WebGLRenderer({ antialias: false, depth: false });
   // Los colores ya son los de la pantalla.
   renderer.outputColorSpace = LinearSRGBColorSpace;
-  const profile = createProfile(planet.profile);
-  const sky = createSky(renderer, planet, profile);
-  const { deep } = planet;
-  const journey = deep ? createJourney(deep.layers, deep.table) : null;
-  const inside = journey && createInside(renderer, journey, journey.layers.map(({ id }) => {
-    const about = deep?.about[id];
+  const planet = hasAir(body) ? body : null;
+  const profile = planet && createProfile(planet.profile);
+  const sky = planet && profile && createSky(renderer, planet, profile);
+  const { deep } = body;
+  const journey = createJourney(deep.layers, deep.table);
+  const inside = createInside(renderer, journey, journey.layers.map(({ id }) => {
+    const about = deep.about[id];
     if (!about) throw new Error(`Falta el aspecto de la capa "${id}"`);
     return about.look;
   }));
-  /** La sonda del modo Realista no pasa de las medidas. */
-  const limits = (): { top: number; bottom: number } => ({ top: profile.top, bottom: journey && mode === 'explore' ? -journey.radius : profile.bottom });
+  const top = profile?.top ?? 0;
+  /** Altitud a la que empieza el interior. */
+  const entrance = profile?.bottom ?? 0;
+  /** La sonda del modo Realista no pasa del perfil de la atmósfera. */
+  const limits = (): { top: number; bottom: number } => ({ top, bottom: mode === 'explore' ? -journey.radius : entrance });
   const stops = [
-    profile.top, ...planet.clouds.map(({ top }) => profile.altitudeOf(top)), profile.bottom,
-    ...(journey ? [...journey.layers.slice(1).map(({ top }) => -top), -journey.radius] : []),
+    top, ...(planet && profile ? planet.clouds.map((cloud) => profile.altitudeOf(cloud.top)) : []), entrance,
+    ...journey.layers.slice(1).map((layer) => -layer.top), -journey.radius,
   ];
   const camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 10);
   camera.rotation.order = 'YXZ';
 
   let quality = initialQuality;
   let mode: Mode = 'explore';
-  let body: Falling = { altitude: 0, speed: 0 };
+  let moving: Falling = { altitude: 0, speed: 0 };
   const side = { x: 0, z: 0, speedX: 0, speedZ: 0 };
   let [yaw, pitch] = [0, 0];
   let [direction, pace, rate, elapsed] = [0, 1000, 1, 0];
   let move = { forward: 0, right: 0 };
   let active = false;
   let ended = false;
-  let wasDeep = false;
   let [acceleration, factor] = [1, 1];
   let jump: { seconds: number; to: number } | null = null;
   let resolution = 1;
@@ -123,22 +125,25 @@ export function startDescent(
     const { clientWidth: width, clientHeight: height } = container;
     if (width === 0 || height === 0) return;
     const ratio = Math.min(window.devicePixelRatio, 1.5);
-    renderer.setPixelRatio(ratio);
-    renderer.setSize(width, height);
     // Con una pantalla muy fina, las nubes no necesitan más píxeles.
-    sky.setSize(width, height, DETAIL[quality] * resolution * Math.min(ratio, 1.25));
+    const detail = DETAIL[quality] * resolution * Math.min(ratio, 1.25);
+    // Sin cielo no hay Sol ni nada nítido: basta con agrandar la imagen.
+    renderer.setPixelRatio(sky ? ratio : detail);
+    renderer.setSize(width, height);
+    sky?.setSize(width, height, detail);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
   };
   const restart = (chosen: Mode, altitude?: number): void => {
     mode = chosen;
-    const { explore: from, realistic, speed } = planet.start;
-    body = mode === 'explore'
-      ? { altitude: (altitude ?? profile.altitudeOf(from)) * 1000, speed: 0 }
-      : { altitude: profile.altitudeOf(realistic) * 1000, speed: -speed };
+    moving = { altitude: (altitude ?? 0) * 1000, speed: 0 };
+    if (planet && profile && altitude === undefined) {
+      const { explore: from, realistic, speed } = planet.start;
+      moving = mode === 'explore' ? { altitude: profile.altitudeOf(from) * 1000, speed: 0 } : { altitude: profile.altitudeOf(realistic) * 1000, speed: -speed };
+    }
     Object.assign(side, { x: 0, z: 0, speedX: 0, speedZ: 0 });
     // Hacia el sol, un poco por debajo del horizonte: se ven las nubes de abajo.
-    yaw = (-(planet.sun.azimuth - 60) * Math.PI) / 180;
+    yaw = planet ? (-(planet.sun.azimuth - 60) * Math.PI) / 180 : 0;
     pitch = -0.22;
     direction = 0;
     jump = null;
@@ -179,14 +184,14 @@ export function startDescent(
       const middle = JUMP_SECONDS / 2;
       const before = jump.seconds;
       jump.seconds += step;
-      if (before < middle && jump.seconds >= middle) Object.assign(body, { altitude: jump.to * 1000, speed: 0 });
+      if (before < middle && jump.seconds >= middle) Object.assign(moving, { altitude: jump.to * 1000, speed: 0 });
       const done = jump.seconds >= JUMP_SECONDS;
       renderer.domElement.style.opacity = done ? '' : String(Math.abs(1 - jump.seconds / middle).toFixed(3));
       if (done) jump = null;
     } else if (active && mode === 'explore') {
-      const below = -body.altitude / 1000;
-      factor = journey ? factorAt(acceleration, pace, below + profile.bottom, journey.radius - below) : 1;
-      explore(body, direction, pace * factor, step, limits());
+      const below = -moving.altitude / 1000;
+      factor = factorAt(acceleration, pace, below + entrance, journey.radius - below);
+      explore(moving, direction, pace * factor, step, limits());
       const wanted = heading(move.forward, move.right, yaw);
       const kept = Math.exp(-step / 0.35);
       side.speedX = (wanted?.[0] ?? 0) * pace * (1 - kept) + side.speedX * kept;
@@ -194,30 +199,33 @@ export function startDescent(
       side.x += side.speedX * step;
       side.z += side.speedZ * step;
     }
-    if (active && mode === 'realistic' && !ended) {
-      fall(body, planet.profile.gravity, planet.dragLoad, step * rate, profile);
+    if (active && planet && profile && mode === 'realistic' && !ended) {
+      fall(moving, planet.profile.gravity, planet.dragLoad, step * rate, profile);
       elapsed += step * rate;
     }
-    const arrived = atBottom(body, limits());
+    const arrived = atBottom(moving, limits());
     if (arrived !== ended) onEnd((ended = arrived));
-    if (arrived && mode === 'realistic') body.speed = 0;
-    const altitude = body.altitude / 1000;
-    const here = journey && altitude < profile.bottom - 0.001 ? journey.at(-altitude) : null;
-    if ((here !== null) !== wasDeep) onDeep?.((wasDeep = here !== null));
-    const air = here ? { ...here, wind: null, measured: false } : profile.at(altitude);
-    onState({ ...air, altitude, speed: body.speed, factor: mode === 'explore' && here ? factor : 1, inside: here, elapsed });
+    if (arrived && mode === 'realistic') moving.speed = 0;
+    const altitude = moving.altitude / 1000;
+    const here = profile && altitude >= entrance - 0.001 ? null : journey.at(-altitude);
+    const air = here || !profile ? { ...(here ?? journey.at(0)), wind: null, measured: false } : profile.at(altitude);
+    onState({ ...air, altitude, speed: moving.speed, factor: mode === 'explore' && here ? factor : 1, inside: here, elapsed });
     camera.rotation.set(pitch, yaw, 0);
     camera.updateMatrixWorld();
-    const opacity = Math.min(1, (profile.bottom - altitude) / CROSSING);
-    sky.render(camera, eye.set(side.x / 1000, altitude, side.z / 1000), air.pressure, inside && here ? {
-      opacity,
-      draw: (rows) => inside.render(camera, { x: eye.x, depth: -altitude, z: eye.z }, here, active ? step : 0, Math.abs(body.speed) / 1000, opacity, rows),
-    } : undefined);
+    eye.set(side.x / 1000, altitude, side.z / 1000);
+    const drawInside = (point: JourneyPoint, opacity: number, rows: number): void =>
+      inside.render(camera, { x: eye.x, depth: -altitude, z: eye.z }, point, active ? step : 0, Math.abs(moving.speed) / 1000, opacity, rows);
+    if (sky) {
+      const opacity = Math.min(1, (entrance - altitude) / CROSSING);
+      sky.render(camera, eye, air.pressure, here ? { opacity, draw: (rows) => drawInside(here, opacity, rows) } : undefined);
+    } else if (here) {
+      drawInside(here, 1, renderer.domElement.height);
+    }
   };
 
-  sky.setHigh(quality === 'high');
-  inside?.setHigh(quality === 'high');
-  inside?.prepare(camera);
+  sky?.setHigh(quality === 'high');
+  inside.setHigh(quality === 'high');
+  inside.prepare(camera);
   restart('explore');
   container.append(renderer.domElement);
   new ResizeObserver(resize).observe(container);
@@ -236,14 +244,13 @@ export function startDescent(
       acceleration = value;
     },
     jump: (towards) => {
-      const to = nextStop(stops, body.altitude / 1000, towards);
+      const to = nextStop(stops, moving.altitude / 1000, towards);
       if (to === null || jump || mode !== 'explore') return;
       // Un poco más allá del límite, para estar ya dentro de la capa.
-      const within = to === -(journey?.radius ?? Infinity) || to === profile.top ? 0 : 0.02;
+      const within = to === -journey.radius || to === top ? 0 : 0.02;
       jump = { seconds: 0, to: to - within };
     },
     drawCut: (canvas) => {
-      if (!deep) return;
       drawCutaway(renderer, toSceneLayers(deep.layers), deep.seed, canvas);
       resize();
     },
@@ -272,8 +279,8 @@ export function startDescent(
       quality = value;
       resolution = 1;
       speedTest = { frames: 0, seconds: 0 };
-      sky.setHigh(value === 'high');
-      inside?.setHigh(value === 'high');
+      sky?.setHigh(value === 'high');
+      inside.setHigh(value === 'high');
       resize();
     },
   };

@@ -17,6 +17,8 @@ export interface JourneyTable {
   temperature: readonly (number | null)[];
   /** kg/m³. */
   density: readonly (number | null)[];
+  /** Kilómetros a los que acaba cada capa menos la última, si la tabla los da. Si no, salen de los espesores de la ficha. */
+  limits?: readonly number[];
 }
 
 /** `model`: un modelo publicado, y los demás coinciden en lo principal. `hypothesis`: hay modelos sin esa capa. */
@@ -55,7 +57,7 @@ export interface Journey {
 /** Parte de la capa vecina más fina que ocupa un paso gradual de anchura desconocida: la misma que en el corte. */
 const UNKNOWN_EDGE = 0.6;
 
-/** Los límites de las capas salen de los espesores de la ficha; lo demás, de la tabla. */
+/** Las capas son las de la ficha; las cifras, de la tabla. */
 export function createJourney(layers: Body['layers'], table: JourneyTable): Journey {
   const { depth, pressure, temperature, density, radius } = table;
   const last = depth.length - 1;
@@ -76,7 +78,7 @@ export function createJourney(layers: Body['layers'], table: JourneyTable): Jour
     return thickness.value;
   };
   const start = value(depth, 0);
-  const bottoms = layers.map((_, i) => (i === layers.length - 1 ? radius : layers.slice(0, i + 1).reduce((sum, above) => sum + thicknessOf(above), 0)));
+  const bottoms = layers.map((_, i) => (i === layers.length - 1 ? radius : table.limits ? value(table.limits, i) : layers.slice(0, i + 1).reduce((sum, above) => sum + thicknessOf(above), 0)));
   const tops = [start, ...bottoms.slice(0, -1)];
   const placed = layers.map((layer, i): JourneyLayer => {
     const [top, bottom] = [value(tops, i), value(bottoms, i)];
@@ -90,7 +92,8 @@ export function createJourney(layers: Body['layers'], table: JourneyTable): Jour
   const between = (column: readonly (number | null)[], i: number, t: number, byRatio: boolean): number | null => {
     const [a, b] = [column[i] ?? null, column[i + 1] ?? null];
     if (a === null || b === null) return t === 0 ? a : t === 1 ? b : null;
-    return byRatio ? a * (b / a) ** t : a + (b - a) * t;
+    // Un salto enorme entre dos puntos es el comienzo de la roca: ahí el peso crece por igual en cada metro.
+    return byRatio && b < 3 * a ? a * (b / a) ** t : a + (b - a) * t;
   };
 
   return {
@@ -121,7 +124,9 @@ export function createJourney(layers: Body['layers'], table: JourneyTable): Jour
 const smooth = (t: number): number => t * t * (3 - 2 * t);
 
 /** Cuántas veces más deprisa se puede ir en el interior. */
-export const ACCELERATIONS = [1, 10, 100, 1000] as const;
+const ACCELERATIONS = [1, 10, 100, 1000];
+/** En un astro pequeño, las mayores lo cruzarían en un instante. */
+export const accelerationsFor = (radius: number): number[] => ACCELERATIONS.filter((factor) => factor <= radius / 20);
 
 /**
  * Factor en cada momento: crece al alejarse del comienzo y baja al acercarse a él o al centro, para no pasar de golpe.

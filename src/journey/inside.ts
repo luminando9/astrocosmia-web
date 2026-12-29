@@ -1,11 +1,16 @@
 import { Color, GLSL3, Mesh, PlaneGeometry, Scene, ShaderMaterial, Vector3, type PerspectiveCamera, type WebGLRenderer } from 'three';
 import type { LayerMaterial } from '../schema/body';
 import { hashFaceShader, refinedMaterialsShader, reliefShader } from '../scene/relief-shader';
-import { heatOf, layerColor } from '../scene/layers';
+import { heatOf, layerColor, toSceneLayers } from '../scene/layers';
 import type { Journey, JourneyPoint } from './journey';
 
-/** Kilómetros que mide una unidad del dibujo. Es ilustrativo: solo sirve para que se note que se avanza. */
-const UNIT = 420;
+/**
+ * Unidades del dibujo que mide el radio del astro. Es ilustrativo: solo sirve para que se note que se avanza. Así,
+ * cruzar un astro pequeño y uno grande se parece.
+ */
+const RADIUS_UNITS = 166;
+/** Parte del radio que hay que recorrer por segundo para que los detalles se apaguen del todo. */
+const BLUR = 0.043;
 
 /** Aspecto de una capa por dentro, todo inventado. Los colores y los materiales son los del corte de la ficha. */
 export interface InsideLook {
@@ -21,14 +26,19 @@ export interface InsideLook {
   clear: number;
 }
 
-/** Materiales del corte que se saben dibujar por dentro. Para un astro rocoso se añade aquí el suyo. */
+/** Materiales del corte que se saben dibujar por dentro. */
 const MATERIAL_CODE: Partial<Record<LayerMaterial, string>> = {
   // El gas del corte sigue la curva del astro: aquí se le da un trozo pequeño de su borde, con las bandas tumbadas.
   gas: `pixelSize *= 0.07; vPoint = vec3(20.0 + 0.07 * q.y, 1.6 * q.x, 9.0 * q.z); look = gas(vPoint, vPoint.x, base, time);
     look.color *= 0.8 * pow(dot(look.color, vec3(1.0)) / dot(base, vec3(1.0)), 3.0);`,
   metallicHydrogen: 'look = metallicHydrogen(0.36 * q, base, time);',
   fluid: 'look = fluid(0.55 * q, base, time);',
+  liquidMetal: 'look = liquidMetal(0.5 * q, base, time);',
+  rock: 'look = rock(0.3 * q, base);',
+  solidMetal: 'look = solidMetal(0.24 * q, base);',
 };
+/** Estos no dejan ver a través: se dibujan como la pared de un pozo que baja con la mirada. */
+const SOLID: readonly LayerMaterial[] = ['rock', 'solidMetal'];
 
 const VERTEX = /* glsl */ `
 out vec3 vDirection;
@@ -53,6 +63,11 @@ uniform float clear;
 uniform float pixel;
 uniform float opacity;
 uniform float rush;
+uniform float solid;
+// El límite nítido más cercano: a cuánto está, positivo hacia abajo, y cómo es lo de detrás.
+uniform float limit;
+uniform vec3 limitTint;
+uniform float limitHeat;
 uniform int octaves;
 uniform float weights[${materials.length}];
 
@@ -117,12 +132,51 @@ float motes(vec3 direction) {
   return sum;
 }
 
+// Más caliente, más claro, como en el corte.
+float warmth(float hot) {
+  return 0.42 + 0.95 * hot;
+}
+
+vec3 glowOf(vec3 base, float hot) {
+  return mix(base, vec3(1.0, 0.72, 0.42), 0.55 * smoothstep(0.35, 0.5, hot));
+}
+
+// La pared del pozo: un solo punto por píxel.
+vec3 wall(vec3 direction, vec3 behind) {
+  float away = 2.2 / max(length(direction.xz), 0.02);
+  vec3 p = eye + direction * away;
+  float past = limit == 0.0 ? 0.0 : step(abs(limit), direction.y * away * -sign(limit));
+  vec3 base = mix(tint, limitTint, past);
+  float warm = warmth(mix(heat, limitHeat, past));
+  pixelSize = 0.35 * away * pixel / max(length(direction.xz), 0.1);
+  Look look = lookAt(p, base);
+  vec3 inward = -normalize(vec3(direction.x, 0.0, direction.z) + 1e-5);
+  float lit = 0.75 + 0.5 * clamp(dot(normalize(inward - 3.0 * slope), normalize(vec3(0.3, 0.55, 0.0) - direction)), 0.0, 1.0);
+  float shine = look.gloss * pow(clamp(dot(normalize(inward - 2.0 * slope), -direction), 0.0, 1.0), 12.0);
+  vec3 seen = look.color * warm * lit * 1.4 + base * shine * 0.25;
+  // Una capa muy clara taparía los textos y no dejaría ver el relieve.
+  seen *= 1.0 - 0.42 * smoothstep(0.55, 0.85, dot(base, vec3(0.333)));
+  // La línea del límite se marca un poco.
+  if (limit != 0.0) seen *= 1.0 - 0.45 * smoothstep(0.03, 0.0, abs(direction.y * away + limit));
+  return mix(seen, behind, 1.0 - exp(-max(away - 2.2, 0.0) * 0.2));
+}
+
 void main() {
   vec3 direction = normalize(vDirection);
-  // Más caliente, más claro, como en el corte. Hacia abajo siempre está más caliente.
-  float warm = 0.42 + 0.95 * heat;
-  vec3 glow = mix(tint, vec3(1.0, 0.72, 0.42), 0.55 * smoothstep(0.35, 0.5, heat));
-  vec3 behind = glow * warm * mix(0.12, 0.62, smoothstep(0.85, -0.95, direction.y));
+  float warm = warmth(heat);
+  vec3 glow = glowOf(tint, heat);
+  // Hacia abajo siempre está más caliente.
+  float down = mix(0.12, 0.62, smoothstep(0.85, -0.95, direction.y));
+  vec3 behind = glow * warm * down;
+  if (limit != 0.0) {
+    // La capa de al lado se adivina antes de llegar a su límite.
+    float reach = abs(limit) / max(-direction.y * sign(limit), 0.001);
+    behind = mix(behind, glowOf(limitTint, limitHeat) * warmth(limitHeat) * down * 1.15, exp(-0.35 * reach));
+  }
+  if (solid > 0.5) {
+    result = vec4(mix(wall(direction, behind), behind, 0.35 * rush), opacity);
+    return;
+  }
   vec3 sum = vec3(0.0);
   float through = 1.0;
   for (int k = 0; k < ${steps}; k++) {
@@ -167,6 +221,15 @@ export function createInside(renderer: WebGLRenderer, journey: Journey, looks: r
     const { r, g, b } = new Color(layerColor(layer)).convertLinearToSRGB();
     return new Vector3(r, g, b);
   });
+  // Donde la tabla no da la temperatura, el brillo es el del corte: el de los extremos de la capa.
+  const heats = toSceneLayers(journey.layers.map(({ layer }) => layer)).map(({ detail }) => detail?.heat ?? [0, 0] as const);
+  const heatAt = (depth: number, index: number): number => {
+    const own = journey.layers[index];
+    const [from, to] = heats[index] ?? [0, 0];
+    return own ? from + (to - from) * Math.min(1, Math.max(0, (depth - own.top) / (own.bottom - own.top))) : 0;
+  };
+  const isSolid = journey.layers.map(({ layer }) => layer.interior !== undefined && SOLID.includes(layer.interior.material));
+  const [unit, blurred] = [journey.radius / RADIUS_UNITS, journey.radius * BLUR];
   const uniforms = {
     eye: { value: new Vector3() },
     tint: { value: new Vector3() },
@@ -177,6 +240,10 @@ export function createInside(renderer: WebGLRenderer, journey: Journey, looks: r
     specks: { value: 0 },
     clear: { value: 0 },
     pixel: { value: 0.001 },
+    solid: { value: 0 },
+    limit: { value: 0 },
+    limitTint: { value: new Vector3() },
+    limitHeat: { value: 0 },
     opacity: { value: 1 },
     rush: { value: 0 },
     octaves: { value: 2 },
@@ -208,9 +275,21 @@ export function createInside(renderer: WebGLRenderer, journey: Journey, looks: r
       const [own, other] = [tints[layer], tints[neighbour ?? layer]];
       if (own && other) uniforms.tint.value.copy(own).lerp(other, share);
       uniforms.weights.value = materials.map((id) => mix((index) => (journey.layers[index]?.layer.interior?.material === id ? 1 : 0)));
-      uniforms.heat.value = point.temperature === null ? uniforms.heat.value : heatOf(point.temperature);
-      uniforms.eye.value.set(x / UNIT, -depth / UNIT, z / UNIT);
-      uniforms.rush.value = Math.min(1, speed / 3000);
+      uniforms.heat.value = point.temperature === null ? heatAt(depth, layer) : heatOf(point.temperature);
+      uniforms.solid.value = isSolid[layer] ? 1 : 0;
+      const here = journey.layers[layer];
+      const below = journey.layers[layer + 1];
+      const toUpper = here && layer > 0 && here.edge === 0 ? depth - here.top : Infinity;
+      const toLower = here && below?.edge === 0 ? here.bottom - depth : Infinity;
+      const beyond = toLower <= toUpper ? layer + 1 : layer - 1;
+      const nearest = Math.min(toLower, toUpper);
+      // Nunca justo 0, que quiere decir que no hay límite.
+      uniforms.limit.value = nearest === Infinity ? 0 : (Math.max(nearest / unit, 1e-4) * (beyond > layer ? 1 : -1));
+      const next = tints[beyond];
+      if (nearest < Infinity && next) uniforms.limitTint.value.copy(next);
+      uniforms.limitHeat.value = heatAt(depth, beyond);
+      uniforms.eye.value.set(x / unit, -depth / unit, z / unit);
+      uniforms.rush.value = Math.min(1, speed / blurred);
       uniforms.opacity.value = opacity;
       uniforms.pixel.value = (2 * Math.tan((camera.fov * Math.PI) / 360)) / rows;
       renderer.autoClear = opacity >= 1;

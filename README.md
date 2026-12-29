@@ -374,16 +374,16 @@ Los datos quedan en `src/assets/<astro>-ground`. Coordenadas de latitud y longit
 
 Júpiter, Saturno, Urano y Neptuno no tienen suelo. En lugar de superficie tienen una página `/<planeta>/descent/` (también en `/fr/` y `/en/`) y un botón en su ficha. El Sol no lleva botón: su ficha explica por qué. El código está en `src/descent`, y los textos comunes, en `src/i18n/descent.ts`.
 
-**Añadir un planeta** es escribir un archivo en `src/descent/planets`, como `jupiter.ts`, y nombrarlo en `load.ts`. El tipo `Planet`, en `planet.ts`, explica cada campo; `deep` añade el viaje al centro. `descent.test.ts` comprueba todos.
+**Añadir un planeta** es escribir un archivo en `src/descent/planets`, como `jupiter.ts`, y nombrarlo en `load.ts`. El tipo `Planet`, en `planet.ts`, explica cada campo; `deep` es el viaje al centro. `descent.test.ts` comprueba todos.
 
 ```sh
-node scripts/download-descents.mjs  # menos de 3 MB, en data-originals (git la ignora)
+node scripts/download-descents.mjs  # menos de 6 MB, en data-originals (git la ignora)
 node scripts/prepare-descents.mjs   # un profile.json por planeta, en src/assets/<planeta>-descent
 ```
 
 - **Modo Exploración:** se sube, se baja y se para, entre 50 m/s y 10 km/s. Las velocidades son elegidas
 - **Modo Realista:** una sonda como la de Galileo cae con la gravedad del sitio y la resistencia del aire (`src/descent/motion.ts`). Su masa entre superficie de frenado, 21,5 kg/m², es la mediana de lo que sale de las velocidades y densidades que midió Galileo. Con ella, la bajada de 1 a 21,9 bar tarda lo que tardó la sonda, con menos de un 5 % de diferencia; hay un test. El tiempo se puede acelerar 10 o 60 veces
-- **Fidelidad:** «Parcial» en los cuatro. El panel dice en cada momento si la presión y la temperatura están medidas, ajustadas a medidas o modeladas, y la regla de alturas raya lo modelado
+- **Fidelidad:** «Parcial» en los cuatro. El panel dice en cada momento si las cifras son «Medido», «Modelo científico» o «Hipótesis», con su fuente, y la regla de alturas raya lo modelado
 - **Nubes:** las alturas siguen modelos publicados; el aspecto, el grosor, los colores y la luz son inventados. Se dibujan sin imágenes, con un patrón que crea el navegador (`cloud-noise.ts` y `sky.ts`)
 
 | Planeta | Medido | Nubes, en bar |
@@ -403,15 +403,28 @@ node scripts/prepare-descents.mjs   # un profile.json por planeta, en src/assets
 
 ### Hasta el centro
 
-De momento, solo en Júpiter. El viaje sigue donde acaban las medidas de Galileo y llega al centro, con las capas de la ficha. El modo Realista termina en ese punto y ofrece seguir.
+El modo Exploración sigue hasta el centro, con las capas de la ficha. El Realista termina donde acaba el perfil de la atmósfera y ofrece seguir. La Tierra tiene la misma página sin atmósfera, `/earth/centre/`: es la prueba del «Viaje al centro» de los astros rocosos.
 
-- **Cifras:** presión, temperatura y densidad salen de la [tabla](https://doi.org/10.5281/zenodo.10471389) del modelo de referencia de Militzer y Hubbard (2024), con licencia CC BY 4.0. `prepare-descents.mjs` la reduce a 222 puntos en `interior.json`. A 22 bar difiere menos de un 1 % de lo que midió Galileo
-- **Profundidad:** sobre el radio medio, 69 894 km. Se corrige en 5 km para que siga donde acaba la sonda. La tabla termina a 3408 km del centro, en una esfera uniforme: hasta el centro se repiten sus últimos valores
-- **Certeza:** «Medido» hasta 22 bar. «Modelo científico» si todos los modelos del [estudio](https://arxiv.org/abs/2401.12166) que encajan con Juno tienen algo así. «Hipótesis» si algunos prescinden de esa capa (lluvia de helio y transición al núcleo), y a menos de 5357 km del centro, donde el modelo de seis capas pone un núcleo compacto
-- **Aceleración:** hasta ×1000 sobre la velocidad elegida. El factor crece al alejarse de las medidas y baja al acercarse a ellas o al centro (`factorAt`)
-- **Aspecto:** inventado. Usa los colores y los materiales del corte de la ficha (`inside.ts` y `cutaway.ts`). La anchura de los pasos entre capas es ilustrativa: ninguna fuente la da
+Las tablas del interior salen de `prepare-descents.mjs` y están en `interior.json`:
 
-**Llevarlo a otro astro.** `createJourney` solo necesita las capas de la ficha, con su espesor, y una tabla con la presión a cada profundidad. Admite valores `null`, que se muestran como «Pendiente de verificar», y límites nítidos, así que sirve para los rocosos; un test lo prueba con las capas de la Tierra. Falta la página de los rocosos y, en `MATERIAL_CODE` de `inside.ts`, decir cómo se ven por dentro sus materiales.
+| Astro | Presión y densidad | Temperatura | Límites de las capas |
+| --- | --- | --- | --- |
+| Júpiter | Modelo de referencia de [Militzer y Hubbard (2024)](https://doi.org/10.5281/zenodo.10471389), CC BY 4.0 | De la misma tabla | Espesores de la ficha |
+| Saturno | Valor central de 800 perfiles de [Movshovitz y otros (2020)](https://doi.org/10.5281/zenodo.4966719), CC BY 4.0 | Límites de cada capa, de la ficha | Espesores de la ficha |
+| Urano y Neptuno | [Militzer (2024)](https://doi.org/10.5281/zenodo.13937364), CC BY 4.0 | Límites de cada capa, de la ficha | Saltos de densidad de la tabla |
+| Tierra | PREM, tabla A-1 de [Anderson (1989)](https://resolver.caltech.edu/CaltechBOOK:1989.001), copiada a mano en `scripts/prem.mjs` | Límites de cada capa, de la ficha | PREM, salvo la corteza, de la ficha |
+
+- **Comprobaciones:** el script para si el cálculo de Saturno no reproduce el ejemplo de sus autores, o si la presión del PREM no sale del peso de lo que hay encima
+- **Unión con la atmósfera:** la profundidad se corrige unos kilómetros (Júpiter 5, Saturno 14, Urano 15, Neptuno 3). Ahí, la densidad del modelo y la del perfil difieren en menos de un 1, 6, 8 y 3 %
+- **Centro:** las tablas de los gigantes acaban en una esfera uniforme, y se repiten sus últimos valores: 3408 km en Júpiter, 57 en Saturno y unos 200 en Urano y Neptuno
+- **Lo que falta:** donde la tabla no da un valor es `null`. El panel escribe lo que se sabe de la capa entera, o «Pendiente de verificar»
+- **Desacuerdo:** en el borde del núcleo de Saturno, la ficha da 100 GPa y esta tabla, 170. El panel lo cuenta
+- **Certeza:** «Medido» hasta donde llegan las sondas. «Hipótesis» en nuestro cálculo hasta 20 bar, en las capas de las que prescinden algunos modelos y dentro de `disputedCore`. «Modelo científico» en lo demás
+- **Aviso:** al pasar de donde acaba el perfil o, en la Tierra, de los 12 262 m del [pozo de Kola](https://skb.se/publikation/21179/R-04-09.pdf) (`reached`)
+- **Aceleración:** hasta ×1000 sobre la velocidad elegida, y hasta ×100 en la Tierra (`accelerationsFor`). El factor crece al alejarse del comienzo y baja al acercarse a él o al centro (`factorAt`)
+- **Aspecto:** inventado. Usa los colores y los materiales del corte de la ficha (`inside.ts` y `cutaway.ts`). La roca y el metal sólido son la pared de un pozo. La anchura de los pasos graduales es ilustrativa
+
+**Añadir otro astro rocoso** es escribir un archivo en `src/descent/planets` como `earth.ts`, con su tabla, y nombrarlo en `ROCKY_FILES`, en `load.ts`. La página y el botón de la ficha salen solos. Si usa un material nuevo, hay que añadirlo a `MATERIAL_CODE`, en `inside.ts`. `journey.test.ts` comprueba todos. Las dos páginas comparten `src/components/DescentPage.astro`.
 
 ## Inclinación del eje
 

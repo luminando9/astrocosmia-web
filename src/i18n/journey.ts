@@ -1,11 +1,15 @@
 import type { Certainty } from '../journey/journey';
-import type { Locale } from './index';
+import type { RockyId } from '../descent/planets/load';
+import { DEFAULT_LOCALE, type Locale } from './index';
 
 /** Textos comunes del viaje al centro de un astro. Los de cada uno están junto a sus datos. */
 export interface JourneyTexts {
   /** Distintivo que está siempre a la vista. */
   certainty: string;
-  levels: Record<Certainty | 'measured', { name: string; meaning: string }>;
+  /** Lo medido se explica en cada planeta. */
+  levels: Record<Certainty, { name: string; meaning: string }> & { measured: string };
+  /** Debajo de las medidas y antes del interior. */
+  ownCalculation: string;
   source: string;
   warning: string;
   toCentre: string;
@@ -28,6 +32,13 @@ export interface JourneyTexts {
   summary: { layer: string; depth: string; pressure: string; temperature: string };
   /** Encima de la tabla del final. */
   passed: string;
+  /** Lo que se sabe de una capa entera cuando la tabla no da el dato en cada punto. */
+  between: (top: string, bottom: string) => string;
+  throughout: (value: string) => string;
+  atTop: (top: string) => string;
+  average: (value: string) => string;
+  /** En un astro rocoso, en lugar de los textos de los descensos. */
+  rocky: { enter: string; loading: string; fidelity: string };
   back: string;
 }
 
@@ -35,12 +46,13 @@ export const journeyTexts: Record<Locale, JourneyTexts> = {
   es: {
     certainty: 'Certeza',
     levels: {
-      measured: { name: 'Medido', meaning: 'Curva ajustada a las medidas de una sonda.' },
+      measured: 'Medido',
       model: { name: 'Modelo científico', meaning: 'Cifras calculadas en un estudio publicado, no medidas.' },
       hypothesis: { name: 'Hipótesis', meaning: 'Hay modelos sin esta capa que también encajan con las medidas.' },
     },
+    ownCalculation: 'Cálculo propio de este sitio, sin revisar, a partir de la fuente.',
     source: 'Fuente',
-    warning: 'Ninguna nave resistiría aquí. El viaje continúa como simulación.',
+    warning: 'Más abajo, ninguna nave resistiría. El viaje continúa como simulación.',
     toCentre: 'Hasta el centro',
     density: 'Densidad',
     state: 'Estado',
@@ -58,17 +70,27 @@ export const journeyTexts: Record<Locale, JourneyTexts> = {
     comparison: 'Comparación de modelos',
     summary: { layer: 'Capa', depth: 'Empieza a', pressure: 'Presión', temperature: 'Temperatura' },
     passed: 'Lo que has atravesado',
+    between: (top, bottom) => `entre ${top} y ${bottom} en esta capa`,
+    throughout: (value) => `${value} en toda la capa`,
+    atTop: (top) => `${top} al empezar la capa`,
+    average: (value) => `${value} de media en la capa`,
+    rocky: {
+      enter: 'Viajar al centro',
+      loading: 'Preparando el viaje…',
+      fidelity: 'La presión y la densidad se deducen de las ondas de los terremotos. Nadie ha visto el interior: la imagen es inventada.',
+    },
     back: 'Volver al planeta',
   },
   en: {
     certainty: 'Certainty',
     levels: {
-      measured: { name: 'Measured', meaning: 'Curve fitted to the measurements of a probe.' },
+      measured: 'Measured',
       model: { name: 'Scientific model', meaning: 'Figures calculated in a published study, not measured.' },
       hypothesis: { name: 'Hypothesis', meaning: 'Some models without this layer also fit the measurements.' },
     },
+    ownCalculation: 'Our own calculation, not reviewed, based on the source.',
     source: 'Source',
-    warning: 'No spacecraft would survive here. The journey continues as a simulation.',
+    warning: 'Farther down, no spacecraft would survive. The journey continues as a simulation.',
     toCentre: 'Way to the centre',
     density: 'Density',
     state: 'State',
@@ -86,17 +108,27 @@ export const journeyTexts: Record<Locale, JourneyTexts> = {
     comparison: 'Comparison of models',
     summary: { layer: 'Layer', depth: 'Starts at', pressure: 'Pressure', temperature: 'Temperature' },
     passed: 'What you have crossed',
+    between: (top, bottom) => `between ${top} and ${bottom} in this layer`,
+    throughout: (value) => `${value} throughout the layer`,
+    atTop: (top) => `${top} at the top of the layer`,
+    average: (value) => `${value} on average in the layer`,
+    rocky: {
+      enter: 'Travel to the centre',
+      loading: 'Preparing the journey…',
+      fidelity: 'Pressure and density are deduced from earthquake waves. Nobody has seen the interior: the image is invented.',
+    },
     back: 'Back to the planet',
   },
   fr: {
     certainty: 'Certitude',
     levels: {
-      measured: { name: 'Mesuré', meaning: 'Courbe ajustée aux mesures d’une sonde.' },
+      measured: 'Mesuré',
       model: { name: 'Modèle scientifique', meaning: 'Chiffres calculés dans une étude publiée, non mesurés.' },
       hypothesis: { name: 'Hypothèse', meaning: 'Des modèles sans cette couche correspondent aussi aux mesures.' },
     },
+    ownCalculation: 'Calcul propre à ce site, non relu, à partir de la source.',
     source: 'Source',
-    warning: 'Aucun engin ne résisterait ici. Le voyage continue sous forme de simulation.',
+    warning: 'Plus bas, aucun engin ne résisterait. Le voyage continue sous forme de simulation.',
     toCentre: 'Jusqu’au centre',
     density: 'Densité',
     state: 'État',
@@ -114,9 +146,17 @@ export const journeyTexts: Record<Locale, JourneyTexts> = {
     comparison: 'Comparaison de modèles',
     summary: { layer: 'Couche', depth: 'Commence à', pressure: 'Pression', temperature: 'Température' },
     passed: 'Ce que vous avez traversé',
+    between: (top, bottom) => `entre ${top} et ${bottom} dans cette couche`,
+    throughout: (value) => `${value} dans toute la couche`,
+    atTop: (top) => `${top} au début de la couche`,
+    average: (value) => `${value} en moyenne dans la couche`,
+    rocky: {
+      enter: 'Voyager au centre',
+      loading: 'Préparation du voyage…',
+      fidelity: 'La pression et la densité se déduisent des ondes des séismes. Personne n’a vu l’intérieur : l’image est inventée.',
+    },
     back: 'Retour à la planète',
   },
 };
 
-/** El hidrógeno comprimido se vuelve opaco y luego refleja como un metal: experimento con deuterio. */
-export const OPACITY_SOURCE = { name: 'Lawrence Livermore National Laboratory (2018)', url: 'https://lasers.llnl.gov/news/nif-reveals-how-hydrogen-becomes-metallic-giant-planets' };
+export const centreUrl = (locale: Locale, body: RockyId): string => `${locale === DEFAULT_LOCALE ? '' : `/${locale}`}/${body}/centre/`;

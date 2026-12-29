@@ -3,9 +3,10 @@ import { bodies, type BodyId } from '../data';
 import { LAYERS_NOTE_SOURCES } from '../data/sources';
 import { translations, type Locale } from '../i18n';
 import { descentTexts, descentUrl, SUN_SOURCE } from '../i18n/descent';
+import { centreUrl, journeyTexts } from '../i18n/journey';
 import { surfaceTexts, surfaceUrl } from '../i18n/surface';
 import { LAYER_PROPERTY_KEYS, PROPERTY_KEYS } from '../schema/body';
-import { isDescent } from '../descent/planets/load';
+import { isDescent, isRocky } from '../descent/planets/load';
 import { isPlace } from '../surface/places/load';
 import ImageCredits from './ImageCredits.astro';
 import MeasurementList from './MeasurementList.astro';
@@ -26,6 +27,7 @@ const noteSource = LAYERS_NOTE_SOURCES[bodyId];
   <h2 id="body-name">{texts.name}</h2>
   {isPlace(bodyId) && <a class="surface" href={surfaceUrl(locale, bodyId)}>{surfaceTexts[locale].enter}</a>}
   {isDescent(bodyId) && <a class="surface" href={descentUrl(locale, bodyId)}>{descentTexts[locale].enter}</a>}
+  {isRocky(bodyId) && <a class="surface" href={centreUrl(locale, bodyId)}>{journeyTexts[locale].rocky.enter}</a>}
   {bodyId === 'sun' && (
     <section class="no-surface">
       <h3>{descentTexts[locale].sun.title}</h3>
