@@ -75,13 +75,19 @@ const degrees = (value: number) =>
           <summary>{texts.credits}</summary>
           <p>{texts.place} ({degrees(latitude)}° S, {degrees(longitude)}° E)</p>
           <p>{texts.resolution}</p>
+          <p>{texts.closeUp}</p>
           <p>{texts.illustrative}</p>
           <ul>
             <li><a href={SURFACE_SOURCES.elevation}>{texts.elevation}</a></li>
             <li><a href={SURFACE_SOURCES.photo}>{texts.photo}</a></li>
+            <li><a href={SURFACE_SOURCES.selfPortrait}>{texts.selfPortrait}</a></li>
+            <li><a href={SURFACE_SOURCES.panorama}>{texts.panorama}</a></li>
             <li><a href={SURFACE_SOURCES.route}>{texts.route}</a></li>
           </ul>
           <p>{texts.licence} {terrain.checked}.</p>
+          <p>
+            {texts.photoLicence} <a href={SURFACE_SOURCES.jplPolicy}>JPL</a>, <a href={SURFACE_SOURCES.msssPolicy}>MSSS</a>.
+          </p>
         </details>
       </div>
       <p id="notice">{texts.notice}</p>

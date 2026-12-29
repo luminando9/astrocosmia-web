@@ -152,25 +152,30 @@ Todos los astros tienen además `interior` en cada capa: material, si fluye, est
 
 ## Caminar por Marte
 
-Prototipo en `/mars/surface/` (también en `/fr/` y `/en/`), con un botón en la ficha de Marte. Muestra Murray Buttes, en el cráter Gale, por donde pasó Curiosity. Su código está en `src/surface`, sus textos en `src/i18n/surface.ts` y sus datos en `src/assets/gale` (6 MB), que solo se cargan en esa página.
+Prototipo en `/mars/surface/` (también en `/fr/` y `/en/`), con un botón en la ficha de Marte. Muestra Murray Buttes, en el cráter Gale, por donde pasó Curiosity. Su código está en `src/surface`, sus textos en `src/i18n/surface.ts` y sus datos en `src/assets/gale` (6,1 MB), que solo se cargan en esa página.
 
 Para rehacer los datos:
 
 ```sh
 node scripts/download-mars-surface.mjs   # unos 113 MB, en data-originals/gale (git la ignora)
-node scripts/prepare-mars-surface.mjs    # genera src/assets/gale
+node scripts/prepare-mars-surface.mjs    # relieve y foto orbital; unos 3 minutos
+node scripts/download-curiosity.mjs      # dos fotos, en data-originals/curiosity (git la ignora)
+node scripts/prepare-mars-ground.mjs     # texturas del suelo cercano; unos 3 minutos
 ```
 
 La descarga pide al servidor solo las filas y teselas de la zona: los dos mosaicos completos ocupan 28 GB. El recorrido de Curiosity (`MSL_waypoints.json`) solo se usó para elegir la zona y el punto de partida.
 
 - **Relieve:** [MSL Gale Merged DEM 1m](https://astrogeology.usgs.gov/search/map/mars_msl_gale_merged_dem_1m), de Parker y Calef (2016)
 - **Foto:** [MSL Gale Merged Orthophoto Mosaic 25cm](https://astrogeology.usgs.gov/search/map/mars_msl_gale_merged_orthophoto_mosaic_25cm), de Calef y Parker (2016). Los dos, sin restricciones de uso; piden citar a sus autores
+- **Suelo cercano:** [autorretrato de Curiosity en Murray Buttes](https://science.nasa.gov/photojournal/curiosity-self-portrait-at-murray-buttes/) (PIA20844) para las texturas y [panorámica](https://science.nasa.gov/photojournal/rovers-panorama-taken-amid-murray-buttes-on-mars/) (PIA20840) para los tonos. Crédito: NASA/JPL-Caltech/MSSS. Se pueden usar citando su origen, según [JPL](https://www.jpl.nasa.gov/jpl-image-use-policy/); el uso comercial necesita permiso escrito de [MSSS](https://www.msss.com/policies/index.html)
 - **Recorrido:** [NASA/JPL-Caltech](https://mars.nasa.gov/mmgis-maps/MSL/Layers/json/MSL_waypoints.json)
 - **Sistema de referencia:** equirectangular con centro en 0°, 0°, latitud planetocéntrica, este positivo y esfera de 3 396 190 m. A esta latitud, esa proyección alarga el este-oeste un 0,3 %, que no se corrige. Las alturas son las del original, respecto a su referencia
 - **Zona:** 480 x 480 m con centro en 4,693° S, 137,350° E, dentro de un recorte de 1024 x 1024 m
 - **Resolución real:** ambos mosaicos rellenan con datos peores donde falta HiRISE. Aquí no: el análisis de frecuencias da detalle hasta unos 4 m en el relieve y menos de 1 m en la foto. Las alturas del recorrido de Curiosity difieren de las del relieve 1 cm de mediana
 - **Costura:** al este de la zona se unen dos pares de fotos, con un escalón de casi 1 m. Se dejó fuera de lo transitable, pero se ve a lo lejos
-- **Cambios en los datos:** a la foto se le dan tonos rojizos ilustrativos y se corrigen unas motas blancas en las sombras negras. El relieve no se toca
+- **Cambios en los datos:** en la foto orbital se corrigen unas motas blancas en las sombras negras, y se guarda en gris. El color se le da al dibujarla, con los tonos de la panorámica, que la NASA ajustó a la luz de la Tierra. El relieve no se toca
+- **Qué está recreado:** las texturas de arena, grava y roca se hacen recosiendo trozos del autorretrato, y su relieve se estima con el brillo. `src/surface/ground-material.ts` elige una u otra según la pendiente y el brillo de la foto orbital. La forma de las placas de roca y sus grietas es inventada
+- **Texturas:** KTX2 (ETC1S), creadas con `ktx2-encoder`, que solo se usa en los guiones. El navegador las lee con el descompresor que trae Three.js. Primero se cargan el relieve y la foto entera a 0,5 m por píxel; después, el suelo cercano y, en calidad alta, su relieve y la foto a 0,25 m por píxel de los alrededores de la zona transitable
 - **Escena:** bloques de 64 m con puntos cada 1, 2 o 4 m según la distancia. No se sube a pendientes de más de 35°. El sol viene del mismo lado que en la foto, estimado con el brillo de las laderas; su altura, el cielo y la bruma son ilustrativos
 
 ## Inclinación del eje

@@ -7,34 +7,43 @@ import {
   Group,
   HemisphereLight,
   Mesh,
-  MeshLambertMaterial,
   PerspectiveCamera,
   Scene,
   Vector3,
   WebGLRenderer,
+  type Material,
   type Texture,
 } from 'three';
 import heightsUrl from '../assets/gale/heights.bin?url';
-import photoLarge from '../assets/gale/photo-4096.webp?url';
-import photoSmall from '../assets/gale/photo-2048.webp?url';
+import closerPhotoUrl from '../assets/gale/photo-closer.ktx2?url';
+import photoUrl from '../assets/gale/photo.ktx2?url';
+import gravelUrl from '../assets/gale/gravel.ktx2?url';
+import gravelNormalUrl from '../assets/gale/gravel-normal.ktx2?url';
+import rockUrl from '../assets/gale/rock.ktx2?url';
+import rockNormalUrl from '../assets/gale/rock-normal.ktx2?url';
+import sandUrl from '../assets/gale/sand.ktx2?url';
+import sandNormalUrl from '../assets/gale/sand-normal.ktx2?url';
 import info from '../assets/gale/terrain.json';
-import { loadLargeSurface } from '../scene/textures';
+import { createGroundMaterial, GROUND_KINDS, type GroundKind } from './ground-material';
 import { buildChunk, CHUNK_CELLS, chunkIndex, createTerrain, LEVEL_STEPS, levelFor, type Terrain } from './terrain';
+import { createTextureLoading } from './textures';
 import { EYE_HEIGHT, heading, RUN_SPEED, walk, WALK_SPEED, type Obstacle } from './walk';
 
 export type Quality = 'low' | 'high';
 
 interface Settings {
-  photo: string;
   maxPixelRatio: number;
   /** Metros a los que se pasa al segundo y al tercer nivel de detalle. */
   levels: [number, number];
 }
 
 const SETTINGS: Record<Quality, Settings> = {
-  high: { photo: photoLarge, maxPixelRatio: 1.5, levels: [150, 400] },
-  low: { photo: photoSmall, maxPixelRatio: 0.75, levels: [70, 180] },
+  high: { maxPixelRatio: 1.5, levels: [150, 400] },
+  low: { maxPixelRatio: 0.75, levels: [70, 180] },
 };
+
+const COLOURS: Record<GroundKind, string> = { sand: sandUrl, gravel: gravelUrl, rock: rockUrl };
+const NORMALS: Record<GroundKind, string> = { sand: sandNormalUrl, gravel: gravelNormalUrl, rock: rockNormalUrl };
 
 /** Cielo provisional, de un color neutro: no representa el de Marte. */
 const SKY = 0xb9b4ad;
@@ -95,11 +104,16 @@ export async function startSurface(
   scene.add(sun);
 
   let quality = initialQuality;
-  const loadPhoto = (): Promise<Texture> => loadLargeSurface(SETTINGS[quality].photo, renderer);
-  const [heights, photo] = await Promise.all([loadHeights(), loadPhoto()]);
+  const { load } = createTextureLoading(renderer);
+  const loadKinds = async (urls: Record<GroundKind, string>): Promise<Record<GroundKind, Texture>> => {
+    const textures = await Promise.all(GROUND_KINDS.map((kind) => load(urls[kind], { repeat: true, anisotropy: 4 })));
+    return Object.fromEntries(GROUND_KINDS.map((kind, i) => [kind, textures[i]])) as Record<GroundKind, Texture>;
+  };
+  const [heights, photo] = await Promise.all([loadHeights(), load(photoUrl, { anisotropy: 8 })]);
   const terrain = createTerrain(info, heights);
-  const material = new MeshLambertMaterial({ map: photo });
-  const ground = createGround(terrain, material);
+  const surface = createGroundMaterial(photo, info.closerPhoto);
+  surface.setHigh(quality === 'high');
+  const ground = createGround(terrain, surface.material);
   scene.add(ground.object);
 
   const walker = { ...info.start };
@@ -150,6 +164,7 @@ export async function startSurface(
     const seconds = previous === null ? 0 : (time - previous) / 1000;
     previous = time;
     measure(seconds);
+    surface.update(Math.min(seconds, 0.1));
     const direction = active ? heading(move.forward, move.right, yaw) : null;
     let met: Obstacle | null = null;
     if (direction) {
@@ -163,6 +178,18 @@ export async function startSurface(
     updateGround();
     renderer.render(scene, camera);
   };
+
+  // Ya se puede caminar: lo demás aparece según se carga. Si algo falla, queda la foto.
+  const warn = (error: unknown): void => console.warn('No se ha podido cargar una textura del suelo', error);
+  loadKinds(COLOURS).then(surface.setDetail, warn);
+  let highRequested = false;
+  const loadHigh = (): void => {
+    if (highRequested || quality !== 'high') return;
+    highRequested = true;
+    load(closerPhotoUrl, { anisotropy: 8 }).then(surface.setCloserPhoto, warn);
+    loadKinds(NORMALS).then(surface.setRelief, warn);
+  };
+  loadHigh();
 
   placeCamera();
   updateGround();
@@ -180,15 +207,8 @@ export async function startSurface(
       if (value === quality) return;
       quality = value;
       resize();
-      loadPhoto().then(
-        (texture) => {
-          // Si se ha vuelto a cambiar mientras cargaba, esta ya no vale.
-          if (value !== quality) return texture.dispose();
-          material.map?.dispose();
-          material.map = texture;
-        },
-        (error) => console.warn('No se ha podido cargar la foto del terreno', error),
-      );
+      surface.setHigh(value === 'high');
+      loadHigh();
     },
     setActive: (value) => {
       active = value;
@@ -210,7 +230,7 @@ async function loadHeights(): Promise<Uint16Array> {
 }
 
 /** El terreno en bloques. Cada nivel de detalle de un bloque se crea la primera vez que hace falta. */
-function createGround(terrain: Terrain, material: MeshLambertMaterial) {
+function createGround(terrain: Terrain, material: Material) {
   const object = new Group();
   const indices = LEVEL_STEPS.map((step) => new BufferAttribute(chunkIndex(step), 1));
   const across = (terrain.points - 1) / CHUNK_CELLS;
@@ -251,6 +271,8 @@ function createGround(terrain: Terrain, material: MeshLambertMaterial) {
           Math.max(west - x, 0, x - west - length),
           Math.max(north - z, 0, z - north - length),
         );
+        // De cerca a lejos: así no se calculan los píxeles que luego quedarían tapados.
+        mesh.renderOrder = distance;
         const level = levelFor(distance, limits, chunk.level);
         if (level === chunk.level) continue;
         chunk.level = level;

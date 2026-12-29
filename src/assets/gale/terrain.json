@@ -9,6 +9,11 @@
     "minZ": -272,
     "maxZ": 208
   },
+  "closerPhoto": {
+    "minX": -512,
+    "minZ": -416,
+    "size": 768
+  },
   "start": {
     "x": 25,
     "z": -32.7

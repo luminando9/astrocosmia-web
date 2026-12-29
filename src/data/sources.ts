@@ -218,4 +218,8 @@ export const SURFACE_SOURCES = {
   elevation: `${ASTROPEDIA}/mars_msl_gale_merged_dem_1m`,
   photo: `${ASTROPEDIA}/mars_msl_gale_merged_orthophoto_mosaic_25cm`,
   route: 'https://mars.nasa.gov/mmgis-maps/MSL/Layers/json/MSL_waypoints.json',
+  selfPortrait: 'https://science.nasa.gov/photojournal/curiosity-self-portrait-at-murray-buttes/',
+  panorama: 'https://science.nasa.gov/photojournal/rovers-panorama-taken-amid-murray-buttes-on-mars/',
+  jplPolicy: 'https://www.jpl.nasa.gov/jpl-image-use-policy/',
+  msssPolicy: 'https://www.msss.com/policies/index.html',
 };

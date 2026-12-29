@@ -9,6 +9,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { compress } from './ktx2.mjs';
 
 const source = fileURLToPath(new URL('../data-originals/gale/', import.meta.url));
 const output = fileURLToPath(new URL('../src/assets/gale/', import.meta.url));
@@ -16,6 +17,8 @@ const CELLS = 1024;
 const POINTS = CELLS + 1;
 /** Zona transitable en metros desde la esquina noroeste del recorte. */
 const WALKABLE = { west: 130, east: 610, north: 240, south: 720 };
+/** Zona de la foto con todo el detalle, medida igual. */
+const CLOSER = { west: 0, north: 96, size: 768 };
 /** Punto de partida: por donde pasó Curiosity el sol 1446, según el recorrido de la NASA. */
 const START = { east: 8141557.519, north: -278179.377 };
 const RADIUS = 3396190;
@@ -47,8 +50,7 @@ const left = Math.round((west - photo.west) / photo.metresPerPixel);
 const top = Math.round((photo.north - north) / photo.metresPerPixel);
 const size = CELLS / photo.metresPerPixel;
 const pixels = await readFile(`${source}photo.u8`);
-// Tonos rojizos ilustrativos: el original es en blanco y negro.
-const [DARK, BRIGHT] = [[52, 35, 27], [222, 176, 137]];
+// Se guarda en gris, como el original. El tono se lo da src/surface/ground-material.ts al dibujarla.
 const [BLACK, WHITE] = [12, 190];
 /**
  * En las sombras más negras, el original tiene motas casi blancas: valores que se salieron de la escala.
@@ -67,19 +69,25 @@ const valueAt = (x, y) => {
   repaired++;
   return middle;
 };
-const colour = Buffer.alloc(size * size * 3);
+const grey = Buffer.alloc(size * size);
 for (let y = 0; y < size; y++) {
   for (let x = 0; x < size; x++) {
     const tone = Math.min(1, Math.max(0, (valueAt(x + left, y + top) - BLACK) / (WHITE - BLACK)));
-    for (let c = 0; c < 3; c++) colour[(y * size + x) * 3 + c] = Math.round(DARK[c] + (BRIGHT[c] - DARK[c]) * tone);
+    grey[y * size + x] = Math.round(tone * 255);
   }
 }
-await Promise.all([4096, 2048].map((width) =>
-  sharp(colour, { raw: { width: size, height: size, channels: 3 } })
-    .resize(width)
-    .webp({ quality: 82 })
-    .toFile(`${output}photo-${width}.webp`),
-));
+// Toda la zona a 0,5 m por píxel y, aparte, los alrededores de lo transitable con todo el detalle: el
+// compresor no admite los 4096 píxeles de una vez, y así la segunda se puede cargar después.
+const photoImage = () => sharp(grey, { raw: { width: size, height: size, channels: 1 } });
+const whole = await photoImage().resize(2048).png().toBuffer();
+const closer = await photoImage().extract({
+  left: CLOSER.west / photo.metresPerPixel,
+  top: CLOSER.north / photo.metresPerPixel,
+  width: CLOSER.size / photo.metresPerPixel,
+  height: CLOSER.size / photo.metresPerPixel,
+}).png().toBuffer();
+await writeFile(`${output}photo.ktx2`, await compress(whole, 'grey', 230));
+await writeFile(`${output}photo-closer.ktx2`, await compress(closer, 'grey', 230));
 
 const round = (value, digits) => Number(value.toFixed(digits));
 const local = (metres) => metres - CELLS / 2;
@@ -93,6 +101,7 @@ await writeFile(`${output}terrain.json`, `${JSON.stringify({
     minX: local(WALKABLE.west), maxX: local(WALKABLE.east),
     minZ: local(WALKABLE.north), maxZ: local(WALKABLE.south),
   },
+  closerPhoto: { minX: local(CLOSER.west), minZ: local(CLOSER.north), size: CLOSER.size },
   start: { x: round(local(START.east - west), 1), z: round(local(north - START.north), 1) },
   centre: {
     latitude: degrees(north - (WALKABLE.north + WALKABLE.south) / 2),

@@ -1,7 +1,10 @@
+import { ShaderLib, Texture, type WebGLProgramParametersWithUniforms, type WebGLRenderer } from 'three';
 import { describe, expect, it } from 'vitest';
+import script from '../../scripts/prepare-mars-ground.mjs?raw';
 import info from '../assets/gale/terrain.json';
 import { LOCALES } from '../i18n';
 import { surfaceTexts, surfaceUrl } from '../i18n/surface';
+import { createGroundMaterial, GROUND_COLOURS, GROUND_KINDS, PHOTO_TONES, type GroundKind } from './ground-material';
 import { buildChunk, CHUNK_CELLS, chunkIndex, createTerrain, LEVEL_STEPS, levelFor } from './terrain';
 import { heading, MAX_SLOPE, walk, type Bounds } from './walk';
 
@@ -57,6 +60,66 @@ describe('terreno', () => {
     expect(levelFor(120, limits, 0)).toBe(1);
     expect(levelFor(99, limits, 1)).toBe(0);
     expect(levelFor(900, limits, 0)).toBe(2);
+  });
+});
+
+describe('suelo cercano', () => {
+  const create = () => {
+    const ground = createGroundMaterial(new Texture(), info.closerPhoto);
+    const { uniforms, vertexShader, fragmentShader } = ShaderLib.lambert;
+    const shader = { uniforms: { ...uniforms }, vertexShader, fragmentShader } as WebGLProgramParametersWithUniforms;
+    ground.material.onBeforeCompile(shader, null as unknown as WebGLRenderer);
+    return { ground, shader };
+  };
+  const textures = () =>
+    Object.fromEntries(GROUND_KINDS.map((kind) => [kind, new Texture()])) as Record<GroundKind, Texture>;
+
+  it('se añade al material de Three.js y declara todo lo que usa', () => {
+    const { shader } = create();
+    expect(shader.vertexShader).toContain('vGround = position;');
+    expect(shader.fragmentShader).toContain('photoColour(photoTone)');
+    expect(shader.fragmentShader).toContain('normalize(normal + tilt');
+    expect(shader.fragmentShader).not.toContain('undefined');
+    for (const name of ['noiseMap', 'closerPhoto', 'closerFrame', ...GROUND_KINDS.flatMap((kind) => [`${kind}Map`, `${kind}Normal`, `${kind}Mean`])]) {
+      expect(shader.uniforms).toHaveProperty(name);
+      expect(shader.fragmentShader).toContain(name);
+    }
+  });
+
+  it('aparece poco a poco cuando se han cargado las texturas', () => {
+    const { ground, shader } = create();
+    const amount = () => shader.uniforms.detailAmount?.value as number;
+    ground.update(1);
+    expect(amount()).toBe(0);
+    ground.setDetail(textures());
+    ground.update(0.1);
+    expect(amount()).toBeGreaterThan(0);
+    expect(amount()).toBeLessThan(1);
+    for (let i = 0; i < 20; i++) ground.update(0.1);
+    expect(amount()).toBe(1);
+    expect(shader.uniforms.reliefAmount?.value).toBe(0);
+  });
+
+  it('en calidad baja prescinde del relieve y de la foto detallada', () => {
+    const { ground } = create();
+    expect(ground.material.defines).toHaveProperty('GROUND_HIGH');
+    ground.setHigh(false);
+    expect(ground.material.defines).not.toHaveProperty('GROUND_HIGH');
+  });
+
+  it('usa los mismos tonos que las texturas y la foto', () => {
+    for (const kind of GROUND_KINDS) expect(script).toContain(`colour: [${GROUND_COLOURS[kind].join(', ')}]`);
+    expect(PHOTO_TONES.map(({ at }) => at)).toEqual([0, 0.3, 0.65, 1]);
+    expect(PHOTO_TONES[1].colour).toEqual(GROUND_COLOURS.sand);
+    expect(PHOTO_TONES[2].colour).toEqual(GROUND_COLOURS.rock);
+  });
+
+  it('la foto detallada cubre lo transitable con margen', () => {
+    const { minX, minZ, size } = info.closerPhoto;
+    const { walkable } = info;
+    for (const margin of [walkable.minX - minX, walkable.minZ - minZ, minX + size - walkable.maxX, minZ + size - walkable.maxZ]) {
+      expect(margin).toBeGreaterThan(100);
+    }
   });
 });
 
