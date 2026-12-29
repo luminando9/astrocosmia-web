@@ -5,8 +5,9 @@ import callistoSurfaceLarge from '../assets/callisto/surface-4096.webp?url';
 import charonNormal from '../assets/charon/normal.webp?url';
 import charonSurfaceSmall from '../assets/charon/surface-2048.webp?url';
 import charonSurfaceLarge from '../assets/charon/surface-4096.webp?url';
-import deimosSurfaceSmall from '../assets/deimos/surface-1024.webp?url';
-import deimosSurfaceLarge from '../assets/deimos/surface-1440.webp?url';
+import deimosShape from '../assets/deimos/shape.json?url';
+import deimosSurfaceSmall from '../assets/deimos/surface-2048.webp?url';
+import deimosSurfaceLarge from '../assets/deimos/surface-4096.webp?url';
 import dioneSurfaceSmall from '../assets/dione/surface-2048.webp?url';
 import dioneSurfaceLarge from '../assets/dione/surface-4096.webp?url';
 import earthClouds from '../assets/earth/clouds.webp?url';
@@ -23,7 +24,7 @@ import ganymedeSurfaceLarge from '../assets/ganymede/surface-4096.webp?url';
 import iapetusSurfaceSmall from '../assets/iapetus/surface-2048.webp?url';
 import iapetusSurfaceLarge from '../assets/iapetus/surface-4096.webp?url';
 import ioSurfaceSmall from '../assets/io/surface-2048.webp?url';
-import ioSurfaceLarge from '../assets/io/surface-4096.webp?url';
+import ioSurfaceLarge from '../assets/io/surface-8192.webp?url';
 import jupiterSurfaceSmall from '../assets/jupiter/surface-2048.webp?url';
 import jupiterSurfaceLarge from '../assets/jupiter/surface-4096.webp?url';
 import marsNormal from '../assets/mars/normal.webp?url';
@@ -55,7 +56,7 @@ import saturnSurface from '../assets/saturn/surface-2048.webp?url';
 import sunSurfaceSmall from '../assets/sun/surface-2048.webp?url';
 import sunSurfaceLarge from '../assets/sun/surface-4096.webp?url';
 import tethysSurfaceSmall from '../assets/tethys/surface-2048.webp?url';
-import tethysSurfaceLarge from '../assets/tethys/surface-4096.webp?url';
+import tethysSurfaceLarge from '../assets/tethys/surface-8192.webp?url';
 import titanSurfaceSmall from '../assets/titan/surface-2048.webp?url';
 import titanSurfaceLarge from '../assets/titan/surface-4096.webp?url';
 import titaniaSurfaceSmall from '../assets/titania/surface-1024.webp?url';
@@ -90,6 +91,15 @@ export interface PlanetLook extends AxisConvention {
     clouds?: string;
     /** Tira con el color y la opacidad de los anillos, del borde interior al exterior. */
     rings?: string;
+  };
+  /** Modelo de su forma irregular (ver src/scene/shape.ts). Sin él, es una esfera. */
+  shape?: string;
+  /** Superficie y corte con más detalle. De momento, solo en algunos satélites. */
+  refined?: {
+    /** Hace que el dibujo de sus materiales sea distinto del de los demás. */
+    seed: number;
+    /** Añade a la superficie un grano inventado y muy fino, si el mapa no llega a ese detalle. */
+    microRelief?: true;
   };
   /** Bordes de la imagen de los anillos, en radios ecuatoriales del planeta. */
   rings?: { innerRadius: number; outerRadius: number };
@@ -169,6 +179,8 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     baseColor: 0x8c7d70,
     initialLongitude: 0, // El lado con más detalle
     images: { surfaceLarge: deimosSurfaceLarge, surfaceSmall: deimosSurfaceSmall },
+    shape: deimosShape,
+    refined: { seed: 1, microRelief: true },
   },
   jupiter: {
     baseColor: 0xb8a58e,
@@ -180,6 +192,7 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     baseColor: 0xa08a4c,
     initialLongitude: 100, // Pele, el volcán con un anillo rojizo
     images: { surfaceLarge: ioSurfaceLarge, surfaceSmall: ioSurfaceSmall },
+    refined: { seed: 2 },
   },
   europa: {
     baseColor: 0xcfc2b2,
@@ -219,6 +232,7 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     baseColor: 0xbfbcb5,
     initialLongitude: -125, // El cráter Odiseo
     images: { surfaceLarge: tethysSurfaceLarge, surfaceSmall: tethysSurfaceSmall },
+    refined: { seed: 3 },
   },
   dione: {
     baseColor: 0x9d9b98,

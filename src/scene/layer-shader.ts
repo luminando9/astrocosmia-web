@@ -1,4 +1,5 @@
 import { MATERIALS } from '../schema/body';
+import { hashFaceShader, refinedMaterialsShader, reliefShader } from './relief-shader';
 
 /** Número con el que el shader conoce cada material. */
 export const MATERIAL_INDEX = Object.fromEntries(MATERIALS.map((id, index) => [id, index])) as Record<
@@ -12,7 +13,13 @@ export const layerVertexShader = /* glsl */ `
   varying vec3 vPoint;
   varying vec3 vWorld;
   varying vec3 vNormal;
+  #ifdef REFINED
+  varying mat3 vToWorld;
+  #endif
   void main() {
+    #ifdef REFINED
+    vToWorld = mat3(modelMatrix);
+    #endif
     vec4 world = modelMatrix * vec4(position, 1.0);
     vPoint = position;
     vWorld = world.xyz;
@@ -38,6 +45,11 @@ export const layerFragmentShader = /* glsl */ `
   uniform float zoom;
   uniform float highlight[${MAX_LAYERS}];
   uniform vec3 sunPosition;
+  #ifdef REFINED
+  uniform vec3 seed;
+  uniform vec3 crease;
+  varying mat3 vToWorld;
+  #endif
   varying vec3 vPoint;
   varying vec3 vWorld;
   varying vec3 vNormal;
@@ -54,15 +66,7 @@ export const layerFragmentShader = /* glsl */ `
     return fract((p.x + p.y) * p.z);
   }
 
-  // Los cuatro vértices de una cara de la celda a la vez: la gráfica compila mucho antes.
-  vec4 hashFace(vec3 cell) {
-    vec4 x = fract((cell.x + vec4(0, 1, 0, 1)) * 0.1031);
-    vec4 y = fract((cell.y + vec4(0, 0, 1, 1)) * 0.1030);
-    vec4 z = vec4(fract(cell.z * 0.0973));
-    vec4 mixed = x * (y + 33.33) + y * (x + 33.33) + z * (z + 33.33);
-    return fract((x + y + 2.0 * mixed) * (z + mixed));
-  }
-
+  ${hashFaceShader}
   float noise(vec3 p) {
     vec3 cell = floor(p);
     vec3 f = fract(p);
@@ -115,19 +119,23 @@ export const layerFragmentShader = /* glsl */ `
     return Look(base * mix(0.62, 1.32, bright) + vec3(0.10, 0.05, 0.0) * bright, moving * cells * 0.5, 0.0);
   }
 
-  Look liquidMetal(vec3 p, vec3 base, float t) {
-    float flowing = swirl(p * 4.5, t);
-    float crest = 1.0 - abs(2.0 * flowing - 1.0);
-    crest *= crest;
-    return Look(base * mix(0.58, 1.12, flowing) + vec3(0.42, 0.27, 0.12) * crest * crest * 0.5, flowing * 1.1, 0.7);
-  }
-
   Look solidMetal(vec3 p, vec3 base) {
     vec3 grain = grains(p * 17.0);
     // Cristales encajados: cada uno refleja la luz de una manera, sin juntas marcadas.
     float joint = smoothstep(0.0, 0.06, grain.y - grain.x);
     float brushed = noise(p * vec3(90.0, 30.0, 90.0) + grain.z * 40.0);
     return Look(base * (0.80 + 0.22 * grain.z + 0.08 * brushed) * mix(0.93, 1.0, joint), 0.12 * joint + 0.25 * grain.z, 0.55);
+  }
+
+  #ifdef REFINED
+  ${reliefShader}
+  ${refinedMaterialsShader}
+  #else
+  Look liquidMetal(vec3 p, vec3 base, float t) {
+    float flowing = swirl(p * 4.5, t);
+    float crest = 1.0 - abs(2.0 * flowing - 1.0);
+    crest *= crest;
+    return Look(base * mix(0.58, 1.12, flowing) + vec3(0.42, 0.27, 0.12) * crest * crest * 0.5, flowing * 1.1, 0.7);
   }
 
   Look rock(vec3 p, vec3 base) {
@@ -143,6 +151,7 @@ export const layerFragmentShader = /* glsl */ `
     float crack = 1.0 - smoothstep(0.0, 0.035, abs(detail(p * 4.0 + 3.0) - 0.5));
     return Look(base * mix(0.8, 1.12, cloudy) + vec3(0.10, 0.14, 0.18) * crack, cloudy * 0.4 - crack * 0.25, 0.8);
   }
+  #endif
 
   Look gas(vec3 p, float r, vec3 base, float t) {
     // Bandas que siguen la forma del astro, onduladas.
@@ -179,6 +188,10 @@ export const layerFragmentShader = /* glsl */ `
     float depth = clamp((outer[i] - r) / (outer[i] - inner), 0.0, 1.0);
     float warmth = mix(heat[i].x, heat[i].y, depth);
     vec3 p = vPoint * zoom;
+    #ifdef REFINED
+    p += seed;
+    slope = vec3(0.0);
+    #endif
     float t = time * flow[i];
     vec3 base = tint[i];
     Look look = Look(base, 0.0, 0.0);
@@ -197,6 +210,9 @@ export const layerFragmentShader = /* glsl */ `
       #endif
       #ifdef USE_ice
       case ${MATERIAL_INDEX.ice}: look = ice(p, base); break;
+      #endif
+      #if defined(USE_rubble) && defined(REFINED)
+      case ${MATERIAL_INDEX.rubble}: look = rubble(p, base); break;
       #endif
       #ifdef USE_gas
       case ${MATERIAL_INDEX.gas}: look = gas(p, r, base, t); break;
@@ -240,14 +256,33 @@ export const layerFragmentShader = /* glsl */ `
 
     // En un bucle, el código de los materiales solo se compila una vez.
     Look look = Look(vec3(0.0), 0.0, 0.0);
+    #ifdef REFINED
+    vec3 stepX = dFdx(vPoint);
+    vec3 stepY = dFdy(vPoint);
+    pixelSize = max(length(stepX), length(stepY)) * zoom;
+    vec3 relief = vec3(0.0);
+    #endif
     for (int side = 0; side < (neighbour == i ? 1 : 2); side++) {
       Look part = layerLook(side == 0 ? i : neighbour, r);
       float weight = side == 0 ? share : 1.0 - share;
       look.color += part.color * weight;
       look.height += part.height * weight;
       look.gloss += part.gloss * weight;
+      #ifdef REFINED
+      relief += slope * weight;
+      #endif
     }
 
+    vec3 light = normalize(sunPosition);
+    #ifdef REFINED
+    // Junto al eje, las dos paredes miran cada vez más hacia el mismo lado y les llega menos luz:
+    // el rincón se ve con una sombra suave y sin una línea en medio.
+    float corner = zoom > 1.0 ? 1.0 : length(vPoint.xz); // la vista ampliada es plana
+    vec3 normal = normalize(mix(normalize(vToWorld * crease), normalize(vNormal), smoothstep(0.0, 0.22, corner)));
+    float shadow = mix(0.62, 1.0, 1.0 - exp(-corner * 5.5));
+    vec3 tilted = vToWorld * relief;
+    normal = normalize(normal - (tilted - dot(tilted, normal) * normal));
+    #else
     // Relieve: inclina la superficie según cambia la altura entre píxeles vecinos.
     vec3 normal = normalize(vNormal);
     vec3 dx = dFdx(vWorld);
@@ -261,13 +296,21 @@ export const layerFragmentShader = /* glsl */ `
     float inside = smoothstep(1.0, 3.0, min(i > 0 && edgeWidth[i] == 0.0 ? toTop : 1.0,
       i + 1 < count && edgeWidth[i + 1] == 0.0 ? toBottom : 1.0) / max(pixel, 1e-6));
     normal = normalize(abs(area) * normal - inside * slope);
+    #endif
 
-    vec3 light = normalize(sunPosition);
     vec3 halfway = normalize(light + normalize(cameraPosition - vWorld));
     float diffuse = max(dot(normal, light), 0.0);
+    #ifdef REFINED
+    // Suaviza el paso a la sombra: la pared que recibe la luz de lado no se llena de manchas negras.
+    diffuse = max((dot(normal, light) + 0.3) / 1.3, 0.0);
+    #endif
     float shine = pow(max(dot(normal, halfway), 0.0), 28.0) * look.gloss;
+    #ifdef REFINED
+    gl_FragColor = vec4(shadow * (look.color * (0.42 + 0.78 * diffuse) + 0.22 * shine * mix(vec3(1.0), look.color, 0.4)), 1.0);
+    #else
     // Buena parte de la luz es propia, para que las dos paredes se distingan sin quedar oscuras.
     gl_FragColor = vec4(look.color * (0.58 + 0.5 * diffuse) + 0.28 * shine * mix(vec3(1.0), look.color, 0.5), 1.0);
+    #endif
     #include <colorspace_fragment>
   }
 `;

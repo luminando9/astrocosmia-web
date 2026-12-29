@@ -28,6 +28,9 @@ export const es: Translation = {
   pause: 'Pausar',
   resume: 'Reanudar',
   imagesTitle: 'Imágenes',
+  unseenArea: 'Zona sin imágenes',
+  approximateSurface: 'Detalle de superficie aproximado',
+  approximateSurfaceNote: 'el grano más fino es inventado, porque el mapa no llega a ese detalle. Los cráteres sí son los del mapa.',
   pending: 'Pendiente de verificar',
   uncertaintyUnknown: 'margen de error no indicado',
   calculated: 'Calculado: no es una cifra publicada por la fuente',
@@ -83,6 +86,7 @@ export const es: Translation = {
   layerProperties: { thickness: 'Espesor', meanDensity: 'Densidad media' },
   interior: {
     notice: 'Representación artística basada en datos científicos. Los colores no son reales.',
+    estimated: 'Estructura estimada',
     hint: 'Señala o toca una capa para ver sus datos. Con un clic, se queda fija.',
     composition: 'Composición',
     state: 'Estado',
@@ -290,7 +294,7 @@ export const es: Translation = {
     deimos: {
       name: 'Deimos',
       sceneLabel: 'Modelo 3D de Deimos',
-      scaleNote: 'Se dibuja sin dividir y como una esfera, aunque en realidad es irregular.',
+      scaleNote: 'Se dibuja sin dividir. Su forma es la de un modelo hecho con fotos; los huecos y los fragmentos del interior son ilustrativos.',
       interiorNotes: {
         porousRock: 'La presión del centro es bajísima, porque es muy pequeño.',
       },
@@ -305,10 +309,12 @@ export const es: Translation = {
         porousRock: { thickness: 'Radio (toda la luna)' },
       },
       imagesNote:
-        'Es un mosaico en blanco y negro al que se han dado tonos ilustrativos. La parte lisa del norte está rellenada: no hay fotos de ella en este mapa.',
+        'Es un mosaico en blanco y negro al que se han dado tonos ilustrativos. Una mitad se fotografió de cerca y la otra, de lejos: por eso se ve más borrosa. El servicio del USGS no indica una licencia para este mapa.',
+      unseenArea: 'parte del norte. El mapa de JPL la deja en blanco; en este se ve muy borrosa.',
       images: {
-        surface: 'Superficie: sondas Viking, cortesía de NASA/JPL-Caltech/USGS',
-        licence: 'Condiciones de uso de las imágenes de JPL',
+        surface: 'Superficie: sondas Viking. Mapa de Philip Stooke, con Chris Jongkind y Megan Arntz (2001), publicado por el USGS',
+        shape: 'Forma: modelo de Peter Thomas con fotos de las sondas Viking, NASA/JPL (NAIF)',
+        licence: 'Condiciones de uso de los contenidos de la NASA',
       },
     },
     jupiter: {
@@ -353,7 +359,8 @@ export const es: Translation = {
       },
       imagesNote:
         'Es un mosaico de fotos de las sondas Galileo y Voyager. Los colores son aproximados: a simple vista, Ío se vería más pálida y amarillenta. El anillo rojizo rodea el volcán Pele. La superficie cambia con las erupciones, y cerca de los polos hay menos detalle.',
-      images: { surface: 'Superficie: sondas Galileo y Voyager, NASA y USGS' },
+      unseenArea: 'los dos polos. El mapa los rellena a partir del terreno vecino.',
+      images: { surface: 'Superficie: sondas Galileo y Voyager, NASA y USGS (dominio público)' },
     },
     europa: {
       name: 'Europa',
@@ -517,7 +524,7 @@ export const es: Translation = {
       },
       imagesNote:
         'Es un mosaico en blanco y negro al que se han dado tonos ilustrativos, casi grises. El cráter grande es Odiseo. Cerca de los polos la imagen es más borrosa.',
-      images: { surface: 'Superficie: sonda Cassini, NASA/JPL/Space Science Institute' },
+      images: { surface: 'Superficie: sonda Cassini. Mapa de Roatsch, Kersten, Hoffmeister y Wählisch, NASA/JPL/Space Science Institute y USGS (dominio público)' },
     },
     dione: {
       name: 'Dione',

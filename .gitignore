@@ -7,3 +7,6 @@ coverage/
 !.env.example
 *.log
 .DS_Store
+
+# Datos originales, que se descargan con los scripts
+data-originals/

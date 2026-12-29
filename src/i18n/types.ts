@@ -24,6 +24,8 @@ export interface BodyTexts<Id extends BodyId = BodyId> {
   /** Nombre más preciso de una propiedad en una capa concreta. */
   layerProperties: Partial<Record<LayerId, Partial<Record<LayerPropertyKey, string>>>>;
   imagesNote: string;
+  /** Partes de la superficie que ninguna foto del mapa enseña. */
+  unseenArea?: string;
   /** Aclaración sobre las imágenes de sus satélites. */
   satellitesNote?: string;
   images: Record<keyof (typeof IMAGE_SOURCES)[Id], string>;
@@ -60,6 +62,11 @@ export interface Translation {
   pause: string;
   resume: string;
   imagesTitle: string;
+  /** Etiqueta de `unseenArea`. */
+  unseenArea: string;
+  /** Aviso si a la superficie se le ha añadido un grano inventado, y su explicación. */
+  approximateSurface: string;
+  approximateSurfaceNote: string;
   pending: string;
   uncertaintyUnknown: string;
   calculated: string;
@@ -81,6 +88,8 @@ export interface Translation {
 /** Textos del corte detallado. */
 export interface InteriorTexts {
   notice: string;
+  /** Aviso si el astro se dibuja con una sola capa. */
+  estimated: string;
   hint: string;
   composition: string;
   state: string;

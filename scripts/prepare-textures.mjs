@@ -1,7 +1,7 @@
 // Genera las texturas ligeras de src/assets a partir de los mapas originales.
 // Uso: node scripts/prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|phobos|deimos|jupiter|io|europa|ganymede|callisto|saturn|mimas|enceladus|tethys|dione|rhea|titan|iapetus|uranus|miranda|ariel|umbriel|titania|oberon|neptune|triton|pluto|charon> <carpeta con los originales>
 // Los archivos necesarios y sus enlaces están en el README. Usa sharp, que se instala con Astro.
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
@@ -17,7 +17,7 @@ const generators = {
   moon: prepareMoon,
   mars: prepareMars,
   jupiter: () => writeSurfaces(`${source}/surface.tif`),
-  io: () => writeSurfaces(),
+  io: () => writeSurfaces(`${source}/surface.tif`, 90, [8192, 2048]),
   // Tonos de las zonas oscuras y claras, cercanos a los de las fotos en color natural de la NASA, y
   // brillo de esas zonas en el mapa, que es en blanco y negro. Valores ilustrativos.
   europa: async () =>
@@ -33,7 +33,17 @@ const generators = {
   enceladus: async () =>
     writeSurfaces(await tintMap({ dark: [146, 154, 160], bright: [250, 252, 253], range: [64, 196] })),
   tethys: async () =>
-    writeSurfaces(await tintMap({ dark: [122, 119, 113], bright: [245, 242, 236], range: [56, 187] })),
+    writeSurfaces(
+      await tintMap({
+        dark: [122, 119, 113],
+        bright: [245, 242, 236],
+        range: [56, 187],
+        input: `${source}/surface.tif`,
+        width: 8192,
+      }),
+      80,
+      [8192, 2048],
+    ),
   dione: async () =>
     writeSurfaces(await tintMap({ dark: [92, 90, 88], bright: [234, 232, 228], range: [53, 204] })),
   rhea: async () =>
@@ -47,7 +57,7 @@ const generators = {
   // Tonos ilustrativos. La imagen de 1024 píxeles es la que se ve junto al planeta.
   phobos: async () =>
     writeSurfaces(await tintMap({ dark: [58, 50, 44], bright: [168, 152, 138], range: [70, 220] }), 80, [2048, 1024]),
-  deimos: () => prepareJplMoon({ dark: [70, 60, 52], bright: [190, 172, 154], range: [80, 220] }),
+  deimos: prepareDeimos,
   // Voyager 2 solo fotografió el sur.
   miranda: () => prepareJplMoon({ dark: [92, 92, 92], bright: [226, 226, 224], range: [40, 200] }),
   ariel: () => prepareJplMoon({ dark: [104, 101, 98], bright: [240, 236, 230], range: [60, 190] }),
@@ -331,15 +341,17 @@ async function tintMap({
   gapTone,
   blackGap = false,
   input = `${source}/surface.jpg`,
+  width = 4096,
 }) {
-  const [width, height] = [4096, 2048];
+  const height = width / 2;
   const grey = await sharp(input)
     .resize(width, height, { fit: 'fill' })
     .greyscale()
+    .toColourspace('b-w')
     .raw()
     .toBuffer();
 
-  const colours = await sharp(input).resize(width, height, { fit: 'fill' }).raw().toBuffer();
+  const colours = await sharp(input).resize(width, height, { fit: 'fill' }).toColourspace('srgb').raw().toBuffer();
 
   // Las zonas sin fotos en negro están siempre a más de 45° de latitud. Con `blackGap`, son las que
   // empiezan en el polo norte, lleguen hasta donde lleguen: así no se borran las sombras del terreno.
@@ -659,6 +671,55 @@ function averageElevation(width, height, firstColumn, valueAt) {
     }
   }
   return elevation;
+}
+
+/**
+ * El mapa y la forma de Deimos. El mapa original empieza en el meridiano 0: se intercambian sus
+ * mitades para que quede en el centro, como en los demás.
+ */
+async function prepareDeimos() {
+  const original = sharp(`${source}/surface.png`);
+  const { width, height } = await original.metadata();
+  const half = width / 2;
+  const [first, second] = await Promise.all(
+    [0, half].map((left) => original.clone().extract({ left, top: 0, width: half, height }).toBuffer()),
+  );
+  const input = await sharp({ create: { width, height, channels: 3, background: '#000' } })
+    .composite([
+      { input: second, left: 0, top: 0 },
+      { input: first, left: half, top: 0 },
+    ])
+    .png()
+    .toBuffer();
+  const tones = { dark: [70, 60, 52], bright: [190, 172, 154], range: [80, 220] };
+  await writeSurfaces(await tintMap({ ...tones, input }), 85);
+
+  // El modelo da un punto cada 5° de latitud y de longitud: basta con guardar su distancia al centro.
+  const STEP = 5;
+  const [columns, rows] = [360 / STEP, 180 / STEP + 1];
+  const radii = new Array(columns * rows).fill(null);
+  for (const line of (await readFile(`${source}/shape.obj`, 'utf8')).split('\n')) {
+    const [kind, ...numbers] = line.trim().split(/\s+/);
+    if (kind !== 'v') continue;
+    const [x, y, z] = numbers.map(Number);
+    const radius = Math.hypot(x, y, z);
+    const row = Math.round((90 - (Math.asin(z / radius) * 180) / Math.PI) / STEP);
+    const column = Math.round((Math.atan2(y, x) * 180) / Math.PI / STEP + columns) % columns;
+    if (row === 0 || row === rows - 1) radii.fill(radius, row * columns, (row + 1) * columns);
+    else radii[row * columns + column] = radius;
+  }
+  if (radii.includes(null)) throw new Error('Al modelo de Deimos le faltan puntos');
+  // En radios de la esfera del mismo volumen, para que el tamaño medio sea el de los demás astros.
+  let [cubes, weights] = [0, 0];
+  radii.forEach((radius, i) => {
+    const weight = Math.sin((Math.floor(i / columns) * STEP * Math.PI) / 180);
+    cubes += radius ** 3 * weight;
+    weights += weight;
+  });
+  const mean = Math.cbrt(cubes / weights);
+  console.log(`Radio medio del modelo: ${mean.toFixed(2)} km`);
+  const shape = { columns, rows, radii: radii.map((radius) => Number((radius / mean).toFixed(4))) };
+  await writeFile(`${output}shape.json`, `${JSON.stringify(shape)}\n`);
 }
 
 /** Mapas de JPL, de 1440 píxeles, con el norte sin fotos en negro. */

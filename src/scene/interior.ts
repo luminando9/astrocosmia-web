@@ -11,12 +11,15 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { layerFragmentShader, layerVertexShader, MATERIAL_INDEX, MAX_LAYERS } from './layer-shader';
+import { applyShape, type Shape } from './shape';
 import { thinLayer, type LayerDetail, type SceneLayer } from './layers';
 
 export type Quality = 'low' | 'high';
 
 /** Ruidos que se suman en cada calidad. */
 const OCTAVES: Record<Quality, number> = { low: 2, high: 4 };
+/** Lo mismo con los materiales nuevos: los que serían más finos que un píxel no se calculan. */
+const REFINED_OCTAVES: Record<Quality, number> = { low: 3, high: 6 };
 /** Lo que avanza el movimiento por segundo. Ilustrativo: en la realidad no se vería a simple vista. */
 const FLOW_SPEED = 0.09;
 /** Con qué rapidez se resalta una capa (mayor = antes). */
@@ -50,6 +53,8 @@ export interface Interior {
   layerAt: (radius: number) => number;
   setHighlighted: (layer: number | null) => void;
   setQuality: (quality: Quality) => void;
+  /** Da a las paredes el borde de un astro irregular. */
+  setShape: (shape: Shape) => void;
   /** Avanza el movimiento de los fluidos, salvo con `moving` a false, y el resaltado. */
   update: (seconds: number, moving: boolean) => void;
 }
@@ -59,16 +64,31 @@ export function createInterior(
   layers: readonly SceneLayer[],
   sunPosition: Vector3,
   cutAngle: number,
+  /** Con un número propio de cada astro, usa los materiales nuevos. Su dibujo cambia con él. */
+  refinedSeed?: number,
 ): Interior | null {
   const details = layers.flatMap(({ detail }) => detail ?? []);
   if (layers.length === 0 || details.length < layers.length || layers.length > MAX_LAYERS) return null;
 
-  const uniforms = createUniforms(layers, details, sunPosition);
+  const refined = refinedSeed !== undefined;
+  const octaves = refined ? REFINED_OCTAVES : OCTAVES;
+  const uniforms = {
+    ...createUniforms(layers, details, sunPosition),
+    octaves: { value: octaves.high },
+    ...(refined && {
+      seed: { value: new Vector3(3.17, 5.71, 9.43).multiplyScalar(refinedSeed + 1) },
+      // Dirección intermedia entre las que miran las dos paredes.
+      crease: { value: new Vector3(-Math.sin(cutAngle), 0, 1 + Math.cos(cutAngle)).normalize() },
+    }),
+  };
   const createMaterial = (zoom: number): ShaderMaterial =>
     new ShaderMaterial({
       uniforms: { ...uniforms, zoom: { value: zoom } },
       // Solo se compilan los materiales que tiene este astro.
-      defines: Object.fromEntries(details.map(({ material: id }) => [`USE_${id}`, true])),
+      defines: {
+        ...Object.fromEntries(details.map(({ material: id }) => [`USE_${id}`, true])),
+        ...(refined && { REFINED: true }),
+      },
       vertexShader: layerVertexShader,
       fragmentShader: layerFragmentShader,
     });
@@ -97,7 +117,10 @@ export function createInterior(
       });
     },
     setQuality: (quality) => {
-      uniforms.octaves.value = OCTAVES[quality];
+      uniforms.octaves.value = octaves[quality];
+    },
+    setShape: (shape) => {
+      for (const { geometry } of walls) applyShape(geometry, shape, false);
     },
     update: (seconds, moving) => {
       if (moving) uniforms.time.value += seconds * FLOW_SPEED;
@@ -116,7 +139,6 @@ function createUniforms(layers: readonly SceneLayer[], details: LayerDetail[], s
     Array.from({ length: MAX_LAYERS }, (_, index) => values[index] ?? empty());
   return {
     count: { value: layers.length },
-    octaves: { value: OCTAVES.high },
     outer: { value: fill(layers.map(({ outerRadius }) => outerRadius), () => 0) },
     material: { value: fill(details.map(({ material }) => MATERIAL_INDEX[material]), () => 0) },
     tint: { value: fill(layers.map(({ color }) => new Color(color)), () => new Color()) },

@@ -2,6 +2,7 @@
 import { moonsOf, type BodyId } from '../data';
 import { IMAGE_SOURCES } from '../data/sources';
 import { translations, type Locale } from '../i18n';
+import { PLANET_LOOKS } from '../scene/looks';
 
 interface Props {
   bodyId: BodyId;
@@ -10,7 +11,7 @@ interface Props {
 
 const { bodyId, locale } = Astro.props;
 const t = translations[locale];
-const { images, imagesNote, satellitesNote } = t.bodies[bodyId];
+const { images, imagesNote, satellitesNote, unseenArea } = t.bodies[bodyId];
 const urls: Record<string, string> = IMAGE_SOURCES[bodyId];
 // Los satélites se dibujan junto al planeta: sus imágenes también se citan aquí.
 const satellites = moonsOf(bodyId).map((id) => {
@@ -23,6 +24,12 @@ const satellites = moonsOf(bodyId).map((id) => {
 <section aria-labelledby="images-title">
   <h3 id="images-title">{t.imagesTitle}</h3>
   <p>{imagesNote}</p>
+  {unseenArea && <p><strong>{t.unseenArea}:</strong> {unseenArea}</p>}
+  {
+    PLANET_LOOKS[bodyId].refined?.microRelief && (
+      <p><strong>{t.approximateSurface}:</strong> {t.approximateSurfaceNote}</p>
+    )
+  }
   <ul>
     {Object.entries(images).map(([id, label]) => <li><a href={urls[id]}>{label}</a></li>)}
   </ul>
@@ -35,6 +42,7 @@ const satellites = moonsOf(bodyId).map((id) => {
           {satellites.map(({ name, labels, links }) => (
             <li>
               {name}. <a href={links.surface}>{labels.surface}</a>
+              {links.shape && <> <a href={links.shape}>{labels.shape}</a></>}
               {links.licence && <> (<a href={links.licence}>{labels.licence}</a>)</>}
             </li>
           ))}
@@ -69,6 +77,11 @@ const satellites = moonsOf(bodyId).map((id) => {
 
   p {
     margin: 0.5rem 0;
+  }
+
+  strong {
+    color: var(--pending);
+    font-weight: 600;
   }
 
   ul {

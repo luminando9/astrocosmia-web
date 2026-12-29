@@ -2,6 +2,7 @@
 import { bodies, type BodyId } from '../data';
 import { LAYERS_NOTE_SOURCES } from '../data/sources';
 import { translations, type Locale } from '../i18n';
+import { surfaceTexts, surfaceUrl } from '../i18n/surface';
 import { LAYER_PROPERTY_KEYS, PROPERTY_KEYS } from '../schema/body';
 import ImageCredits from './ImageCredits.astro';
 import MeasurementList from './MeasurementList.astro';
@@ -20,6 +21,7 @@ const noteSource = LAYERS_NOTE_SOURCES[bodyId];
 
 <aside aria-labelledby="body-name">
   <h2 id="body-name">{texts.name}</h2>
+  {bodyId === 'mars' && <a class="surface" href={surfaceUrl(locale)}>{surfaceTexts[locale].enter}</a>}
   <MeasurementList
     locale={locale}
     items={PROPERTY_KEYS.map((key) => ({
@@ -66,6 +68,24 @@ const noteSource = LAYERS_NOTE_SOURCES[bodyId];
 </aside>
 
 <style>
+  .surface {
+    display: grid;
+    place-items: center;
+    min-height: 2.75rem;
+    margin: 0.75rem 0 1rem;
+    padding: 0 1.1rem;
+    border: 1px solid var(--accent);
+    border-radius: 0.4rem;
+    color: var(--text);
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .surface:hover {
+    background: var(--accent);
+    color: var(--background);
+  }
+
   aside {
     padding: 1.5rem;
     background: var(--surface);

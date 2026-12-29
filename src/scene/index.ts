@@ -5,6 +5,7 @@ import {
   PerspectiveCamera,
   Raycaster,
   Scene,
+  type Texture,
   Vector2,
   Vector3,
   WebGLRenderer,
@@ -21,7 +22,8 @@ import { distanceToFit, distanceToFitPoints, spinsWestward, tiltAxis } from './o
 import { createPlanet, PLANET_RADIUS } from './planet';
 import { enableFreeRotation } from './rotation';
 import type { ScaleMode } from './scales';
-import { loadTextures } from './textures';
+import { loadShape } from './shape';
+import { loadLargeSurface, loadTextures } from './textures';
 
 const MAX_PIXEL_RATIO = 1.5;
 /** Al abrir el corte se mide la fluidez para elegir la calidad: hasta estos fotogramas o estos segundos. */
@@ -38,6 +40,8 @@ const FIELD_OF_VIEW = 35;
 const RINGS_MARGIN = 0.92;
 /** Posición inicial de la cámara para un astro sin anillos. */
 const CAMERA_POSITION = new Vector3(0, 1, 4.2);
+/** Cuánto más lejos empieza la cámara si el astro es irregular, para que quepan sus salientes. */
+const IRREGULAR_MARGIN = 1.15;
 /** Radianes por segundo. Velocidad elegida para que se vea bien, no es la real. */
 const SPIN_SPEED = 0.12;
 /** Parte de la pantalla que pueden ocupar las órbitas. */
@@ -103,9 +107,42 @@ export function startScene(
   scene.add(planet.object, moons.object, sunlight, new AmbientLight(0xffffff, 0.35));
 
   const detailed = window.innerWidth >= DETAILED_MIN_WIDTH;
-  loadTextures(look.images, detailed).then(planet.setTextures, (error) => {
-    console.warn('No se han podido cargar las imágenes del planeta', error);
-  });
+  let quality: Quality = 'high';
+  /** Superficie de 2048 píxeles de un astro `refined`, y la grande que la sustituye en calidad alta. */
+  const surfaces: { small: Texture | null; large: Texture | null; loading: boolean } = {
+    small: null,
+    large: null,
+    loading: false,
+  };
+  const updateSurface = async (): Promise<void> => {
+    if (!look.refined || !surfaces.small) return;
+    if (quality === 'low') {
+      planet.setSurface(surfaces.small);
+      surfaces.large?.dispose();
+      surfaces.large = null;
+    } else if (detailed && !surfaces.large && !surfaces.loading) {
+      surfaces.loading = true;
+      try {
+        surfaces.large = await loadLargeSurface(look.images.surfaceLarge, renderer);
+        planet.setSurface(surfaces.large);
+      } catch (error) {
+        console.warn('No se ha podido cargar la superficie detallada', error);
+      }
+      surfaces.loading = false;
+      // La calidad puede haber cambiado mientras se cargaba.
+      if ((quality as Quality) === 'low') void updateSurface();
+    }
+  };
+  loadTextures(look.images, detailed && !look.refined).then(
+    (textures) => {
+      planet.setTextures(textures);
+      if (!look.refined) return;
+      surfaces.small = textures.surface;
+      surfaces.small.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      void updateSurface();
+    },
+    (error) => console.warn('No se han podido cargar las imágenes del planeta', error),
+  );
 
   const camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 50);
   let interiorReady = false;
@@ -123,7 +160,7 @@ export function startScene(
   /** Alto de la escena sin los controles del corte ni los de los satélites, que la encogen. */
   let planetViewHeight = container.clientHeight;
   const fitPlanet = (): number => {
-    if (!look.rings) return CAMERA_POSITION.length();
+    if (!look.rings) return CAMERA_POSITION.length() * (look.shape ? IRREGULAR_MARGIN : 1);
     const aspect = container.clientWidth / planetViewHeight || 1;
     const narrowSide = Math.tan(MathUtils.degToRad(FIELD_OF_VIEW / 2)) * RINGS_MARGIN;
     const halfWidth = narrowSide * Math.max(aspect, 1);
@@ -139,6 +176,21 @@ export function startScene(
   controls.enablePan = false;
   controls.enableRotate = false;
   controls.minDistance = PLANET_RADIUS * 1.6;
+  if (look.shape) {
+    // Hasta conocer su forma no se dibuja, para que no se vea primero una esfera.
+    planet.object.visible = false;
+    loadShape(look.shape)
+      .then(
+        (shape) => {
+          planet.setShape(shape);
+          controls.minDistance = shape.maxRadius + PLANET_RADIUS * 0.6;
+        },
+        (error) => console.warn('No se ha podido cargar la forma del astro', error),
+      )
+      .finally(() => {
+        planet.object.visible = true;
+      });
+  }
   let orbitsDistance = planetDistance;
   let fittedWidth = container.clientWidth;
   let maxDistance = sceneRadius * 8;
@@ -150,7 +202,6 @@ export function startScene(
   const speed = daysPerSecond(sceneMoons.map(({ orbit }) => orbit));
   let listed: MoonId | null = null;
   let cutawayOpen = false;
-  let quality: Quality = 'high';
   /** Fotogramas del corte vistos y segundos que han tardado los medidos; null si ya no se mide. */
   let speedTest: { frames: number; seconds: number } | null = { frames: 0, seconds: 0 };
   let onSlow: (() => void) | null = null;
@@ -380,6 +431,7 @@ export function startScene(
       setQuality: (value) => {
         quality = value;
         planet.interior?.setQuality(value);
+        void updateSurface();
         resize();
       },
       setShift: (pixels) => {

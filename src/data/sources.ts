@@ -30,7 +30,12 @@ export const IMAGE_SOURCES = {
     relief: 'https://pds-geosciences.wustl.edu/missions/mgs/megdr.html',
   },
   phobos: { surface: `${ASTROPEDIA}/phobos_viking_global_mosaic_5m` },
-  deimos: { surface: `${JPL_MAPS}/mars.html`, licence: JPL_IMAGE_POLICY },
+  deimos: {
+    surface:
+      'https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mars/deimos_simp_cyl.map&service=WMS&request=GetCapabilities',
+    shape: 'https://naif.jpl.nasa.gov/pub/naif/MEX/kernels/dsk/',
+    licence: 'https://www.nasa.gov/nasa-brand-center/images-and-media/',
+  },
   jupiter: {
     surface: 'https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/',
   },
@@ -186,4 +191,11 @@ export const LAYERS_NOTE_SOURCES: Partial<Record<BodyId, { label: string; url: s
   neptune: { label: 'Militzer (2024), PNAS', url: 'https://doi.org/10.1073/pnas.2403981121' },
   triton: { label: 'He et al. (2026)', url: 'https://arxiv.org/abs/2608.29784' },
   charon: { label: 'Bagheri et al. (2022), Icarus', url: 'https://arxiv.org/abs/2109.13206' },
+};
+
+/** Origen de los datos de la página para caminar por Marte. */
+export const SURFACE_SOURCES = {
+  elevation: `${ASTROPEDIA}/mars_msl_gale_merged_dem_1m`,
+  photo: `${ASTROPEDIA}/mars_msl_gale_merged_orthophoto_mosaic_25cm`,
+  route: 'https://mars.nasa.gov/mmgis-maps/MSL/Layers/json/MSL_waypoints.json',
 };

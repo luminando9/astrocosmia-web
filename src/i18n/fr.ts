@@ -28,6 +28,9 @@ export const fr: Translation = {
   pause: 'Pause',
   resume: 'Reprendre',
   imagesTitle: 'Images',
+  unseenArea: 'Zone sans images',
+  approximateSurface: 'Détail de surface approximatif',
+  approximateSurfaceNote: 'le grain le plus fin est inventé, car la carte n’atteint pas ce niveau de détail. Les cratères sont bien ceux de la carte.',
   pending: 'À vérifier',
   uncertaintyUnknown: 'marge d’erreur non indiquée',
   calculated: 'Calculé : ce chiffre n’est pas publié par la source',
@@ -83,6 +86,7 @@ export const fr: Translation = {
   layerProperties: { thickness: 'Épaisseur', meanDensity: 'Masse volumique moyenne' },
   interior: {
     notice: 'Représentation artistique fondée sur des données scientifiques. Les couleurs ne sont pas réelles.',
+    estimated: 'Structure estimée',
     hint: 'Survolez ou touchez une couche pour voir ses données. Un clic la garde affichée.',
     composition: 'Composition',
     state: 'État',
@@ -290,7 +294,7 @@ export const fr: Translation = {
     deimos: {
       name: 'Déimos',
       sceneLabel: 'Modèle 3D de Déimos',
-      scaleNote: 'Dessiné sans division et comme une sphère, alors qu’il est irrégulier.',
+      scaleNote: 'Dessiné sans division. Sa forme est celle d’un modèle établi à partir de photos ; les vides et les fragments de l’intérieur sont illustratifs.',
       interiorNotes: {
         porousRock: 'La pression au centre est très faible, car il est très petit.',
       },
@@ -305,10 +309,12 @@ export const fr: Translation = {
         porousRock: { thickness: 'Rayon (toute la lune)' },
       },
       imagesNote:
-        'C’est une mosaïque en noir et blanc à laquelle on a donné des teintes illustratives. La partie lisse du nord a été complétée : cette carte n’en contient pas d’images.',
+        'C’est une mosaïque en noir et blanc à laquelle on a donné des teintes illustratives. Une moitié a été photographiée de près et l’autre de loin : elle paraît donc plus floue. Le service de l’USGS n’indique pas de licence pour cette carte.',
+      unseenArea: 'une partie du nord. La carte du JPL la laisse vide ; sur celle-ci, elle est très floue.',
       images: {
-        surface: 'Surface : sondes Viking, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
-        licence: 'Conditions d’utilisation des images du JPL',
+        surface: 'Surface : sondes Viking. Carte de Philip Stooke, avec Chris Jongkind et Megan Arntz (2001), publiée par l’USGS',
+        shape: 'Forme : modèle de Peter Thomas à partir de photos des sondes Viking, NASA/JPL (NAIF)',
+        licence: 'Conditions d’utilisation des contenus de la NASA',
       },
     },
     jupiter: {
@@ -353,7 +359,8 @@ export const fr: Translation = {
       },
       imagesNote:
         'C’est une mosaïque de photos des sondes Galileo et Voyager. Les couleurs sont approximatives : à l’œil nu, Io paraîtrait plus pâle et plus jaune. L’anneau rougeâtre entoure le volcan Pélé. La surface change avec les éruptions, et il y a moins de détails près des pôles.',
-      images: { surface: 'Surface : sondes Galileo et Voyager, NASA et USGS' },
+      unseenArea: 'les deux pôles. La carte les complète à partir du terrain voisin.',
+      images: { surface: 'Surface : sondes Galileo et Voyager, NASA et USGS (domaine public)' },
     },
     europa: {
       name: 'Europe',
@@ -517,7 +524,7 @@ export const fr: Translation = {
       },
       imagesNote:
         'C’est une mosaïque en noir et blanc à laquelle on a donné des teintes illustratives, presque grises. Le grand cratère est Odysseus. Près des pôles, l’image est plus floue.',
-      images: { surface: 'Surface : sonde Cassini, NASA/JPL/Space Science Institute' },
+      images: { surface: 'Surface : sonde Cassini. Carte de Roatsch, Kersten, Hoffmeister et Wählisch, NASA/JPL/Space Science Institute et USGS (domaine public)' },
     },
     dione: {
       name: 'Dioné',

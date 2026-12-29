@@ -199,7 +199,7 @@ describe('lunas y Plutón', () => {
     for (const id of MOONS) {
       for (const { layerId, material, flows, state } of interiors(id)) {
         if (layerId === 'ocean') expect([material, flows, state?.id]).toEqual(['fluid', true, 'liquid']);
-        if (['ice', 'icyRock', 'rock'].includes(material)) expect(flows).toBe(false);
+        if (['ice', 'icyRock', 'rock', 'rubble'].includes(material)) expect(flows).toBe(false);
       }
     }
   });

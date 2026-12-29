@@ -1,4 +1,11 @@
-import { RepeatWrapping, SRGBColorSpace, TextureLoader, type Texture } from 'three';
+import {
+  ImageBitmapLoader,
+  RepeatWrapping,
+  SRGBColorSpace,
+  Texture,
+  TextureLoader,
+  type WebGLRenderer,
+} from 'three';
 import type { PlanetLook } from './looks';
 
 export interface PlanetTextures {
@@ -9,7 +16,7 @@ export interface PlanetTextures {
   rings: Texture | null;
 }
 
-/** `detailed` elige la superficie de 4096 píxeles en lugar de la de 2048. */
+/** `detailed` elige la superficie grande en lugar de la de 2048 píxeles. */
 export async function loadTextures(
   images: PlanetLook['images'],
   detailed: boolean,
@@ -36,4 +43,20 @@ export async function loadTextures(
   // Permite desplazar las nubes alrededor del planeta.
   if (clouds) clouds.wrapS = RepeatWrapping;
   return { surface, normal, roughness, clouds, rings };
+}
+
+/**
+ * Carga la superficie grande y la deja lista en la gráfica. El navegador la descomprime en segundo
+ * plano: con 8192 píxeles, `TextureLoader` congelaría la página.
+ */
+export async function loadLargeSurface(url: string, renderer: WebGLRenderer): Promise<Texture> {
+  const loader = new ImageBitmapLoader();
+  loader.setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  const texture = new Texture(await loader.loadAsync(url));
+  texture.flipY = false; // ya viene dada la vuelta
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  texture.needsUpdate = true;
+  renderer.initTexture(texture);
+  return texture;
 }

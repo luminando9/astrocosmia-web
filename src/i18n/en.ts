@@ -28,6 +28,9 @@ export const en: Translation = {
   pause: 'Pause',
   resume: 'Resume',
   imagesTitle: 'Images',
+  unseenArea: 'Area without images',
+  approximateSurface: 'Approximate surface detail',
+  approximateSurfaceNote: 'the finest grain is invented, because the map does not reach that level of detail. The craters are those of the map.',
   pending: 'Awaiting verification',
   uncertaintyUnknown: 'margin of error not stated',
   calculated: 'Calculated: not a figure published by the source',
@@ -83,6 +86,7 @@ export const en: Translation = {
   layerProperties: { thickness: 'Thickness', meanDensity: 'Mean density' },
   interior: {
     notice: 'Artistic representation based on scientific data. The colours are not real.',
+    estimated: 'Estimated structure',
     hint: 'Point at or tap a layer to see its data. Click to keep it open.',
     composition: 'Composition',
     state: 'State',
@@ -290,7 +294,7 @@ export const en: Translation = {
     deimos: {
       name: 'Deimos',
       sceneLabel: '3D model of Deimos',
-      scaleNote: 'Drawn undivided and as a sphere, although it is really irregular.',
+      scaleNote: 'Drawn undivided. Its shape comes from a model made with photographs; the gaps and fragments inside are illustrative.',
       interiorNotes: {
         porousRock: 'The pressure at the centre is very low because it is so small.',
       },
@@ -305,10 +309,12 @@ export const en: Translation = {
         porousRock: { thickness: 'Radius (whole moon)' },
       },
       imagesNote:
-        'This is a black-and-white mosaic given illustrative tones. The smooth northern part has been filled in: this map has no images of it.',
+        'This is a black-and-white mosaic given illustrative tones. One half was photographed from close up and the other from far away, so it looks blurrier. The USGS service does not state a licence for this map.',
+      unseenArea: 'part of the north. JPL’s map leaves it blank; in this one it looks very blurry.',
       images: {
-        surface: 'Surface: Viking orbiters, courtesy NASA/JPL-Caltech/USGS',
-        licence: 'JPL image use conditions',
+        surface: 'Surface: Viking orbiters. Map by Philip Stooke, with Chris Jongkind and Megan Arntz (2001), published by USGS',
+        shape: 'Shape: model by Peter Thomas from Viking orbiter pictures, NASA/JPL (NAIF)',
+        licence: 'NASA media use conditions',
       },
     },
     jupiter: {
@@ -353,7 +359,8 @@ export const en: Translation = {
       },
       imagesNote:
         'This is a mosaic of pictures from the Galileo and Voyager spacecraft. The colours are approximate: to the naked eye, Io would look paler and more yellow. The reddish ring surrounds the volcano Pele. The surface changes with the eruptions, and there is less detail near the poles.',
-      images: { surface: 'Surface: Galileo and Voyager spacecraft, NASA and USGS' },
+      unseenArea: 'both poles. The map fills them in from the surrounding terrain.',
+      images: { surface: 'Surface: Galileo and Voyager spacecraft, NASA and USGS (public domain)' },
     },
     europa: {
       name: 'Europa',
@@ -517,7 +524,7 @@ export const en: Translation = {
       },
       imagesNote:
         'This is a black-and-white mosaic given illustrative, almost grey tones. The large crater is Odysseus. Near the poles the picture is blurrier.',
-      images: { surface: 'Surface: Cassini spacecraft, NASA/JPL/Space Science Institute' },
+      images: { surface: 'Surface: Cassini spacecraft. Map by Roatsch, Kersten, Hoffmeister and Wählisch, NASA/JPL/Space Science Institute and USGS (public domain)' },
     },
     dione: {
       name: 'Dione',

@@ -21,6 +21,7 @@ import { PLANET_LOOKS } from './looks';
 import { createOrbitGeometry, createOrbitLine } from './orbit-line';
 import { orbitState, type OrbitState, type Point, type SceneMoon } from './orbits';
 import { EQUINOX_DIRECTION, UP } from './orientation';
+import { applyShape, loadShape } from './shape';
 import { blendScales, scaledDistance, scaledRadius, type ScaleMode } from './scales';
 
 /** Por debajo de este radio en píxeles, un satélite se señala con un punto. */
@@ -179,7 +180,18 @@ export function createMoons(
 
   const loadSurfaces = (): void => {
     const loader = new TextureLoader();
-    for (const { moon, material } of items) {
+    for (const { moon, material, mesh } of items) {
+      const { shape: url } = PLANET_LOOKS[moon.id];
+      if (url) {
+        loadShape(url).then(
+          (shape) => {
+            const irregular = sphere.clone();
+            applyShape(irregular, shape, true);
+            mesh.geometry = irregular;
+          },
+          (error) => console.warn(`No se ha podido cargar la forma de ${moon.id}`, error),
+        );
+      }
       loader.loadAsync(PLANET_LOOKS[moon.id].images.surfaceSmall).then(
         (texture) => {
           texture.colorSpace = SRGBColorSpace;

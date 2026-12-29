@@ -73,10 +73,11 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 - `surface.jpg`: [mosaico Viking coloreado](https://astrogeology.usgs.gov/search/map/mars_viking_colorized_global_mosaic_232m), capa `MDIM21_color` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mars/mars_simp_cyl.map`, 4096x2048
 - `elevation.img`: [altitudes de MOLA](https://pds-geosciences.wustl.edu/missions/mgs/megdr.html), archivo `meg016/megt90n000eb.img`, 5760x2880
 
-**Lunas de Marte.** Son mosaicos en blanco y negro de las sondas Viking. Los tonos son ilustrativos. En Deimos se rellena una zona sin fotos y no se ha comprobado qué meridiano ocupa el centro del mapa.
+**Lunas de Marte.** Son mosaicos en blanco y negro de las sondas Viking. Los tonos son ilustrativos. El mapa de Deimos empieza en el meridiano 0. Se ha comprobado comparándolo con el modelo de su forma y con el mapa de JPL: las crestas y los cráteres coinciden al girarlo media vuelta.
 
 - Fobos, `surface.jpg`: [mosaico de Phil Stooke](https://astrogeology.usgs.gov/search/map/phobos_viking_global_mosaic_5m), de dominio público; pide citar a sus autores. Capa `VIKING` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mars/phobos_simp_cyl.map`, 4096x2048
-- Deimos, `surface.tif`: [mapa de JPL](https://space.jpl.nasa.gov/tmaps/mars.html), archivo `mar2kuu2.tif`, 1440x720. Se puede usar citando la fuente, según la [política de imágenes de JPL](https://www.jpl.nasa.gov/jpl-image-use-policy/)
+- Deimos, `surface.png`: mapa de Philip Stooke, con Chris Jongkind y Megan Arntz (2001), capa `VIKING` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mars/deimos_simp_cyl.map`, de -180 a 180, 4096x2048. El servicio no indica su licencia. La zona sin fotos es la que deja en blanco el [mapa de JPL](https://space.jpl.nasa.gov/tmaps/mars.html)
+- Deimos, `shape.obj`: [modelo de Peter Thomas](https://naif.jpl.nasa.gov/pub/naif/MEX/kernels/dsk/), archivo `DEIMOS_K005_THO_V02.OBJ`, con un punto cada 5°. De él sale `shape.json`, la distancia al centro en radios de la esfera del mismo volumen (6,24 km). La NASA permite el uso educativo de sus contenidos, también los modelos, [citándola](https://www.nasa.gov/nasa-brand-center/images-and-media/)
 
 **Júpiter.** Es un mapa de NASA/JPL/Space Science Institute, con imágenes de la sonda Cassini de diciembre de 2000. No tiene relieve, porque lo que se ve son nubes.
 
@@ -84,7 +85,7 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 
 **Lunas de Júpiter.** Son mosaicos de las sondas Galileo y Voyager, publicados por el USGS como dominio público. Se descargan del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/jupiter/<luna>_simp_cyl.map`, 4096x2048. El de Ío es en color. Los otros son en blanco y negro: se les dan tonos cercanos a los de las fotos en color de Galileo ([Europa](https://science.nasa.gov/photojournal/pj-europa-global-views-in-natural-and-enhanced-colors/), [Ganímedes](https://photojournal.jpl.nasa.gov/catalog/PIA00716) y [Calisto](https://photojournal.jpl.nasa.gov/catalog/PIA01299)), se aclaran y se rellenan las zonas sin fotos junto a los polos. No tienen relieve.
 
-- Ío, `surface.jpg`: [mosaico en color](https://astrogeology.usgs.gov/search/map/io_galileo_ssi_voyager_color_merged_global_mosaic_1km), capa `SSI_VGR_color`
+- Ío, `surface.tif`: [mosaico en color](https://astrogeology.usgs.gov/search/map/io_galileo_ssi_voyager_color_merged_global_mosaic_1km), el archivo completo de su página, 11445x5723. Los polos están rellenados en el original. Su detalle va de 1 a 10 km por píxel según la zona
 - Europa, `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/europa_voyager_galileo_ssi_global_mosaic_500m), capa `GALILEO_VOYAGER`
 - Ganímedes, `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/ganymede_voyager_galileo_ssi_global_mosaic_1km), capa `GALILEO_VOYAGER`
 - Calisto, `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/callisto_galileo_voyager_global_mosaic_1km), capa `GALILEO_VOYAGER`
@@ -98,7 +99,7 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 
 - Mimas, `surface.jpg`: [mapa de 2017](https://science.nasa.gov/photojournal/mimas-global-map-june-2017/), capa `CASSINI_MIMAS_MOSAIC`
 - Encélado, `surface.jpg`: [mosaico de Schenk (2024)](https://astrogeology.usgs.gov/search/map/enceladus-cassini-global-mosaic-100m-schenk), capa `CASSINI_100m`
-- Tetis, `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/tethys_cassini_global_mosaic_293m), capa `CASSINI`
+- Tetis, `surface.tif`: [mosaico global](https://astrogeology.usgs.gov/search/map/tethys_cassini_global_mosaic_293m) de Roatsch, Kersten, Hoffmeister y Wählisch, el archivo completo de su página, 11520x5760
 - Dione, `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/dione_cassini_voyager_global_mosaic_154m), capa `CASSINI_VOYAGER`
 - Rea, `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/rhea_cassini_voyager_global_mosaic_417m), capa `CASSINI_VOYAGER`
 - Titán, `surface.jpg`: [mapa de 2015](https://science.nasa.gov/photojournal/titan-global-map-june-2015/), capa `CASSINI`
@@ -138,13 +139,37 @@ Las capas se dibujan a escala a partir de los espesores de la ficha. Como están
 
 Todos los astros tienen además `interior` en cada capa: material, si fluye, estado, composición, temperatura y presión en sus límites y tipo de paso desde la capa de fuera. Las aclaraciones van en `interiorNotes`. Un astro nuevo sin esos datos en todas sus capas se dibuja con colores lisos.
 
-- **Materiales:** plasma, metal líquido, metal sólido, roca, hielo, gas, hidrógeno metálico, fluido y roca con hielo. Son funciones de `src/scene/layer-shader.ts`, sin imágenes. Dependen de los datos de la capa, no del astro. El fluido es para los océanos y para el agua y los compuestos de carbono de Urano y Neptuno, que están demasiado calientes para ser hielo. La roca con hielo es para las lunas en las que no se han separado.
+- **Materiales:** plasma, metal líquido, metal sólido, roca, hielo, gas, hidrógeno metálico, fluido, roca con hielo y fragmentos sueltos. Son funciones de `src/scene/layer-shader.ts`, sin imágenes. Dependen de los datos de la capa, no del astro. El fluido es para los océanos y para el agua y los compuestos de carbono de Urano y Neptuno, que están demasiado calientes para ser hielo. La roca con hielo es para las lunas en las que no se han separado.
+- **Materiales nuevos:** los astros con `refined` en `src/scene/looks.ts` (de momento, Deimos, Ío y Tetis) usan los de `src/scene/relief-shader.ts`. Tienen grano, fragmentos, grietas y vetas, un dibujo propio de cada astro (`seed`) y un relieve calculado en cada píxel. Lo que mediría menos de un par de píxeles se apaga, para que no parpadee. Deimos usa `rubble`, fragmentos con huecos, por la porosidad del estudio que cita su ficha; el tamaño de los fragmentos es ilustrativo.
 - **Movimiento:** solo en las capas con `flows`. El esquema rechaza un sólido que fluya. No se mueven la zona radiativa ni el núcleo del Sol, donde no hay convección, ni la transición al núcleo de Júpiter, que es estable según el modelo. Tampoco el núcleo diluido de Saturno ni la capa de carbono de Urano y Neptuno, por lo mismo, ni los núcleos de Venus, Marte y la Luna, que no generan un campo magnético global, ni los de Ío y Europa, de los que no se sabe. Los océanos sí se mueven. Se detiene si el sistema pide menos movimiento.
 - **Brillo:** sigue el logaritmo de la temperatura, porque va de cientos a millones de grados. Si falta un dato, se dibuja con el de la capa vecina o con uno intermedio entre los conocidos, y la ficha lo muestra como pendiente.
 - **Pasos graduales:** si la fuente no da su anchura, se dibuja una ilustrativa (`UNKNOWN_EDGE` en `src/scene/layers.ts`).
 - **Vista ampliada:** aparece si una capa ocupa menos del 1,5 % del radio, como la corteza terrestre. El corte no cambia de proporciones.
 - **Profundidad:** se calcula a la misma escala que el dibujo, así que hereda el redondeo de los espesores. En la Tierra difiere menos de un 1 % de las cifras habituales.
-- **Calidad:** la baja usa menos detalle y menos resolución. Al abrir el corte se mide la fluidez y, si es poca, se elige sola. La elección manual se recuerda en el navegador.
+- **Calidad:** la baja usa menos detalle y menos resolución. En los astros con `refined`, también limita la superficie a 2048 píxeles; la alta carga la grande (4096 u 8192) después de la pequeña, y solo la del astro de la página. Al abrir el corte se mide la fluidez y, si es poca, se elige sola. La elección manual se recuerda en el navegador.
+
+## Caminar por Marte
+
+Prototipo en `/mars/surface/` (también en `/fr/` y `/en/`), con un botón en la ficha de Marte. Muestra Murray Buttes, en el cráter Gale, por donde pasó Curiosity. Su código está en `src/surface`, sus textos en `src/i18n/surface.ts` y sus datos en `src/assets/gale` (6 MB), que solo se cargan en esa página.
+
+Para rehacer los datos:
+
+```sh
+node scripts/download-mars-surface.mjs   # unos 113 MB, en data-originals/gale (git la ignora)
+node scripts/prepare-mars-surface.mjs    # genera src/assets/gale
+```
+
+La descarga pide al servidor solo las filas y teselas de la zona: los dos mosaicos completos ocupan 28 GB. El recorrido de Curiosity (`MSL_waypoints.json`) solo se usó para elegir la zona y el punto de partida.
+
+- **Relieve:** [MSL Gale Merged DEM 1m](https://astrogeology.usgs.gov/search/map/mars_msl_gale_merged_dem_1m), de Parker y Calef (2016)
+- **Foto:** [MSL Gale Merged Orthophoto Mosaic 25cm](https://astrogeology.usgs.gov/search/map/mars_msl_gale_merged_orthophoto_mosaic_25cm), de Calef y Parker (2016). Los dos, sin restricciones de uso; piden citar a sus autores
+- **Recorrido:** [NASA/JPL-Caltech](https://mars.nasa.gov/mmgis-maps/MSL/Layers/json/MSL_waypoints.json)
+- **Sistema de referencia:** equirectangular con centro en 0°, 0°, latitud planetocéntrica, este positivo y esfera de 3 396 190 m. A esta latitud, esa proyección alarga el este-oeste un 0,3 %, que no se corrige. Las alturas son las del original, respecto a su referencia
+- **Zona:** 480 x 480 m con centro en 4,693° S, 137,350° E, dentro de un recorte de 1024 x 1024 m
+- **Resolución real:** ambos mosaicos rellenan con datos peores donde falta HiRISE. Aquí no: el análisis de frecuencias da detalle hasta unos 4 m en el relieve y menos de 1 m en la foto. Las alturas del recorrido de Curiosity difieren de las del relieve 1 cm de mediana
+- **Costura:** al este de la zona se unen dos pares de fotos, con un escalón de casi 1 m. Se dejó fuera de lo transitable, pero se ve a lo lejos
+- **Cambios en los datos:** a la foto se le dan tonos rojizos ilustrativos y se corrigen unas motas blancas en las sombras negras. El relieve no se toca
+- **Escena:** bloques de 64 m con puntos cada 1, 2 o 4 m según la distancia. No se sube a pendientes de más de 35°. El sol viene del mismo lado que en la foto, estimado con el brillo de las laderas; su altura, el cielo y la bruma son ilustrativos
 
 ## Inclinación del eje
 

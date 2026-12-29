@@ -3,6 +3,7 @@ import { bodies, type BodyId } from '../data';
 import { translations, type Locale } from '../i18n';
 import { formatDepths, formatMeasurement, formatShare } from '../i18n/format';
 import { CONFIDENCE_LEVELS, type Confidence, type LayerInterior, type Measurement } from '../schema/body';
+import { PLANET_LOOKS } from '../scene/looks';
 import { layerDepths, thinLayer, toSceneLayers } from '../scene/layers';
 
 interface Props {
@@ -15,6 +16,8 @@ const body = bodies[bodyId];
 const t = translations[locale];
 const texts = t.bodies[bodyId];
 const ui = t.interior;
+// De momento, el aviso acompaña a los materiales nuevos.
+const estimated = PLANET_LOOKS[bodyId].refined !== undefined && body.layers.length === 1;
 const depths = layerDepths(body);
 const thin = thinLayer(toSceneLayers(body.layers));
 const thinId = thin === null ? undefined : body.layers[thin]?.id;
@@ -105,7 +108,7 @@ const layers = body.layers.flatMap(({ id, properties, interior }, index) => {
 ---
 
 <div id="interior-panel">
-  <p class="notice">{ui.notice}</p>
+  <p class="notice">{estimated && <strong>{ui.estimated}.</strong>} {ui.notice}</p>
   <fieldset>
     <legend>{ui.quality}</legend>
     <label><input type="radio" name="interior-quality" value="low" autocomplete="off" />{ui.low}</label>
@@ -175,6 +178,10 @@ const layers = body.layers.flatMap(({ id, properties, interior }, index) => {
     margin: 0;
     color: var(--pending);
     text-align: center;
+  }
+
+  strong {
+    font-weight: 600;
   }
 
   fieldset {
