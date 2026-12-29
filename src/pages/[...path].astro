@@ -1,12 +1,12 @@
 ---
 import BodyPanel from '../components/BodyPanel.astro';
+import BodyTree from '../components/BodyTree.astro';
 import InteriorPanel from '../components/InteriorPanel.astro';
 import LayerLegend from '../components/LayerLegend.astro';
 import LinkTabs from '../components/LinkTabs.astro';
 import MoonControls from '../components/MoonControls.astro';
 import {
   bodies,
-  BODY_GROUPS,
   BODY_IDS,
   MOONLESS,
   moonsOf,
@@ -57,11 +57,6 @@ const sceneMoons = moonsOf(bodyId)
   .filter((moon): moon is SceneMoon => moon !== null);
 const { layers } = bodies[bodyId];
 const detailedInterior = layers.length > 0 && layers.every(({ interior }) => interior);
-const linkTo = (id: BodyId) => ({
-  text: t.bodies[id].name,
-  href: pageUrl(locale, id),
-  current: id === bodyId,
-});
 ---
 
 <!doctype html>
@@ -75,19 +70,19 @@ const linkTo = (id: BodyId) => ({
   </head>
   <body>
     <header>
+      <button
+        type="button"
+        id="navigation-toggle"
+        aria-label={t.navigation}
+        aria-controls="navigation"
+        aria-expanded="false"
+        title={t.toggleNavigation}
+      >
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+          <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+      </button>
       <h1>Astrocosmia</h1>
-      <div class="bodies">
-        <LinkTabs
-          label={t.chooseBody}
-          links={BODY_GROUPS.map(({ id, moons }) => ({
-            ...linkTo(id),
-            submenu:
-              moons.length > 0
-                ? { id: `${id}-moons`, label: `${t.bodies[id].name}: ${t.moons}`, links: moons.map(linkTo) }
-                : undefined,
-          }))}
-        />
-      </div>
       <div class="languages">
         <LinkTabs
           label={t.chooseLanguage}
@@ -101,41 +96,44 @@ const linkTo = (id: BodyId) => ({
         />
       </div>
     </header>
-    <main>
-      <section aria-label={texts.sceneLabel}>
-        <div
-          id="scene"
-          data-body={bodyId}
-          data-axial-tilt={axialTilt ?? 0}
-          data-moons={JSON.stringify(sceneMoons)}
-          data-layers={JSON.stringify(toSceneLayers(layers))}
-        >
-        </div>
-        <div id="scene-controls" data-view="planet">
-          <div class="buttons">
-            <button type="button" id="interior-toggle" aria-pressed="false">{t.showInterior}</button>
-            {
-              sceneMoons.length > 0 && (
-                <button type="button" id="moons-toggle" role="switch" aria-checked="false" aria-controls="moon-controls">
-                  <span class="track" />
-                  {t.showMoons}
-                </button>
-              )
-            }
+    <div class="layout">
+      <BodyTree bodyId={bodyId} locale={locale} />
+      <main>
+        <section aria-label={texts.sceneLabel}>
+          <div
+            id="scene"
+            data-body={bodyId}
+            data-axial-tilt={axialTilt ?? 0}
+            data-moons={JSON.stringify(sceneMoons)}
+            data-layers={JSON.stringify(toSceneLayers(layers))}
+          >
           </div>
-          {sceneMoons.length > 0 && <MoonControls moons={sceneMoons} locale={locale} />}
-          {detailedInterior && <div id="interior" hidden><InteriorPanel bodyId={bodyId} locale={locale} /></div>}
-          {MOONLESS.includes(bodyId) && <p class="moonless">{t.noMoons}</p>}
-          <div class="notes">
-            <p id="scene-hint">{t.sceneHint} {axialTilt === null ? t.uprightAxisHint : t.axisHint}</p>
-            <div id="layer-legend"><LayerLegend bodyId={bodyId} locale={locale} /></div>
-            {sceneMoons.length > 0 && <p id="moons-hint">{t.moonsHint}</p>}
+          <div id="scene-controls" data-view="planet">
+            <div class="buttons">
+              <button type="button" id="interior-toggle" aria-pressed="false">{t.showInterior}</button>
+              {
+                sceneMoons.length > 0 && (
+                  <button type="button" id="moons-toggle" role="switch" aria-checked="false" aria-controls="moon-controls">
+                    <span class="track" />
+                    {t.showMoons}
+                  </button>
+                )
+              }
+            </div>
+            {sceneMoons.length > 0 && <MoonControls moons={sceneMoons} locale={locale} />}
+            {detailedInterior && <div id="interior" hidden><InteriorPanel bodyId={bodyId} locale={locale} /></div>}
+            {MOONLESS.includes(bodyId) && <p class="moonless">{t.noMoons}</p>}
+            <div class="notes">
+              <p id="scene-hint">{t.sceneHint} {axialTilt === null ? t.uprightAxisHint : t.axisHint}</p>
+              <div id="layer-legend"><LayerLegend bodyId={bodyId} locale={locale} /></div>
+              {sceneMoons.length > 0 && <p id="moons-hint">{t.moonsHint}</p>}
+            </div>
           </div>
-        </div>
-        <p id="scene-error" role="alert" hidden>{t.sceneError}</p>
-      </section>
-      <BodyPanel bodyId={bodyId} locale={locale} />
-    </main>
+          <p id="scene-error" role="alert" hidden>{t.sceneError}</p>
+        </section>
+        <BodyPanel bodyId={bodyId} locale={locale} />
+      </main>
+    </div>
   </body>
 </html>
 
@@ -196,10 +194,9 @@ const linkTo = (id: BodyId) => ({
 
   header {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 0 1.5rem;
-    padding: 0.5rem 1.5rem;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem;
     border-bottom: 1px solid var(--line);
   }
 
@@ -209,8 +206,32 @@ const linkTo = (id: BodyId) => ({
     font-weight: 600;
   }
 
+  #navigation-toggle {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.4rem;
+    background: transparent;
+    color: var(--text-soft);
+    cursor: pointer;
+  }
+
+  #navigation-toggle:hover {
+    color: var(--text);
+  }
+
+  .layout {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
   main {
     flex: 1;
+    min-width: 0;
   }
 
   section {
@@ -340,18 +361,6 @@ const linkTo = (id: BodyId) => ({
 
   .languages {
     margin-left: auto;
-  }
-
-  .bodies {
-    min-width: 0;
-  }
-
-  /* Título e idiomas en una fila; los astros, en otra que se desplaza a los lados. */
-  @media (max-width: 89.99rem) {
-    .bodies {
-      order: 1;
-      flex-basis: 100%;
-    }
   }
 
   @media (min-width: 48rem) {

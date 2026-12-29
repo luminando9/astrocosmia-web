@@ -34,8 +34,11 @@ export interface Translation {
   languageName: string;
   description: string;
   chooseLanguage: string;
-  chooseBody: string;
-  /** Nombre del desplegable de cada planeta. */
+  /** Nombre del árbol de astros. */
+  navigation: string;
+  toggleNavigation: string;
+  dwarfPlanet: string;
+  /** Título de los créditos de los satélites. */
   moons: string;
   sceneHint: string;
   axisHint: string;

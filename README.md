@@ -1,7 +1,7 @@
 # Astrocosmia
 
 Web educativa del sistema solar en 3D, en francés, inglés y español.
-Por ahora muestra el Sol, Mercurio, Venus, la Tierra, la Luna, Marte y sus dos lunas (Fobos y Deimos), Júpiter y sus cuatro grandes lunas (Ío, Europa, Ganimedes y Calisto), Saturno y siete de sus lunas (Mimas, Encélado, Tetis, Dione, Rea, Titán y Jápeto), Urano y sus cinco grandes lunas (Miranda, Ariel, Umbriel, Titania y Oberón), Neptuno y su luna Tritón, y Plutón y su luna Caronte con imágenes o mapas de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
+Por ahora muestra el Sol, Mercurio, Venus, la Tierra, la Luna, Marte y sus dos lunas (Fobos y Deimos), Júpiter y sus cuatro grandes lunas (Ío, Europa, Ganímedes y Calisto), Saturno y siete de sus lunas (Mimas, Encélado, Tetis, Dione, Rea, Titán y Jápeto), Urano y sus cinco grandes lunas (Miranda, Ariel, Umbriel, Titania y Oberón), Neptuno y su luna Tritón, y Plutón y su luna Caronte con imágenes o mapas de satélite, su corte interior y una ficha con las fuentes de cada dato. Algunas cifras del interior son cálculos propios y la web lo indica.
 
 Hecha con Astro, TypeScript, Three.js y Vitest. Es una web estática: no necesita servidor propio ni base de datos.
 
@@ -26,11 +26,16 @@ npm run preview  # muestra la versión compilada
 | `src/data` | Un JSON por astro |
 | `src/schema` | Tipos y validación de los datos |
 | `src/i18n` | Textos y formato de cifras por idioma |
+| `src/navigation` | Árbol de astros |
 | `src/components`, `src/pages` | Interfaz |
 
 El español está en `/`, el francés en `/fr/` y el inglés en `/en/`. Los demás astros añaden su nombre: `/moon/`, `/fr/mars/`...
 
-En el menú, los satélites salen en el desplegable de su planeta, según la lista `MOONS` de `src/data/index.ts`.
+El menú es un árbol: el Sol, sus planetas y los satélites de cada uno. Sale de las listas de `src/data/index.ts` y su código está en `src/navigation`.
+
+- La flecha despliega y el nombre abre la página. Con el teclado: flechas, Inicio y Fin para moverse y desplegar, e Intro para abrir.
+- Por debajo de 1280 px de ancho se abre por encima de la página con el botón de la barra. En pantallas más anchas es un panel fijo que se puede ocultar.
+- El navegador recuerda las ramas abiertas y si el panel está oculto.
 
 Para añadir un astro: su JSON y su entrada en `src/data`, su aspecto en `src/scene/looks.ts` y sus textos en `src/i18n`. TypeScript señala lo que falte.
 
@@ -77,11 +82,11 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 
 - `surface.tif`: [PIA07782](https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/), 3601x1801
 
-**Lunas de Júpiter.** Son mosaicos de las sondas Galileo y Voyager, publicados por el USGS como dominio público. Se descargan del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/jupiter/<luna>_simp_cyl.map`, 4096x2048. El de Ío es en color. Los otros son en blanco y negro: se les dan tonos cercanos a los de las fotos en color de Galileo ([Europa](https://science.nasa.gov/photojournal/pj-europa-global-views-in-natural-and-enhanced-colors/), [Ganimedes](https://photojournal.jpl.nasa.gov/catalog/PIA00716) y [Calisto](https://photojournal.jpl.nasa.gov/catalog/PIA01299)), se aclaran y se rellenan las zonas sin fotos junto a los polos. No tienen relieve.
+**Lunas de Júpiter.** Son mosaicos de las sondas Galileo y Voyager, publicados por el USGS como dominio público. Se descargan del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/jupiter/<luna>_simp_cyl.map`, 4096x2048. El de Ío es en color. Los otros son en blanco y negro: se les dan tonos cercanos a los de las fotos en color de Galileo ([Europa](https://science.nasa.gov/photojournal/pj-europa-global-views-in-natural-and-enhanced-colors/), [Ganímedes](https://photojournal.jpl.nasa.gov/catalog/PIA00716) y [Calisto](https://photojournal.jpl.nasa.gov/catalog/PIA01299)), se aclaran y se rellenan las zonas sin fotos junto a los polos. No tienen relieve.
 
 - Ío, `surface.jpg`: [mosaico en color](https://astrogeology.usgs.gov/search/map/io_galileo_ssi_voyager_color_merged_global_mosaic_1km), capa `SSI_VGR_color`
 - Europa, `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/europa_voyager_galileo_ssi_global_mosaic_500m), capa `GALILEO_VOYAGER`
-- Ganimedes, `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/ganymede_voyager_galileo_ssi_global_mosaic_1km), capa `GALILEO_VOYAGER`
+- Ganímedes, `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/ganymede_voyager_galileo_ssi_global_mosaic_1km), capa `GALILEO_VOYAGER`
 - Calisto, `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/callisto_galileo_voyager_global_mosaic_1km), capa `GALILEO_VOYAGER`
 
 **Saturno.** Las nubes son un mapa del programa OPAL del telescopio Hubble (agosto de 2025, [doi:10.17909/T9G593](https://doi.org/10.17909/T9G593)). Se rellenan la franja del ecuador que tapan los anillos y los polos, se igualan los tonos entre fotos y se suaviza el color. Los anillos son una foto de Cassini de NASA/JPL/Space Science Institute; se colocan a escala con los radios de la [ficha de anillos de NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html) y su brillo sirve de opacidad aproximada.
@@ -222,10 +227,10 @@ Los cálculos están en `src/data/calculated.test.ts`, que comprueba las cifras 
 
 **Júpiter.** Los espesores y las densidades de las capas se calculan con el [perfil numérico](https://doi.org/10.5281/zenodo.10471389) del modelo de referencia de Militzer y Hubbard (2024), y se redondean a 100 km y 10 kg/m³. Los límites son las presiones de su tabla 1, donde cambia la composición; las etiquetas de su figura 1 difieren un poco. Su confianza es baja porque otros modelos también encajan con los datos. La gravedad es la media de NSSDCA (25,92 m/s²); JPL da 24,79 m/s² porque usa el radio ecuatorial.
 
-**Lunas de Júpiter.** La gravedad es GM ÷ radio², con los datos de JPL. Como giran una vez por órbita, el periodo de rotación es el orbital de NSSDCA pasado a horas. La inclinación del eje no se ha medido: es el punto medio de los intervalos teóricos de [Baland et al. (2012)](https://arxiv.org/abs/1205.3628); en Ganimedes y Calisto son los del caso sin océano. Todas las capas tienen confianza baja, porque salen de modelos:
+**Lunas de Júpiter.** La gravedad es GM ÷ radio², con los datos de JPL. Como giran una vez por órbita, el periodo de rotación es el orbital de NSSDCA pasado a horas. La inclinación del eje no se ha medido: es el punto medio de los intervalos teóricos de [Baland et al. (2012)](https://arxiv.org/abs/1205.3628); en Ganímedes y Calisto son los del caso sin océano. Todas las capas tienen confianza baja, porque salen de modelos:
 
 - Ío: [Paris et al. (2026)](https://arxiv.org/abs/2603.19095). El manto es lo que queda entre la litosfera y el núcleo.
-- Europa y Ganimedes: [Vance et al. (2018)](https://doi.org/10.1002/2017JE005341), tablas 6 y 5, con agua pura y la capa de hielo más gruesa. El hielo de alta presión de Ganimedes suma los hielos V y VI, y la densidad de su núcleo sale de la fórmula de la tabla 4. El estudio no publica la densidad media del hielo ni la del océano: quedan pendientes.
+- Europa y Ganímedes: [Vance et al. (2018)](https://doi.org/10.1002/2017JE005341), tablas 6 y 5, con agua pura y la capa de hielo más gruesa. El hielo de alta presión de Ganímedes suma los hielos V y VI, y la densidad de su núcleo sale de la fórmula de la tabla 4. El estudio no publica la densidad media del hielo ni la del océano: quedan pendientes.
 - Calisto: puntos medios de los intervalos de [Kuskov y Kronrod (2005)](https://doi.org/10.1016/j.icarus.2005.04.014). Las tablas de Vance et al. no se usan porque suman más masa que la de Calisto. No se dibuja el posible núcleo de roca y hierro, del que solo se da un tamaño máximo.
 
 **Lunas de Marte y de Urano.** El periodo orbital se calcula con las posiciones de JPL Horizons, porque la tabla de JPL no siempre da el periodo respecto a las estrellas. En Urano coincide con ella. El periodo de rotación es el orbital pasado a horas. La masa es el GM de JPL ÷ G (constante CODATA), y la gravedad, GM ÷ radio². No se usan las masas de NSSDCA, que difieren hasta un 7 % (Oberón) de las de JPL, de donde salen también el radio y la densidad.

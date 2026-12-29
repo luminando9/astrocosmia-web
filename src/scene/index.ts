@@ -120,14 +120,18 @@ export function startScene(
   }
   // Con anillos, la cámara se aleja lo necesario para que quepan a lo ancho y a lo alto.
   const sceneRadius = look.rings?.outerRadius ?? PLANET_RADIUS;
-  camera.position.copy(CAMERA_POSITION);
-  const aspect = container.clientWidth / container.clientHeight || 1;
-  if (look.rings) {
+  /** Alto de la escena sin los controles del corte ni los de los satélites, que la encogen. */
+  let planetViewHeight = container.clientHeight;
+  const fitPlanet = (): number => {
+    if (!look.rings) return CAMERA_POSITION.length();
+    const aspect = container.clientWidth / planetViewHeight || 1;
     const narrowSide = Math.tan(MathUtils.degToRad(FIELD_OF_VIEW / 2)) * RINGS_MARGIN;
     const halfWidth = narrowSide * Math.max(aspect, 1);
-    const distance = distanceToFit(tilt, sceneRadius, camera.position, halfWidth, halfWidth / aspect);
-    camera.position.setLength(Math.max(distance, camera.position.length()));
-  }
+    const distance = distanceToFit(tilt, sceneRadius, CAMERA_POSITION, halfWidth, halfWidth / aspect);
+    return Math.max(distance, CAMERA_POSITION.length());
+  };
+  let planetDistance = fitPlanet();
+  camera.position.copy(CAMERA_POSITION).setLength(planetDistance);
 
   // Solo para acercar y alejar: el giro mueve el planeta, no la cámara. Así siempre le da la luz.
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -135,7 +139,8 @@ export function startScene(
   controls.enablePan = false;
   controls.enableRotate = false;
   controls.minDistance = PLANET_RADIUS * 1.6;
-  const planetDistance = camera.position.length();
+  let orbitsDistance = planetDistance;
+  let fittedWidth = container.clientWidth;
   let maxDistance = sceneRadius * 8;
   let moonsVisible = false;
   let scale: ScaleMode = 'visual';
@@ -218,6 +223,38 @@ export function startScene(
     return planet.interior.layerAt(hit.object.worldToLocal(hit.point).length());
   };
 
+  const fitOrbits = (): number => {
+    moons.object.quaternion.copy(planet.equator());
+    const halfHeight = Math.tan(MathUtils.degToRad(camera.fov / 2)) * ORBITS_MARGIN;
+    return distanceToFitPoints(
+      moons.orbitPoints(scale),
+      camera.position,
+      halfHeight * camera.aspect,
+      halfHeight,
+    );
+  };
+
+  /** Lleva la cámara a donde se ven todas las órbitas en la escala elegida. */
+  const frameOrbits = (): void => {
+    orbitsDistance = fitOrbits();
+    targetDistance = orbitsDistance;
+    maxDistance = orbitsDistance * 2;
+  };
+
+  /** Si cambia el ancho, los anillos y las órbitas deben seguir cabiendo. Se conserva el acercamiento elegido. */
+  const refit = (): void => {
+    const previous = moonsVisible ? orbitsDistance : planetDistance;
+    if (!moonsVisible && !cutawayOpen) planetViewHeight = container.clientHeight;
+    planetDistance = fitPlanet();
+    if (moonsVisible) {
+      orbitsDistance = fitOrbits();
+      maxDistance = orbitsDistance * 2;
+    }
+    const ratio = (moonsVisible ? orbitsDistance : planetDistance) / previous;
+    camera.position.multiplyScalar(ratio);
+    if (targetDistance !== null) targetDistance *= ratio;
+  };
+
   const resize = (): void => {
     const { clientWidth: width, clientHeight: height } = container;
     if (width === 0 || height === 0) return;
@@ -226,6 +263,10 @@ export function startScene(
     renderer.setSize(width, height);
     camera.aspect = width / height;
     camera.fov = fitFieldOfView(camera.aspect);
+    if (width !== fittedWidth) {
+      fittedWidth = width;
+      refit();
+    }
     render();
   };
   new ResizeObserver(resize).observe(container);
@@ -292,19 +333,6 @@ export function startScene(
   };
   document.addEventListener('visibilitychange', updateAnimation);
   updateAnimation();
-
-  /** Lleva la cámara a donde se ven todas las órbitas en la escala elegida. */
-  const frameOrbits = (): void => {
-    moons.object.quaternion.copy(planet.equator());
-    const halfHeight = Math.tan(MathUtils.degToRad(camera.fov / 2)) * ORBITS_MARGIN;
-    targetDistance = distanceToFitPoints(
-      moons.orbitPoints(scale),
-      camera.position,
-      halfHeight * camera.aspect,
-      halfHeight,
-    );
-    maxDistance = targetDistance * 2;
-  };
 
   return {
     setCutaway: (open) => {

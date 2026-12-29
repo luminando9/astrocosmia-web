@@ -279,8 +279,8 @@ it('las capas de Calisto coinciden con el estudio publicado', () => {
   expect(mix?.meanDensity.uncertainty).toBe((MIX_DENSITY[1] - MIX_DENSITY[0]) / 2);
 });
 
-it('la densidad del núcleo de Ganimedes coincide con la fórmula del estudio', () => {
-  // Vance et al. (2018), tabla 4: 5150 − (porcentaje − 10) × 50. Su modelo de Ganimedes usa un 20 %.
+it('la densidad del núcleo de Ganímedes coincide con la fórmula del estudio', () => {
+  // Vance et al. (2018), tabla 4: 5150 − (porcentaje − 10) × 50. Su modelo de Ganímedes usa un 20 %.
   expect(layer('ganymede', 'core')?.meanDensity.value).toBe(5150 - (20 - 10) * 50);
 });
 

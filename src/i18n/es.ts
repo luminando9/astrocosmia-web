@@ -4,7 +4,9 @@ export const es: Translation = {
   languageName: 'Español',
   description: 'Explora el sistema solar en 3D.',
   chooseLanguage: 'Idioma',
-  chooseBody: 'Astro',
+  navigation: 'Astros del sistema solar',
+  toggleNavigation: 'Mostrar u ocultar la lista de astros',
+  dwarfPlanet: 'planeta enano',
   moons: 'Satélites',
   sceneHint: 'Arrastra en cualquier dirección para girar. Usa la rueda o pellizca para acercar.',
   axisHint: 'La línea marca el eje de giro, con su inclinación real.',
@@ -380,14 +382,14 @@ export const es: Translation = {
       },
     },
     ganymede: {
-      name: 'Ganimedes',
-      sceneLabel: 'Modelo 3D de Ganimedes',
+      name: 'Ganímedes',
+      sceneLabel: 'Modelo 3D de Ganímedes',
       scaleNote: 'Capas a escala.',
       interiorNotes: {
         iceShell: 'La temperatura de arriba es el punto medio de las que hay de día.',
         ocean: 'A tanta presión, el agua sigue líquida por debajo de 0 °C.',
         highPressureIce: 'No es hielo como el de un congelador: la presión ordena sus moléculas de otra forma y lo hace más denso.',
-        core: 'Es metal líquido en movimiento: Ganimedes es la única luna conocida con campo magnético propio.',
+        core: 'Es metal líquido en movimiento: Ganímedes es la única luna conocida con campo magnético propio.',
       },
       layersNote:
         'Es la mayor luna del sistema solar, más grande que Mercurio. Se cree que tiene un océano entre dos capas de hielo: la de abajo es sólida por la enorme presión. Estas capas son las de un modelo; los espesores cambian según la temperatura y la sal del agua.',

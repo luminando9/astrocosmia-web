@@ -1,77 +1,33 @@
 ---
-interface TabLink {
-  text: string;
-  href: string;
-  current: boolean;
-}
-
 interface Props {
   label: string;
-  links: (TabLink & {
+  links: {
+    text: string;
     /** Sustituye al texto en pantallas estrechas. */
-    shortText?: string;
-    lang?: string;
-    /** Enlaces que se abren en un desplegable junto al principal. */
-    submenu?: { id: string; label: string; links: TabLink[] } | undefined;
-  })[];
+    shortText: string;
+    href: string;
+    current: boolean;
+    lang: string;
+  }[];
 }
 
 const { label, links } = Astro.props;
-const currentPage = (current: boolean) => (current ? 'page' : undefined);
 ---
 
 <nav aria-label={label}>
   <ul class="tabs">
     {
-      links.map(({ text, shortText, href, current, lang, submenu }) => (
-        <li class:list={{ active: current || submenu?.links.some((link) => link.current) }}>
-          <a href={href} lang={lang} hreflang={lang} aria-current={currentPage(current)}>
-            <span class:list={{ full: shortText }}>{text}</span>
-            {shortText && <span class="short" aria-hidden="true">{shortText}</span>}
+      links.map(({ text, shortText, href, current, lang }) => (
+        <li class:list={{ active: current }}>
+          <a href={href} lang={lang} hreflang={lang} aria-current={current ? 'page' : undefined}>
+            <span class="full">{text}</span>
+            <span class="short" aria-hidden="true">{shortText}</span>
           </a>
-          {submenu && (
-            <>
-              <button type="button" popovertarget={submenu.id} aria-label={submenu.label}>
-                <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-                  <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" />
-                </svg>
-              </button>
-              <ul class="submenu" id={submenu.id} popover aria-label={submenu.label}>
-                {submenu.links.map((link) => (
-                  <li>
-                    <a href={link.href} aria-current={currentPage(link.current)}>{link.text}</a>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
         </li>
       ))
     }
   </ul>
 </nav>
-
-<script>
-  for (const list of document.querySelectorAll<HTMLElement>('.tabs')) {
-    // En pantallas estrechas el menú se desplaza a los lados: se centra el enlace actual.
-    const active = list.querySelector<HTMLElement>('.active');
-    if (active) list.scrollLeft = active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2;
-
-    for (const submenu of list.querySelectorAll<HTMLElement>('.submenu')) {
-      // El desplegable se dibuja por encima de la página: hay que colocarlo bajo su planeta.
-      submenu.addEventListener('beforetoggle', () => {
-        const tab = submenu.parentElement?.getBoundingClientRect();
-        if (!tab) return;
-        submenu.style.setProperty('--left', `${tab.left}px`);
-        submenu.style.setProperty('--top', `${tab.bottom}px`);
-      });
-      const close = () => submenu.hidePopover();
-      list.addEventListener('scroll', close);
-      window.addEventListener('scroll', close);
-      window.addEventListener('resize', close);
-    }
-  }
-</script>
 
 <style>
   ul {
@@ -82,9 +38,6 @@ const currentPage = (current: boolean) => (current ? 'page' : undefined);
 
   .tabs {
     display: flex;
-    position: relative;
-    overflow-x: auto;
-    scrollbar-width: none;
     gap: 0.25rem;
   }
 
@@ -98,8 +51,7 @@ const currentPage = (current: boolean) => (current ? 'page' : undefined);
     border-color: var(--accent);
   }
 
-  a:focus-visible,
-  button:focus-visible {
+  a:focus-visible {
     outline-offset: -3px;
   }
 
@@ -114,54 +66,12 @@ const currentPage = (current: boolean) => (current ? 'page' : undefined);
     text-decoration: none;
   }
 
-  button {
-    display: grid;
-    place-items: center;
-    width: 1.75rem;
-    margin-left: -0.6rem;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--text-soft);
-    cursor: pointer;
-  }
-
   a:hover,
-  button:hover,
-  .active > a,
-  .active > button,
   a[aria-current] {
     color: var(--text);
   }
 
-  .submenu {
-    --width: 11rem;
-    position: fixed;
-    inset: var(--top, 6rem) auto auto
-      clamp(0.5rem, var(--left, 0.5rem), calc(100vw - var(--width) - 0.5rem));
-    width: var(--width);
-    padding: 0.35rem;
-    border: 1px solid var(--line);
-    border-radius: 0.4rem;
-    background: var(--surface);
-  }
-
-  .submenu a[aria-current] {
-    box-shadow: inset 2px 0 var(--accent);
-  }
-
-  li:has(> .submenu:popover-open) > button svg {
-    transform: rotate(180deg);
-  }
-
-  /* Con el dedo hace falta una zona más ancha. */
-  @media (pointer: coarse) {
-    button {
-      width: 2.75rem;
-    }
-  }
-
-  @media (max-width: 89.99rem) {
+  @media (max-width: 47.99rem) {
     .short {
       display: inline;
     }

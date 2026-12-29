@@ -1,0 +1,143 @@
+---
+import type { BodyId } from '../data';
+import { translations, type Locale } from '../i18n';
+import { BODY_TREE } from '../navigation/tree';
+import BodyTreeItem from './BodyTreeItem.astro';
+
+interface Props {
+  bodyId: BodyId;
+  locale: Locale;
+}
+
+const { bodyId, locale } = Astro.props;
+const t = translations[locale];
+// Por debajo de este ancho no caben el árbol, la escena y la ficha: el árbol se abre por encima. Igual que en los estilos.
+const wide = '(min-width: 80rem)';
+---
+
+<div id="navigation-backdrop"></div>
+<nav id="navigation" aria-label={t.navigation} data-wide={wide}>
+  <button type="button" id="navigation-close" aria-label={t.interior.close}>×</button>
+  <ul role="tree" aria-label={t.navigation}>
+    <BodyTreeItem node={BODY_TREE} level={1} bodyId={bodyId} locale={locale} />
+  </ul>
+</nav>
+
+<script is:inline>
+  // Va aquí y no en un módulo para que la página se dibuje ya con el estado guardado, sin saltos.
+  (() => {
+    const panel = document.querySelector('#navigation');
+    const read = (key) => {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    };
+    if (read('navigation-hidden') === 'true') document.documentElement.dataset.navHidden = '';
+    let stored = [];
+    try {
+      stored = JSON.parse(read('open-branches') ?? '[]');
+    } catch {
+      // Un valor estropeado cuenta como si no hubiera nada guardado.
+    }
+    const open = [];
+    for (const item of panel.querySelectorAll('[data-foldable]')) {
+      // La rama del astro actual ya viene abierta.
+      const expanded =
+        item.getAttribute('aria-expanded') === 'true' ||
+        (Array.isArray(stored) && stored.includes(item.dataset.body));
+      item.setAttribute('aria-expanded', String(expanded));
+      item.parentElement.querySelector('[role="group"]').hidden = !expanded;
+      if (expanded) open.push(item.dataset.body);
+    }
+    try {
+      localStorage.setItem('open-branches', JSON.stringify(open));
+    } catch {
+      // Sin permiso para guardar datos, no se recordará.
+    }
+    const shown = matchMedia(panel.dataset.wide).matches && !('navHidden' in document.documentElement.dataset);
+    document.querySelector('#navigation-toggle')?.setAttribute('aria-expanded', String(shown));
+    const current = panel.querySelector('[aria-current]');
+    if (current) {
+      const { top, bottom } = current.getBoundingClientRect();
+      const area = panel.getBoundingClientRect();
+      if (bottom > area.bottom) panel.scrollTop += (top + bottom - area.top - area.bottom) / 2;
+    }
+  })();
+</script>
+
+<script>
+  import { connectBodyTree } from '../navigation/panel';
+
+  const panel = document.querySelector<HTMLElement>('#navigation');
+  const toggle = document.querySelector<HTMLElement>('#navigation-toggle');
+  if (panel && toggle) connectBodyTree(panel, toggle);
+</script>
+
+<style>
+  #navigation {
+    padding: 0.75rem;
+    background: var(--surface);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  #navigation-close {
+    display: block;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0 0 0.25rem auto;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  @media (min-width: 80rem) {
+    #navigation {
+      flex: none;
+      width: 15rem;
+      border-right: 1px solid var(--line);
+    }
+
+    #navigation-close,
+    #navigation-backdrop,
+    :global([data-nav-hidden]) #navigation {
+      display: none;
+    }
+  }
+
+  @media (max-width: 79.99rem) {
+    #navigation {
+      position: fixed;
+      z-index: 2;
+      inset: 0 auto 0 0;
+      width: min(19rem, 85vw);
+      border-right: 1px solid var(--line);
+    }
+
+    #navigation-backdrop {
+      position: fixed;
+      z-index: 1;
+      inset: 0;
+      background: color-mix(in srgb, var(--background) 70%, transparent);
+    }
+
+    :global(html:not([data-nav-open])) :is(#navigation, #navigation-backdrop) {
+      display: none;
+    }
+
+    :global(html[data-nav-open]) {
+      overflow: hidden;
+    }
+  }
+</style>
