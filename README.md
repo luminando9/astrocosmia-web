@@ -129,6 +129,18 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 
 Las capas se dibujan a escala a partir de los espesores de la ficha. Como están redondeados y no suman exactamente el radio medio (en la Tierra, un 1,4 % más), cada capa ocupa su proporción de la suma. En la Tierra, la corteza usa el espesor medio en los continentes. Los colores están en `src/scene/layers.ts` y son ilustrativos. Los datos de cada capa van en `layers`, dentro del JSON del astro.
 
+### Corte detallado
+
+El Sol, la Tierra y Júpiter tienen además `interior` en cada capa: material, si fluye, estado, composición, temperatura y presión en sus límites y tipo de paso desde la capa de fuera. Los demás astros conservan los colores lisos: para pasarlos al corte detallado basta con añadir esos datos a todas sus capas y sus aclaraciones en `interiorNotes`.
+
+- **Materiales:** plasma, metal líquido, metal sólido, roca, hielo, gas e hidrógeno metálico. Son funciones de `src/scene/layer-shader.ts`, sin imágenes. Dependen de los datos de la capa, no del astro. El hielo está preparado, pero aún no lo usa ninguna capa.
+- **Movimiento:** solo en las capas con `flows`. El esquema rechaza un sólido que fluya. No se mueven la zona radiativa ni el núcleo del Sol, donde no hay convección, ni la transición al núcleo de Júpiter, que es estable según el modelo. Se detiene si el sistema pide menos movimiento.
+- **Brillo:** sigue el logaritmo de la temperatura, porque va de cientos a millones de grados. Si falta un dato, se dibuja con el de la capa vecina y la ficha lo muestra como pendiente.
+- **Pasos graduales:** si la fuente no da su anchura, se dibuja una ilustrativa (`UNKNOWN_EDGE` en `src/scene/layers.ts`).
+- **Vista ampliada:** aparece si una capa ocupa menos del 1,5 % del radio, como la corteza terrestre. El corte no cambia de proporciones.
+- **Profundidad:** se calcula a la misma escala que el dibujo, así que hereda el redondeo de los espesores. En la Tierra difiere menos de un 1 % de las cifras habituales.
+- **Calidad:** la baja usa menos detalle y menos resolución. Al abrir el corte se mide la fluidez y, si es poca, se elige sola. La elección manual se recuerda en el navegador.
+
 ## Inclinación del eje
 
 Cada astro se dibuja con la inclinación `axialTilt` de su ficha, medida desde la perpendicular a su órbita (en el Sol, a la de la Tierra). Si pasa de 90°, como en Venus, Urano y Plutón, gira al revés. En Venus y Urano, el norte de los mapas es el polo opuesto al de giro; en Plutón, como en todos los planetas enanos, es el propio polo de giro, así que apunta hacia abajo (`northIsSpinPole` en `src/scene/looks.ts`). El lado hacia el que se inclina es una elección: en la realidad depende del momento de la órbita. La velocidad de giro es ilustrativa. Si la inclinación está pendiente de verificar, el eje se dibuja recto y la web lo indica.
@@ -179,6 +191,12 @@ Los cálculos están en `src/data/calculated.test.ts`, que comprueba las cifras 
 - Se redondean a la centena: las masas de las capas publicadas suman un 0,5 % más que la masa total.
 - Para el manto se descuenta el volumen de la corteza, estimado con sus espesores medios (41,1 km en los continentes, según el USGS, y 5 km bajo el océano, según la NASA). Apenas influye.
 - La de la corteza no se calcula, porque depende casi por completo de ese espesor aproximado. Se usa la media de la corteza continental que publica el USGS.
+
+**Corte detallado.** Consultado el 2026-12-29.
+
+- Sol: temperatura, presión y composición del [modelo S](https://users-phys.au.dk/~jcd/solar_models/), con tres cifras, en los límites de las capas. La anchura del paso a la zona radiativa es la de la tacoclina, 0,039 ± 0,013 radios solares ([Charbonneau et al., 1999](https://doi.org/10.1086/308050)); otros estudios dan menos.
+- Júpiter: el mismo perfil de Militzer y Hubbard (2024) que los espesores.
+- Tierra: presiones del modelo PREM, tomadas de la tabla de [Rodríguez-Mozos y Moya (2022)](https://arxiv.org/abs/2203.01065); la de la base de la corteza es su peso (espesor × densidad × gravedad). Las temperaturas del manto son de [Katsura (2022)](https://doi.org/10.1029/2021JB023562), a 50 y 2800 km, y las del núcleo, los puntos medios de [Fischer (2016)](https://doi.org/10.1002/9781118992487.ch1). La del centro es la que da la NASA, 5400 °C, pasada a kelvin. La de la base de la corteza queda pendiente: solo se han encontrado estimaciones de algunas regiones.
 
 **Marte.** Los estudios de InSight dan intervalos: se usa el punto medio, con la mitad del ancho como margen. El espesor del manto es el radio medio menos la corteza y el núcleo. No hay consenso sobre el núcleo: [otro estudio](https://doi.org/10.1038/s41586-023-06586-4) da 1675 ± 30 km, y [uno de 2025](https://doi.org/10.1038/s41586-025-09361-9) detecta un núcleo interno sólido de 613 ± 67 km.
 

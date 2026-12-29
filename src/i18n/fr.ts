@@ -79,6 +79,48 @@ export const fr: Translation = {
     porousRock: 'Roche avec beaucoup de vides',
   },
   layerProperties: { thickness: 'Épaisseur', meanDensity: 'Masse volumique moyenne' },
+  interior: {
+    notice: 'Représentation artistique fondée sur des données scientifiques. Les couleurs ne sont pas réelles.',
+    hint: 'Survolez ou touchez une couche pour voir ses données. Un clic la garde affichée.',
+    composition: 'Composition',
+    state: 'État',
+    temperature: 'Température',
+    pressure: 'Pression',
+    depth: 'Profondeur',
+    depthNote: 'Calculée avec les épaisseurs de la fiche',
+    confidence: 'Niveau de confiance',
+    top: 'En haut',
+    bottom: 'En bas',
+    byMass: 'en masse',
+    edge: 'Limite supérieure',
+    sharp: 'nette',
+    gradual: 'graduelle',
+    edgeWidth: 'environ',
+    close: 'Fermer',
+    quality: 'Qualité',
+    low: 'Basse',
+    high: 'Haute',
+    magnified: 'Vue agrandie',
+    states: {
+      plasma: 'Plasma : gaz si chaud que ses atomes perdent des électrons',
+      solid: 'Solide',
+      deformableSolid: 'Solide chaud qui se déforme très lentement',
+      liquid: 'Liquide',
+      denseFluid: 'Fluide dense : le gaz devient peu à peu liquide',
+      metallicFluid: 'Fluide qui conduit l’électricité comme un métal',
+      stableFluid: 'Fluide en couches stables, qui ne se mélangent presque pas',
+    },
+    substances: {
+      hydrogen: 'hydrogène',
+      helium: 'hélium',
+      heavyElements: 'éléments plus lourds',
+      silicates: 'roches silicatées',
+      ironMagnesiumSilicates: 'silicates de fer et de magnésium',
+      iron: 'fer',
+      nickel: 'nickel',
+      lightElements: 'éléments plus légers',
+    },
+  },
   bodies: {
     sun: {
       name: 'Soleil',
@@ -92,6 +134,11 @@ export const fr: Translation = {
         orbitalPeriod: 'Période orbitale autour du centre de la galaxie, en millions d’années (Ma)',
         orbitalDistance: 'Distance au centre de la galaxie',
         axialTilt: 'Inclinaison de l’axe par rapport à l’orbite de la Terre',
+      },
+      interiorNotes: {
+        convectionZone: 'Le plasma chaud monte et le froid descend. La température du haut est celle de la photosphère, la surface visible.',
+        radiativeZone: 'L’énergie la traverse sous forme de lumière, sans que le plasma monte et descende.',
+        fusionCore: 'L’hydrogène se transforme en hélium : c’est pourquoi il y a moins d’hydrogène au centre.',
       },
       layerProperties: { fusionCore: { thickness: 'Rayon approximatif' } },
       imagesNote:
@@ -133,6 +180,12 @@ export const fr: Translation = {
       name: 'Terre',
       sceneLabel: 'Modèle 3D de la Terre',
       scaleNote: 'Couches à l’échelle. La croûte est la fine ligne du bord.',
+      interiorNotes: {
+        crust: 'La température du bas varie beaucoup d’un endroit à l’autre.',
+        mantle: 'C’est de la roche solide, pas de la lave. Les températures sont celles de 50 et 2 800 km de profondeur, sans compter les plaques, plus froides. Plus bas, elle monte vite jusqu’à celle du noyau.',
+        outerCore: 'C’est ici que naît le champ magnétique de la Terre.',
+        innerCore: 'Il est solide, bien que très chaud, à cause de l’énorme pression.',
+      },
       layerProperties: {
         crust: {
           thickness: 'Épaisseur moyenne sous les continents',
@@ -224,12 +277,18 @@ export const fr: Translation = {
     jupiter: {
       name: 'Jupiter',
       sceneLabel: 'Modèle 3D de Jupiter',
-      scaleNote: 'Couches à l’échelle, mais aux limites moins nettes en réalité.',
+      scaleNote: 'Couches à l’échelle. Les changements sont graduels, et leur largeur sur le dessin est illustrative.',
       layersNote:
         'Jupiter n’a pas de surface solide : le gaz devient peu à peu liquide. Son noyau est dilué, mélangé à l’hydrogène qui l’entoure. Ces couches sont celles d’un modèle compatible avec les mesures de la sonde Juno ; d’autres modèles déplacent les limites ou ajoutent un petit noyau compact.',
       properties: {
         surfaceGravity: 'Gravité moyenne (là où la pression est de 1 bar)',
         rotationPeriod: 'Période de rotation (mesurée grâce à son champ magnétique)',
+      },
+      interiorNotes: {
+        molecularHydrogen: 'Les données du haut sont celles du niveau où la pression est de 1 bar, proche de celle de l’air sur Terre.',
+        heliumRain: 'On pense qu’ici l’hélium se sépare de l’hydrogène et tombe en gouttes.',
+        coreTransition: 'Les éléments lourds augmentent peu à peu vers l’intérieur.',
+        diluteCore: 'Il n’a pas de bord net : il se mélange peu à peu à ce qui l’entoure.',
       },
       layerProperties: { diluteCore: { thickness: 'Rayon' } },
       imagesNote:

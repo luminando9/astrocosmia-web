@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import type { Measurement } from '../schema/body';
-import { formatMeasurement } from './format';
+import { formatDepths, formatMeasurement, formatShare } from './format';
 
 // Cifras inventadas para las pruebas.
 const measurement: Measurement = {
@@ -56,4 +56,14 @@ it('no escribe la unidad de una magnitud que no la tiene', () => {
   const eccentricity = { ...measurement, value: 0.029, unit: '1' };
   expect(formatMeasurement({ ...eccentricity, uncertainty: 0.001 }, 'es')).toBe('(0,029 ± 0,001)');
   expect(formatMeasurement({ ...eccentricity, uncertainty: null }, 'es')).toBe('0,029 (margen de error no indicado)');
+});
+
+it('en el corte interior escribe solo la cifra, sin avisar del margen', () => {
+  expect(formatMeasurement({ ...measurement, uncertainty: null }, 'es', true)).toBe('12,5 km');
+});
+
+it('redondea las profundidades y une los porcentajes que no cambian', () => {
+  expect(formatDepths([40.52, 2899.6], 'es')).toBe('40,5–2900 km');
+  expect(formatShare([74, 34], 'es')).toBe('74 → 34\u00a0%');
+  expect(formatShare([1.8, 1.8], 'en')).toBe('1.8%');
 });

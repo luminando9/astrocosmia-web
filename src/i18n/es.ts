@@ -79,6 +79,48 @@ export const es: Translation = {
     porousRock: 'Roca con muchos huecos',
   },
   layerProperties: { thickness: 'Espesor', meanDensity: 'Densidad media' },
+  interior: {
+    notice: 'Representación artística basada en datos científicos. Los colores no son reales.',
+    hint: 'Señala o toca una capa para ver sus datos. Con un clic, se queda fija.',
+    composition: 'Composición',
+    state: 'Estado',
+    temperature: 'Temperatura',
+    pressure: 'Presión',
+    depth: 'Profundidad',
+    depthNote: 'Calculada con los espesores de la ficha',
+    confidence: 'Nivel de confianza',
+    top: 'Arriba',
+    bottom: 'Abajo',
+    byMass: 'en masa',
+    edge: 'Límite superior',
+    sharp: 'nítido',
+    gradual: 'gradual',
+    edgeWidth: 'unos',
+    close: 'Cerrar',
+    quality: 'Calidad',
+    low: 'Baja',
+    high: 'Alta',
+    magnified: 'Vista ampliada',
+    states: {
+      plasma: 'Plasma: gas tan caliente que sus átomos pierden electrones',
+      solid: 'Sólido',
+      deformableSolid: 'Sólido caliente que se deforma muy despacio',
+      liquid: 'Líquido',
+      denseFluid: 'Fluido denso: el gas pasa a líquido poco a poco',
+      metallicFluid: 'Fluido que conduce la electricidad como un metal',
+      stableFluid: 'Fluido en capas estables, que casi no se mezclan',
+    },
+    substances: {
+      hydrogen: 'hidrógeno',
+      helium: 'helio',
+      heavyElements: 'elementos más pesados',
+      silicates: 'rocas de silicatos',
+      ironMagnesiumSilicates: 'silicatos de hierro y magnesio',
+      iron: 'hierro',
+      nickel: 'níquel',
+      lightElements: 'elementos más ligeros',
+    },
+  },
   bodies: {
     sun: {
       name: 'Sol',
@@ -92,6 +134,11 @@ export const es: Translation = {
         orbitalPeriod: 'Periodo orbital alrededor del centro de la galaxia, en millones de años (Ma)',
         orbitalDistance: 'Distancia al centro de la galaxia',
         axialTilt: 'Inclinación del eje respecto a la órbita de la Tierra',
+      },
+      interiorNotes: {
+        convectionZone: 'El plasma caliente sube y el frío baja. La temperatura de arriba es la de la fotosfera, la superficie visible.',
+        radiativeZone: 'La energía la cruza en forma de luz, sin que el plasma suba y baje.',
+        fusionCore: 'El hidrógeno se convierte en helio: por eso hay menos hidrógeno en el centro.',
       },
       layerProperties: { fusionCore: { thickness: 'Radio aproximado' } },
       imagesNote:
@@ -133,6 +180,12 @@ export const es: Translation = {
       name: 'Tierra',
       sceneLabel: 'Modelo 3D de la Tierra',
       scaleNote: 'Capas a escala. La corteza es la línea fina del borde.',
+      interiorNotes: {
+        crust: 'La temperatura de abajo cambia mucho de un lugar a otro.',
+        mantle: 'Es roca sólida, no lava. Las temperaturas son las de 50 y 2800 km de profundidad, sin contar las placas, que son más frías. Más abajo sube deprisa hasta la del núcleo.',
+        outerCore: 'Aquí se genera el campo magnético de la Tierra.',
+        innerCore: 'Está sólido, aunque muy caliente, por la enorme presión.',
+      },
       layerProperties: {
         crust: {
           thickness: 'Espesor medio en los continentes',
@@ -224,12 +277,18 @@ export const es: Translation = {
     jupiter: {
       name: 'Júpiter',
       sceneLabel: 'Modelo 3D de Júpiter',
-      scaleNote: 'Capas a escala, pero sin límites tan nítidos en la realidad.',
+      scaleNote: 'Capas a escala. Los cambios son graduales, y su anchura en el dibujo es ilustrativa.',
       layersNote:
         'Júpiter no tiene una superficie sólida: el gas se vuelve líquido poco a poco. Su núcleo está diluido, mezclado con el hidrógeno que lo rodea. Estas capas son las de un modelo que encaja con las medidas de la sonda Juno; otros modelos cambian los límites o añaden un pequeño núcleo compacto.',
       properties: {
         surfaceGravity: 'Gravedad media (donde la presión es de 1 bar)',
         rotationPeriod: 'Periodo de rotación (medido por su campo magnético)',
+      },
+      interiorNotes: {
+        molecularHydrogen: 'Los datos de arriba son los del nivel donde la presión es de 1 bar, parecida a la del aire en la Tierra.',
+        heliumRain: 'Se cree que aquí el helio se separa del hidrógeno y cae en forma de gotas.',
+        coreTransition: 'Los elementos pesados aumentan poco a poco hacia dentro.',
+        diluteCore: 'No tiene un borde claro: se mezcla poco a poco con lo que lo rodea.',
       },
       layerProperties: { diluteCore: { thickness: 'Radio' } },
       imagesNote:

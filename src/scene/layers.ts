@@ -1,4 +1,4 @@
-import type { Body, LayerId } from '../schema/body';
+import type { Body, Layer, LayerId, LayerMaterial } from '../schema/body';
 
 // Este archivo no depende de Three.js: también lo usa la página al compilar.
 
@@ -6,6 +6,17 @@ export interface SceneLayer {
   color: string;
   /** Fracción del radio de la esfera. */
   outerRadius: number;
+  /** Solo en los astros con el corte detallado. */
+  detail?: LayerDetail;
+}
+
+export interface LayerDetail {
+  material: LayerMaterial;
+  flows: boolean;
+  /** Brillo por la temperatura arriba y abajo, de 0 a 1. */
+  heat: [number, number];
+  /** Anchura del paso gradual desde la capa de fuera, en fracción del radio. 0 si es nítido. */
+  edgeWidth: number;
 }
 
 /** Colores ilustrativos, no son los reales. */
@@ -37,6 +48,52 @@ export const LAYER_COLORS: Record<LayerId, string> = {
   porousRock: '#8a7565',
 };
 
+/** Colores del corte detallado, también ilustrativos. El material les añade grano, vetas o remolinos. */
+const DETAILED_COLORS: Partial<Record<LayerId, string>> = {
+  convectionZone: '#e0702a',
+  radiativeZone: '#f2a53a',
+  fusionCore: '#ffe9a8',
+  crust: '#b59a7d',
+  mantle: '#80503f',
+  outerCore: '#d98a35',
+  innerCore: '#d9cfb8',
+  molecularHydrogen: '#b9cbd0',
+  heliumRain: '#7fa0b8',
+  metallicHydrogen: '#4f73ad',
+  coreTransition: '#80769a',
+  diluteCore: '#b98a5c',
+};
+
+export function layerColor({ id, interior }: Layer): string {
+  return (interior && DETAILED_COLORS[id]) ?? LAYER_COLORS[id];
+}
+
+/** Temperaturas entre las que se reparte el brillo, en kelvin: la escala es logarítmica. */
+const COLDEST = 150;
+const HOTTEST = 1.6e7;
+
+export function heatOf(kelvin: number): number {
+  const share = Math.log(kelvin / COLDEST) / Math.log(HOTTEST / COLDEST);
+  return Math.min(1, Math.max(0, share));
+}
+
+/** Parte de la capa vecina más fina que ocupa un paso gradual de anchura desconocida. Ilustrativa. */
+const UNKNOWN_EDGE = 0.6;
+/** Límite para que dos pasos graduales seguidos no se pisen. */
+const WIDEST_EDGE = 0.9;
+
+/** Por debajo de esta parte del radio, una capa se enseña además en una vista ampliada. */
+const THIN_LAYER = 0.015;
+
+/** Posición de la capa demasiado fina para verse, o null si no hay ninguna. */
+export function thinLayer(layers: readonly SceneLayer[]): number | null {
+  const index = layers.findIndex(
+    ({ detail, outerRadius }, i) =>
+      detail !== undefined && outerRadius - (layers[i + 1]?.outerRadius ?? 0) < THIN_LAYER,
+  );
+  return index < 0 ? null : index;
+}
+
 /**
  * Capas a escala, de fuera hacia dentro, a partir de los espesores de la ficha.
  * Los espesores están redondeados y no suman exactamente el radio del astro,
@@ -52,8 +109,39 @@ export function toSceneLayers(layers: Body['layers']): SceneLayer[] {
   const sum = (values: number[]): number => values.reduce((total, value) => total + value, 0);
   const total = sum(thicknesses);
 
-  return layers.map(({ id }, index) => ({
-    color: LAYER_COLORS[id],
-    outerRadius: sum(thicknesses.slice(index)) / total,
-  }));
+  const details = toDetails(layers, thicknesses, total);
+  return layers.map((layer, index) => {
+    const outerRadius = sum(thicknesses.slice(index)) / total;
+    const detail = details?.[index];
+    return { color: layerColor(layer), outerRadius, ...(detail && { detail }) };
+  });
+}
+
+/** Lo que necesita el corte detallado, o null si a alguna capa le faltan sus datos. */
+function toDetails(layers: Body['layers'], thicknesses: number[], total: number): LayerDetail[] | null {
+  const interiors = layers.flatMap(({ interior }) => interior ?? []);
+  if (interiors.length === 0 || interiors.length < layers.length) return null;
+  return interiors.map(({ material, flows, temperature, outerEdge }, index) => {
+    // Si falta una temperatura, el brillo sigue el de la capa vecina: la ficha avisa de que está pendiente.
+    const top = temperature.top.value ?? interiors[index - 1]?.temperature.bottom.value ?? temperature.bottom.value;
+    const bottom = temperature.bottom.value ?? interiors[index + 1]?.temperature.top.value ?? top;
+    const thinner = Math.min(thicknesses[index] ?? 0, thicknesses[index - 1] ?? 0);
+    const width = outerEdge.width.value ?? thinner * UNKNOWN_EDGE;
+    return {
+      material,
+      flows,
+      heat: [heatOf(top ?? COLDEST), heatOf(bottom ?? COLDEST)],
+      edgeWidth: outerEdge.kind === 'sharp' ? 0 : Math.min(width, thinner * WIDEST_EDGE) / total,
+    };
+  });
+}
+
+/** Profundidad de los límites de cada capa en km, a la misma escala que el dibujo. */
+export function layerDepths(body: Body): [number, number][] {
+  const layers = toSceneLayers(body.layers);
+  const radius = body.properties.meanRadius.value ?? NaN;
+  return layers.map(({ outerRadius }, index) => [
+    (1 - outerRadius) * radius,
+    (1 - (layers[index + 1]?.outerRadius ?? 0)) * radius,
+  ]);
 }

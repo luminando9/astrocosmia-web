@@ -4,8 +4,10 @@ import type {
   Confidence,
   LayerId,
   LayerPropertyKey,
+  LayerState,
   PropertyKey,
   ReferencePlane,
+  Substance,
 } from '../schema/body';
 
 /** Textos propios de un astro. */
@@ -15,6 +17,8 @@ export interface BodyTexts<Id extends BodyId = BodyId> {
   scaleNote: string;
   /** Aclaración sobre el corte interior, si hace falta. */
   layersNote?: string;
+  /** Aclaración sobre los datos de una capa en el corte detallado. */
+  interiorNotes?: Partial<Record<LayerId, string>>;
   /** Nombre más preciso de una propiedad en este astro. */
   properties?: Partial<Record<PropertyKey, string>>;
   /** Nombre más preciso de una propiedad en una capa concreta. */
@@ -68,4 +72,34 @@ export interface Translation {
   layersTitle: string;
   layers: Record<LayerId, string>;
   layerProperties: Record<LayerPropertyKey, string>;
+  interior: InteriorTexts;
+}
+
+/** Textos del corte detallado. */
+export interface InteriorTexts {
+  notice: string;
+  hint: string;
+  composition: string;
+  state: string;
+  temperature: string;
+  pressure: string;
+  depth: string;
+  depthNote: string;
+  /** Confianza de la capa: la más baja de sus datos. */
+  confidence: string;
+  top: string;
+  bottom: string;
+  /** Los porcentajes de la composición son de la masa. */
+  byMass: string;
+  edge: string;
+  sharp: string;
+  gradual: string;
+  edgeWidth: string;
+  close: string;
+  quality: string;
+  low: string;
+  high: string;
+  magnified: string;
+  states: Record<LayerState, string>;
+  substances: Record<Substance, string>;
 }

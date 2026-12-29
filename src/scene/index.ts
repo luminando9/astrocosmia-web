@@ -3,12 +3,15 @@ import {
   DirectionalLight,
   MathUtils,
   PerspectiveCamera,
+  Raycaster,
   Scene,
+  Vector2,
   Vector3,
   WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { BodyId, MoonId } from '../data';
+import type { Quality } from './interior';
 import type { SceneLayer } from './layers';
 import { PLANET_LOOKS } from './looks';
 import { enableMoonPointer } from './moon-pointer';
@@ -21,6 +24,13 @@ import type { ScaleMode } from './scales';
 import { loadTextures } from './textures';
 
 const MAX_PIXEL_RATIO = 1.5;
+/** Al abrir el corte se mide la fluidez para elegir la calidad: hasta estos fotogramas o estos segundos. */
+const MEASURED_FRAMES = 60;
+const MEASURED_SECONDS = 1.5;
+/** Primeros fotogramas, que se descartan. */
+const WARM_UP_FRAMES = 5;
+/** Si cada fotograma tarda más de media, en segundos, se pasa a la calidad baja. */
+const SLOW_FRAME = 1 / 45;
 /** Ancho a partir del cual se usa la imagen más detallada de la superficie. */
 const DETAILED_MIN_WIDTH = 768;
 const FIELD_OF_VIEW = 35;
@@ -47,6 +57,27 @@ export interface SceneControls {
   setScale: (mode: ScaleMode) => void;
   setPaused: (paused: boolean) => void;
   isPaused: () => boolean;
+  /** Corte detallado, o null si el astro aún tiene el de colores lisos. */
+  interior: InteriorControls | null;
+}
+
+export interface InteriorControls {
+  /** Capa del corte bajo ese punto de la escena, en píxeles, o null. */
+  pick: (x: number, y: number) => number | null;
+  highlight: (layer: number | null) => void;
+  setQuality: (quality: Quality) => void;
+  /** Desplaza el astro esos píxeles a la derecha mientras el corte está abierto. */
+  setShift: (pixels: number) => void;
+  /** Mide la fluidez al abrir el corte y avisa si conviene la calidad baja. */
+  onSlow: (listener: () => void) => void;
+  lens: {
+    layer: number;
+    layerAt: (height: number) => number | null;
+    /** Hueco de la página sobre el que se dibuja la vista ampliada. */
+    setFrame: (frame: HTMLElement) => void;
+    /** Se llama en cada fotograma con el aumento y el punto ampliado, o null si no se ve. */
+    onUpdate: (listener: (magnification: number, target: { x: number; y: number } | null) => void) => void;
+  } | null;
 }
 
 /** Muestra un astro dentro de `container`, con el eje inclinado `axialTilt` grados. Lanza un error si no hay WebGL. */
@@ -77,6 +108,16 @@ export function startScene(
   });
 
   const camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 50);
+  let interiorReady = false;
+  if (planet.interior) {
+    // En segundo plano, para que la página no se congele al abrir el corte.
+    const { walls } = planet.interior;
+    const preparation = new Scene().add(...walls);
+    renderer.compileAsync(preparation, camera).then(() => {
+      planet.useInterior();
+      interiorReady = true;
+    }, console.warn);
+  }
   // Con anillos, la cámara se aleja lo necesario para que quepan a lo ancho y a lo alto.
   const sceneRadius = look.rings?.outerRadius ?? PLANET_RADIUS;
   camera.position.copy(CAMERA_POSITION);
@@ -103,6 +144,15 @@ export function startScene(
   let days = 0;
   const speed = daysPerSecond(sceneMoons.map(({ orbit }) => orbit));
   let listed: MoonId | null = null;
+  let cutawayOpen = false;
+  let quality: Quality = 'high';
+  /** Fotogramas del corte vistos y segundos que han tardado los medidos; null si ya no se mide. */
+  let speedTest: { frames: number; seconds: number } | null = { frames: 0, seconds: 0 };
+  let onSlow: (() => void) | null = null;
+  let interiorShift = 0;
+  let shift = 0;
+  let lensFrame: HTMLElement | null = null;
+  let onLensUpdate: Parameters<NonNullable<InteriorControls['lens']>['onUpdate']>[0] | null = null;
   /** Distancia a la que va la cámara al cambiar de vista; null si no se está moviendo. */
   let targetDistance: number | null = null;
   const cancelZoom = (): void => {
@@ -126,16 +176,53 @@ export function startScene(
     // De lejos, un plano cercano mayor evita errores de profundidad.
     camera.near = Math.max(0.1, distance / 45);
     camera.far = Math.max(50, distance * 3);
+    if (shift === 0) camera.clearViewOffset();
+    else {
+      const { clientWidth: width, clientHeight: height } = container;
+      camera.setViewOffset(width, height, -shift, 0, width, height);
+    }
     camera.updateProjectionMatrix();
     moons.object.quaternion.copy(planet.equator());
     moons.update(camera, container.clientWidth, container.clientHeight);
     renderer.render(scene, camera);
+    if (cutawayOpen) renderLens();
+  };
+
+  /** Dibuja la vista ampliada en su hueco, encima de la escena. */
+  const renderLens = (): void => {
+    const lens = planet.interior?.lens;
+    if (!lens || !lensFrame || !interiorReady) return;
+    const { clientWidth: width, clientHeight: height } = container;
+    const area = container.getBoundingClientRect();
+    const frame = lensFrame.getBoundingClientRect();
+    const side = frame.width;
+    lens.render(renderer, frame.left - area.left, area.bottom - frame.bottom, side);
+    renderer.setViewport(0, 0, width, height);
+
+    const target = planet.object.localToWorld(lens.target.clone());
+    const pixelsPerUnit =
+      height / 2 / Math.tan(MathUtils.degToRad(camera.fov / 2)) / camera.position.distanceTo(target);
+    const point = target.clone().project(camera);
+    const screen = { x: ((point.x + 1) / 2) * width, y: ((1 - point.y) / 2) * height };
+    const visible = pickLayer(screen.x, screen.y) !== null;
+    onLensUpdate?.(side / lens.size / pixelsPerUnit, visible ? screen : null);
+  };
+
+  const raycaster = new Raycaster();
+  const pickLayer = (x: number, y: number): number | null => {
+    if (!planet.interior || !cutawayOpen) return null;
+    const { clientWidth: width, clientHeight: height } = container;
+    raycaster.setFromCamera(new Vector2((x / width) * 2 - 1, 1 - (y / height) * 2), camera);
+    const [hit] = raycaster.intersectObjects([planet.cutSurface, ...planet.interior.walls], false);
+    if (!hit || hit.object === planet.cutSurface) return null;
+    return planet.interior.layerAt(hit.object.worldToLocal(hit.point).length());
   };
 
   const resize = (): void => {
     const { clientWidth: width, clientHeight: height } = container;
     if (width === 0 || height === 0) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
+    const maxPixelRatio = cutawayOpen && planet.interior && quality === 'low' ? 1 : MAX_PIXEL_RATIO;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, maxPixelRatio));
     renderer.setSize(width, height);
     camera.aspect = width / height;
     camera.fov = fitFieldOfView(camera.aspect);
@@ -147,8 +234,18 @@ export function startScene(
   let paused = reducedMotion.matches;
   const westward = spinsWestward(axialTilt, look);
   const spinSpeed = westward ? -SPIN_SPEED : SPIN_SPEED;
-  let cutawayOpen = false;
   let previousTime: number | null = null;
+
+  const measureSpeed = (seconds: number): void => {
+    if (!speedTest || !onSlow || seconds === 0) return;
+    speedTest.frames += 1;
+    if (speedTest.frames <= WARM_UP_FRAMES) return;
+    speedTest.seconds += seconds;
+    const measured = speedTest.frames - WARM_UP_FRAMES;
+    if (measured < MEASURED_FRAMES && speedTest.seconds < MEASURED_SECONDS) return;
+    if (speedTest.seconds / measured > SLOW_FRAME) onSlow();
+    speedTest = null;
+  };
 
   const animate = (time: number): void => {
     const seconds = previousTime === null ? 0 : (time - previousTime) / 1000;
@@ -168,6 +265,12 @@ export function startScene(
       const pointed = moonPointer.current();
       moons.setHighlighted(pointed?.id ?? listed);
       renderer.domElement.style.cursor = pointed?.onMoon ? 'pointer' : '';
+    }
+    const targetShift = cutawayOpen ? interiorShift : 0;
+    shift = Math.abs(targetShift - shift) < 0.5 ? targetShift : shift + (targetShift - shift) * progress;
+    if (cutawayOpen && planet.interior) {
+      planet.interior.update(seconds, !reducedMotion.matches);
+      if (interiorReady) measureSpeed(seconds);
     }
     if (targetDistance !== null) {
       const distance = camera.position.length();
@@ -207,6 +310,7 @@ export function startScene(
     setCutaway: (open) => {
       cutawayOpen = open;
       planet.setCutaway(open);
+      resize(); // La calidad y los controles del corte cambian el tamaño del dibujo.
       if (open) {
         rotation.stop();
         planet.faceCut();
@@ -242,6 +346,31 @@ export function startScene(
       paused = value;
     },
     isPaused: () => paused,
+    interior: planet.interior && {
+      pick: pickLayer,
+      highlight: planet.interior.setHighlighted,
+      setQuality: (value) => {
+        quality = value;
+        planet.interior?.setQuality(value);
+        resize();
+      },
+      setShift: (pixels) => {
+        interiorShift = pixels;
+      },
+      onSlow: (listener) => {
+        onSlow = listener;
+      },
+      lens: planet.interior.lens && {
+        layer: planet.interior.lens.layer,
+        layerAt: planet.interior.lens.layerAt,
+        setFrame: (frame) => {
+          lensFrame = frame;
+        },
+        onUpdate: (listener) => {
+          onLensUpdate = listener;
+        },
+      },
+    },
   };
 }
 

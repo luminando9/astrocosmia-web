@@ -120,6 +120,38 @@ describe('parseBody', () => {
   });
 });
 
+describe('corte detallado de una capa', () => {
+  const reference = { source: 'NASA', url: 'https://science.nasa.gov/', date: '2026-12-29', confidence: 'high' };
+  const limits = { top: verified, bottom: pending };
+  const interior = {
+    material: 'rock',
+    flows: false,
+    state: { id: 'solid', ...reference },
+    composition: { parts: [{ substance: 'silicates', share: null }], ...reference },
+    temperature: limits,
+    pressure: limits,
+    outerEdge: { kind: 'sharp', width: pending, ...reference },
+  };
+  const parse = (change: object) =>
+    parseBody({ ...body, layers: [{ ...layer, interior: { ...interior, ...change } }] }, 'test');
+
+  it('acepta datos completos o pendientes', () => {
+    expect(parse({}).layers[0]?.interior?.material).toBe('rock');
+    expect(() => parse({ state: null, composition: null })).not.toThrow();
+  });
+
+  it.each([
+    ['un material sólido que fluye', { flows: true, state: null }],
+    ['un estado sólido que fluye', { flows: true, material: 'gas' }],
+    ['un material desconocido', { material: 'lava' }],
+    ['un estado sin fuente', { state: { id: 'solid' } }],
+    ['un límite nítido con anchura', { outerEdge: { ...interior.outerEdge, width: verified } }],
+    ['un porcentaje imposible', { composition: { parts: [{ substance: 'iron', share: [101, 90] }], ...reference } }],
+  ])('rechaza %s', (_name, change) => {
+    expect(() => parse(change)).toThrow(/interior/);
+  });
+});
+
 describe('órbita de un satélite', () => {
   const orbit = {
     referencePlane: 'laplace',

@@ -79,6 +79,48 @@ export const en: Translation = {
     porousRock: 'Rock with many empty spaces',
   },
   layerProperties: { thickness: 'Thickness', meanDensity: 'Mean density' },
+  interior: {
+    notice: 'Artistic representation based on scientific data. The colours are not real.',
+    hint: 'Point at or tap a layer to see its data. Click to keep it open.',
+    composition: 'Composition',
+    state: 'State',
+    temperature: 'Temperature',
+    pressure: 'Pressure',
+    depth: 'Depth',
+    depthNote: 'Calculated from the thicknesses in the fact sheet',
+    confidence: 'Confidence level',
+    top: 'Top',
+    bottom: 'Bottom',
+    byMass: 'by mass',
+    edge: 'Upper boundary',
+    sharp: 'sharp',
+    gradual: 'gradual',
+    edgeWidth: 'about',
+    close: 'Close',
+    quality: 'Quality',
+    low: 'Low',
+    high: 'High',
+    magnified: 'Magnified view',
+    states: {
+      plasma: 'Plasma: gas so hot that its atoms lose electrons',
+      solid: 'Solid',
+      deformableSolid: 'Hot solid that deforms very slowly',
+      liquid: 'Liquid',
+      denseFluid: 'Dense fluid: gas turns gradually into liquid',
+      metallicFluid: 'Fluid that conducts electricity like a metal',
+      stableFluid: 'Fluid in stable layers that hardly mix',
+    },
+    substances: {
+      hydrogen: 'hydrogen',
+      helium: 'helium',
+      heavyElements: 'heavier elements',
+      silicates: 'silicate rocks',
+      ironMagnesiumSilicates: 'iron and magnesium silicates',
+      iron: 'iron',
+      nickel: 'nickel',
+      lightElements: 'lighter elements',
+    },
+  },
   bodies: {
     sun: {
       name: 'Sun',
@@ -92,6 +134,11 @@ export const en: Translation = {
         orbitalPeriod: 'Orbital period around the centre of the galaxy, in millions of years (Ma)',
         orbitalDistance: 'Distance to the centre of the galaxy',
         axialTilt: 'Axial tilt relative to Earth’s orbit',
+      },
+      interiorNotes: {
+        convectionZone: 'Hot plasma rises and cooler plasma sinks. The temperature at the top is that of the photosphere, the visible surface.',
+        radiativeZone: 'Energy crosses it as light, without the plasma rising and sinking.',
+        fusionCore: 'Hydrogen turns into helium, which is why there is less hydrogen at the centre.',
       },
       layerProperties: { fusionCore: { thickness: 'Approximate radius' } },
       imagesNote:
@@ -133,6 +180,12 @@ export const en: Translation = {
       name: 'Earth',
       sceneLabel: '3D model of the Earth',
       scaleNote: 'Layers to scale. The crust is the thin line at the edge.',
+      interiorNotes: {
+        crust: 'The temperature at the bottom varies a lot from place to place.',
+        mantle: 'This is solid rock, not lava. The temperatures are those at depths of 50 and 2,800 km, leaving out the plates, which are colder. Further down it rises quickly to that of the core.',
+        outerCore: 'Earth’s magnetic field is generated here.',
+        innerCore: 'It is solid, although very hot, because of the enormous pressure.',
+      },
       layerProperties: {
         crust: {
           thickness: 'Mean thickness under the continents',
@@ -224,12 +277,18 @@ export const en: Translation = {
     jupiter: {
       name: 'Jupiter',
       sceneLabel: '3D model of Jupiter',
-      scaleNote: 'Layers to scale, though the real boundaries are not this sharp.',
+      scaleNote: 'Layers to scale. The changes are gradual, and their width in the drawing is illustrative.',
       layersNote:
         'Jupiter has no solid surface: the gas gradually turns into liquid. Its core is dilute, mixed with the hydrogen around it. These layers come from one model that fits the Juno spacecraft’s measurements; other models shift the boundaries or add a small compact core.',
       properties: {
         surfaceGravity: 'Mean gravity (where the pressure is 1 bar)',
         rotationPeriod: 'Rotation period (measured from its magnetic field)',
+      },
+      interiorNotes: {
+        molecularHydrogen: 'The data at the top are for the level where the pressure is 1 bar, similar to that of the air on Earth.',
+        heliumRain: 'Helium is thought to separate from hydrogen here and fall as droplets.',
+        coreTransition: 'The heavy elements increase gradually inwards.',
+        diluteCore: 'It has no clear edge: it blends gradually into what surrounds it.',
       },
       layerProperties: { diluteCore: { thickness: 'Radius' } },
       imagesNote:

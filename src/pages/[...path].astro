@@ -1,5 +1,6 @@
 ---
 import BodyPanel from '../components/BodyPanel.astro';
+import InteriorPanel from '../components/InteriorPanel.astro';
 import LayerLegend from '../components/LayerLegend.astro';
 import LinkTabs from '../components/LinkTabs.astro';
 import MoonControls from '../components/MoonControls.astro';
@@ -54,6 +55,8 @@ const sceneMoons = moonsOf(bodyId)
     ),
   )
   .filter((moon): moon is SceneMoon => moon !== null);
+const { layers } = bodies[bodyId];
+const detailedInterior = layers.length > 0 && layers.every(({ interior }) => interior);
 const linkTo = (id: BodyId) => ({
   text: t.bodies[id].name,
   href: pageUrl(locale, id),
@@ -105,7 +108,7 @@ const linkTo = (id: BodyId) => ({
           data-body={bodyId}
           data-axial-tilt={axialTilt ?? 0}
           data-moons={JSON.stringify(sceneMoons)}
-          data-layers={JSON.stringify(toSceneLayers(bodies[bodyId].layers))}
+          data-layers={JSON.stringify(toSceneLayers(layers))}
         >
         </div>
         <div id="scene-controls" data-view="planet">
@@ -121,6 +124,7 @@ const linkTo = (id: BodyId) => ({
             }
           </div>
           {sceneMoons.length > 0 && <MoonControls moons={sceneMoons} locale={locale} />}
+          {detailedInterior && <div id="interior" hidden><InteriorPanel bodyId={bodyId} locale={locale} /></div>}
           {MOONLESS.includes(bodyId) && <p class="moonless">{t.noMoons}</p>}
           <div class="notes">
             <p id="scene-hint">{t.sceneHint} {axialTilt === null ? t.uprightAxisHint : t.axisHint}</p>
@@ -138,6 +142,7 @@ const linkTo = (id: BodyId) => ({
 <script>
   import type { BodyId } from '../data';
   import { startScene } from '../scene';
+  import { connectInteriorPanel } from '../scene/interior-panel';
   import type { SceneLayer } from '../scene/layers';
   import { connectMoonPanel } from '../scene/moon-panel';
   import type { SceneMoon } from '../scene/orbits';
@@ -152,6 +157,10 @@ const linkTo = (id: BodyId) => ({
       const controls = document.querySelector<HTMLElement>('#scene-controls');
       const interiorToggle = document.querySelector('#interior-toggle');
       const moonsToggle = document.querySelector('#moons-toggle');
+      const interiorControls = document.querySelector<HTMLElement>('#interior');
+      const section = container.parentElement;
+      const interiorPanel =
+        section && scene.interior && connectInteriorPanel(section, container, scene.interior);
       const moonControls = document.querySelector<HTMLElement>('#moon-controls');
 
       // El corte y los satélites se ven a distancias muy distintas: al abrir uno se cierra el otro.
@@ -160,6 +169,8 @@ const linkTo = (id: BodyId) => ({
         interiorToggle?.setAttribute('aria-pressed', String(view === 'interior'));
         moonsToggle?.setAttribute('aria-checked', String(view === 'moons'));
         if (moonControls) moonControls.hidden = view !== 'moons';
+        if (interiorControls) interiorControls.hidden = view !== 'interior';
+        interiorPanel?.setOpen(view === 'interior');
         scene.setMoons(view === 'moons');
         scene.setCutaway(view === 'interior');
       };
@@ -226,6 +237,12 @@ const linkTo = (id: BodyId) => ({
     justify-items: center;
     gap: 0.6rem;
     padding: 0.5rem 1.5rem 0.75rem;
+  }
+
+  #interior {
+    display: grid;
+    justify-self: stretch;
+    gap: 0.6rem;
   }
 
   .buttons {

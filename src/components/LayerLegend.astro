@@ -1,6 +1,6 @@
 ---
 import { translations, type Locale } from '../i18n';
-import { LAYER_COLORS } from '../scene/layers';
+import { layerColor } from '../scene/layers';
 import { bodies, type BodyId } from '../data';
 
 interface Props {
@@ -10,19 +10,31 @@ interface Props {
 
 const { bodyId, locale } = Astro.props;
 const t = translations[locale];
+const { layers } = bodies[bodyId];
+/** Con el corte detallado, cada capa es un botón que enseña sus datos. */
+const detailed = layers.length > 0 && layers.every(({ interior }) => interior);
 ---
 
 <ul>
   {
-    bodies[bodyId].layers.map(({ id }) => (
+    layers.map((layer) => (
       <li>
-        <span style={`background: ${LAYER_COLORS[id]}`} />
-        {t.layers[id]}
+        {detailed ? (
+          <button type="button" aria-pressed="false">
+            <span style={`background: ${layerColor(layer)}`} />
+            {t.layers[layer.id]}
+          </button>
+        ) : (
+          <>
+            <span style={`background: ${layerColor(layer)}`} />
+            {t.layers[layer.id]}
+          </>
+        )}
       </li>
     ))
   }
 </ul>
-<p>{t.bodies[bodyId].scaleNote}</p>
+<p>{t.bodies[bodyId].scaleNote} {detailed && t.interior.hint}</p>
 
 <style>
   ul {
@@ -35,11 +47,30 @@ const t = translations[locale];
     list-style: none;
   }
 
-  li {
+  li,
+  button {
     display: flex;
     align-items: center;
     gap: 0.4rem;
     color: var(--text);
+  }
+
+  button {
+    min-height: 1.75rem;
+    padding: 0 0.4rem;
+    border: 1px solid transparent;
+    border-radius: 0.4rem;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:hover {
+    border-color: var(--line);
+  }
+
+  button[aria-pressed='true'] {
+    border-color: var(--accent);
   }
 
   span {

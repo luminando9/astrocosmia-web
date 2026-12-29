@@ -94,9 +94,103 @@ export const measurementSchema = z
     }
   });
 
+/** Aspecto de una capa en el corte interior, según de qué está hecha y en qué estado. */
+export const MATERIALS = [
+  'plasma',
+  'liquidMetal',
+  'solidMetal',
+  'rock',
+  'ice',
+  'gas',
+  'metallicHydrogen',
+] as const;
+
+export const STATES = [
+  'plasma',
+  'solid',
+  /** Sólido que se deforma muy despacio, como el manto terrestre. */
+  'deformableSolid',
+  'liquid',
+  /** Fluido a tanta presión que no hay un paso claro de gas a líquido. */
+  'denseFluid',
+  'metallicFluid',
+  /** Fluido sin convección: no se mezcla hacia arriba y hacia abajo. */
+  'stableFluid',
+] as const;
+
+export const SUBSTANCES = [
+  'hydrogen',
+  'helium',
+  'heavyElements',
+  'silicates',
+  'ironMagnesiumSilicates',
+  'iron',
+  'nickel',
+  'lightElements',
+] as const;
+
+const SOLID_MATERIALS: readonly string[] = ['solidMetal', 'rock', 'ice'];
+const SOLID_STATES: readonly string[] = ['solid', 'deformableSolid'];
+
+/** De dónde sale un dato que no es una cifra. */
+const referenceFields = {
+  source: text,
+  url: z.url({ protocol: /^https?$/ }),
+  date: z.iso.date(),
+  confidence: z.enum(CONFIDENCE_LEVELS),
+};
+
+const percentage = z.number().min(0).max(100);
+
+/** Valores en los límites de una capa. */
+const limitsSchema = z.strictObject({ top: measurementSchema, bottom: measurementSchema });
+
+/** Lo que muestra el corte detallado. `null` = pendiente de verificar. */
+const interiorSchema = z
+  .strictObject({
+    material: z.enum(MATERIALS),
+    /** Verdadero si se mueve: solo los fluidos con convección o mezcla. */
+    flows: z.boolean(),
+    state: z.strictObject({ id: z.enum(STATES), ...referenceFields }).nullable(),
+    composition: z
+      .strictObject({
+        parts: z
+          .array(
+            z.strictObject({
+              substance: z.enum(SUBSTANCES),
+              /** Porcentaje de la masa arriba y abajo, o null si no se indica. */
+              share: z.tuple([percentage, percentage]).nullable(),
+            }),
+          )
+          .min(1),
+        ...referenceFields,
+        calculated: z.literal(true).optional(),
+      })
+      .nullable(),
+    temperature: limitsSchema,
+    pressure: limitsSchema,
+    /** Paso desde la capa de fuera. `width` es lo que mide un paso gradual. */
+    outerEdge: z.strictObject({
+      kind: z.enum(['sharp', 'gradual']),
+      width: measurementSchema,
+      ...referenceFields,
+    }),
+  })
+  .refine(
+    ({ flows, material, state }) =>
+      !flows || !(SOLID_MATERIALS.includes(material) || (state && SOLID_STATES.includes(state.id))),
+    { path: ['flows'], message: 'Una capa sólida no fluye' },
+  )
+  .refine(({ outerEdge: { kind, width } }) => kind === 'gradual' || width.value === null, {
+    path: ['outerEdge', 'width'],
+    message: 'Un límite nítido no tiene anchura',
+  });
+
 const layerSchema = z.strictObject({
   id: z.enum(LAYER_IDS),
   properties: z.record(z.enum(LAYER_PROPERTY_KEYS), measurementSchema),
+  /** Solo en los astros con el corte detallado. */
+  interior: interiorSchema.optional(),
 });
 
 /** Plano desde el que la fuente mide la inclinación de la órbita. */
@@ -131,6 +225,11 @@ export type LayerPropertyKey = (typeof LAYER_PROPERTY_KEYS)[number];
 export type Confidence = (typeof CONFIDENCE_LEVELS)[number];
 export type Measurement = z.infer<typeof measurementSchema>;
 export type Body = z.infer<typeof bodySchema>;
+export type Layer = z.infer<typeof layerSchema>;
+export type LayerInterior = z.infer<typeof interiorSchema>;
+export type LayerMaterial = (typeof MATERIALS)[number];
+export type LayerState = (typeof STATES)[number];
+export type Substance = (typeof SUBSTANCES)[number];
 export type ReferencePlane = (typeof REFERENCE_PLANES)[number];
 
 /** Valida los datos de un astro. Lanza un error que indica el astro y cada campo incorrecto. */

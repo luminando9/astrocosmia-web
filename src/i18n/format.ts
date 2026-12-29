@@ -2,7 +2,8 @@ import { translations, type Locale } from './index';
 import type { Measurement } from '../schema/body';
 
 /** Texto principal de un valor: cifra, margen y unidad, o el aviso de pendiente. */
-export function formatMeasurement(measurement: Measurement, locale: Locale): string {
+/** Con `brief`, no avisa de que falta el margen de error. */
+export function formatMeasurement(measurement: Measurement, locale: Locale, brief = false): string {
   const t = translations[locale];
   if (measurement.value === null) return t.pending;
 
@@ -20,9 +21,22 @@ export function formatMeasurement(measurement: Measurement, locale: Locale): str
   const unit = measurement.unit === '1' ? '' : ` ${measurement.unit}`;
   const value = format(measurement.value);
   if (measurement.uncertainty === null) {
-    return `${value}${power}${unit} (${t.uncertaintyUnknown})`;
+    return `${value}${power}${unit}${brief ? '' : ` (${t.uncertaintyUnknown})`}`;
   }
   return `(${value} ± ${format(measurement.uncertainty)})${power}${unit}`;
+}
+
+/** Profundidades en km, con tres cifras: salen de espesores redondeados. */
+export function formatDepths([top, bottom]: readonly [number, number], locale: Locale): string {
+  const format = new Intl.NumberFormat(locale, { maximumSignificantDigits: 3 });
+  return `${format.format(top)}–${format.format(bottom)} km`;
+}
+
+/** Porcentajes de arriba y abajo: uno solo si no cambia. */
+export function formatShare([top, bottom]: readonly [number, number], locale: Locale): string {
+  const format = (value: number): string => new Intl.NumberFormat(locale).format(value);
+  const space = locale === 'en' ? '' : '\u00a0';
+  return top === bottom ? `${format(top)}${space}%` : `${format(top)} → ${format(bottom)}${space}%`;
 }
 
 function toSuperscript(exponent: number): string {

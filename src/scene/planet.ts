@@ -6,12 +6,14 @@ import {
   MeshBasicMaterial,
   MeshLambertMaterial,
   MeshStandardMaterial,
+  type Object3D,
   Quaternion,
   RingGeometry,
   SphereGeometry,
   Vector3,
 } from 'three';
 import { createAtmosphere } from './atmosphere';
+import { createInterior, type Interior } from './interior';
 import type { SceneLayer } from './layers';
 import type { PlanetLook } from './looks';
 import { faceViewer, UP } from './orientation';
@@ -43,6 +45,12 @@ export interface Planet {
   setCutaway: (open: boolean) => void;
   /** Devuelve el eje a su inclinación y pone el corte de frente. */
   faceCut: () => void;
+  /** Corte detallado, o null si el astro aún tiene el de colores lisos. */
+  interior: Interior | null;
+  /** Sustituye los colores lisos por el corte detallado, cuando ya está listo para dibujarse. */
+  useInterior: () => void;
+  /** Superficie que queda alrededor del corte: tapa lo que hay detrás. */
+  cutSurface: Object3D;
   setTextures: (textures: PlanetTextures) => void;
   /** Gira el planeta hacia el este sobre su propio eje, en radianes. Negativo: hacia el oeste. */
   spin: (angle: number) => void;
@@ -80,7 +88,16 @@ export function createPlanet(
 
   const whole = createShell(0);
   const cutaway = createShell(CUT_ANGLE);
-  cutaway.add(...createCutFaces(layers));
+  const cutSurface = cutaway.children[0] as Object3D;
+  const interior = createInterior(layers, sunPosition, CUT_ANGLE);
+  const flatWalls = createCutFaces(layers);
+  // Los materiales tardan en compilarse: hasta entonces se ven los colores lisos.
+  cutaway.add(...flatWalls);
+  const useInterior = (): void => {
+    if (!interior) return;
+    cutaway.remove(...flatWalls);
+    cutaway.add(...interior.walls);
+  };
   cutaway.visible = false;
 
   const wholeRings = look.rings && createRings(look.rings, sunPosition, 0);
@@ -103,6 +120,9 @@ export function createPlanet(
 
   return {
     object,
+    interior,
+    useInterior,
+    cutSurface,
     equator: () => object.quaternion.clone().multiply(turned.clone().invert()),
     setCutaway: (open) => {
       whole.visible = !open;

@@ -96,6 +96,87 @@
           "date": "2026-12-28",
           "confidence": "medium"
         }
+      },
+      "interior": {
+        "material": "rock",
+        "flows": false,
+        "state": {
+          "id": "solid",
+          "source": "NASA Science – Facts About Earth",
+          "url": "https://science.nasa.gov/earth/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "silicates",
+              "share": null
+            }
+          ],
+          "source": "Rudnick & Gao, Treatise on Geochemistry",
+          "url": "https://www.geol.umd.edu/~rudnick/PDF/Rudnick_Gao_Treatise.pdf",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "temperature": {
+          "top": {
+            "value": 288,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "NASA NSSDCA – Earth Fact Sheet",
+            "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+            "date": "2026-12-29",
+            "confidence": "high"
+          },
+          "bottom": {
+            "value": null,
+            "unit": "K",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 101400,
+            "unit": "Pa",
+            "uncertainty": null,
+            "source": "NASA NSSDCA – Earth Fact Sheet",
+            "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+            "date": "2026-12-29",
+            "confidence": "high",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 1.1,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "USGS – Christensen & Mooney (1995)",
+            "url": "https://pubs.usgs.gov/publication/70210156",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "NASA Science – Facts About Earth",
+          "url": "https://science.nasa.gov/earth/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        }
       }
     },
     {
@@ -119,6 +200,86 @@
           "date": "2026-12-28",
           "confidence": "low",
           "calculated": true
+        }
+      },
+      "interior": {
+        "material": "rock",
+        "flows": false,
+        "state": {
+          "id": "deformableSolid",
+          "source": "USGS – This Dynamic Earth",
+          "url": "https://pubs.usgs.gov/gip/dynamic/inside.html",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "ironMagnesiumSilicates",
+              "share": null
+            }
+          ],
+          "source": "USGS – The Interior of the Earth",
+          "url": "https://pubs.usgs.gov/gip/interior/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "temperature": {
+          "top": {
+            "value": 1646,
+            "unit": "K",
+            "uncertainty": 35,
+            "source": "Katsura (2022), JGR Solid Earth",
+            "url": "https://doi.org/10.1029/2021JB023562",
+            "date": "2026-12-29",
+            "confidence": "medium"
+          },
+          "bottom": {
+            "value": 2587,
+            "unit": "K",
+            "uncertainty": 60,
+            "source": "Katsura (2022), JGR Solid Earth",
+            "url": "https://doi.org/10.1029/2021JB023562",
+            "date": "2026-12-29",
+            "confidence": "medium"
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 1.1,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "USGS – Christensen & Mooney (1995)",
+            "url": "https://pubs.usgs.gov/publication/70210156",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 135.751,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "PREM (Dziewonski & Anderson, 1981), en Rodríguez-Mozos & Moya (2022), A&A",
+            "url": "https://arxiv.org/abs/2203.01065",
+            "date": "2026-12-29",
+            "confidence": "high"
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "PREM (Dziewonski & Anderson, 1981), en Rodríguez-Mozos & Moya (2022), A&A",
+          "url": "https://arxiv.org/abs/2203.01065",
+          "date": "2026-12-29",
+          "confidence": "high"
         }
       }
     },
@@ -144,6 +305,95 @@
           "confidence": "low",
           "calculated": true
         }
+      },
+      "interior": {
+        "material": "liquidMetal",
+        "flows": true,
+        "state": {
+          "id": "liquid",
+          "source": "USGS – The Interior of the Earth",
+          "url": "https://pubs.usgs.gov/gip/interior/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "iron",
+              "share": null
+            },
+            {
+              "substance": "nickel",
+              "share": null
+            },
+            {
+              "substance": "lightElements",
+              "share": null
+            }
+          ],
+          "source": "USGS – The Interior of the Earth",
+          "url": "https://pubs.usgs.gov/gip/interior/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "temperature": {
+          "top": {
+            "value": 4225.0,
+            "unit": "K",
+            "uncertainty": 375.0,
+            "source": "Fischer (2016), AGU Geophysical Monograph",
+            "url": "https://doi.org/10.1002/9781118992487.ch1",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 5675.0,
+            "unit": "K",
+            "uncertainty": 525.0,
+            "source": "Fischer (2016), AGU Geophysical Monograph",
+            "url": "https://doi.org/10.1002/9781118992487.ch1",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 135.751,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "PREM (Dziewonski & Anderson, 1981), en Rodríguez-Mozos & Moya (2022), A&A",
+            "url": "https://arxiv.org/abs/2203.01065",
+            "date": "2026-12-29",
+            "confidence": "high"
+          },
+          "bottom": {
+            "value": 328.851,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "PREM (Dziewonski & Anderson, 1981), en Rodríguez-Mozos & Moya (2022), A&A",
+            "url": "https://arxiv.org/abs/2203.01065",
+            "date": "2026-12-29",
+            "confidence": "high"
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Vidale & Benz (1992), Nature",
+          "url": "https://pubs.usgs.gov/publication/70017117",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        }
       }
     },
     {
@@ -167,6 +417,91 @@
           "date": "2026-12-28",
           "confidence": "low",
           "calculated": true
+        }
+      },
+      "interior": {
+        "material": "solidMetal",
+        "flows": false,
+        "state": {
+          "id": "solid",
+          "source": "USGS – The Interior of the Earth",
+          "url": "https://pubs.usgs.gov/gip/interior/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "iron",
+              "share": null
+            },
+            {
+              "substance": "nickel",
+              "share": null
+            }
+          ],
+          "source": "NASA Science – Facts About Earth",
+          "url": "https://science.nasa.gov/earth/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "temperature": {
+          "top": {
+            "value": 5675.0,
+            "unit": "K",
+            "uncertainty": 525.0,
+            "source": "Fischer (2016), AGU Geophysical Monograph",
+            "url": "https://doi.org/10.1002/9781118992487.ch1",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 5700,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "NASA Science – Facts About Earth",
+            "url": "https://science.nasa.gov/earth/facts/",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 328.851,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "PREM (Dziewonski & Anderson, 1981), en Rodríguez-Mozos & Moya (2022), A&A",
+            "url": "https://arxiv.org/abs/2203.01065",
+            "date": "2026-12-29",
+            "confidence": "high"
+          },
+          "bottom": {
+            "value": 363.852,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "PREM (Dziewonski & Anderson, 1981), en Rodríguez-Mozos & Moya (2022), A&A",
+            "url": "https://arxiv.org/abs/2203.01065",
+            "date": "2026-12-29",
+            "confidence": "high"
+          }
+        },
+        "outerEdge": {
+          "kind": "sharp",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "PREM (Dziewonski & Anderson, 1981), en Rodríguez-Mozos & Moya (2022), A&A",
+          "url": "https://arxiv.org/abs/2203.01065",
+          "date": "2026-12-29",
+          "confidence": "high"
         }
       }
     }

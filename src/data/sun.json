@@ -99,6 +99,107 @@
           "confidence": "medium",
           "calculated": true
         }
+      },
+      "interior": {
+        "material": "plasma",
+        "flows": true,
+        "state": {
+          "id": "plasma",
+          "source": "NASA Science – Sun: Facts",
+          "url": "https://science.nasa.gov/sun/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "hydrogen",
+              "share": [
+                74,
+                74
+              ]
+            },
+            {
+              "substance": "helium",
+              "share": [
+                24,
+                24
+              ]
+            },
+            {
+              "substance": "heavyElements",
+              "share": [
+                1.8,
+                1.8
+              ]
+            }
+          ],
+          "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
+          "url": "https://users-phys.au.dk/~jcd/solar_models/",
+          "date": "2026-12-29",
+          "confidence": "medium",
+          "calculated": true
+        },
+        "temperature": {
+          "top": {
+            "value": 5780,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
+            "url": "https://users-phys.au.dk/~jcd/solar_models/",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 2190000,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
+            "url": "https://users-phys.au.dk/~jcd/solar_models/",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 7610,
+            "unit": "Pa",
+            "uncertainty": null,
+            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
+            "url": "https://users-phys.au.dk/~jcd/solar_models/",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 5630000000000,
+            "unit": "Pa",
+            "uncertainty": null,
+            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
+            "url": "https://users-phys.au.dk/~jcd/solar_models/",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "gradual",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "NASA Science – Sun: Facts",
+          "url": "https://science.nasa.gov/sun/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        }
       }
     },
     {
@@ -124,6 +225,108 @@
           "confidence": "medium",
           "calculated": true
         }
+      },
+      "interior": {
+        "material": "plasma",
+        "flows": false,
+        "state": {
+          "id": "plasma",
+          "source": "NASA Science – Sun: Facts",
+          "url": "https://science.nasa.gov/sun/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "hydrogen",
+              "share": [
+                74,
+                68
+              ]
+            },
+            {
+              "substance": "helium",
+              "share": [
+                24,
+                30
+              ]
+            },
+            {
+              "substance": "heavyElements",
+              "share": [
+                1.8,
+                2.0
+              ]
+            }
+          ],
+          "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
+          "url": "https://users-phys.au.dk/~jcd/solar_models/",
+          "date": "2026-12-29",
+          "confidence": "medium",
+          "calculated": true
+        },
+        "temperature": {
+          "top": {
+            "value": 2190000,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
+            "url": "https://users-phys.au.dk/~jcd/solar_models/",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 9430000,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
+            "url": "https://users-phys.au.dk/~jcd/solar_models/",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 5630000000000,
+            "unit": "Pa",
+            "uncertainty": null,
+            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
+            "url": "https://users-phys.au.dk/~jcd/solar_models/",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 4430000000000000.0,
+            "unit": "Pa",
+            "uncertainty": null,
+            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
+            "url": "https://users-phys.au.dk/~jcd/solar_models/",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "gradual",
+          "width": {
+            "value": 27000,
+            "unit": "km",
+            "uncertainty": 9000,
+            "source": "Charbonneau et al. (1999), ApJ",
+            "url": "https://doi.org/10.1086/308050",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          },
+          "source": "Charbonneau et al. (1999), ApJ",
+          "url": "https://doi.org/10.1086/308050",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        }
       }
     },
     {
@@ -147,6 +350,107 @@
           "date": "2026-12-28",
           "confidence": "medium",
           "calculated": true
+        }
+      },
+      "interior": {
+        "material": "plasma",
+        "flows": false,
+        "state": {
+          "id": "plasma",
+          "source": "NASA Science – Sun: Facts",
+          "url": "https://science.nasa.gov/sun/facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "hydrogen",
+              "share": [
+                68,
+                34
+              ]
+            },
+            {
+              "substance": "helium",
+              "share": [
+                30,
+                64
+              ]
+            },
+            {
+              "substance": "heavyElements",
+              "share": [
+                2.0,
+                2.0
+              ]
+            }
+          ],
+          "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
+          "url": "https://users-phys.au.dk/~jcd/solar_models/",
+          "date": "2026-12-29",
+          "confidence": "medium",
+          "calculated": true
+        },
+        "temperature": {
+          "top": {
+            "value": 9430000,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
+            "url": "https://users-phys.au.dk/~jcd/solar_models/",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 15700000,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
+            "url": "https://users-phys.au.dk/~jcd/solar_models/",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 4430000000000000.0,
+            "unit": "Pa",
+            "uncertainty": null,
+            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
+            "url": "https://users-phys.au.dk/~jcd/solar_models/",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 2.35e+16,
+            "unit": "Pa",
+            "uncertainty": null,
+            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
+            "url": "https://users-phys.au.dk/~jcd/solar_models/",
+            "date": "2026-12-29",
+            "confidence": "medium",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "gradual",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
+          "url": "https://users-phys.au.dk/~jcd/solar_models/",
+          "date": "2026-12-29",
+          "confidence": "medium"
         }
       }
     }

@@ -98,6 +98,105 @@
           "confidence": "low",
           "calculated": true
         }
+      },
+      "interior": {
+        "material": "gas",
+        "flows": true,
+        "state": {
+          "id": "denseFluid",
+          "source": "NASA Science – Jupiter: Facts",
+          "url": "https://science.nasa.gov/jupiter/jupiter-facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "hydrogen",
+              "share": [
+                75,
+                75
+              ]
+            },
+            {
+              "substance": "helium",
+              "share": [
+                23,
+                23
+              ]
+            },
+            {
+              "substance": "heavyElements",
+              "share": [
+                1.6,
+                1.6
+              ]
+            }
+          ],
+          "source": "Militzer & Hubbard (2024), Icarus – Juno",
+          "url": "https://doi.org/10.5281/zenodo.10471389",
+          "date": "2026-12-29",
+          "confidence": "low",
+          "calculated": true
+        },
+        "temperature": {
+          "top": {
+            "value": 166.1,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Militzer & Hubbard (2024), Icarus – Juno",
+            "url": "https://doi.org/10.5281/zenodo.10471389",
+            "date": "2026-12-29",
+            "confidence": "low"
+          },
+          "bottom": {
+            "value": 4960,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Militzer & Hubbard (2024), Icarus – Juno",
+            "url": "https://doi.org/10.5281/zenodo.10471389",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 100000,
+            "unit": "Pa",
+            "uncertainty": null,
+            "source": "Militzer & Hubbard (2024), Icarus – Juno",
+            "url": "https://doi.org/10.5281/zenodo.10471389",
+            "date": "2026-12-29",
+            "confidence": "low"
+          },
+          "bottom": {
+            "value": 93,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Militzer & Hubbard (2024), Icarus – Juno",
+            "url": "https://doi.org/10.5281/zenodo.10471389",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "gradual",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "NASA Science – Jupiter: Facts",
+          "url": "https://science.nasa.gov/jupiter/jupiter-facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        }
       }
     },
     {
@@ -122,6 +221,107 @@
           "date": "2026-12-28",
           "confidence": "low",
           "calculated": true
+        }
+      },
+      "interior": {
+        "material": "gas",
+        "flows": true,
+        "state": {
+          "id": "denseFluid",
+          "source": "Militzer & Hubbard (2024), Icarus",
+          "url": "https://arxiv.org/abs/2401.12166",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "hydrogen",
+              "share": [
+                75,
+                69
+              ]
+            },
+            {
+              "substance": "helium",
+              "share": [
+                23,
+                29
+              ]
+            },
+            {
+              "substance": "heavyElements",
+              "share": [
+                1.6,
+                1.6
+              ]
+            }
+          ],
+          "source": "Militzer & Hubbard (2024), Icarus – Juno",
+          "url": "https://doi.org/10.5281/zenodo.10471389",
+          "date": "2026-12-29",
+          "confidence": "low",
+          "calculated": true
+        },
+        "temperature": {
+          "top": {
+            "value": 4960,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Militzer & Hubbard (2024), Icarus – Juno",
+            "url": "https://doi.org/10.5281/zenodo.10471389",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 8330,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Militzer & Hubbard (2024), Icarus – Juno",
+            "url": "https://doi.org/10.5281/zenodo.10471389",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 93,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Militzer & Hubbard (2024), Icarus – Juno",
+            "url": "https://doi.org/10.5281/zenodo.10471389",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 440,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Militzer & Hubbard (2024), Icarus – Juno",
+            "url": "https://doi.org/10.5281/zenodo.10471389",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "gradual",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Militzer & Hubbard (2024), Icarus",
+          "url": "https://arxiv.org/abs/2401.12166",
+          "date": "2026-12-29",
+          "confidence": "low"
         }
       }
     },
@@ -148,6 +348,107 @@
           "confidence": "low",
           "calculated": true
         }
+      },
+      "interior": {
+        "material": "metallicHydrogen",
+        "flows": true,
+        "state": {
+          "id": "metallicFluid",
+          "source": "NASA Science – Jupiter: Facts",
+          "url": "https://science.nasa.gov/jupiter/jupiter-facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "hydrogen",
+              "share": [
+                69,
+                69
+              ]
+            },
+            {
+              "substance": "helium",
+              "share": [
+                29,
+                29
+              ]
+            },
+            {
+              "substance": "heavyElements",
+              "share": [
+                1.6,
+                1.6
+              ]
+            }
+          ],
+          "source": "Militzer & Hubbard (2024), Icarus – Juno",
+          "url": "https://doi.org/10.5281/zenodo.10471389",
+          "date": "2026-12-29",
+          "confidence": "low",
+          "calculated": true
+        },
+        "temperature": {
+          "top": {
+            "value": 8330,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Militzer & Hubbard (2024), Icarus – Juno",
+            "url": "https://doi.org/10.5281/zenodo.10471389",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 9990,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Militzer & Hubbard (2024), Icarus – Juno",
+            "url": "https://doi.org/10.5281/zenodo.10471389",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 440,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Militzer & Hubbard (2024), Icarus – Juno",
+            "url": "https://doi.org/10.5281/zenodo.10471389",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 790,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Militzer & Hubbard (2024), Icarus – Juno",
+            "url": "https://doi.org/10.5281/zenodo.10471389",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "gradual",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Militzer & Hubbard (2024), Icarus",
+          "url": "https://arxiv.org/abs/2401.12166",
+          "date": "2026-12-29",
+          "confidence": "low"
+        }
       }
     },
     {
@@ -173,6 +474,107 @@
           "confidence": "low",
           "calculated": true
         }
+      },
+      "interior": {
+        "material": "metallicHydrogen",
+        "flows": false,
+        "state": {
+          "id": "stableFluid",
+          "source": "Militzer & Hubbard (2024), Icarus",
+          "url": "https://arxiv.org/abs/2401.12166",
+          "date": "2026-12-29",
+          "confidence": "low"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "hydrogen",
+              "share": [
+                69,
+                58
+              ]
+            },
+            {
+              "substance": "helium",
+              "share": [
+                29,
+                24
+              ]
+            },
+            {
+              "substance": "heavyElements",
+              "share": [
+                1.6,
+                18
+              ]
+            }
+          ],
+          "source": "Militzer & Hubbard (2024), Icarus – Juno",
+          "url": "https://doi.org/10.5281/zenodo.10471389",
+          "date": "2026-12-29",
+          "confidence": "low",
+          "calculated": true
+        },
+        "temperature": {
+          "top": {
+            "value": 9990,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Militzer & Hubbard (2024), Icarus – Juno",
+            "url": "https://doi.org/10.5281/zenodo.10471389",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 13700,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Militzer & Hubbard (2024), Icarus – Juno",
+            "url": "https://doi.org/10.5281/zenodo.10471389",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 790,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Militzer & Hubbard (2024), Icarus – Juno",
+            "url": "https://doi.org/10.5281/zenodo.10471389",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 2100,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Militzer & Hubbard (2024), Icarus – Juno",
+            "url": "https://doi.org/10.5281/zenodo.10471389",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "gradual",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "Militzer & Hubbard (2024), Icarus",
+          "url": "https://arxiv.org/abs/2401.12166",
+          "date": "2026-12-29",
+          "confidence": "low"
+        }
       }
     },
     {
@@ -197,6 +599,107 @@
           "date": "2026-12-28",
           "confidence": "low",
           "calculated": true
+        }
+      },
+      "interior": {
+        "material": "metallicHydrogen",
+        "flows": true,
+        "state": {
+          "id": "metallicFluid",
+          "source": "NASA Science – Jupiter: Facts",
+          "url": "https://science.nasa.gov/jupiter/jupiter-facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
+        },
+        "composition": {
+          "parts": [
+            {
+              "substance": "hydrogen",
+              "share": [
+                58,
+                58
+              ]
+            },
+            {
+              "substance": "helium",
+              "share": [
+                24,
+                24
+              ]
+            },
+            {
+              "substance": "heavyElements",
+              "share": [
+                18,
+                18
+              ]
+            }
+          ],
+          "source": "Militzer & Hubbard (2024), Icarus – Juno",
+          "url": "https://doi.org/10.5281/zenodo.10471389",
+          "date": "2026-12-29",
+          "confidence": "low",
+          "calculated": true
+        },
+        "temperature": {
+          "top": {
+            "value": 13700,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Militzer & Hubbard (2024), Icarus – Juno",
+            "url": "https://doi.org/10.5281/zenodo.10471389",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 17000,
+            "unit": "K",
+            "uncertainty": null,
+            "source": "Militzer & Hubbard (2024), Icarus – Juno",
+            "url": "https://doi.org/10.5281/zenodo.10471389",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "pressure": {
+          "top": {
+            "value": 2100,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Militzer & Hubbard (2024), Icarus – Juno",
+            "url": "https://doi.org/10.5281/zenodo.10471389",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          },
+          "bottom": {
+            "value": 3800,
+            "unit": "GPa",
+            "uncertainty": null,
+            "source": "Militzer & Hubbard (2024), Icarus – Juno",
+            "url": "https://doi.org/10.5281/zenodo.10471389",
+            "date": "2026-12-29",
+            "confidence": "low",
+            "calculated": true
+          }
+        },
+        "outerEdge": {
+          "kind": "gradual",
+          "width": {
+            "value": null,
+            "unit": "km",
+            "uncertainty": null,
+            "source": null,
+            "url": null,
+            "date": null,
+            "confidence": null
+          },
+          "source": "NASA Science – Jupiter: Facts",
+          "url": "https://science.nasa.gov/jupiter/jupiter-facts/",
+          "date": "2026-12-29",
+          "confidence": "medium"
         }
       }
     }
