@@ -1,9 +1,10 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { bodies, BODY_IDS, type BodyId } from '../data';
+import { bodies, BODY_IDS, moonsOf, type BodyId } from '../data';
 import { MATERIALS } from '../schema/body';
 import { createInterior } from './interior';
 import { layerFragmentShader, MATERIAL_INDEX, MAX_LAYERS } from './layer-shader';
+import { PLANET_LOOKS } from './looks';
 import { heatOf, layerDepths, thinLayer, toSceneLayers } from './layers';
 
 const SUN = new Vector3(-3, 2, 4);
@@ -91,4 +92,10 @@ describe('vista ampliada', () => {
     expect(target?.length()).toBeGreaterThan(crust);
     expect(target?.length()).toBeLessThan(1);
   });
+});
+
+it('todos los satélites, y solo ellos, usan los materiales y mapas mejorados, cada uno con su dibujo', () => {
+  const refined = BODY_IDS.filter((id) => PLANET_LOOKS[id].refined);
+  expect([...refined].sort()).toEqual(BODY_IDS.flatMap(moonsOf).sort());
+  expect(new Set(refined.map((id) => PLANET_LOOKS[id].refined?.seed)).size).toBe(refined.length);
 });

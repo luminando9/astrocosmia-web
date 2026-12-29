@@ -65,7 +65,7 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 
 **Luna.** Son del [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/) de la NASA. El color es la versión de 2025.
 
-- `surface.tif`: `lroc_color_16bit_srgb_4k.tif`, 4096x2048
+- `surface.tif`: `lroc_color_16bit_srgb_8k.tif`, 8192x4096 (243 MB)
 - `elevation.tif`: `ldem_16_uint.tif`, 5760x2880
 
 **Marte.** El mosaico es de dominio público y sus colores son artificiales.
@@ -73,9 +73,10 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 - `surface.jpg`: [mosaico Viking coloreado](https://astrogeology.usgs.gov/search/map/mars_viking_colorized_global_mosaic_232m), capa `MDIM21_color` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mars/mars_simp_cyl.map`, 4096x2048
 - `elevation.img`: [altitudes de MOLA](https://pds-geosciences.wustl.edu/missions/mgs/megdr.html), archivo `meg016/megt90n000eb.img`, 5760x2880
 
-**Lunas de Marte.** Son mosaicos en blanco y negro de las sondas Viking. Los tonos son ilustrativos. El mapa de Deimos empieza en el meridiano 0. Se ha comprobado comparándolo con el modelo de su forma y con el mapa de JPL: las crestas y los cráteres coinciden al girarlo media vuelta.
+**Lunas de Marte.** Son mosaicos en blanco y negro hechos sobre todo con fotos de las sondas Viking. Los tonos son ilustrativos. El mapa de Deimos empieza en el meridiano 0. Se ha comprobado comparándolo con el modelo de su forma y con el mapa de JPL: las crestas y los cráteres coinciden al girarlo media vuelta.
 
-- Fobos, `surface.jpg`: [mosaico de Phil Stooke](https://astrogeology.usgs.gov/search/map/phobos_viking_global_mosaic_5m), de dominio público; pide citar a sus autores. Capa `VIKING` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mars/phobos_simp_cyl.map`, 4096x2048
+- Fobos, `surface.tif`: [mosaico de Phil Stooke](https://astrogeology.usgs.gov/search/map/phobos_viking_global_mosaic_5m), de dominio público; pide citar a sus autores. Archivo `Phobos_Viking_Mosaic_40ppd_DLRcontrol.tif`, 14400x7200
+- Fobos, `shape.obj`: [modelo de Robert Gaskell](https://naif.jpl.nasa.gov/pub/naif/MEX/kernels/dsk/) con fotos de las Viking, archivo `PHOBOS_M003_GAS_V01.OBJ` (198 MB), publicado por el Planetary Data System de la NASA. `shape.json` guarda la distancia media al centro cada 3°, en radios de la esfera del mismo volumen (11,12 km). El hueco del cráter Stickney coincide con el del mapa. En la misma carpeta hay un modelo más reciente, hecho con imágenes de la ESA, que no se usa porque no indica su licencia
 - Deimos, `surface.png`: mapa de Philip Stooke, con Chris Jongkind y Megan Arntz (2001), capa `VIKING` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mars/deimos_simp_cyl.map`, de -180 a 180, 4096x2048. El servicio no indica su licencia. La zona sin fotos es la que deja en blanco el [mapa de JPL](https://space.jpl.nasa.gov/tmaps/mars.html)
 - Deimos, `shape.obj`: [modelo de Peter Thomas](https://naif.jpl.nasa.gov/pub/naif/MEX/kernels/dsk/), archivo `DEIMOS_K005_THO_V02.OBJ`, con un punto cada 5°. De él sale `shape.json`, la distancia al centro en radios de la esfera del mismo volumen (6,24 km). La NASA permite el uso educativo de sus contenidos, también los modelos, [citándola](https://www.nasa.gov/nasa-brand-center/images-and-media/)
 
@@ -83,27 +84,27 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 
 - `surface.tif`: [PIA07782](https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/), 3601x1801
 
-**Lunas de Júpiter.** Son mosaicos de las sondas Galileo y Voyager, publicados por el USGS como dominio público. Se descargan del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/jupiter/<luna>_simp_cyl.map`, 4096x2048. El de Ío es en color. Los otros son en blanco y negro: se les dan tonos cercanos a los de las fotos en color de Galileo ([Europa](https://science.nasa.gov/photojournal/pj-europa-global-views-in-natural-and-enhanced-colors/), [Ganímedes](https://photojournal.jpl.nasa.gov/catalog/PIA00716) y [Calisto](https://photojournal.jpl.nasa.gov/catalog/PIA01299)), se aclaran y se rellenan las zonas sin fotos junto a los polos. No tienen relieve.
+**Lunas de Júpiter.** Son mosaicos de las sondas Galileo y Voyager, publicados por el USGS como dominio público. Son los archivos completos de sus páginas; los de Europa, Ganímedes y Calisto empiezan en el meridiano 0 y el script los gira. El de Ío es en color. Los otros son en blanco y negro: se les dan tonos cercanos a los de las fotos en color de Galileo ([Europa](https://science.nasa.gov/photojournal/pj-europa-global-views-in-natural-and-enhanced-colors/), [Ganímedes](https://photojournal.jpl.nasa.gov/catalog/PIA00716) y [Calisto](https://photojournal.jpl.nasa.gov/catalog/PIA01299)), se aclaran y se rellenan las zonas sin fotos junto a los polos. No tienen relieve.
 
 - Ío, `surface.tif`: [mosaico en color](https://astrogeology.usgs.gov/search/map/io_galileo_ssi_voyager_color_merged_global_mosaic_1km), el archivo completo de su página, 11445x5723. Los polos están rellenados en el original. Su detalle va de 1 a 10 km por píxel según la zona
-- Europa, `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/europa_voyager_galileo_ssi_global_mosaic_500m), capa `GALILEO_VOYAGER`
-- Ganímedes, `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/ganymede_voyager_galileo_ssi_global_mosaic_1km), capa `GALILEO_VOYAGER`
-- Calisto, `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/callisto_galileo_voyager_global_mosaic_1km), capa `GALILEO_VOYAGER`
+- Europa, `surface.tif`: [mosaico global](https://astrogeology.usgs.gov/search/map/europa_voyager_galileo_ssi_global_mosaic_500m) de Tammy Becker, 19631x9816
+- Ganímedes, `surface.tif`: [mosaico global](https://astrogeology.usgs.gov/search/map/ganymede_voyager_galileo_ssi_global_mosaic_1km), 16539x8270
+- Calisto, `surface.tif`: [mosaico global](https://astrogeology.usgs.gov/search/map/callisto_galileo_voyager_global_mosaic_1km), 15138x7569
 
 **Saturno.** Las nubes son un mapa del programa OPAL del telescopio Hubble (agosto de 2025, [doi:10.17909/T9G593](https://doi.org/10.17909/T9G593)). Se rellenan la franja del ecuador que tapan los anillos y los polos, se igualan los tonos entre fotos y se suaviza el color. Los anillos son una foto de Cassini de NASA/JPL/Space Science Institute; se colocan a escala con los radios de la [ficha de anillos de NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html) y su brillo sirve de opacidad aproximada.
 
 - `surface.tif`: [mapa a color de la rotación A](https://archive.stsci.edu/hlsp/opal/opal-saturn-cycle-32), archivo `hlsp_opal_hst_wfc3-uvis_saturn-2025a_f395n-f502n-f631n_v1_globalmap.tif`, 1800x900
 - `rings.jpg`: [PIA11142](https://science.nasa.gov/photojournal/a-full-sweep-of-saturns-rings/), la versión de 1280x151 de su página
 
-**Lunas de Saturno.** Son mosaicos en blanco y negro de las sondas Cassini y Voyager. Se descargan del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/<luna>_simp_cyl.map`, 4096x2048. Los del USGS no tienen restricciones de acceso y piden citar a sus autores. Los tonos son ilustrativos. El mapa de Titán es de luz infrarroja (938 nm), que atraviesa su niebla. No tienen relieve.
+**Lunas de Saturno.** Son mosaicos en blanco y negro de las sondas Cassini y Voyager. Son los archivos completos de sus páginas, salvo el de Titán. Los del USGS no tienen restricciones de acceso y piden citar a sus autores. Los tonos son ilustrativos. El mapa de Titán es de luz infrarroja (938 nm), que atraviesa su niebla. No tienen relieve.
 
-- Mimas, `surface.jpg`: [mapa de 2017](https://science.nasa.gov/photojournal/mimas-global-map-june-2017/), capa `CASSINI_MIMAS_MOSAIC`
-- Encélado, `surface.jpg`: [mosaico de Schenk (2024)](https://astrogeology.usgs.gov/search/map/enceladus-cassini-global-mosaic-100m-schenk), capa `CASSINI_100m`
+- Mimas, `surface.tif`: [PIA17214](https://science.nasa.gov/photojournal/mimas-global-map-june-2017/), 5760x2880
+- Encélado, `surface.tif`: [mosaico de Schenk (2024)](https://astrogeology.usgs.gov/search/map/enceladus-cassini-global-mosaic-100m-schenk), 16098x8049 (518 MB). Guarda el brillo en decimales y empieza en el meridiano 0
 - Tetis, `surface.tif`: [mosaico global](https://astrogeology.usgs.gov/search/map/tethys_cassini_global_mosaic_293m) de Roatsch, Kersten, Hoffmeister y Wählisch, el archivo completo de su página, 11520x5760
-- Dione, `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/dione_cassini_voyager_global_mosaic_154m), capa `CASSINI_VOYAGER`
-- Rea, `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/rhea_cassini_voyager_global_mosaic_417m), capa `CASSINI_VOYAGER`
-- Titán, `surface.jpg`: [mapa de 2015](https://science.nasa.gov/photojournal/titan-global-map-june-2015/), capa `CASSINI`
-- Jápeto, `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/iapetus_cassini_voyager_global_mosaic_803m), capa `CASSINI_VOYAGER`
+- Dione, `surface.tif`: [mosaico global](https://astrogeology.usgs.gov/search/map/dione_cassini_voyager_global_mosaic_154m), 23040x11520
+- Rea, `surface.tif`: [mosaico global](https://astrogeology.usgs.gov/search/map/rhea_cassini_voyager_global_mosaic_417m) de Roatsch, Kersten, Hoffmeister y Wählisch, 11520x5760
+- Titán, `surface.jpg`: [mapa de 2015](https://science.nasa.gov/photojournal/titan-global-map-june-2015/), capa `CASSINI` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/titan_simp_cyl.map`, 4096x2048. No se ha encontrado uno mejor
+- Jápeto, `surface.tif`: [mosaico global](https://astrogeology.usgs.gov/search/map/iapetus_cassini_voyager_global_mosaic_803m), 5760x2880. Hay un [mapa en color](https://science.nasa.gov/photojournal/color-maps-of-iapetus-2014/) de 11741 píxeles, pero guarda el lado oscuro con tan pocos tonos que se ven bloques
 
 **Urano.** Las nubes son un mapa del programa OPAL (diciembre de 2021), con tonos cercanos a los que reconstruyen [Irwin et al. (2024)](https://doi.org/10.1093/mnras/stad3761). El sur no se ve y se rellena. Los anillos se dibujan sin foto, con los radios y las profundidades ópticas de la [ficha de NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranringfact.html), ensanchados y aclarados para que se vean.
 
@@ -117,9 +118,9 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 
 - `surface.tif`: [mapa a color de la rotación A](https://archive.stsci.edu/hlsp/opal/opal-neptune-cycle-26), archivo `hlsp_opal_hst_wfc3-uvis_neptune-2019a_f467m-f547m-f657n_v1_globalmap.tif`, 721x361
 
-**Tritón.** Es un mapa de la sonda Voyager 2, de dominio público; pide citar a sus autores. El color está realzado: se conserva una parte y se acerca al de [PIA00317](https://science.nasa.gov/photojournal/global-color-mosaic-of-triton/). Al norte no hay fotos (en el original está en blanco) y se rellena con un tono liso. No tiene relieve.
+**Tritón.** Es un mapa de la sonda Voyager 2, de dominio público; pide citar a sus autores. El color está realzado: se conserva una parte y se acerca al de [PIA00317](https://science.nasa.gov/photojournal/global-color-mosaic-of-triton/). Al norte no hay fotos (en el original está en negro) y se rellena con un tono liso. No tiene relieve.
 
-- `surface.jpg`: [mosaico en color](https://astrogeology.usgs.gov/search/map/triton_voyager_2_global_color_mosaic_600m), capa `TRITON_VOYAGER2` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/neptune/triton_simp_cyl.map`, 4096x2048
+- `surface.tif`: [mosaico en color](https://astrogeology.usgs.gov/search/map/triton_voyager_2_global_color_mosaic_600m), 14138x7069 (300 MB)
 
 **Plutón.** Son mapas de la sonda New Horizons (NASA/JHUAPL/SwRI); el USGS pide citar a sus autores. El color original está realzado y se acerca al de la foto [True Colors of Pluto](https://science.nasa.gov/resource/true-colors-of-pluto/). Al sur de unos 35° S no hay fotos y se rellena con un tono liso. Donde faltan altitudes, el relieve se deja llano.
 
@@ -128,7 +129,7 @@ Las versiones ligeras de `src/assets` se generan con `node scripts/prepare-textu
 
 **Caronte.** Son mapas de la sonda New Horizons; el USGS pide citar a sus autores. El de la superficie es en blanco y negro y se le dan tonos ilustrativos, a partir de la descripción de la NASA (gris, con el polo norte oscuro y rojizo). El sur se rellena como en Plutón.
 
-- `surface.jpg`: [mosaico global](https://astrogeology.usgs.gov/search/map/charon_new_horizons_lorri_mvic_global_mosaic_300m), capa `NEWHORIZONS_CHARON_MOSAIC` del servicio WMS `planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/pluto/charon_simp_cyl.map`, 4096x2048
+- `surface.tif`: [mosaico global](https://astrogeology.usgs.gov/search/map/charon_new_horizons_lorri_mvic_global_mosaic_300m), archivo de 8 bits, 12693x6347
 - `elevation.tif`: [altitudes](https://astrogeology.usgs.gov/search/map/charon_new_horizons_lorri_mvic_global_dem_300m), 12693x6347 (161 MB)
 
 ## Corte interior
@@ -139,14 +140,14 @@ Las capas se dibujan a escala a partir de los espesores de la ficha. Como están
 
 Todos los astros tienen además `interior` en cada capa: material, si fluye, estado, composición, temperatura y presión en sus límites y tipo de paso desde la capa de fuera. Las aclaraciones van en `interiorNotes`. Un astro nuevo sin esos datos en todas sus capas se dibuja con colores lisos.
 
-- **Materiales:** plasma, metal líquido, metal sólido, roca, hielo, gas, hidrógeno metálico, fluido, roca con hielo y fragmentos sueltos. Son funciones de `src/scene/layer-shader.ts`, sin imágenes. Dependen de los datos de la capa, no del astro. El fluido es para los océanos y para el agua y los compuestos de carbono de Urano y Neptuno, que están demasiado calientes para ser hielo. La roca con hielo es para las lunas en las que no se han separado.
-- **Materiales nuevos:** los astros con `refined` en `src/scene/looks.ts` (de momento, Deimos, Ío y Tetis) usan los de `src/scene/relief-shader.ts`. Tienen grano, fragmentos, grietas y vetas, un dibujo propio de cada astro (`seed`) y un relieve calculado en cada píxel. Lo que mediría menos de un par de píxeles se apaga, para que no parpadee. Deimos usa `rubble`, fragmentos con huecos, por la porosidad del estudio que cita su ficha; el tamaño de los fragmentos es ilustrativo.
+- **Materiales:** plasma, metal líquido, metal sólido, roca, hielo, gas, hidrógeno metálico, fluido, roca con hielo, fragmentos sueltos y roca fracturada. Son funciones de `src/scene/layer-shader.ts`, sin imágenes. Dependen de los datos de la capa, no del astro. El fluido es para los océanos y para el agua y los compuestos de carbono de Urano y Neptuno, que están demasiado calientes para ser hielo. La roca con hielo es para las lunas en las que no se han separado.
+- **Materiales de los satélites:** los astros con `refined` en `src/scene/looks.ts` (todos los satélites) usan los de `src/scene/relief-shader.ts`. Tienen grano, fragmentos, grietas y vetas, un dibujo propio de cada astro (`seed`) y un relieve calculado en cada píxel. Lo que mediría menos de un par de píxeles se apaga, para que no parpadee. Deimos usa `rubble`, fragmentos con huecos, por la porosidad del estudio que cita su ficha; el tamaño de los fragmentos es ilustrativo. Fobos usa `fracturedRock`, una roca de una pieza con grietas abiertas, porque su estudio le atribuye menos huecos. En `icyRock`, la proporción de roca y hielo es ilustrativa.
 - **Movimiento:** solo en las capas con `flows`. El esquema rechaza un sólido que fluya. No se mueven la zona radiativa ni el núcleo del Sol, donde no hay convección, ni la transición al núcleo de Júpiter, que es estable según el modelo. Tampoco el núcleo diluido de Saturno ni la capa de carbono de Urano y Neptuno, por lo mismo, ni los núcleos de Venus, Marte y la Luna, que no generan un campo magnético global, ni los de Ío y Europa, de los que no se sabe. Los océanos sí se mueven. Se detiene si el sistema pide menos movimiento.
 - **Brillo:** sigue el logaritmo de la temperatura, porque va de cientos a millones de grados. Si falta un dato, se dibuja con el de la capa vecina o con uno intermedio entre los conocidos, y la ficha lo muestra como pendiente.
 - **Pasos graduales:** si la fuente no da su anchura, se dibuja una ilustrativa (`UNKNOWN_EDGE` en `src/scene/layers.ts`).
 - **Vista ampliada:** aparece si una capa ocupa menos del 1,5 % del radio, como la corteza terrestre. El corte no cambia de proporciones.
 - **Profundidad:** se calcula a la misma escala que el dibujo, así que hereda el redondeo de los espesores. En la Tierra difiere menos de un 1 % de las cifras habituales.
-- **Calidad:** la baja usa menos detalle y menos resolución. En los astros con `refined`, también limita la superficie a 2048 píxeles; la alta carga la grande (4096 u 8192) después de la pequeña, y solo la del astro de la página. Al abrir el corte se mide la fluidez y, si es poca, se elige sola. La elección manual se recuerda en el navegador.
+- **Calidad:** la baja usa menos detalle y menos resolución. En los astros con `refined`, también limita la superficie a 2048 píxeles; la alta carga la grande (8192 si el original llega) después de la pequeña, y solo la del astro de la página. Al abrir el corte se mide la fluidez y, si es poca, se elige sola. La elección manual se recuerda en el navegador.
 
 ## Caminar por Marte
 

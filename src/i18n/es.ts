@@ -244,7 +244,11 @@ export const es: Translation = {
       },
       imagesNote:
         'Es un mosaico de imágenes de satélite con tonos naturales ajustados. Cerca de los polos, la imagen tiene menos detalle y no tiene color. El relieve está exagerado para que se vea.',
-      images: { surface: 'Superficie: cámara de la sonda LRO, NASA', relief: 'Relieve: altímetro LOLA, NASA' },
+      images: {
+        surface: 'Superficie: cámara de la sonda LRO, NASA',
+        relief: 'Relieve: altímetro LOLA, NASA',
+        licence: 'Condiciones de uso de los contenidos de la NASA',
+      },
     },
     mars: {
       name: 'Marte',
@@ -270,7 +274,7 @@ export const es: Translation = {
     phobos: {
       name: 'Fobos',
       sceneLabel: 'Modelo 3D de Fobos',
-      scaleNote: 'Se dibuja sin dividir y como una esfera, aunque en realidad es irregular.',
+      scaleNote: 'Se dibuja sin dividir. Su forma es la de un modelo hecho con fotos; las grietas y los huecos del interior son ilustrativos.',
       interiorNotes: {
         porousRock: 'La temperatura de arriba es el punto medio entre la más alta y la más baja medidas. La presión del centro es bajísima, porque es muy pequeño.',
       },
@@ -288,7 +292,9 @@ export const es: Translation = {
       imagesNote:
         'Es un mosaico en blanco y negro al que se han dado tonos ilustrativos. El cráter grande es Stickney.',
       images: {
-        surface: 'Superficie: Phil Stooke, con fotos de las sondas Viking; USGS y Planetary Data System (dominio público)',
+        surface: 'Superficie: Phil Stooke, con fotos de las sondas Viking y de otras; USGS y Planetary Data System (dominio público)',
+        shape: 'Forma: modelo de Robert Gaskell con fotos de las sondas Viking, Planetary Data System de la NASA',
+        licence: 'Condiciones de uso de los contenidos de la NASA',
       },
     },
     deimos: {
@@ -383,8 +389,9 @@ export const es: Translation = {
       },
       imagesNote:
         'Es un mosaico en blanco y negro al que se han dado tonos cercanos a los de una foto en color natural. Unas zonas se fotografiaron de más cerca que otras, y por eso se notan los bordes entre fotos. Una zona junto al polo sur está rellenada.',
+      unseenArea: 'una zona junto al polo sur. Se ha rellenado a partir del terreno vecino.',
       images: {
-        surface: 'Superficie: sondas Galileo y Voyager, NASA y USGS',
+        surface: 'Superficie: sondas Galileo y Voyager. Mapa de Tammy Becker, USGS',
         colour: 'Color: foto de la sonda Galileo, NASA',
       },
     },
@@ -410,8 +417,9 @@ export const es: Translation = {
       },
       imagesNote:
         'Es un mosaico en blanco y negro, aclarado, al que se han dado tonos cercanos a los de una foto en color natural. Se notan los bordes entre fotos de distinto detalle. Algunas zonas junto a los polos están rellenadas.',
+      unseenArea: 'zonas junto a los dos polos. Se han rellenado a partir del terreno vecino.',
       images: {
-        surface: 'Superficie: sondas Galileo y Voyager, NASA y USGS',
+        surface: 'Superficie: sondas Galileo y Voyager, NASA y USGS (dominio público)',
         colour: 'Color: foto de la sonda Galileo, NASA',
       },
     },
@@ -436,8 +444,9 @@ export const es: Translation = {
       },
       imagesNote:
         'Es un mosaico en blanco y negro al que se han dado tonos ilustrativos. Está muy aclarado: en la realidad, Calisto es la más oscura de las cuatro grandes lunas de Júpiter. Se notan los bordes entre fotos de distinto detalle, y algunas zonas junto a los polos están rellenadas.',
+      unseenArea: 'zonas junto a los dos polos. Se han rellenado a partir del terreno vecino.',
       images: {
-        surface: 'Superficie: sondas Galileo y Voyager, NASA y USGS',
+        surface: 'Superficie: sondas Galileo y Voyager, NASA y USGS (dominio público)',
         colour: 'Color: foto de la sonda Galileo, NASA',
       },
     },
@@ -482,7 +491,10 @@ export const es: Translation = {
       },
       imagesNote:
         'Es un mosaico en blanco y negro al que se han dado tonos ilustrativos, casi grises. El cráter grande es Herschel, de casi un tercio del diámetro de la luna. Cerca de los polos la imagen es más borrosa.',
-      images: { surface: 'Superficie: sonda Cassini, DLR/NASA/JPL/SSI' },
+      images: {
+        surface: 'Superficie: sonda Cassini, DLR/NASA/JPL/SSI',
+        licence: 'Condiciones de uso de las imágenes de JPL',
+      },
     },
     enceladus: {
       name: 'Encélado',
@@ -504,7 +516,7 @@ export const es: Translation = {
       },
       imagesNote:
         'Es un mosaico en blanco y negro al que se han dado tonos ilustrativos, casi grises. En la realidad, Encélado es blanca y muy brillante. Los chorros del polo sur no se dibujan.',
-      images: { surface: 'Superficie: sonda Cassini, Paul Schenk (2024), NASA y USGS' },
+      images: { surface: 'Superficie: sonda Cassini. Mapa de Paul Schenk y William McKinnon (2024), Planetary Data System y USGS' },
     },
     tethys: {
       name: 'Tetis',
@@ -544,7 +556,7 @@ export const es: Translation = {
       },
       imagesNote:
         'Es un mosaico en blanco y negro al que se han dado tonos ilustrativos, casi grises. Las líneas claras son grandes grietas con paredes de hielo. Cerca de los polos la imagen es más borrosa.',
-      images: { surface: 'Superficie: sondas Cassini y Voyager, NASA y USGS' },
+      images: { surface: 'Superficie: sondas Cassini y Voyager, NASA y USGS (dominio público)' },
     },
     rhea: {
       name: 'Rea',
@@ -564,7 +576,7 @@ export const es: Translation = {
       },
       imagesNote:
         'Es un mosaico en blanco y negro al que se han dado tonos ilustrativos, casi grises. La zona del polo norte se vio con mucho menos detalle.',
-      images: { surface: 'Superficie: sondas Cassini y Voyager, NASA/JPL/Space Science Institute' },
+      images: { surface: 'Superficie: sondas Cassini y Voyager. Mapa de Roatsch, Kersten, Hoffmeister y Wählisch, NASA/JPL/Space Science Institute y USGS (dominio público)' },
     },
     titan: {
       name: 'Titán',
@@ -588,7 +600,10 @@ export const es: Translation = {
       },
       imagesNote:
         'Así no se ve Titán desde el espacio: una niebla naranja la cubre por completo. Es un mapa hecho con luz infrarroja, que la atraviesa, con un color parecido al de la niebla. Se notan los bordes entre fotos, sobre todo en el norte. El halo de la atmósfera es ilustrativo.',
-      images: { surface: 'Superficie: sonda Cassini, NASA/JPL-Caltech/SSI' },
+      images: {
+        surface: 'Superficie: sonda Cassini, NASA/JPL-Caltech/SSI',
+        licence: 'Condiciones de uso de las imágenes de JPL',
+      },
     },
     iapetus: {
       name: 'Jápeto',
@@ -657,6 +672,7 @@ export const es: Translation = {
       },
       imagesNote:
         'Es un mapa en blanco y negro al que se han dado tonos ilustrativos. Las grandes zonas con surcos se llaman coronas. Solo la ha visitado una sonda, la Voyager 2, en 1986, y casi solo fotografió el sur: el resto se ha rellenado con un tono liso. Aquí el sur está arriba, porque es el lado de su polo de giro.',
+      unseenArea: 'casi todo el norte: la Voyager 2 apenas fotografió más que el sur. Se ha rellenado con un tono liso.',
       images: {
         surface: 'Superficie: Voyager 2, cortesía de NASA/JPL-Caltech/USGS',
         licence: 'Condiciones de uso de las imágenes de JPL',
@@ -682,6 +698,7 @@ export const es: Translation = {
       },
       imagesNote:
         'Es un mapa en blanco y negro al que se han dado tonos ilustrativos. Las líneas largas son grandes grietas. Solo la ha visitado una sonda, la Voyager 2, en 1986, y casi solo fotografió el sur: el resto se ha rellenado con un tono liso. Aquí el sur está arriba, porque es el lado de su polo de giro.',
+      unseenArea: 'casi todo el norte: la Voyager 2 apenas fotografió más que el sur. Se ha rellenado con un tono liso.',
       images: {
         surface: 'Superficie: Voyager 2, cortesía de NASA/JPL-Caltech/USGS',
         licence: 'Condiciones de uso de las imágenes de JPL',
@@ -707,6 +724,7 @@ export const es: Translation = {
       },
       imagesNote:
         'Es un mapa en blanco y negro al que se han dado tonos ilustrativos. Es la más oscura de las cinco lunas grandes de Urano. La mancha clara del borde es el cráter Wunda. Solo la ha visitado una sonda, la Voyager 2, en 1986, y casi solo fotografió el sur: el resto se ha rellenado con un tono liso. Aquí el sur está arriba, porque es el lado de su polo de giro.',
+      unseenArea: 'casi todo el norte: la Voyager 2 apenas fotografió más que el sur. Se ha rellenado con un tono liso.',
       images: {
         surface: 'Superficie: Voyager 2, cortesía de NASA/JPL-Caltech/USGS',
         licence: 'Condiciones de uso de las imágenes de JPL',
@@ -732,6 +750,7 @@ export const es: Translation = {
       },
       imagesNote:
         'Es un mapa en blanco y negro al que se han dado tonos ilustrativos. La grieta más larga es Messina Chasmata. Solo la ha visitado una sonda, la Voyager 2, en 1986, y casi solo fotografió el sur: el resto se ha rellenado con un tono liso. Aquí el sur está arriba, porque es el lado de su polo de giro.',
+      unseenArea: 'casi todo el norte: la Voyager 2 apenas fotografió más que el sur. Se ha rellenado con un tono liso.',
       images: {
         surface: 'Superficie: Voyager 2, cortesía de NASA/JPL-Caltech/USGS',
         licence: 'Condiciones de uso de las imágenes de JPL',
@@ -757,6 +776,7 @@ export const es: Translation = {
       },
       imagesNote:
         'Es un mapa en blanco y negro al que se han dado tonos ilustrativos. El cráter Hamlet tiene el fondo oscuro. Solo la ha visitado una sonda, la Voyager 2, en 1986, y casi solo fotografió el sur: el resto se ha rellenado con un tono liso. Aquí el sur está arriba, porque es el lado de su polo de giro.',
+      unseenArea: 'casi todo el norte: la Voyager 2 apenas fotografió más que el sur. Se ha rellenado con un tono liso.',
       images: {
         surface: 'Superficie: Voyager 2, cortesía de NASA/JPL-Caltech/USGS',
         licence: 'Condiciones de uso de las imágenes de JPL',
@@ -806,8 +826,9 @@ export const es: Translation = {
       },
       imagesNote:
         'Es un mapa de la sonda Voyager 2 con los colores suavizados para acercarlos a los de la foto de la NASA. La parte lisa del norte está rellenada: no se fotografió. El lado opuesto se vio desde más lejos y es más borroso. Tritón da vueltas a Neptuno al revés que las demás lunas grandes, y por eso aquí gira en sentido contrario.',
+      unseenArea: 'el norte. Se ha rellenado con un tono liso.',
       images: {
-        surface: 'Superficie: Voyager 2, Paul Schenk (LPI), NASA y USGS',
+        surface: 'Superficie: Voyager 2, Paul Schenk (LPI), NASA y USGS (dominio público)',
         colour: 'Color: mosaico en color de Voyager 2, NASA',
       },
     },
@@ -856,6 +877,7 @@ export const es: Translation = {
       },
       imagesNote:
         'Es un mapa en blanco y negro de la sonda New Horizons, al que se han dado tonos ilustrativos: en la realidad, Caronte es gris, con el polo norte oscuro y rojizo. La parte lisa del sur está rellenada: era de noche cuando pasó la sonda. El lado que no se vio de cerca es más borroso. El relieve está exagerado y falta donde no se midió.',
+      unseenArea: 'el sur, que quedó a oscuras cuando pasó la New Horizons. Se ha rellenado con un tono liso.',
       images: {
         surface: 'Superficie: New Horizons, NASA/JHUAPL/SwRI/LPI',
         relief: 'Relieve: New Horizons, NASA y USGS',

@@ -14,6 +14,10 @@ export const hashFaceShader = /* glsl */ `
 `;
 
 export const reliefShader = /* glsl */ `
+  // Siempre vale 8. Como no es una constante, la gráfica no copia el contenido de los bucles en cada
+  // vuelta y compila en la mitad de tiempo.
+  uniform int corners;
+
   /** Lo que mide un píxel, en las unidades del ruido. */
   float pixelSize;
 
@@ -48,7 +52,7 @@ export const reliefShader = /* glsl */ `
     vec4 sum = vec4(0.0);
     mat3 turned = mat3(1.0);
     float weight = 0.5;
-    for (int i = 0; i < steps; i++) {
+    for (int i = 0; i < min(steps, corners); i++) {
       float shown = resolved(frequency);
       if (shown <= 0.0) break;
       vec4 part = slopedNoise(turned * p * frequency + 17.1 * float(i));
@@ -63,7 +67,7 @@ export const reliefShader = /* glsl */ `
 
 /**
  * Materiales del corte con grano, fragmentos, grietas y vetas. Cada uno deja en `slope` la pendiente
- * de su relieve. De momento solo los usan los astros con `refined` en src/scene/looks.ts.
+ * de su relieve. Solo los usan los astros con `refined` en src/scene/looks.ts: los satélites.
  */
 export const refinedMaterialsShader = /* glsl */ `
   vec3 slope;
@@ -88,7 +92,7 @@ export const refinedMaterialsShader = /* glsl */ `
     vec3 towards = vec3(0.0);
     vec3 beside = vec3(0.0);
     vec3 id = vec3(0.0);
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < corners; i++) {
       vec3 cell = base + vec3(i & 1, (i >> 1) & 1, (i >> 2) & 1);
       vec3 own = hash3(cell);
       vec3 offset = p - (cell + 0.5 + 0.66 * (own - 0.5));
@@ -213,6 +217,95 @@ export const refinedMaterialsShader = /* glsl */ `
     dust += resolved(140.0) * (0.30 * smoothstep(0.72, 0.9, speck) - 0.24 * smoothstep(0.28, 0.1, speck));
     slope = relief + 0.035 * grain.yzw * (1.0 - left);
     return Look(base * 1.12 * color * dust, 0.0, 0.02);
+  }
+
+  // Roca de una pieza, atravesada por grietas abiertas que dejan huecos.
+  Look fracturedRock(vec3 p, vec3 base) {
+    Look look = rock(p, base);
+    vec3 solidSlope = slope;
+    vec4 bend = layered(p + 5.3, 3.4, 0.55, 3);
+    vec3 bent = p + 0.03 * bend.yzw * 0.3 + 0.02 * bend.x + 0.012 * layered(p + 1.9, 15.0, 0.55, 3).x;
+    float open = 0.0;
+    vec3 rim = vec3(0.0);
+    float frequency = 2.7;
+    // Cada bloque se aparta un poco más o un poco menos de sus vecinos: el hueco no mide siempre igual.
+    for (int i = 0; i < 2; i++) {
+      Piece block = pieces(bent * frequency + 13.0 * float(i));
+      float width = i == 0 ? 0.15 * smoothstep(-0.20, 0.22, bend.x) * (0.35 + 1.3 * block.id.x)
+        : 0.11 * smoothstep(0.02, 0.20, -bend.x);
+      float soft = max(0.035, frequency * pixelSize);
+      float hole = 1.0 - smoothstep(width - 0.5 * soft, width + 0.5 * soft, block.gap);
+      float near = 1.0 - smoothstep(width, width + 0.16, block.gap);
+      hole *= smoothstep(0.0, 0.02, width);
+      near *= smoothstep(0.0, 0.03, width);
+      open = max(open, hole);
+      rim += (1.0 - hole) * near * 0.8 * block.away;
+      look.color *= 1.0 - 0.35 * near;
+      frequency *= 2.6;
+    }
+    // El fondo de los huecos queda en sombra.
+    look.color = mix(look.color, base * 0.10, 0.92 * open);
+    slope = (solidSlope + rim) * (1.0 - open);
+    return look;
+  }
+
+  // Fragmentos de roca oscura presos en hielo claro: se distinguen por el tono, el grano y el brillo.
+  Look icyRock(vec3 p, vec3 base) {
+    vec4 cloudy = layered(p, 2.4, 0.55, 3);
+    vec4 grain = layered(p + 3.7, 21.0, 0.56, octaves);
+    vec3 bent = p + 0.03 * cloudy.yzw * 0.3 + 0.016 * grain.x;
+    // La roca abunda más en unas zonas que en otras.
+    float plenty = 0.21 + 0.55 * cloudy.x;
+    float stone = 0.0;
+    float tone = 0.0;
+    vec3 rim = vec3(0.0);
+    float frequency = 6.5;
+    for (int i = 0; i < 3; i++) {
+      Piece piece = pieces(bent * frequency + 11.0 * float(i));
+      float soft = max(0.05, frequency * pixelSize);
+      float width = 0.05 + 0.14 * piece.id.y;
+      float body = step(1.0 - plenty, piece.id.x) * smoothstep(width - 0.5 * soft, width + 0.5 * soft, piece.gap);
+      body *= (1.0 - stone) * resolved(0.6 * frequency);
+      float rounded = smoothstep(width, width + 0.25, piece.gap);
+      stone += body;
+      tone += body * mix(0.70, 1.35, piece.id.z) * mix(0.72, 1.0, rounded);
+      rim += body * (0.6 * (1.0 - rounded) * piece.away + 0.4 * (piece.id - 0.5));
+      frequency *= 2.35;
+    }
+    float speck = resolved(140.0) * (slopedNoise(p * 140.0).x - 0.5);
+    vec3 rocky = base * vec3(0.54, 0.48, 0.42) * tone * (1.0 + 1.1 * grain.x + 0.7 * speck);
+
+    float crack = fracture(p + 0.010 * cloudy.yzw + 0.03 * grain.x + 31.7, 3.1, 0.0032) * smoothstep(-0.06, 0.05, -cloudy.x);
+    vec3 frozen = dot(base, vec3(0.3, 0.5, 0.2)) * vec3(1.42, 1.62, 1.74) * (0.97 + 0.40 * cloudy.x + 0.42 * grain.x + 0.16 * speck);
+    frozen = mix(frozen, base * vec3(0.62, 0.86, 1.02), 0.7 * crack);
+
+    slope = rim + 0.03 * grain.yzw * stone + (1.0 - stone) * (0.012 * grain.yzw + 0.035 * cloudy.yzw);
+    return Look(frozen * (1.0 - stone) + rocky, 0.0, 0.6 * (1.0 - stone));
+  }
+
+  // Cristales de metal encajados: cada uno refleja la luz de una manera, con un rayado muy fino.
+  Look solidMetal(vec3 p, vec3 base) {
+    vec4 broad = layered(p, 3.0, 0.55, 3);
+    vec4 grain = layered(p + 3.7, 30.0, 0.55, octaves);
+    Piece crystal = pieces((p + 0.02 * broad.yzw * 0.3 + 0.004 * grain.x) * 11.0);
+    float joint = 1.0 - smoothstep(0.0, max(0.045, 11.0 * pixelSize), crystal.gap);
+    vec3 along = normalize(crystal.id - 0.5 + vec3(0.001));
+    float reach = dot(p, along) * 170.0;
+    float brushed = resolved(170.0) * (slopedNoise(vec3(reach, crystal.id.xy * 40.0)).x - 0.5);
+    vec3 color = base * (0.92 + 0.26 * (crystal.id.y - 0.5) + 0.20 * broad.x + 0.34 * grain.x + 0.16 * brushed);
+    color *= 1.0 - 0.22 * joint;
+    slope = 0.42 * (crystal.id - 0.5) + 0.010 * grain.yzw + 0.10 * brushed * along;
+    return Look(color, 0.0, 0.6);
+  }
+
+  // Agua: corrientes anchas con hilos finos, sin grietas ni brillo de metal.
+  Look fluid(vec3 p, vec3 base, float t) {
+    vec4 bend = layered(p + vec3(0.0, 0.0, t), 1.9, 0.5, 2);
+    vec4 current = layered(p + 0.05 * bend.yzw + vec3(0.0, 0.08 * t, 0.0), 3.6, 0.52, octaves);
+    float bright = clamp(0.5 + 1.2 * current.x, 0.0, 1.0);
+    float thread = 1.0 - smoothstep(0.0, 0.10, abs(current.x + 0.4 * bend.x));
+    slope = 0.07 * current.yzw;
+    return Look(base * mix(0.68, 1.14, bright) + vec3(0.06, 0.09, 0.10) * thread * bright, 0.0, 0.35);
   }
 
   Look liquidMetal(vec3 p, vec3 base, float t) {

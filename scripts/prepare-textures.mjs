@@ -1,7 +1,9 @@
 // Genera las texturas ligeras de src/assets a partir de los mapas originales.
 // Uso: node scripts/prepare-textures.mjs <sun|mercury|venus|earth|moon|mars|phobos|deimos|jupiter|io|europa|ganymede|callisto|saturn|mimas|enceladus|tethys|dione|rhea|titan|iapetus|uranus|miranda|ariel|umbriel|titania|oberon|neptune|triton|pluto|charon> <carpeta con los originales>
 // Los archivos necesarios y sus enlaces están en el README. Usa sharp, que se instala con Astro.
+import { createReadStream } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
+import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
@@ -20,43 +22,22 @@ const generators = {
   io: () => writeSurfaces(`${source}/surface.tif`, 90, [8192, 2048]),
   // Tonos de las zonas oscuras y claras, cercanos a los de las fotos en color natural de la NASA, y
   // brillo de esas zonas en el mapa, que es en blanco y negro. Valores ilustrativos.
-  europa: async () =>
-    writeSurfaces(await tintMap({ dark: [136, 106, 80], bright: [246, 241, 232], range: [95, 190] })),
-  ganymede: async () =>
-    writeSurfaces(await tintMap({ dark: [70, 52, 38], bright: [218, 203, 187], range: [36, 132] })),
-  callisto: async () =>
-    writeSurfaces(await tintMap({ dark: [52, 43, 37], bright: [214, 199, 182], range: [32, 122] })),
+  europa: () => prepareMosaic({ dark: [136, 106, 80], bright: [246, 241, 232], range: [95, 190], startsAtZero: true }),
+  ganymede: () => prepareMosaic({ dark: [70, 52, 38], bright: [218, 203, 187], range: [36, 132], startsAtZero: true }),
+  callisto: () => prepareMosaic({ dark: [52, 43, 37], bright: [214, 199, 182], range: [32, 122], startsAtZero: true }),
   saturn: () => Promise.all([prepareSaturnClouds(), prepareSaturnRings()]),
-  // Casi grises, como el hielo sucio. Valores ilustrativos.
-  mimas: async () =>
-    writeSurfaces(await tintMap({ dark: [98, 95, 91], bright: [224, 221, 215], range: [43, 194] })),
-  enceladus: async () =>
-    writeSurfaces(await tintMap({ dark: [146, 154, 160], bright: [250, 252, 253], range: [64, 196] })),
-  tethys: async () =>
-    writeSurfaces(
-      await tintMap({
-        dark: [122, 119, 113],
-        bright: [245, 242, 236],
-        range: [56, 187],
-        input: `${source}/surface.tif`,
-        width: 8192,
-      }),
-      80,
-      [8192, 2048],
-    ),
-  dione: async () =>
-    writeSurfaces(await tintMap({ dark: [92, 90, 88], bright: [234, 232, 228], range: [53, 204] })),
-  rhea: async () =>
-    writeSurfaces(await tintMap({ dark: [100, 96, 90], bright: [230, 225, 216], range: [66, 169] })),
+  // Casi grises, como el hielo sucio. Valores ilustrativos. El original de Mimas mide 5760 píxeles.
+  mimas: () => prepareMosaic({ dark: [98, 95, 91], bright: [224, 221, 215], range: [43, 194], width: 5760 }),
+  enceladus: prepareEnceladus,
+  tethys: () => prepareMosaic({ dark: [122, 119, 113], bright: [245, 242, 236], range: [56, 187] }),
+  dione: () => prepareMosaic({ dark: [92, 90, 88], bright: [234, 232, 228], range: [53, 204] }),
+  rhea: () => prepareMosaic({ dark: [100, 96, 90], bright: [230, 225, 216], range: [66, 169] }),
   // El mapa es de luz infrarroja, que atraviesa la niebla; el naranja es el de la niebla.
   titan: async () =>
     writeSurfaces(await tintMap({ dark: [84, 52, 24], bright: [222, 168, 98], range: [32, 214] })),
-  // El original reduce el contraste entre el lado oscuro y el claro.
-  iapetus: async () =>
-    writeSurfaces(await tintMap({ dark: [58, 43, 31], bright: [232, 222, 205], range: [66, 185] })),
-  // Tonos ilustrativos. La imagen de 1024 píxeles es la que se ve junto al planeta.
-  phobos: async () =>
-    writeSurfaces(await tintMap({ dark: [58, 50, 44], bright: [168, 152, 138], range: [70, 220] }), 80, [2048, 1024]),
+  // El original reduce el contraste entre el lado oscuro y el claro. Mide 5760 píxeles.
+  iapetus: () => prepareMosaic({ dark: [58, 43, 31], bright: [232, 222, 205], range: [66, 185], width: 5760 }),
+  phobos: preparePhobos,
   deimos: prepareDeimos,
   // Voyager 2 solo fotografió el sur.
   miranda: () => prepareJplMoon({ dark: [92, 92, 92], bright: [226, 226, 224], range: [40, 200] }),
@@ -67,17 +48,15 @@ const generators = {
   uranus: () => Promise.all([prepareUranusClouds(), prepareUranusRings()]),
   neptune: () => Promise.all([prepareNeptuneClouds(), prepareNeptuneRings()]),
   // El color original está realzado: se conserva una parte y se acerca al de la foto de la NASA (PIA00317).
-  triton: async () =>
-    writeSurfaces(
-      await tintMap({
-        dark: [82, 74, 66],
-        bright: [228, 209, 200],
-        range: [60, 215],
-        ownColour: 0.2,
-        gapTone: 115,
-        whiteGap: 'north',
-      }),
-    ),
+  triton: () =>
+    prepareMosaic({
+      dark: [82, 74, 66],
+      bright: [228, 209, 200],
+      range: [60, 215],
+      ownColour: 0.2,
+      gapTone: 115,
+      blackGap: 'north',
+    }),
   pluto: preparePluto,
   charon: prepareCharon,
 };
@@ -247,7 +226,8 @@ async function prepareMoon() {
   const halfMetres = new Uint16Array(data.buffer, data.byteOffset, data.length / 2);
   if (halfMetres.length !== WIDTH * HEIGHT) throw new Error('elevation.tif no es de un solo canal');
   const elevation = Float32Array.from(halfMetres, (value) => value / 2);
-  await Promise.all([writeSurfaces(`${source}/surface.tif`), writeNormals(elevation, 0.0006)]);
+  await writeNormals(elevation, 0.0006);
+  await writeSurfaces(`${source}/surface.tif`, 82, [8192, 2048]);
 }
 
 async function preparePluto() {
@@ -262,9 +242,12 @@ async function prepareCharon() {
     dark: [66, 54, 47],
     bright: [214, 209, 203],
     range: [20, 215],
-    whiteGap: 'south',
+    blackGap: 'south',
+    input: `${source}/surface.tif`,
+    width: 8192,
   });
-  await Promise.all([writeSurfaces(surface, 75), writeNormals(elevation, 0.0006)]);
+  await writeSurfaces(surface, 80, [8192, 2048]);
+  await writeNormals(elevation, 0.0006);
 }
 
 /** Lee un TIFF sin comprimir: enteros de 16 bits con signo (metros), tras una cabecera. `firstColumn` es la columna de la longitud 180°. */
@@ -329,17 +312,16 @@ async function naturalPluto() {
 
 /**
  * Da color a un mapa en blanco y negro y rellena las zonas sin fotos, que están en negro junto a los
- * polos o, con `whiteGap`, en blanco en ese hemisferio. `ownColour` es la parte del color del mapa que
- * se conserva, y `gapTone`, el brillo del relleno lejos de las fotos (si falta, el medio del mapa).
+ * polos. `ownColour` es la parte del color del mapa que se conserva, y `gapTone`, el brillo del
+ * relleno lejos de las fotos (si falta, el medio del mapa).
  */
 async function tintMap({
   dark,
   bright,
   range: [black, white],
   ownColour = 0,
-  whiteGap,
   gapTone,
-  blackGap = false,
+  blackGap,
   input = `${source}/surface.jpg`,
   width = 4096,
 }) {
@@ -354,21 +336,15 @@ async function tintMap({
   const colours = await sharp(input).resize(width, height, { fit: 'fill' }).toColourspace('srgb').raw().toBuffer();
 
   // Las zonas sin fotos en negro están siempre a más de 45° de latitud. Con `blackGap`, son las que
-  // empiezan en el polo norte, lleguen hasta donde lleguen: así no se borran las sombras del terreno.
+  // empiezan en ese polo, lleguen hasta donde lleguen: así no se borran las sombras del terreno.
   const EMPTY = 14; // más oscuro que cualquier terreno
   const known = Buffer.alloc(width * height, 255);
   grey.forEach((value, i) => {
     const row = Math.floor(i / width);
-    if (whiteGap) {
-      const inGap = whiteGap === 'north' ? row < height / 2 : row >= height / 2;
-      // Un punto blanco aislado es terreno; en un hueco, también lo son los de alrededor.
-      if (inGap && grey[i] > 248 && (grey[i - 8] > 248 || grey[i + 8] > 248)) known[i] = 0;
-      return;
-    }
     if (value < EMPTY && !blackGap && (row < height / 4 || row >= (3 * height) / 4)) known[i] = 0;
   });
   if (blackGap) {
-    const pending = Array.from({ length: width }, (_, i) => i);
+    const pending = Array.from({ length: width }, (_, i) => (blackGap === 'north' ? i : width * (height - 1) + i));
     while (pending.length > 0) {
       const i = pending.pop();
       if (known[i] === 0 || grey[i] >= EMPTY) continue;
@@ -379,24 +355,38 @@ async function tintMap({
       if (row < height - 1) pending.push(i + width);
     }
   }
-  // El mapa continúa por los lados, así que se amplía antes de difuminarlo.
-  const MARGIN = 256;
+  // El mapa continúa por los lados, así que se amplía antes de difuminarlo. Se difumina en pequeño,
+  // que da lo mismo y es mucho más rápido.
+  const reduced = { width: 1024, height: 512 };
+  const MARGIN = 64;
   const blur = async (pixels, sigma) => {
-    const extended = await sharp(pixels, { raw: { width, height, channels: 1 } })
+    const small = await sharp(pixels, { raw: { width, height, channels: 1 } })
+      .resize(reduced.width, reduced.height, { fit: 'fill', kernel: 'linear' })
+      .toColourspace('b-w')
+      .raw()
+      .toBuffer();
+    const extended = await sharp(small, { raw: { ...reduced, channels: 1 } })
       .extend({ left: MARGIN, right: MARGIN, extendWith: 'repeat' })
+      .toColourspace('b-w')
       .raw()
       .toBuffer({ resolveWithObject: true });
-    return sharp(extended.data, { raw: extended.info })
-      .blur(sigma)
-      .extract({ left: MARGIN, top: 0, width, height })
+    const soft = await sharp(extended.data, { raw: extended.info }).blur(sigma).toColourspace('b-w').raw().toBuffer();
+    const scale = width / reduced.width;
+    const enlarged = await sharp(soft, { raw: extended.info })
+      .resize(extended.info.width * scale, height, { fit: 'fill', kernel: 'cubic' })
+      .toColourspace('b-w')
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    return sharp(enlarged.data, { raw: enlarged.info })
+      .extract({ left: MARGIN * scale, top: 0, width, height })
       .toColourspace('b-w')
       .raw()
       .toBuffer();
   };
   const [edge, nearby, nearbyKnown] = await Promise.all([
-    blur(known, 20),
-    blur(grey.map((value, i) => (known[i] ? value : 0)), 70),
-    blur(known, 70),
+    blur(known, 5),
+    blur(grey.map((value, i) => (known[i] ? value : 0)), 17.5),
+    blur(known, 17.5),
   ]);
   const average = gapTone ?? grey.reduce((sum, value, i) => sum + (known[i] ? value : 0), 0) / known.filter(Boolean).length;
   const map = Buffer.alloc(width * height * 3);
@@ -678,41 +668,47 @@ function averageElevation(width, height, firstColumn, valueAt) {
  * mitades para que quede en el centro, como en los demás.
  */
 async function prepareDeimos() {
-  const original = sharp(`${source}/surface.png`);
-  const { width, height } = await original.metadata();
-  const half = width / 2;
-  const [first, second] = await Promise.all(
-    [0, half].map((left) => original.clone().extract({ left, top: 0, width: half, height }).toBuffer()),
-  );
-  const input = await sharp({ create: { width, height, channels: 3, background: '#000' } })
-    .composite([
-      { input: second, left: 0, top: 0 },
-      { input: first, left: half, top: 0 },
-    ])
-    .png()
-    .toBuffer();
+  const input = await swapHalves('surface.png');
   const tones = { dark: [70, 60, 52], bright: [190, 172, 154], range: [80, 220] };
   await writeSurfaces(await tintMap({ ...tones, input }), 85);
 
-  // El modelo da un punto cada 5° de latitud y de longitud: basta con guardar su distancia al centro.
-  const STEP = 5;
-  const [columns, rows] = [360 / STEP, 180 / STEP + 1];
-  const radii = new Array(columns * rows).fill(null);
-  for (const line of (await readFile(`${source}/shape.obj`, 'utf8')).split('\n')) {
+  // El modelo da un punto cada 5° de latitud y de longitud.
+  await writeShape(5);
+}
+
+/** Fobos: mosaico y modelo de su forma, que tiene un millón y medio de puntos. */
+async function preparePhobos() {
+  await prepareMosaic({ dark: [58, 50, 44], bright: [168, 152, 138], range: [70, 220] });
+  await writeShape(3);
+}
+
+/** Guarda la forma de un modelo (`shape.obj`): la distancia media al centro cada `step` grados. */
+async function writeShape(step) {
+  const [columns, rows] = [360 / step, 180 / step + 1];
+  const sums = new Float64Array(columns * rows);
+  const counts = new Uint32Array(columns * rows);
+  for await (const line of createInterface({ input: createReadStream(`${source}/shape.obj`) })) {
     const [kind, ...numbers] = line.trim().split(/\s+/);
     if (kind !== 'v') continue;
     const [x, y, z] = numbers.map(Number);
     const radius = Math.hypot(x, y, z);
-    const row = Math.round((90 - (Math.asin(z / radius) * 180) / Math.PI) / STEP);
-    const column = Math.round((Math.atan2(y, x) * 180) / Math.PI / STEP + columns) % columns;
-    if (row === 0 || row === rows - 1) radii.fill(radius, row * columns, (row + 1) * columns);
-    else radii[row * columns + column] = radius;
+    const row = Math.round((90 - (Math.asin(z / radius) * 180) / Math.PI) / step);
+    const column = Math.round((Math.atan2(y, x) * 180) / Math.PI / step + columns) % columns;
+    // Un polo es un solo punto: vale para todas las longitudes.
+    const i = row * columns + (row === 0 || row === rows - 1 ? 0 : column);
+    sums[i] += radius;
+    counts[i]++;
   }
-  if (radii.includes(null)) throw new Error('Al modelo de Deimos le faltan puntos');
+  const radii = Array.from(sums, (_, i) => {
+    const row = Math.floor(i / columns);
+    const from = row === 0 || row === rows - 1 ? row * columns : i;
+    return sums[from] / counts[from];
+  });
+  if (radii.some(Number.isNaN)) throw new Error('Al modelo le faltan puntos');
   // En radios de la esfera del mismo volumen, para que el tamaño medio sea el de los demás astros.
   let [cubes, weights] = [0, 0];
   radii.forEach((radius, i) => {
-    const weight = Math.sin((Math.floor(i / columns) * STEP * Math.PI) / 180);
+    const weight = Math.sin((Math.floor(i / columns) * step * Math.PI) / 180);
     cubes += radius ** 3 * weight;
     weights += weight;
   });
@@ -722,10 +718,53 @@ async function prepareDeimos() {
   await writeFile(`${output}shape.json`, `${JSON.stringify(shape)}\n`);
 }
 
+/** Pone en el centro el meridiano 0 de un mapa que empieza en él. Con `width`, antes lo reduce. */
+async function swapHalves(file, width) {
+  const original = sharp(typeof file === 'string' ? `${source}/${file}` : file);
+  const reduced = width ? original.resize(width, width / 2, { fit: 'fill' }) : original;
+  const { data, info } = await reduced.toColourspace('srgb').removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const stride = info.width * info.channels;
+  const half = Math.floor(info.width / 2) * info.channels;
+  for (let row = 0; row < data.length; row += stride) {
+    const first = Buffer.from(data.subarray(row, row + half));
+    data.copyWithin(row, row + half, row + stride);
+    first.copy(data, row + stride - half);
+  }
+  return sharp(data, { raw: info }).png({ compressionLevel: 1 }).toBuffer();
+}
+
+/** El mosaico de Encélado empieza en el meridiano 0 y guarda el brillo en decimales, sin una escala fija. */
+async function prepareEnceladus() {
+  const [LOWEST, HIGHEST] = [6400, 14250]; // el 99,8 % de los píxeles están entre estos valores
+  const { data, info } = await sharp(`${source}/surface.tif`)
+    .extractChannel(0)
+    .raw({ depth: 'float' })
+    .toBuffer({ resolveWithObject: true });
+  const values = new Float32Array(data.buffer, data.byteOffset, data.length / 4);
+  // Donde no hay dato, un número negativo enorme que se queda en 0.
+  const grey = new Uint8ClampedArray(values.length);
+  for (let i = 0; i < grey.length; i++) grey[i] = ((values[i] - LOWEST) / (HIGHEST - LOWEST)) * 255;
+  const { width, height } = info;
+  const image = await sharp(grey, { raw: { width, height, channels: 1 } }).png().toBuffer();
+  await prepareMosaic({
+    dark: [146, 154, 160],
+    bright: [250, 252, 253],
+    range: [80, 184],
+    input: await swapHalves(image, 8192),
+  });
+}
+
+/** Mosaicos en blanco y negro completos: una versión grande, para la calidad alta, y otra de 2048. */
+async function prepareMosaic({ width = 8192, startsAtZero = false, ...tones }) {
+  // Unos empiezan en el meridiano 180 y otros, en el 0.
+  const input = startsAtZero ? await swapHalves('surface.tif', width) : `${source}/surface.tif`;
+  await writeSurfaces(await tintMap({ input, width, ...tones }), 82, [width, 2048]);
+}
+
 /** Mapas de JPL, de 1440 píxeles, con el norte sin fotos en negro. */
 async function prepareJplMoon(tones) {
   const input = `${source}/surface.tif`;
-  await writeSurfaces(await tintMap({ ...tones, blackGap: true, input }), 85, [1440, 1024]);
+  await writeSurfaces(await tintMap({ ...tones, blackGap: 'north', input }), 85, [1440, 1024]);
 }
 
 function writeSurfaces(image = `${source}/surface.jpg`, quality = 80, widths = [4096, 2048]) {

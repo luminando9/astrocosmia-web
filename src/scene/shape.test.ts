@@ -1,6 +1,7 @@
 import { CircleGeometry, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import grid from '../assets/deimos/shape.json';
+import phobosGrid from '../assets/phobos/shape.json';
 import { bodies } from '../data';
 import { createSphere, CUT_ANGLE } from './planet';
 import { applyShape, createShape } from './shape';
@@ -59,5 +60,26 @@ describe('forma de Deimos', () => {
     points(surface).forEach((point, i) => {
       expect(new Vector3().fromBufferAttribute(normal, i).dot(point)).toBeGreaterThan(0);
     });
+  });
+});
+
+describe('forma de Fobos', () => {
+  const shape = createShape(phobosGrid);
+  const MEAN = 11.12; // radio de la esfera del mismo volumen, en km
+
+  it('tiene el tamaño de la ficha y apunta a Marte con su eje más largo', () => {
+    // El modelo se promedia en celdas de 3°, así que se admite el doble del margen de la ficha.
+    const { value, uncertainty } = bodies.phobos.properties.meanRadius;
+    expect(Math.abs(MEAN - (value ?? NaN))).toBeLessThanOrEqual(2 * (uncertainty ?? 0));
+    const across = (latitude: number, longitude: number): number =>
+      (shape.radiusAt(towards(latitude, longitude)) + shape.radiusAt(towards(-latitude, longitude + 180))) * MEAN;
+    expect(across(0, 0)).toBeGreaterThan(across(0, 90));
+    expect(across(0, 90)).toBeGreaterThan(across(90, 0));
+  });
+
+  it('se hunde en el cráter Stickney, donde está en el mapa', () => {
+    const floor = shape.radiusAt(towards(0, -49));
+    expect(floor).toBeLessThan(shape.radiusAt(towards(0, -20)) - 0.05);
+    expect(floor).toBeLessThan(shape.radiusAt(towards(0, -80)) - 0.02);
   });
 });

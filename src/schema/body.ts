@@ -109,6 +109,8 @@ export const MATERIALS = [
   'icyRock',
   /** Fragmentos de roca poco unidos, con huecos entre ellos. */
   'rubble',
+  /** Roca de una pieza, con grietas abiertas que dejan huecos. */
+  'fracturedRock',
 ] as const;
 
 export const STATES = [
@@ -147,7 +149,7 @@ export const SUBSTANCES = [
   'hydratedSilicates',
 ] as const;
 
-const SOLID_MATERIALS: readonly string[] = ['solidMetal', 'rock', 'ice', 'icyRock', 'rubble'];
+const SOLID_MATERIALS: readonly string[] = ['solidMetal', 'rock', 'ice', 'icyRock', 'rubble', 'fracturedRock'];
 const SOLID_STATES: readonly string[] = ['solid', 'deformableSolid', 'partlyMolten'];
 
 /** De dónde sale un dato que no es una cifra. */

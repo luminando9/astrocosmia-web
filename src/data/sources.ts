@@ -3,6 +3,7 @@ import type { BodyId } from './index';
 const EARTH_OBSERVATORY = 'https://science.nasa.gov/earth/earth-observatory';
 const ASTROPEDIA = 'https://astrogeology.usgs.gov/search/map';
 const JPL_MAPS = 'https://space.jpl.nasa.gov/tmaps';
+const NASA_IMAGE_POLICY = 'https://www.nasa.gov/nasa-brand-center/images-and-media/';
 const JPL_IMAGE_POLICY = 'https://www.jpl.nasa.gov/jpl-image-use-policy/';
 
 /** Origen de las imágenes de cada astro. `licence` son sus condiciones de uso, si hay que enlazarlas. */
@@ -24,17 +25,22 @@ export const IMAGE_SOURCES = {
   moon: {
     surface: 'https://svs.gsfc.nasa.gov/4720/',
     relief: 'https://svs.gsfc.nasa.gov/4720/',
+    licence: NASA_IMAGE_POLICY,
   },
   mars: {
     surface: `${ASTROPEDIA}/mars_viking_colorized_global_mosaic_232m`,
     relief: 'https://pds-geosciences.wustl.edu/missions/mgs/megdr.html',
   },
-  phobos: { surface: `${ASTROPEDIA}/phobos_viking_global_mosaic_5m` },
+  phobos: {
+    surface: `${ASTROPEDIA}/phobos_viking_global_mosaic_5m`,
+    shape: 'https://naif.jpl.nasa.gov/pub/naif/MEX/kernels/dsk/',
+    licence: NASA_IMAGE_POLICY,
+  },
   deimos: {
     surface:
       'https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mars/deimos_simp_cyl.map&service=WMS&request=GetCapabilities',
     shape: 'https://naif.jpl.nasa.gov/pub/naif/MEX/kernels/dsk/',
-    licence: 'https://www.nasa.gov/nasa-brand-center/images-and-media/',
+    licence: NASA_IMAGE_POLICY,
   },
   jupiter: {
     surface: 'https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/',
@@ -56,12 +62,18 @@ export const IMAGE_SOURCES = {
     surface: 'https://archive.stsci.edu/hlsp/opal/opal-saturn-cycle-32',
     rings: 'https://science.nasa.gov/photojournal/a-full-sweep-of-saturns-rings/',
   },
-  mimas: { surface: 'https://science.nasa.gov/photojournal/mimas-global-map-june-2017/' },
+  mimas: {
+    surface: 'https://science.nasa.gov/photojournal/mimas-global-map-june-2017/',
+    licence: JPL_IMAGE_POLICY,
+  },
   enceladus: { surface: `${ASTROPEDIA}/enceladus-cassini-global-mosaic-100m-schenk` },
   tethys: { surface: `${ASTROPEDIA}/tethys_cassini_global_mosaic_293m` },
   dione: { surface: `${ASTROPEDIA}/dione_cassini_voyager_global_mosaic_154m` },
   rhea: { surface: `${ASTROPEDIA}/rhea_cassini_voyager_global_mosaic_417m` },
-  titan: { surface: 'https://science.nasa.gov/photojournal/titan-global-map-june-2015/' },
+  titan: {
+    surface: 'https://science.nasa.gov/photojournal/titan-global-map-june-2015/',
+    licence: JPL_IMAGE_POLICY,
+  },
   iapetus: { surface: `${ASTROPEDIA}/iapetus_cassini_voyager_global_mosaic_803m` },
   uranus: {
     surface: 'https://archive.stsci.edu/hlsp/opal/opal-uranus-cycle-29',

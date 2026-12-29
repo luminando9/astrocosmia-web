@@ -244,7 +244,11 @@ export const en: Translation = {
       },
       imagesNote:
         'This is a mosaic of satellite images with adjusted natural tones. Near the poles, the image has less detail and no colour. The relief is exaggerated to make it visible.',
-      images: { surface: 'Surface: LRO spacecraft camera, NASA', relief: 'Relief: LOLA altimeter, NASA' },
+      images: {
+        surface: 'Surface: LRO spacecraft camera, NASA',
+        relief: 'Relief: LOLA altimeter, NASA',
+        licence: 'NASA media use conditions',
+      },
     },
     mars: {
       name: 'Mars',
@@ -270,7 +274,7 @@ export const en: Translation = {
     phobos: {
       name: 'Phobos',
       sceneLabel: '3D model of Phobos',
-      scaleNote: 'Drawn undivided and as a sphere, although it is really irregular.',
+      scaleNote: 'Drawn undivided. Its shape comes from a model made from pictures; the cracks and gaps inside are illustrative.',
       interiorNotes: {
         porousRock: 'The temperature at the top is midway between the highest and lowest measured. The pressure at the centre is very low because it is so small.',
       },
@@ -288,7 +292,9 @@ export const en: Translation = {
       imagesNote:
         'This is a black-and-white mosaic given illustrative tones. The large crater is Stickney.',
       images: {
-        surface: 'Surface: Phil Stooke, from Viking orbiter images; USGS and Planetary Data System (public domain)',
+        surface: 'Surface: Phil Stooke, from pictures by the Viking orbiters and other spacecraft; USGS and Planetary Data System (public domain)',
+        shape: 'Shape: model by Robert Gaskell from Viking orbiter pictures, NASA Planetary Data System',
+        licence: 'NASA media use conditions',
       },
     },
     deimos: {
@@ -383,8 +389,9 @@ export const en: Translation = {
       },
       imagesNote:
         'This is a black-and-white mosaic given tones close to those of a natural-colour picture. Some areas were photographed from closer than others, so the edges between pictures are visible. An area near the south pole has been filled in.',
+      unseenArea: 'an area near the south pole. It has been filled in from the surrounding terrain.',
       images: {
-        surface: 'Surface: Galileo and Voyager spacecraft, NASA and USGS',
+        surface: 'Surface: Galileo and Voyager spacecraft. Map by Tammy Becker, USGS',
         colour: 'Colour: picture from the Galileo spacecraft, NASA',
       },
     },
@@ -410,8 +417,9 @@ export const en: Translation = {
       },
       imagesNote:
         'This is a black-and-white mosaic, brightened and given tones close to those of a natural-colour picture. The edges between pictures with different detail are visible. Some areas near the poles have been filled in.',
+      unseenArea: 'areas near both poles. They have been filled in from the surrounding terrain.',
       images: {
-        surface: 'Surface: Galileo and Voyager spacecraft, NASA and USGS',
+        surface: 'Surface: Galileo and Voyager spacecraft, NASA and USGS (public domain)',
         colour: 'Colour: picture from the Galileo spacecraft, NASA',
       },
     },
@@ -436,8 +444,9 @@ export const en: Translation = {
       },
       imagesNote:
         'This is a black-and-white mosaic given illustrative tones. It has been brightened a lot: in reality, Callisto is the darkest of Jupiter’s four large moons. The edges between pictures with different detail are visible, and some areas near the poles have been filled in.',
+      unseenArea: 'areas near both poles. They have been filled in from the surrounding terrain.',
       images: {
-        surface: 'Surface: Galileo and Voyager spacecraft, NASA and USGS',
+        surface: 'Surface: Galileo and Voyager spacecraft, NASA and USGS (public domain)',
         colour: 'Colour: picture from the Galileo spacecraft, NASA',
       },
     },
@@ -482,7 +491,10 @@ export const en: Translation = {
       },
       imagesNote:
         'This is a black-and-white mosaic given illustrative, almost grey tones. The large crater is Herschel, almost a third of the moon’s diameter. Near the poles the picture is blurrier.',
-      images: { surface: 'Surface: Cassini spacecraft, DLR/NASA/JPL/SSI' },
+      images: {
+        surface: 'Surface: Cassini spacecraft, DLR/NASA/JPL/SSI',
+        licence: 'JPL image use conditions',
+      },
     },
     enceladus: {
       name: 'Enceladus',
@@ -504,7 +516,7 @@ export const en: Translation = {
       },
       imagesNote:
         'This is a black-and-white mosaic given illustrative, almost grey tones. In reality, Enceladus is white and very bright. The jets at the south pole are not drawn.',
-      images: { surface: 'Surface: Cassini spacecraft, Paul Schenk (2024), NASA and USGS' },
+      images: { surface: 'Surface: Cassini spacecraft. Map by Paul Schenk and William McKinnon (2024), Planetary Data System and USGS' },
     },
     tethys: {
       name: 'Tethys',
@@ -544,7 +556,7 @@ export const en: Translation = {
       },
       imagesNote:
         'This is a black-and-white mosaic given illustrative, almost grey tones. The pale lines are large cracks with walls of ice. Near the poles the picture is blurrier.',
-      images: { surface: 'Surface: Cassini and Voyager spacecraft, NASA and USGS' },
+      images: { surface: 'Surface: Cassini and Voyager spacecraft, NASA and USGS (public domain)' },
     },
     rhea: {
       name: 'Rhea',
@@ -564,7 +576,7 @@ export const en: Translation = {
       },
       imagesNote:
         'This is a black-and-white mosaic given illustrative, almost grey tones. The area around the north pole was seen in much less detail.',
-      images: { surface: 'Surface: Cassini and Voyager spacecraft, NASA/JPL/Space Science Institute' },
+      images: { surface: 'Surface: Cassini and Voyager spacecraft. Map by Roatsch, Kersten, Hoffmeister and Wählisch, NASA/JPL/Space Science Institute and USGS (public domain)' },
     },
     titan: {
       name: 'Titan',
@@ -588,7 +600,10 @@ export const en: Translation = {
       },
       imagesNote:
         'This is not how Titan looks from space: an orange haze covers it completely. This is a map made with infrared light, which passes through the haze, given a colour similar to that of the haze. The edges between pictures are visible, especially in the north. The glow of the atmosphere is illustrative.',
-      images: { surface: 'Surface: Cassini spacecraft, NASA/JPL-Caltech/SSI' },
+      images: {
+        surface: 'Surface: Cassini spacecraft, NASA/JPL-Caltech/SSI',
+        licence: 'JPL image use conditions',
+      },
     },
     iapetus: {
       name: 'Iapetus',
@@ -657,6 +672,7 @@ export const en: Translation = {
       },
       imagesNote:
         'This is a black-and-white map given illustrative tones. The large grooved areas are called coronae. Only one spacecraft, Voyager 2, has visited it, in 1986, and it photographed little beyond the south: the rest has been filled with a plain tone. South is at the top here, because that is the side of its spin pole.',
+      unseenArea: 'almost all of the north: Voyager 2 photographed little beyond the south. It has been filled with a plain tone.',
       images: {
         surface: 'Surface: Voyager 2, courtesy NASA/JPL-Caltech/USGS',
         licence: 'JPL image use conditions',
@@ -682,6 +698,7 @@ export const en: Translation = {
       },
       imagesNote:
         'This is a black-and-white map given illustrative tones. The long lines are large faults. Only one spacecraft, Voyager 2, has visited it, in 1986, and it photographed little beyond the south: the rest has been filled with a plain tone. South is at the top here, because that is the side of its spin pole.',
+      unseenArea: 'almost all of the north: Voyager 2 photographed little beyond the south. It has been filled with a plain tone.',
       images: {
         surface: 'Surface: Voyager 2, courtesy NASA/JPL-Caltech/USGS',
         licence: 'JPL image use conditions',
@@ -707,6 +724,7 @@ export const en: Translation = {
       },
       imagesNote:
         'This is a black-and-white map given illustrative tones. It is the darkest of the five large moons of Uranus. The bright patch at the edge is the crater Wunda. Only one spacecraft, Voyager 2, has visited it, in 1986, and it photographed little beyond the south: the rest has been filled with a plain tone. South is at the top here, because that is the side of its spin pole.',
+      unseenArea: 'almost all of the north: Voyager 2 photographed little beyond the south. It has been filled with a plain tone.',
       images: {
         surface: 'Surface: Voyager 2, courtesy NASA/JPL-Caltech/USGS',
         licence: 'JPL image use conditions',
@@ -732,6 +750,7 @@ export const en: Translation = {
       },
       imagesNote:
         'This is a black-and-white map given illustrative tones. The longest fault is Messina Chasmata. Only one spacecraft, Voyager 2, has visited it, in 1986, and it photographed little beyond the south: the rest has been filled with a plain tone. South is at the top here, because that is the side of its spin pole.',
+      unseenArea: 'almost all of the north: Voyager 2 photographed little beyond the south. It has been filled with a plain tone.',
       images: {
         surface: 'Surface: Voyager 2, courtesy NASA/JPL-Caltech/USGS',
         licence: 'JPL image use conditions',
@@ -757,6 +776,7 @@ export const en: Translation = {
       },
       imagesNote:
         'This is a black-and-white map given illustrative tones. The crater Hamlet has a dark floor. Only one spacecraft, Voyager 2, has visited it, in 1986, and it photographed little beyond the south: the rest has been filled with a plain tone. South is at the top here, because that is the side of its spin pole.',
+      unseenArea: 'almost all of the north: Voyager 2 photographed little beyond the south. It has been filled with a plain tone.',
       images: {
         surface: 'Surface: Voyager 2, courtesy NASA/JPL-Caltech/USGS',
         licence: 'JPL image use conditions',
@@ -806,8 +826,9 @@ export const en: Translation = {
       },
       imagesNote:
         'This is a map from the Voyager 2 spacecraft, with the colours softened to bring them closer to those of the NASA picture. The smooth northern part has been filled in: it was not photographed. The opposite side was seen from further away and is blurrier. Triton orbits Neptune in the opposite direction to the other large moons, which is why it spins the other way here.',
+      unseenArea: 'the north. It has been filled with a plain tone.',
       images: {
-        surface: 'Surface: Voyager 2, Paul Schenk (LPI), NASA and USGS',
+        surface: 'Surface: Voyager 2, Paul Schenk (LPI), NASA and USGS (public domain)',
         colour: 'Colour: colour mosaic from Voyager 2, NASA',
       },
     },
@@ -856,6 +877,7 @@ export const en: Translation = {
       },
       imagesNote:
         'This is a black-and-white map from the New Horizons spacecraft given illustrative tones: in reality, Charon is grey, with a dark, reddish north pole. The smooth southern part has been filled in: it was night there when the spacecraft flew past. The side that was not seen up close is blurrier. The relief is exaggerated, and missing where it was not measured.',
+      unseenArea: 'the south, which was in darkness when New Horizons flew past. It has been filled with a plain tone.',
       images: {
         surface: 'Surface: New Horizons, NASA/JHUAPL/SwRI/LPI',
         relief: 'Relief: New Horizons, NASA and USGS',

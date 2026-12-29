@@ -244,7 +244,11 @@ export const fr: Translation = {
       },
       imagesNote:
         'C’est une mosaïque d’images satellite aux teintes naturelles ajustées. Près des pôles, l’image est moins détaillée et sans couleur. Le relief est exagéré pour être visible.',
-      images: { surface: 'Surface : caméra de la sonde LRO, NASA', relief: 'Relief : altimètre LOLA, NASA' },
+      images: {
+        surface: 'Surface : caméra de la sonde LRO, NASA',
+        relief: 'Relief : altimètre LOLA, NASA',
+        licence: 'Conditions d’utilisation des contenus de la NASA',
+      },
     },
     mars: {
       name: 'Mars',
@@ -270,7 +274,7 @@ export const fr: Translation = {
     phobos: {
       name: 'Phobos',
       sceneLabel: 'Modèle 3D de Phobos',
-      scaleNote: 'Dessiné sans division et comme une sphère, alors qu’il est irrégulier.',
+      scaleNote: 'Dessiné sans division. Sa forme est celle d’un modèle établi à partir de photos ; les fissures et les vides de l’intérieur sont illustratifs.',
       interiorNotes: {
         porousRock: 'La température du haut est à mi-chemin entre la plus haute et la plus basse mesurées. La pression au centre est très faible, car il est très petit.',
       },
@@ -288,7 +292,9 @@ export const fr: Translation = {
       imagesNote:
         'C’est une mosaïque en noir et blanc à laquelle on a donné des teintes illustratives. Le grand cratère est Stickney.',
       images: {
-        surface: 'Surface : Phil Stooke, d’après des images des sondes Viking ; USGS et Planetary Data System (domaine public)',
+        surface: 'Surface : Phil Stooke, d’après des photos des sondes Viking et d’autres ; USGS et Planetary Data System (domaine public)',
+        shape: 'Forme : modèle de Robert Gaskell à partir de photos des sondes Viking, Planetary Data System de la NASA',
+        licence: 'Conditions d’utilisation des contenus de la NASA',
       },
     },
     deimos: {
@@ -383,8 +389,9 @@ export const fr: Translation = {
       },
       imagesNote:
         'C’est une mosaïque en noir et blanc à laquelle on a donné des teintes proches de celles d’une photo en couleurs naturelles. Certaines zones ont été photographiées de plus près que d’autres : les bords entre les photos sont donc visibles. Une zone près du pôle Sud a été complétée.',
+      unseenArea: 'une zone près du pôle Sud. Elle a été complétée à partir du terrain voisin.',
       images: {
-        surface: 'Surface : sondes Galileo et Voyager, NASA et USGS',
+        surface: 'Surface : sondes Galileo et Voyager. Carte de Tammy Becker, USGS',
         colour: 'Couleur : photo de la sonde Galileo, NASA',
       },
     },
@@ -410,8 +417,9 @@ export const fr: Translation = {
       },
       imagesNote:
         'C’est une mosaïque en noir et blanc, éclaircie, à laquelle on a donné des teintes proches de celles d’une photo en couleurs naturelles. Les bords entre les photos plus ou moins détaillées sont visibles. Certaines zones près des pôles ont été complétées.',
+      unseenArea: 'des zones près des deux pôles. Elles ont été complétées à partir du terrain voisin.',
       images: {
-        surface: 'Surface : sondes Galileo et Voyager, NASA et USGS',
+        surface: 'Surface : sondes Galileo et Voyager, NASA et USGS (domaine public)',
         colour: 'Couleur : photo de la sonde Galileo, NASA',
       },
     },
@@ -436,8 +444,9 @@ export const fr: Translation = {
       },
       imagesNote:
         'C’est une mosaïque en noir et blanc à laquelle on a donné des teintes illustratives. Elle est très éclaircie : en réalité, Callisto est la plus sombre des quatre grandes lunes de Jupiter. Les bords entre les photos plus ou moins détaillées sont visibles, et certaines zones près des pôles ont été complétées.',
+      unseenArea: 'des zones près des deux pôles. Elles ont été complétées à partir du terrain voisin.',
       images: {
-        surface: 'Surface : sondes Galileo et Voyager, NASA et USGS',
+        surface: 'Surface : sondes Galileo et Voyager, NASA et USGS (domaine public)',
         colour: 'Couleur : photo de la sonde Galileo, NASA',
       },
     },
@@ -482,7 +491,10 @@ export const fr: Translation = {
       },
       imagesNote:
         'C’est une mosaïque en noir et blanc à laquelle on a donné des teintes illustratives, presque grises. Le grand cratère est Herschel, large de près d’un tiers du diamètre de la lune. Près des pôles, l’image est plus floue.',
-      images: { surface: 'Surface : sonde Cassini, DLR/NASA/JPL/SSI' },
+      images: {
+        surface: 'Surface : sonde Cassini, DLR/NASA/JPL/SSI',
+        licence: 'Conditions d’utilisation des images du JPL',
+      },
     },
     enceladus: {
       name: 'Encelade',
@@ -504,7 +516,7 @@ export const fr: Translation = {
       },
       imagesNote:
         'C’est une mosaïque en noir et blanc à laquelle on a donné des teintes illustratives, presque grises. En réalité, Encelade est blanche et très brillante. Les jets du pôle Sud ne sont pas dessinés.',
-      images: { surface: 'Surface : sonde Cassini, Paul Schenk (2024), NASA et USGS' },
+      images: { surface: 'Surface : sonde Cassini. Carte de Paul Schenk et William McKinnon (2024), Planetary Data System et USGS' },
     },
     tethys: {
       name: 'Téthys',
@@ -544,7 +556,7 @@ export const fr: Translation = {
       },
       imagesNote:
         'C’est une mosaïque en noir et blanc à laquelle on a donné des teintes illustratives, presque grises. Les lignes claires sont de grandes fissures aux parois de glace. Près des pôles, l’image est plus floue.',
-      images: { surface: 'Surface : sondes Cassini et Voyager, NASA et USGS' },
+      images: { surface: 'Surface : sondes Cassini et Voyager, NASA et USGS (domaine public)' },
     },
     rhea: {
       name: 'Rhéa',
@@ -564,7 +576,7 @@ export const fr: Translation = {
       },
       imagesNote:
         'C’est une mosaïque en noir et blanc à laquelle on a donné des teintes illustratives, presque grises. La zone du pôle Nord a été vue avec beaucoup moins de détails.',
-      images: { surface: 'Surface : sondes Cassini et Voyager, NASA/JPL/Space Science Institute' },
+      images: { surface: 'Surface : sondes Cassini et Voyager. Carte de Roatsch, Kersten, Hoffmeister et Wählisch, NASA/JPL/Space Science Institute et USGS (domaine public)' },
     },
     titan: {
       name: 'Titan',
@@ -588,7 +600,10 @@ export const fr: Translation = {
       },
       imagesNote:
         'Titan ne ressemble pas à cela depuis l’espace : une brume orange la couvre entièrement. C’est une carte faite en lumière infrarouge, qui traverse la brume, avec une couleur proche de celle de la brume. Les bords entre les photos sont visibles, surtout au nord. Le halo de l’atmosphère est illustratif.',
-      images: { surface: 'Surface : sonde Cassini, NASA/JPL-Caltech/SSI' },
+      images: {
+        surface: 'Surface : sonde Cassini, NASA/JPL-Caltech/SSI',
+        licence: 'Conditions d’utilisation des images du JPL',
+      },
     },
     iapetus: {
       name: 'Japet',
@@ -657,6 +672,7 @@ export const fr: Translation = {
       },
       imagesNote:
         'C’est une carte en noir et blanc à laquelle on a donné des teintes illustratives. Les grandes zones striées s’appellent des couronnes. Une seule sonde, Voyager 2, l’a visitée, en 1986, et elle n’a presque photographié que le sud : le reste a été comblé par une teinte unie. Ici, le sud est en haut, car c’est le côté de son pôle de rotation.',
+      unseenArea: 'presque tout le nord : Voyager 2 n’a presque photographié que le sud. Il a été comblé par une teinte unie.',
       images: {
         surface: 'Surface : Voyager 2, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
         licence: 'Conditions d’utilisation des images du JPL',
@@ -682,6 +698,7 @@ export const fr: Translation = {
       },
       imagesNote:
         'C’est une carte en noir et blanc à laquelle on a donné des teintes illustratives. Les longues lignes sont de grandes failles. Une seule sonde, Voyager 2, l’a visitée, en 1986, et elle n’a presque photographié que le sud : le reste a été comblé par une teinte unie. Ici, le sud est en haut, car c’est le côté de son pôle de rotation.',
+      unseenArea: 'presque tout le nord : Voyager 2 n’a presque photographié que le sud. Il a été comblé par une teinte unie.',
       images: {
         surface: 'Surface : Voyager 2, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
         licence: 'Conditions d’utilisation des images du JPL',
@@ -707,6 +724,7 @@ export const fr: Translation = {
       },
       imagesNote:
         'C’est une carte en noir et blanc à laquelle on a donné des teintes illustratives. C’est la plus sombre des cinq grandes lunes d’Uranus. La tache claire du bord est le cratère Wunda. Une seule sonde, Voyager 2, l’a visitée, en 1986, et elle n’a presque photographié que le sud : le reste a été comblé par une teinte unie. Ici, le sud est en haut, car c’est le côté de son pôle de rotation.',
+      unseenArea: 'presque tout le nord : Voyager 2 n’a presque photographié que le sud. Il a été comblé par une teinte unie.',
       images: {
         surface: 'Surface : Voyager 2, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
         licence: 'Conditions d’utilisation des images du JPL',
@@ -732,6 +750,7 @@ export const fr: Translation = {
       },
       imagesNote:
         'C’est une carte en noir et blanc à laquelle on a donné des teintes illustratives. La plus longue faille est Messina Chasmata. Une seule sonde, Voyager 2, l’a visitée, en 1986, et elle n’a presque photographié que le sud : le reste a été comblé par une teinte unie. Ici, le sud est en haut, car c’est le côté de son pôle de rotation.',
+      unseenArea: 'presque tout le nord : Voyager 2 n’a presque photographié que le sud. Il a été comblé par une teinte unie.',
       images: {
         surface: 'Surface : Voyager 2, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
         licence: 'Conditions d’utilisation des images du JPL',
@@ -757,6 +776,7 @@ export const fr: Translation = {
       },
       imagesNote:
         'C’est une carte en noir et blanc à laquelle on a donné des teintes illustratives. Le cratère Hamlet a un fond sombre. Une seule sonde, Voyager 2, l’a visitée, en 1986, et elle n’a presque photographié que le sud : le reste a été comblé par une teinte unie. Ici, le sud est en haut, car c’est le côté de son pôle de rotation.',
+      unseenArea: 'presque tout le nord : Voyager 2 n’a presque photographié que le sud. Il a été comblé par une teinte unie.',
       images: {
         surface: 'Surface : Voyager 2, avec l’aimable autorisation de NASA/JPL-Caltech/USGS',
         licence: 'Conditions d’utilisation des images du JPL',
@@ -806,8 +826,9 @@ export const fr: Translation = {
       },
       imagesNote:
         'C’est une carte de la sonde Voyager 2, aux couleurs adoucies pour les rapprocher de celles de la photo de la NASA. La partie lisse du nord a été complétée : elle n’a pas été photographiée. Le côté opposé a été vu de plus loin et il est plus flou. Triton tourne autour de Neptune en sens inverse des autres grandes lunes : c’est pourquoi elle tourne ici dans l’autre sens.',
+      unseenArea: 'le nord. Il a été comblé par une teinte unie.',
       images: {
-        surface: 'Surface : Voyager 2, Paul Schenk (LPI), NASA et USGS',
+        surface: 'Surface : Voyager 2, Paul Schenk (LPI), NASA et USGS (domaine public)',
         colour: 'Couleur : mosaïque en couleurs de Voyager 2, NASA',
       },
     },
@@ -856,6 +877,7 @@ export const fr: Translation = {
       },
       imagesNote:
         'C’est une carte en noir et blanc de la sonde New Horizons, à laquelle on a donné des teintes illustratives : en réalité, Charon est grise, avec un pôle Nord sombre et rougeâtre. La partie lisse du sud a été complétée : il y faisait nuit au passage de la sonde. Le côté qui n’a pas été vu de près est plus flou. Le relief est exagéré, et absent là où il n’a pas été mesuré.',
+      unseenArea: 'le sud, plongé dans l’obscurité au passage de New Horizons. Il a été comblé par une teinte unie.',
       images: {
         surface: 'Surface : New Horizons, NASA/JHUAPL/SwRI/LPI',
         relief: 'Relief : New Horizons, NASA et USGS',

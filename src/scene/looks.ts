@@ -1,28 +1,28 @@
 import arielSurfaceSmall from '../assets/ariel/surface-1024.webp?url';
 import arielSurfaceLarge from '../assets/ariel/surface-1440.webp?url';
 import callistoSurfaceSmall from '../assets/callisto/surface-2048.webp?url';
-import callistoSurfaceLarge from '../assets/callisto/surface-4096.webp?url';
+import callistoSurfaceLarge from '../assets/callisto/surface-8192.webp?url';
 import charonNormal from '../assets/charon/normal.webp?url';
 import charonSurfaceSmall from '../assets/charon/surface-2048.webp?url';
-import charonSurfaceLarge from '../assets/charon/surface-4096.webp?url';
+import charonSurfaceLarge from '../assets/charon/surface-8192.webp?url';
 import deimosShape from '../assets/deimos/shape.json?url';
 import deimosSurfaceSmall from '../assets/deimos/surface-2048.webp?url';
 import deimosSurfaceLarge from '../assets/deimos/surface-4096.webp?url';
 import dioneSurfaceSmall from '../assets/dione/surface-2048.webp?url';
-import dioneSurfaceLarge from '../assets/dione/surface-4096.webp?url';
+import dioneSurfaceLarge from '../assets/dione/surface-8192.webp?url';
 import earthClouds from '../assets/earth/clouds.webp?url';
 import earthNormal from '../assets/earth/normal.webp?url';
 import earthRoughness from '../assets/earth/roughness.webp?url';
 import earthSurfaceSmall from '../assets/earth/surface-2048.webp?url';
 import earthSurfaceLarge from '../assets/earth/surface-4096.webp?url';
 import enceladusSurfaceSmall from '../assets/enceladus/surface-2048.webp?url';
-import enceladusSurfaceLarge from '../assets/enceladus/surface-4096.webp?url';
+import enceladusSurfaceLarge from '../assets/enceladus/surface-8192.webp?url';
 import europaSurfaceSmall from '../assets/europa/surface-2048.webp?url';
-import europaSurfaceLarge from '../assets/europa/surface-4096.webp?url';
+import europaSurfaceLarge from '../assets/europa/surface-8192.webp?url';
 import ganymedeSurfaceSmall from '../assets/ganymede/surface-2048.webp?url';
-import ganymedeSurfaceLarge from '../assets/ganymede/surface-4096.webp?url';
+import ganymedeSurfaceLarge from '../assets/ganymede/surface-8192.webp?url';
 import iapetusSurfaceSmall from '../assets/iapetus/surface-2048.webp?url';
-import iapetusSurfaceLarge from '../assets/iapetus/surface-4096.webp?url';
+import iapetusSurfaceLarge from '../assets/iapetus/surface-5760.webp?url';
 import ioSurfaceSmall from '../assets/io/surface-2048.webp?url';
 import ioSurfaceLarge from '../assets/io/surface-8192.webp?url';
 import jupiterSurfaceSmall from '../assets/jupiter/surface-2048.webp?url';
@@ -34,23 +34,24 @@ import mercuryNormal from '../assets/mercury/normal.webp?url';
 import mercurySurfaceSmall from '../assets/mercury/surface-2048.webp?url';
 import mercurySurfaceLarge from '../assets/mercury/surface-4096.webp?url';
 import mimasSurfaceSmall from '../assets/mimas/surface-2048.webp?url';
-import mimasSurfaceLarge from '../assets/mimas/surface-4096.webp?url';
+import mimasSurfaceLarge from '../assets/mimas/surface-5760.webp?url';
 import mirandaSurfaceSmall from '../assets/miranda/surface-1024.webp?url';
 import mirandaSurfaceLarge from '../assets/miranda/surface-1440.webp?url';
 import moonNormal from '../assets/moon/normal.webp?url';
 import moonSurfaceSmall from '../assets/moon/surface-2048.webp?url';
-import moonSurfaceLarge from '../assets/moon/surface-4096.webp?url';
+import moonSurfaceLarge from '../assets/moon/surface-8192.webp?url';
 import neptuneRings from '../assets/neptune/rings.webp?url';
 import neptuneSurface from '../assets/neptune/surface-2048.webp?url';
 import oberonSurfaceSmall from '../assets/oberon/surface-1024.webp?url';
 import oberonSurfaceLarge from '../assets/oberon/surface-1440.webp?url';
-import phobosSurfaceSmall from '../assets/phobos/surface-1024.webp?url';
-import phobosSurfaceLarge from '../assets/phobos/surface-2048.webp?url';
+import phobosShape from '../assets/phobos/shape.json?url';
+import phobosSurfaceSmall from '../assets/phobos/surface-2048.webp?url';
+import phobosSurfaceLarge from '../assets/phobos/surface-8192.webp?url';
 import plutoNormal from '../assets/pluto/normal.webp?url';
 import plutoSurfaceSmall from '../assets/pluto/surface-2048.webp?url';
 import plutoSurfaceLarge from '../assets/pluto/surface-4096.webp?url';
 import rheaSurfaceSmall from '../assets/rhea/surface-2048.webp?url';
-import rheaSurfaceLarge from '../assets/rhea/surface-4096.webp?url';
+import rheaSurfaceLarge from '../assets/rhea/surface-8192.webp?url';
 import saturnRings from '../assets/saturn/rings.webp?url';
 import saturnSurface from '../assets/saturn/surface-2048.webp?url';
 import sunSurfaceSmall from '../assets/sun/surface-2048.webp?url';
@@ -62,7 +63,7 @@ import titanSurfaceLarge from '../assets/titan/surface-4096.webp?url';
 import titaniaSurfaceSmall from '../assets/titania/surface-1024.webp?url';
 import titaniaSurfaceLarge from '../assets/titania/surface-1440.webp?url';
 import tritonSurfaceSmall from '../assets/triton/surface-2048.webp?url';
-import tritonSurfaceLarge from '../assets/triton/surface-4096.webp?url';
+import tritonSurfaceLarge from '../assets/triton/surface-8192.webp?url';
 import umbrielSurfaceSmall from '../assets/umbriel/surface-1024.webp?url';
 import umbrielSurfaceLarge from '../assets/umbriel/surface-1440.webp?url';
 import uranusRings from '../assets/uranus/rings.webp?url';
@@ -94,7 +95,7 @@ export interface PlanetLook extends AxisConvention {
   };
   /** Modelo de su forma irregular (ver src/scene/shape.ts). Sin él, es una esfera. */
   shape?: string;
-  /** Superficie y corte con más detalle. De momento, solo en algunos satélites. */
+  /** Superficie y corte con más detalle. Lo tienen todos los satélites. */
   refined?: {
     /** Hace que el dibujo de sus materiales sea distinto del de los demás. */
     seed: number;
@@ -158,6 +159,7 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
       surfaceSmall: moonSurfaceSmall,
       normal: moonNormal,
     },
+    refined: { seed: 4 },
   },
   mars: {
     baseColor: 0xa5623f,
@@ -174,6 +176,8 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     baseColor: 0x7d7067,
     initialLongitude: -49, // El gran cráter Stickney
     images: { surfaceLarge: phobosSurfaceLarge, surfaceSmall: phobosSurfaceSmall },
+    shape: phobosShape,
+    refined: { seed: 5 },
   },
   deimos: {
     baseColor: 0x8c7d70,
@@ -198,16 +202,19 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     baseColor: 0xcfc2b2,
     initialLongitude: 85, // El cráter Pwyll y las grietas oscuras
     images: { surfaceLarge: europaSurfaceLarge, surfaceSmall: europaSurfaceSmall },
+    refined: { seed: 6 },
   },
   ganymede: {
     baseColor: 0x8f7c6b,
     initialLongitude: -130, // Galileo Regio, la gran zona oscura
     images: { surfaceLarge: ganymedeSurfaceLarge, surfaceSmall: ganymedeSurfaceSmall },
+    refined: { seed: 7 },
   },
   callisto: {
     baseColor: 0x5f554d,
     initialLongitude: -56, // Valhalla, el mayor sistema de anillos
     images: { surfaceLarge: callistoSurfaceLarge, surfaceSmall: callistoSurfaceSmall },
+    refined: { seed: 8 },
   },
   saturn: {
     baseColor: 0xc9b482,
@@ -222,11 +229,13 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     baseColor: 0x9c9993,
     initialLongitude: -105, // El gran cráter Herschel
     images: { surfaceLarge: mimasSurfaceLarge, surfaceSmall: mimasSurfaceSmall },
+    refined: { seed: 9 },
   },
   enceladus: {
     baseColor: 0xdde3e7,
     initialLongitude: 40, // Las grietas del hemisferio que mira a Saturno
     images: { surfaceLarge: enceladusSurfaceLarge, surfaceSmall: enceladusSurfaceSmall },
+    refined: { seed: 10 },
   },
   tethys: {
     baseColor: 0xbfbcb5,
@@ -238,22 +247,26 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     baseColor: 0x9d9b98,
     initialLongitude: 60, // Las largas grietas brillantes
     images: { surfaceLarge: dioneSurfaceLarge, surfaceSmall: dioneSurfaceSmall },
+    refined: { seed: 11 },
   },
   rhea: {
     baseColor: 0xa5a19a,
     initialLongitude: -60, // El hemisferio que va por delante en su órbita
     images: { surfaceLarge: rheaSurfaceLarge, surfaceSmall: rheaSurfaceSmall },
+    refined: { seed: 12 },
   },
   titan: {
     baseColor: 0xb07a3c,
     initialLongitude: -110, // Xanadú, una gran zona clara
     images: { surfaceLarge: titanSurfaceLarge, surfaceSmall: titanSurfaceSmall },
     atmosphere: { color: 0xe9a852, intensity: 0.7 },
+    refined: { seed: 13, microRelief: true },
   },
   iapetus: {
     baseColor: 0x8b7d6d,
     initialLongitude: -30, // El límite entre el lado oscuro y el claro
     images: { surfaceLarge: iapetusSurfaceLarge, surfaceSmall: iapetusSurfaceSmall },
+    refined: { seed: 14 },
   },
   uranus: {
     baseColor: 0xb2e2e4,
@@ -267,30 +280,35 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     initialLongitude: 40, // Las coronas, zonas con surcos
     southIsSpinPole: true,
     images: { surfaceLarge: mirandaSurfaceLarge, surfaceSmall: mirandaSurfaceSmall },
+    refined: { seed: 15, microRelief: true },
   },
   ariel: {
     baseColor: 0x9c9992,
     initialLongitude: 0, // Las grandes grietas
     southIsSpinPole: true,
     images: { surfaceLarge: arielSurfaceLarge, surfaceSmall: arielSurfaceSmall },
+    refined: { seed: 16, microRelief: true },
   },
   umbriel: {
     baseColor: 0x626263,
     initialLongitude: -86, // La mancha clara de Wunda, junto al borde de las fotos
     southIsSpinPole: true,
     images: { surfaceLarge: umbrielSurfaceLarge, surfaceSmall: umbrielSurfaceSmall },
+    refined: { seed: 17, microRelief: true },
   },
   titania: {
     baseColor: 0xa59b91,
     initialLongitude: -15, // Messina Chasmata, el gran cañón
     southIsSpinPole: true,
     images: { surfaceLarge: titaniaSurfaceLarge, surfaceSmall: titaniaSurfaceSmall },
+    refined: { seed: 18, microRelief: true },
   },
   oberon: {
     baseColor: 0x8b8078,
     initialLongitude: 44, // El cráter Hamlet, de fondo oscuro
     southIsSpinPole: true,
     images: { surfaceLarge: oberonSurfaceLarge, surfaceSmall: oberonSurfaceSmall },
+    refined: { seed: 19, microRelief: true },
   },
   neptune: {
     baseColor: 0x96cff3,
@@ -304,6 +322,7 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
     initialLongitude: -40, // Desde aquí entra en escena el lado que fotografió mejor la Voyager 2
     retrogradeOrbit: true,
     images: { surfaceLarge: tritonSurfaceLarge, surfaceSmall: tritonSurfaceSmall },
+    refined: { seed: 20 },
   },
   pluto: {
     baseColor: 0xb3a18c,
@@ -323,5 +342,6 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
       surfaceSmall: charonSurfaceSmall,
       normal: charonNormal,
     },
+    refined: { seed: 21 },
   },
 };

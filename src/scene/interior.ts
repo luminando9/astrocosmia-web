@@ -76,6 +76,7 @@ export function createInterior(
     ...createUniforms(layers, details, sunPosition),
     octaves: { value: octaves.high },
     ...(refined && {
+      corners: { value: 8 },
       seed: { value: new Vector3(3.17, 5.71, 9.43).multiplyScalar(refinedSeed + 1) },
       // Dirección intermedia entre las que miran las dos paredes.
       crease: { value: new Vector3(-Math.sin(cutAngle), 0, 1 + Math.cos(cutAngle)).normalize() },

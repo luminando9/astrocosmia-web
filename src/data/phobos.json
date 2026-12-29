@@ -124,7 +124,7 @@
         }
       },
       "interior": {
-        "material": "rock",
+        "material": "fracturedRock",
         "flows": false,
         "state": {
           "id": "solid",

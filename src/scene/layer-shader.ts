@@ -119,6 +119,10 @@ export const layerFragmentShader = /* glsl */ `
     return Look(base * mix(0.62, 1.32, bright) + vec3(0.10, 0.05, 0.0) * bright, moving * cells * 0.5, 0.0);
   }
 
+  #ifdef REFINED
+  ${reliefShader}
+  ${refinedMaterialsShader}
+  #else
   Look solidMetal(vec3 p, vec3 base) {
     vec3 grain = grains(p * 17.0);
     // Cristales encajados: cada uno refleja la luz de una manera, sin juntas marcadas.
@@ -127,10 +131,6 @@ export const layerFragmentShader = /* glsl */ `
     return Look(base * (0.80 + 0.22 * grain.z + 0.08 * brushed) * mix(0.93, 1.0, joint), 0.12 * joint + 0.25 * grain.z, 0.55);
   }
 
-  #ifdef REFINED
-  ${reliefShader}
-  ${refinedMaterialsShader}
-  #else
   Look liquidMetal(vec3 p, vec3 base, float t) {
     float flowing = swirl(p * 4.5, t);
     float crest = 1.0 - abs(2.0 * flowing - 1.0);
@@ -151,20 +151,6 @@ export const layerFragmentShader = /* glsl */ `
     float crack = 1.0 - smoothstep(0.0, 0.035, abs(detail(p * 4.0 + 3.0) - 0.5));
     return Look(base * mix(0.8, 1.12, cloudy) + vec3(0.10, 0.14, 0.18) * crack, cloudy * 0.4 - crack * 0.25, 0.8);
   }
-  #endif
-
-  Look gas(vec3 p, float r, vec3 base, float t) {
-    // Bandas que siguen la forma del astro, onduladas.
-    float wave = detail(p * vec3(3.0, 5.0, 3.0) + vec3(t, 0.0, 0.0));
-    float band = 0.5 + 0.5 * sin((r * 46.0 + wave * 7.0));
-    return Look(base * mix(0.82, 1.12, 0.5 * band + 0.5 * wave), 0.12 * band, 0.05);
-  }
-
-  Look metallicHydrogen(vec3 p, vec3 base, float t) {
-    float silk = swirl(p * vec3(2.6, 3.6, 2.6), t);
-    float sheen = smoothstep(0.35, 0.75, silk);
-    return Look(base * mix(0.68, 1.12, silk) + vec3(0.13, 0.16, 0.22) * sheen, silk * 0.6, 0.45);
-  }
 
   Look fluid(vec3 p, vec3 base, float t) {
     // Corrientes anchas y suaves, sin brillo de metal ni grietas de hielo.
@@ -181,6 +167,20 @@ export const layerFragmentShader = /* glsl */ `
     vec3 frozen = base * mix(1.15, 1.4, cloudy) + vec3(0.02, 0.05, 0.08);
     vec3 rocky = base * mix(0.45, 0.75, noise(p * 45.0));
     return Look(mix(frozen, rocky, stone), stone * 0.5 + lumps * 0.4, 0.35 * (1.0 - stone));
+  }
+  #endif
+
+  Look gas(vec3 p, float r, vec3 base, float t) {
+    // Bandas que siguen la forma del astro, onduladas.
+    float wave = detail(p * vec3(3.0, 5.0, 3.0) + vec3(t, 0.0, 0.0));
+    float band = 0.5 + 0.5 * sin((r * 46.0 + wave * 7.0));
+    return Look(base * mix(0.82, 1.12, 0.5 * band + 0.5 * wave), 0.12 * band, 0.05);
+  }
+
+  Look metallicHydrogen(vec3 p, vec3 base, float t) {
+    float silk = swirl(p * vec3(2.6, 3.6, 2.6), t);
+    float sheen = smoothstep(0.35, 0.75, silk);
+    return Look(base * mix(0.68, 1.12, silk) + vec3(0.13, 0.16, 0.22) * sheen, silk * 0.6, 0.45);
   }
 
   Look layerLook(int i, float r) {
@@ -213,6 +213,9 @@ export const layerFragmentShader = /* glsl */ `
       #endif
       #if defined(USE_rubble) && defined(REFINED)
       case ${MATERIAL_INDEX.rubble}: look = rubble(p, base); break;
+      #endif
+      #if defined(USE_fracturedRock) && defined(REFINED)
+      case ${MATERIAL_INDEX.fracturedRock}: look = fracturedRock(p, base); break;
       #endif
       #ifdef USE_gas
       case ${MATERIAL_INDEX.gas}: look = gas(p, r, base, t); break;
