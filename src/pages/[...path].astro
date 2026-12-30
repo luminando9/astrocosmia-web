@@ -1,6 +1,7 @@
 ---
 import { labels, systemUrl } from '../system/text';
 import BodyPanel from '../components/BodyPanel.astro';
+import AuthorFooter from '../components/AuthorFooter.astro';
 import BodyTree from '../components/BodyTree.astro';
 import InteriorPanel from '../components/InteriorPanel.astro';
 import LayerLegend from '../components/LayerLegend.astro';
@@ -44,6 +45,9 @@ interface Props {
 const { bodyId, locale } = Astro.props;
 const t = translations[locale];
 const texts = t.bodies[bodyId];
+const title = bodyId === DEFAULT_BODY ? t.home.title : `${texts.name} – Astrocosmia`;
+const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const previewImage = Astro.site ? new URL('social-preview.png', Astro.site).href : '/social-preview.png';
 const axialTilt = bodies[bodyId].properties.axialTilt.value;
 const sceneMoons = moonsOf(bodyId)
   .map((id) =>
@@ -66,8 +70,18 @@ const detailedInterior = layers.length > 0 && layers.every(({ interior }) => int
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={t.description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={t.description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Astrocosmia" />
+    <meta property="og:image" content={previewImage} />
+    <meta property="og:image:alt" content={t.home.introduction} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>{bodyId === DEFAULT_BODY ? 'Astrocosmia' : `${texts.name} – Astrocosmia`}</title>
+    <title>{title}</title>
   </head>
   <body>
     <header>
@@ -101,6 +115,17 @@ const detailedInterior = layers.length > 0 && layers.every(({ interior }) => int
     <BodyTree bodyId={bodyId} locale={locale} />
     <main>
       <section aria-label={texts.sceneLabel}>
+        {bodyId === DEFAULT_BODY && (
+          <aside class="home-introduction" aria-label={t.home.introductionLabel} id="home-introduction">
+            <p>{t.home.introduction}</p>
+            <div class="introduction-actions">
+              <a id="start-exploring" href={systemUrl(locale)}>{t.home.startExploring}</a>
+              <button type="button" id="close-introduction" aria-label={t.home.closeIntroduction} title={t.home.closeIntroduction}>
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
+          </aside>
+        )}
         <div
           id="scene"
           data-body={bodyId}
@@ -138,6 +163,7 @@ const detailedInterior = layers.length > 0 && layers.every(({ interior }) => int
       </section>
       <BodyPanel bodyId={bodyId} locale={locale} />
     </main>
+    <AuthorFooter locale={locale} />
   </body>
 </html>
 
@@ -148,6 +174,11 @@ const detailedInterior = layers.length > 0 && layers.every(({ interior }) => int
   import type { SceneLayer } from '../scene/layers';
   import { connectMoonPanel } from '../scene/moon-panel';
   import type { SceneMoon } from '../scene/orbits';
+
+  const introduction = document.querySelector<HTMLElement>('#home-introduction');
+  document.querySelector('#close-introduction')?.addEventListener('click', () => {
+    if (introduction) introduction.hidden = true;
+  });
 
   const container = document.querySelector<HTMLElement>('#scene');
   if (container) {
@@ -247,6 +278,75 @@ const detailedInterior = layers.length > 0 && layers.every(({ interior }) => int
     min-height: 45dvh;
     overflow: hidden;
     cursor: grab;
+  }
+
+  .home-introduction {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: var(--space-2) var(--space-4);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: 0.2rem;
+    background: var(--surface);
+  }
+
+  .home-introduction p {
+    flex: 1;
+    margin: 0;
+    color: var(--text-soft);
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+
+  .introduction-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  #start-exploring {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--control-height);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--accent);
+    border-radius: 0.2rem;
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface-raised));
+    color: var(--text);
+    font-size: 0.85rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  #close-introduction {
+    display: grid;
+    place-items: center;
+    width: var(--control-height);
+    height: var(--control-height);
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.2rem;
+    background: var(--surface-raised);
+    color: var(--text-soft);
+    font: inherit;
+    font-size: 1.25rem;
+    cursor: pointer;
+  }
+
+  #start-exploring:hover,
+  #close-introduction:hover {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 18%, var(--surface-raised));
+    color: var(--text);
+  }
+
+  #start-exploring:focus-visible,
+  #close-introduction:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   #scene-loading {
@@ -466,6 +566,21 @@ const detailedInterior = layers.length > 0 && layers.every(({ interior }) => int
     }
     #scene-controls {
       margin: 0 var(--space-2);
+    }
+    .home-introduction {
+      flex-wrap: wrap;
+      margin-inline: var(--space-2);
+      padding: var(--space-2);
+    }
+    .home-introduction p {
+      flex-basis: 100%;
+    }
+    .introduction-actions {
+      width: 100%;
+      justify-content: flex-end;
+    }
+    #start-exploring {
+      flex: 1;
     }
     .buttons {
       width: 100%;

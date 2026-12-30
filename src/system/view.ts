@@ -1,5 +1,6 @@
 import { day, epoch, planets, track, type Planet } from './model';
 import type { Point } from '../scene/orbits';
+import { PLANET_DOT_COLORS } from '../navigation/planet-colors';
 
 const canvas = document.querySelector('canvas')!;
 const ctx = canvas.getContext('2d')!;
@@ -11,10 +12,16 @@ const palette: Record<Id, string> = {
   sun: '#ffcb68', mercury: '#cfb4a2', venus: '#ffe099', earth: '#64cfff', mars: '#ff8264',
   jupiter: '#eeba92', saturn: '#f9df97', uranus: '#76eee1', neptune: '#739cff',
 };
+const dotPalette: Record<Id, string> = {
+  sun: PLANET_DOT_COLORS.sun, mercury: PLANET_DOT_COLORS.mercury, venus: PLANET_DOT_COLORS.venus,
+  earth: PLANET_DOT_COLORS.earth, mars: PLANET_DOT_COLORS.mars, jupiter: PLANET_DOT_COLORS.jupiter,
+  saturn: PLANET_DOT_COLORS.saturn, uranus: PLANET_DOT_COLORS.uranus, neptune: PLANET_DOT_COLORS.neptune,
+};
 const radii = [13, 3, 5, 5, 4, 10, 8, 6, 6];
 const links = ids.map(id => {
   const link = document.querySelector<HTMLAnchorElement>(`[data-id="${id}"]`)!;
   link.style.setProperty('--color', palette[id]);
+  link.style.setProperty('--dot-color', dotPalette[id]);
   return link;
 });
 const date = input('date');

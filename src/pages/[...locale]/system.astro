@@ -1,6 +1,7 @@
 ---
 import { LOCALES, translations, pageUrl, type Locale } from '../../i18n';
 import LinkTabs from '../../components/LinkTabs.astro';
+import AuthorFooter from '../../components/AuthorFooter.astro';
 import { labels, systemUrl } from '../../system/text';
 import { planets } from '../../system/model';
 import '../../styles/global.css';
@@ -57,6 +58,7 @@ const l = labels[locale];
       <a href="https://doi.org/10.3847/1538-3881/aca65b">Sgr A* · The Astronomical Journal</a>
     </details>
   </main>
+  <AuthorFooter locale={locale} />
   <script>import '../../system/view';</script>
 </body>
 </html>
@@ -83,7 +85,7 @@ const l = labels[locale];
   #date {flex:1;min-width:120px;max-width:650px}
   nav {gap:.6rem 1.4rem}
   nav a {color:var(--text);font-size:.92rem}
-  nav a::before {content:'';display:inline-block;width:.55rem;height:.55rem;background:var(--color);border-radius:50%;margin-right:.4rem}
+  nav a::before {content:'';display:inline-block;width:.55rem;height:.55rem;background:var(--dot-color);border-radius:50%;margin-right:.4rem}
   details {max-width:52rem;padding:.5rem 1rem 2rem;margin:auto;color:var(--text-soft)}
   summary {cursor:pointer;text-align:center;color:var(--accent)}
   @media(max-width:46rem){

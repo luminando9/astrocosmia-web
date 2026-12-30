@@ -23,11 +23,17 @@ const t = translations[locale];
         {measurement.calculated && <dd class="calculated">{t.calculated}</dd>}
         {measurement.url && measurement.date && measurement.confidence && (
           <dd class="details">
-            {measurement.calculated ? t.calculatedFrom : t.source}: <a href={measurement.url}>{measurement.source}</a>
-            <br />
-            {t.checkedOn} <time datetime={measurement.date}>{measurement.date}</time>
-            <br />
-            {t.confidenceLabel}: {t.confidence[measurement.confidence]}
+            <details>
+              <summary>{t.source}</summary>
+              <div>
+                {measurement.calculated ? t.calculatedFrom : t.source}:{' '}
+                <a href={measurement.url}>{measurement.source}</a>
+                <br />
+                {t.checkedOn} <time datetime={measurement.date}>{measurement.date}</time>
+                <br />
+                {t.confidenceLabel}: {t.confidence[measurement.confidence]}
+              </div>
+            </details>
           </dd>
         )}
       </div>
@@ -78,6 +84,21 @@ const t = translations[locale];
     color: var(--text-soft);
     font-size: 0.75rem;
     line-height: 1.45;
+  }
+
+  .details summary {
+    width: fit-content;
+    color: var(--accent);
+    cursor: pointer;
+  }
+
+  .details summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .details details > div {
+    margin-top: var(--space-1);
   }
 
   @media (max-width: 47.99rem) {

@@ -2,6 +2,7 @@
 import type { BodyId } from '../data';
 import { pageUrl, translations, type Locale } from '../i18n';
 import type { TreeNode } from '../navigation/tree';
+import { isPlanetDot, PLANET_DOT_COLORS } from '../navigation/planet-colors';
 
 interface Props {
   node: TreeNode;
@@ -20,6 +21,7 @@ const foldable = isParent && kind !== 'star';
 /** Su satélite es el astro actual. */
 const holdsCurrent = foldable && children.some((child) => child.id === bodyId);
 const branchId = `${id}-branch`;
+const planetColor = isPlanetDot(id) ? PLANET_DOT_COLORS[id] : undefined;
 ---
 
 <li role="none" class:list={[kind, { foldable, 'holds-current': holdsCurrent }]}>
@@ -42,6 +44,7 @@ const branchId = `${id}-branch`;
     tabindex={(current && kind !== 'moon') || holdsCurrent ? 0 : -1}
     data-body={id}
     data-foldable={foldable ? '' : undefined}
+    style={planetColor ? `--planet-color: ${planetColor}` : undefined}
   >
     <svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
       {
@@ -172,6 +175,10 @@ const branchId = `${id}-branch`;
 
   .star > a > .icon {
     color: var(--pending);
+  }
+
+  .planet > a > .icon {
+    color: var(--planet-color);
   }
 
   .moon > a > .icon {

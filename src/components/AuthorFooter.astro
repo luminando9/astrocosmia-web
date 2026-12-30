@@ -1,0 +1,40 @@
+---
+import { translations, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = translations[locale];
+---
+
+<footer class="author-footer">
+  <span>{t.author.by}</span>
+  <a href="https://github.com/luminando9/astrocosmia-web" target="_blank" rel="noopener noreferrer">
+    {t.author.github}
+  </a>
+  <a href="https://www.linkedin.com/in/lucas-gaitan-9809a49b/" target="_blank" rel="noopener noreferrer">
+    {t.author.linkedin}
+  </a>
+</footer>
+
+<style>
+  .author-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem 0.8rem;
+    padding: 0.65rem 1rem;
+    border-top: 1px solid var(--line);
+    color: var(--text-soft);
+    font-size: 0.75rem;
+  }
+
+  .author-footer a {
+    min-height: 2rem;
+    display: inline-flex;
+    align-items: center;
+  }
+</style>

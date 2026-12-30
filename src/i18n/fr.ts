@@ -2,7 +2,19 @@ import type { Translation } from './types';
 
 export const fr: Translation = {
   languageName: 'Français',
-  description: 'Explorez le système solaire en 3D.',
+  description: 'Explorez le système solaire en 3D : planètes, lunes et surfaces, avec des données scientifiques et leurs sources.',
+  home: {
+    title: 'Astrocosmia — explorez le système solaire en 3D',
+    introduction: 'Explorez le système solaire en 3D : planètes, lunes et surfaces, avec des données scientifiques et leurs sources.',
+    introductionLabel: 'Présentation',
+    startExploring: 'Commencer l’exploration',
+    closeIntroduction: 'Fermer la présentation',
+  },
+  author: {
+    by: 'Créé par Lucas Gaitan',
+    github: 'GitHub',
+    linkedin: 'LinkedIn',
+  },
   chooseLanguage: 'Langue',
   navigation: 'Astres du système solaire',
   toggleNavigation: 'Afficher ou masquer la liste des astres',

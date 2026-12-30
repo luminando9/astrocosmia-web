@@ -151,8 +151,8 @@ export const PLANET_LOOKS: Record<BodyId, PlanetLook> = {
       roughness: earthRoughness,
       clouds: earthClouds,
     },
-    atmosphere: { color: 0x5fa8ff, intensity: 0.8 },
-    haze: 0x0e2347, // Sin ella, el mar se ve casi negro.
+    atmosphere: { color: 0x397bbd, intensity: 0.4 },
+    haze: 0x071c3b, // Se atenúa el velo para conservar el azul del mapa en el mar.
     refined: { seed: 24 },
   },
   moon: {

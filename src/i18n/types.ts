@@ -35,6 +35,18 @@ export interface BodyTexts<Id extends BodyId = BodyId> {
 export interface Translation {
   languageName: string;
   description: string;
+  home: {
+    title: string;
+    introduction: string;
+    introductionLabel: string;
+    startExploring: string;
+    closeIntroduction: string;
+  };
+  author: {
+    by: string;
+    github: string;
+    linkedin: string;
+  };
   chooseLanguage: string;
   /** Nombre del árbol de astros. */
   navigation: string;

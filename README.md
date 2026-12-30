@@ -9,6 +9,8 @@ Hecha con Astro, TypeScript, Three.js y Vitest. Es una web estática: no necesit
 
 Requiere Node.js 22.23.4 o posterior.
 
+Para generar las URL absolutas de los metadatos sociales, configura `PUBLIC_SITE_URL` en el entorno de compilación. Astro lo lee en un solo sitio: `astro.config.mjs`.
+
 ```sh
 npm install
 npm run dev      # abre http://localhost:4321

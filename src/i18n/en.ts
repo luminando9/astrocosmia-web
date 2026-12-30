@@ -2,7 +2,19 @@ import type { Translation } from './types';
 
 export const en: Translation = {
   languageName: 'English',
-  description: 'Explore the solar system in 3D.',
+  description: 'Explore the solar system in 3D: planets, moons and surfaces, with scientific data and cited sources.',
+  home: {
+    title: 'Astrocosmia — Explore the solar system in 3D',
+    introduction: 'Explore the solar system in 3D: planets, moons and surfaces, with scientific data and their sources.',
+    introductionLabel: 'Introduction',
+    startExploring: 'Start exploring',
+    closeIntroduction: 'Close introduction',
+  },
+  author: {
+    by: 'Created by Lucas Gaitan',
+    github: 'GitHub',
+    linkedin: 'LinkedIn',
+  },
   chooseLanguage: 'Language',
   navigation: 'Solar system bodies',
   toggleNavigation: 'Show or hide the list of bodies',
