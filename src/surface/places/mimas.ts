@@ -106,9 +106,9 @@ export const place: Place = {
       ],
       sources: [
         'Foto y posición del Sol: imagen N1644777693 de la sonda Cassini. NASA/JPL/Space Science Institute, archivo PDS',
-        'Forma: modelo de Mimas. NASA, archivo PDS. Interpolado y completado',
+        'Forma: modelo de Mimas de Robert Gaskell, V2.0. NASA, archivo PDS. Interpolado y completado',
       ],
-      licence: 'Las páginas de los modelos no indican una licencia; se cita a sus autores. Las imágenes de la NASA se pueden usar, en general sin permiso, si no se sugiere que la NASA respalda este sitio. Las texturas del suelo cercano son propias de este sitio.',
+      licence: 'El modelo es una obra del Gobierno de Estados Unidos, según el catálogo de datos de la NASA. Las imágenes de la NASA se pueden usar, en general sin permiso, si no se sugiere que la NASA respalda este sitio. Las texturas del suelo cercano son propias de este sitio.',
       stops: [],
     },
     en: {
@@ -126,9 +126,9 @@ export const place: Place = {
       ],
       sources: [
         'Photograph and position of the Sun: image N1644777693 from the Cassini spacecraft. NASA/JPL/Space Science Institute, PDS archive',
-        'Shape: model of Mimas. NASA, PDS archive. Interpolated and completed',
+        'Shape: model of Mimas by Robert Gaskell, V2.0. NASA, PDS archive. Interpolated and completed',
       ],
-      licence: 'The pages of the models state no licence; their authors are credited. NASA images may generally be used without permission, as long as no NASA endorsement of this site is implied. The textures of the nearby ground were made for this site.',
+      licence: 'The model is a US government work, according to NASA’s data catalogue. NASA images may generally be used without permission, as long as no NASA endorsement of this site is implied. The textures of the nearby ground were made for this site.',
       stops: [],
     },
     fr: {
@@ -146,9 +146,9 @@ export const place: Place = {
       ],
       sources: [
         'Photo et position du Soleil : image N1644777693 de la sonde Cassini. NASA/JPL/Space Science Institute, archives PDS',
-        'Forme : modèle de Mimas. NASA, archives PDS. Interpolé et complété',
+        'Forme : modèle de Mimas de Robert Gaskell, V2.0. NASA, archives PDS. Interpolé et complété',
       ],
-      licence: 'Les pages des modèles n’indiquent pas de licence ; leurs auteurs sont cités. Les images de la NASA peuvent en général être utilisées sans autorisation, à condition de ne pas laisser croire que la NASA soutient ce site. Les textures du sol proche ont été faites pour ce site.',
+      licence: 'Le modèle est une œuvre du gouvernement des États-Unis, selon le catalogue de données de la NASA. Les images de la NASA peuvent en général être utilisées sans autorisation, à condition de ne pas laisser croire que la NASA soutient ce site. Les textures du sol proche ont été faites pour ce site.',
       stops: [],
     },
   },

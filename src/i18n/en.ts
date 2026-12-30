@@ -335,7 +335,7 @@ export const en: Translation = {
         'This is a black-and-white mosaic given illustrative tones. One half was photographed from close up and the other from far away, so it looks blurrier. The USGS service does not state a licence for this map.',
       unseenArea: 'part of the north. JPL’s map leaves it blank; in this one it looks very blurry.',
       images: {
-        surface: 'Surface: Viking orbiters. Map by Philip Stooke, with Chris Jongkind and Megan Arntz (2001), published by USGS',
+        surface: 'Surface: Viking orbiters. Map by Philip Stooke, with Chris Jongkind and Megan Arntz (2001), published by USGS. Stooke, P., Stooke Small Bodies Maps V3.0. MULTI-SA-MULTI-6-STOOKEMAPS-V3.0. NASA Planetary Data System, 2015',
         shape: 'Shape: model by Peter Thomas from Viking orbiter pictures, NASA/JPL (NAIF)',
         licence: 'NASA media use conditions',
       },

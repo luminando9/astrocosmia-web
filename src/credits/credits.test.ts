@@ -22,7 +22,7 @@ test('las licencias CC BY de las tablas corresponden a los modelos del interior'
   for (const [id, licences] of Object.entries(TABLE_LICENCES)) {
     const { sources } = await loadDestination(id as keyof typeof TABLE_LICENCES);
     for (const [index, licence] of Object.entries(licences)) {
-      if (licence === 'ccBy') expect(sources[Number(index)]).toContain('zenodo');
+      if (licence === 'ccBy') expect(sources[Number(index)]).toMatch(/zenodo|10\.7291\/D1P07G/);
     }
   }
 });

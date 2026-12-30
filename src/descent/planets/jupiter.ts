@@ -85,7 +85,7 @@ export const planet: Planet = {
         'Comparación de modelos de 2 a 6 capas: Militzer y Hubbard (2024), Icarus',
         'Por qué no se vería nada: experimento con deuterio comprimido. Laboratorio Nacional Lawrence Livermore',
       ],
-      licence: 'Las tablas son del archivo planetario de la NASA. Su página no indica una licencia; se cita a los autores. Las del interior tienen licencia CC BY 4.0; aquí se han reducido a unos 220 puntos. Todas las imágenes son propias de este sitio.',
+      licence: 'Las tablas de la sonda Galileo son del archivo planetario de la NASA y de dominio público en Estados Unidos, según su catálogo de datos. Las del interior tienen licencia CC BY 4.0; aquí se han reducido a unos 220 puntos. Todas las imágenes son propias de este sitio.',
       deep: {
         probeEnd: 'Fin de la sonda Galileo',
         measured: 'Curva ajustada a las medidas de la sonda Galileo.',
@@ -131,7 +131,7 @@ export const planet: Planet = {
         'Comparison of models with 2 to 6 layers: Militzer and Hubbard (2024), Icarus',
         'Why nothing would be visible: experiment with compressed deuterium. Lawrence Livermore National Laboratory',
       ],
-      licence: 'The tables come from NASA’s planetary archive. Their page does not state a licence; the authors are cited. Those of the interior have a CC BY 4.0 licence; here they are reduced to about 220 points. All the images were made for this site.',
+      licence: 'The Galileo probe tables come from NASA’s planetary archive and are in the US public domain, according to its data catalogue. Those of the interior have a CC BY 4.0 licence; here they are reduced to about 220 points. All the images were made for this site.',
       deep: {
         probeEnd: 'End of the Galileo probe',
         measured: 'Curve fitted to the measurements of the Galileo probe.',
@@ -177,7 +177,7 @@ export const planet: Planet = {
         'Comparaison de modèles de 2 à 6 couches : Militzer et Hubbard (2024), Icarus',
         'Pourquoi on ne verrait rien : expérience avec du deutérium comprimé. Laboratoire national Lawrence Livermore',
       ],
-      licence: 'Les tables viennent des archives planétaires de la NASA. Leur page n’indique pas de licence ; les auteurs sont cités. Celles de l’intérieur sont sous licence CC BY 4.0 ; elles sont réduites ici à environ 220 points. Toutes les images ont été faites pour ce site.',
+      licence: 'Les tables de la sonde Galileo viennent des archives planétaires de la NASA et sont dans le domaine public aux États-Unis, selon son catalogue de données. Celles de l’intérieur sont sous licence CC BY 4.0 ; elles sont réduites ici à environ 220 points. Toutes les images ont été faites pour ce site.',
       deep: {
         probeEnd: 'Fin de la sonde Galileo',
         measured: 'Courbe ajustée aux mesures de la sonde Galileo.',

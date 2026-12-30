@@ -110,10 +110,10 @@ export const place: Place = {
       ],
       sources: [
         'Forma: modelo DEIMOS_K005_THO_V02 de Peter Thomas. NASA/JPL/NAIF. Interpolado',
-        'Brillo: mapa de Philip Stooke, con Chris Jongkind y Megan Arntz (2001). USGS',
+        'Brillo: mapa de Philip Stooke, con Chris Jongkind y Megan Arntz (2001). USGS. Stooke, P., Stooke Small Bodies Maps V3.0. MULTI-SA-MULTI-6-STOOKEMAPS-V3.0. NASA Planetary Data System, 2015',
         'Descripción de la zona: «Martian Moon Deimos in High Resolution». NASA/JPL',
       ],
-      licence: 'El servicio del mapa y la página del modelo no indican una licencia; se cita a sus autores. Las imágenes de la NASA se pueden usar, en general sin permiso, si no se sugiere que la NASA respalda este sitio. Las texturas del suelo cercano son propias de este sitio.',
+      licence: 'El mapa es de dominio público y su autor pide que se le cite. El modelo es de dominio público en Estados Unidos, según el catálogo de datos de la NASA. Las imágenes de la NASA se pueden usar, en general sin permiso, si no se sugiere que la NASA respalda este sitio. Las texturas del suelo cercano son propias de este sitio.',
       stops: [],
     },
     en: {
@@ -131,10 +131,10 @@ export const place: Place = {
       ],
       sources: [
         'Shape: model DEIMOS_K005_THO_V02 by Peter Thomas. NASA/JPL/NAIF. Interpolated',
-        'Brightness: map by Philip Stooke, with Chris Jongkind and Megan Arntz (2001). USGS',
+        'Brightness: map by Philip Stooke, with Chris Jongkind and Megan Arntz (2001). USGS. Stooke, P., Stooke Small Bodies Maps V3.0. MULTI-SA-MULTI-6-STOOKEMAPS-V3.0. NASA Planetary Data System, 2015',
         'Description of the area: “Martian Moon Deimos in High Resolution”. NASA/JPL',
       ],
-      licence: 'The map service and the page of the model state no licence; their authors are credited. NASA images may generally be used without permission, as long as no NASA endorsement of this site is implied. The textures of the nearby ground were made for this site.',
+      licence: 'The map is in the public domain and its author asks for credit. The model is in the US public domain, according to NASA’s data catalogue. NASA images may generally be used without permission, as long as no NASA endorsement of this site is implied. The textures of the nearby ground were made for this site.',
       stops: [],
     },
     fr: {
@@ -152,10 +152,10 @@ export const place: Place = {
       ],
       sources: [
         'Forme : modèle DEIMOS_K005_THO_V02 de Peter Thomas. NASA/JPL/NAIF. Interpolé',
-        'Luminosité : carte de Philip Stooke, avec Chris Jongkind et Megan Arntz (2001). USGS',
+        'Luminosité : carte de Philip Stooke, avec Chris Jongkind et Megan Arntz (2001). USGS. Stooke, P., Stooke Small Bodies Maps V3.0. MULTI-SA-MULTI-6-STOOKEMAPS-V3.0. NASA Planetary Data System, 2015',
         'Description de la zone : « Martian Moon Deimos in High Resolution ». NASA/JPL',
       ],
-      licence: 'Le service de la carte et la page du modèle n’indiquent pas de licence ; leurs auteurs sont cités. Les images de la NASA peuvent en général être utilisées sans autorisation, à condition de ne pas laisser croire que la NASA soutient ce site. Les textures du sol proche ont été faites pour ce site.',
+      licence: 'La carte est dans le domaine public et son auteur demande à être cité. Le modèle est dans le domaine public aux États-Unis, selon le catalogue de données de la NASA. Les images de la NASA peuvent en général être utilisées sans autorisation, à condition de ne pas laisser croire que la NASA soutient ce site. Les textures du sol proche ont été faites pour ce site.',
       stops: [],
     },
   },

@@ -6,6 +6,7 @@ import type { Body } from '../../schema/body';
 import type { CentreBody, JourneyPageTexts } from './planet';
 
 const source = { name: 'Model S · Christensen-Dalsgaard et al. (1996)', url: 'https://users-phys.au.dk/jcd/solar_models/' };
+const citation = 'Model S · Christensen-Dalsgaard, J., et al. (1996), “The current state of solar modeling”, Science 272, 1286';
 const comparison = { name: 'Basu & Antia (2004)', url: 'https://doi.org/10.1086/421110' };
 const stable = { strata: 0, drops: 0, specks: 0, flow: 0, clear: 0.25 };
 
@@ -45,7 +46,7 @@ function page(locale: Locale): JourneyPageTexts {
   return {
     title, back, sceneLabel: body.sceneLabel, description: body.layersNote!,
     about: [body.layersNote!, model, reality],
-    sources: [source.name, comparison.name, 'Charbonneau et al. (1999)', 'NASA Science · Sun Facts'],
+    sources: [citation, comparison.name, 'Charbonneau et al. (1999)', 'NASA Science · Sun Facts'],
     licence,
     deep: {
       probeEnd: start, warning, reality, debate: body.interiorNotes!,

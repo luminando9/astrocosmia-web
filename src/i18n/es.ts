@@ -335,7 +335,7 @@ export const es: Translation = {
         'Es un mosaico en blanco y negro al que se han dado tonos ilustrativos. Una mitad se fotografió de cerca y la otra, de lejos: por eso se ve más borrosa. El servicio del USGS no indica una licencia para este mapa.',
       unseenArea: 'parte del norte. El mapa de JPL la deja en blanco; en este se ve muy borrosa.',
       images: {
-        surface: 'Superficie: sondas Viking. Mapa de Philip Stooke, con Chris Jongkind y Megan Arntz (2001), publicado por el USGS',
+        surface: 'Superficie: sondas Viking. Mapa de Philip Stooke, con Chris Jongkind y Megan Arntz (2001), publicado por el USGS. Stooke, P., Stooke Small Bodies Maps V3.0. MULTI-SA-MULTI-6-STOOKEMAPS-V3.0. NASA Planetary Data System, 2015',
         shape: 'Forma: modelo de Peter Thomas con fotos de las sondas Viking, NASA/JPL (NAIF)',
         licence: 'Condiciones de uso de los contenidos de la NASA',
       },

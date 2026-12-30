@@ -6,6 +6,12 @@ import type { PlaceId } from '../surface/places/load';
 /**
  * Condiciones de cada fuente, comprobadas en su página el 30 de diciembre de 2026.
  * `reference`: no se usa la obra, solo su información. `unconfirmed`: la fuente no indica ninguna licencia.
+ * Las que enlazan a data.nasa.gov salen de la ficha de ese mismo conjunto de datos, comprobada por su identificador:
+ * - `phobosModel`: urn:nasa:pds:gaskell.phobos.shape-model, el de la superficie.
+ * - `phobosGlobe`: VO1-SA-VISA/VISB-5-PHOBOSSHAPE-V1.0, del que NAIF sacó PHOBOS_M003_GAS_V01.
+ * - `mimasModel`: CO-SA-ISSNA-5-MIMASSHAPE-V2.0.
+ * - `smallBodies`: EAR-A-5-DDR-SHAPE-MODELS-V2.1, del que sale DEIMOS_K005_THO_V02.
+ * - `galileo`: GP-J-ASI-3-ENTRY-V1.0. La del viento, GP-J-DWE-3-ENTRY-V1.0, tiene otra ficha con la misma condición.
  */
 export const LICENCE_URLS = {
   publicDomain: null,
@@ -20,6 +26,12 @@ export const LICENCE_URLS = {
   polyHaven: 'https://polyhaven.com/license',
   naip: 'https://registry.opendata.aws/naip/',
   prem: 'https://resolver.caltech.edu/CaltechBOOK:1989.001',
+  phobosModel: 'https://data.nasa.gov/dataset/gaskell-phobos-shape-model-v1-0-30355',
+  phobosGlobe: 'https://data.nasa.gov/dataset/gaskell-phobos-shape-model-v1-0-9a887',
+  mimasModel: 'https://data.nasa.gov/dataset/gaskell-mimas-shape-model-v2-0-2e35c',
+  smallBodies: 'https://data.nasa.gov/dataset/small-body-shape-models-v2-1-6b98a',
+  galileo: 'https://data.nasa.gov/dataset/galileo-probe-asi-raw-data-set',
+  stooke: 'https://sbnarchive.psi.edu/pds3/multi_mission/MULTI_SA_MULTI_6_STOOKEMAPS_V3_0/document/00_map_guide.html',
   reference: null,
   unconfirmed: null,
 } as const;
@@ -38,8 +50,8 @@ export const IMAGE_LICENCES: ImageLicences = {
   earth: { surface: 'nasa', clouds: 'nasa', relief: 'nasa' },
   moon: { surface: 'nasa', relief: 'nasa' },
   mars: { surface: 'publicDomain', relief: 'nasa' },
-  phobos: { surface: 'publicDomain', shape: 'unconfirmed' },
-  deimos: { surface: 'unconfirmed', shape: 'unconfirmed' },
+  phobos: { surface: 'publicDomain', shape: 'phobosGlobe' },
+  deimos: { surface: 'stooke', shape: 'smallBodies' },
   jupiter: { surface: 'jpl' },
   io: { surface: 'publicDomain' },
   europa: { surface: 'open', colour: 'reference' },
@@ -72,13 +84,13 @@ export const PLACE_LICENCES: Record<PlaceId, readonly LicenceId[]> = {
   earth: ['publicDomain', 'naip', 'polyHaven', 'polyHaven', 'polyHaven', 'reference'],
   moon: ['lroc', 'lroc', 'publicDomain', 'nasa', 'nasa', 'nasa', 'reference'],
   mars: ['open', 'open', 'msss', 'msss', 'reference'],
-  phobos: ['unconfirmed', 'publicDomain', 'reference'],
-  deimos: ['unconfirmed', 'unconfirmed', 'reference'],
+  phobos: ['phobosModel', 'publicDomain', 'reference'],
+  deimos: ['smallBodies', 'stooke', 'reference'],
   io: ['nasa', 'reference'],
   europa: ['cc0', 'cc0', 'reference'],
   ganymede: ['nasa', 'reference'],
   callisto: ['nasa', 'reference'],
-  mimas: ['nasa', 'unconfirmed'],
+  mimas: ['nasa', 'mimasModel'],
   enceladus: ['open', 'nasa'],
   tethys: ['nasa'],
   dione: ['nasa'],
@@ -99,7 +111,7 @@ export const PLACE_LICENCES: Record<PlaceId, readonly LicenceId[]> = {
 export const TABLE_LICENCES: Partial<Record<PlanetId | CentreId, Readonly<Record<number, LicenceId>>>> = {
   sun: { 0: 'unconfirmed' },
   earth: { 0: 'prem' },
-  jupiter: { 0: 'unconfirmed', 5: 'ccBy' },
+  jupiter: { 0: 'galileo', 5: 'ccBy' },
   saturn: { 0: 'unconfirmed', 4: 'ccBy' },
   uranus: { 0: 'unconfirmed', 4: 'ccBy' },
   neptune: { 0: 'unconfirmed', 5: 'ccBy' },

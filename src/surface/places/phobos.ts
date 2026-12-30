@@ -109,11 +109,11 @@ export const place: Place = {
         'El suelo se ha tomado como horizontal, según su inclinación media en casi 2 kilómetros. En una luna tan irregular la gravedad no apunta justo ahí, y su valor es una media: es una simplificación. El cielo es negro. La posición del Sol es elegida, con su tamaño real. Marte está siempre en el mismo sitio del cielo, con su tamaño y su fase; la cara que enseña es elegida.',
       ],
       sources: [
-        'Forma: modelo de Fobos (doi 10.26033/xzv5-bw95). NASA, archivo PDS. Interpolado',
+        'Forma: modelo de Fobos de Robert Gaskell, V1.0 (doi 10.26033/xzv5-bw95). NASA, archivo PDS. Interpolado',
         'Brillo: mosaico de Fobos con fotos de las Viking. USGS/DLR/Phil Stooke',
         'Nombre, situación y tamaño: nomenclatura de la Unión Astronómica Internacional. USGS',
       ],
-      licence: 'Las páginas de los modelos no indican una licencia; se cita a sus autores. Las imágenes de la NASA se pueden usar, en general sin permiso, si no se sugiere que la NASA respalda este sitio. Las texturas del suelo cercano son propias de este sitio.',
+      licence: 'El modelo es de dominio público en Estados Unidos, según el catálogo de datos de la NASA. Las imágenes de la NASA se pueden usar, en general sin permiso, si no se sugiere que la NASA respalda este sitio. Las texturas del suelo cercano son propias de este sitio.',
       stops: [],
     },
     en: {
@@ -130,11 +130,11 @@ export const place: Place = {
         'The ground is taken as level according to its average tilt over nearly 2 kilometres. On such an irregular moon gravity does not point exactly that way, and its value is an average: this is a simplification. The sky is black. The position of the Sun is chosen, with its real size. Mars is always in the same place in the sky, with its size and phase; the side it shows has been chosen.',
       ],
       sources: [
-        'Shape: model of Phobos (doi 10.26033/xzv5-bw95). NASA, PDS archive. Interpolated',
+        'Shape: model of Phobos by Robert Gaskell, V1.0 (doi 10.26033/xzv5-bw95). NASA, PDS archive. Interpolated',
         'Brightness: mosaic of Phobos from Viking photographs. USGS/DLR/Phil Stooke',
         'Name, location and size: nomenclature of the International Astronomical Union. USGS',
       ],
-      licence: 'The pages of the models state no licence; their authors are credited. NASA images may generally be used without permission, as long as no NASA endorsement of this site is implied. The textures of the nearby ground were made for this site.',
+      licence: 'The model is in the US public domain, according to NASA’s data catalogue. NASA images may generally be used without permission, as long as no NASA endorsement of this site is implied. The textures of the nearby ground were made for this site.',
       stops: [],
     },
     fr: {
@@ -151,11 +151,11 @@ export const place: Place = {
         'Le sol est considéré comme horizontal d’après son inclinaison moyenne sur près de 2 kilomètres. Sur une lune aussi irrégulière, la gravité ne pointe pas exactement par là, et sa valeur est une moyenne : c’est une simplification. Le ciel est noir. La position du Soleil est choisie, avec sa taille réelle. Mars est toujours au même endroit du ciel, avec sa taille et sa phase ; la face qu’on en voit a été choisie.',
       ],
       sources: [
-        'Forme : modèle de Phobos (doi 10.26033/xzv5-bw95). NASA, archives PDS. Interpolé',
+        'Forme : modèle de Phobos de Robert Gaskell, V1.0 (doi 10.26033/xzv5-bw95). NASA, archives PDS. Interpolé',
         'Luminosité : mosaïque de Phobos avec des photos des Viking. USGS/DLR/Phil Stooke',
         'Nom, situation et taille : nomenclature de l’Union astronomique internationale. USGS',
       ],
-      licence: 'Les pages des modèles n’indiquent pas de licence ; leurs auteurs sont cités. Les images de la NASA peuvent en général être utilisées sans autorisation, à condition de ne pas laisser croire que la NASA soutient ce site. Les textures du sol proche ont été faites pour ce site.',
+      licence: 'Le modèle est dans le domaine public aux États-Unis, selon le catalogue de données de la NASA. Les images de la NASA peuvent en général être utilisées sans autorisation, à condition de ne pas laisser croire que la NASA soutient ce site. Les textures du sol proche ont été faites pour ce site.',
       stops: [],
     },
   },

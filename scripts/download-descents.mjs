@@ -4,7 +4,7 @@
 // - Júpiter: medidas de la sonda Galileo, en el archivo PDS de la NASA (volumen GP_0001).
 // - Presión y temperatura de los cuatro: perfiles de radio de las Voyager, en el nodo de atmósferas del PDS.
 // - Interior de Júpiter: modelo de Militzer y Hubbard (2024), en Zenodo, CC BY 4.0. El de seis capas solo sirve para comparar.
-// - Interior de Saturno: muestra de perfiles de Movshovitz y otros (2020), en Zenodo, CC BY 4.0.
+// - Interior de Saturno: muestra de perfiles de Movshovitz y otros (2020), doi 10.7291/D1P07G, CC BY 4.0. Se baja de la copia de Zenodo.
 // - Interior de Urano y Neptuno: modelo de Militzer (2024), en Zenodo, CC BY 4.0.
 // - Interior de la Tierra: PREM, en el apéndice de «Theory of the Earth» (Anderson, 1989), que permite su uso no comercial.
 //   Sus páginas son imágenes: la tabla está copiada a mano en scripts/prem.mjs.
