@@ -35,7 +35,8 @@ export interface PositionTexts {
   latitude: string;
   longitude: string;
   altitude: string;
-  from: { sea: string; mola: string; ellipsoid: string; start: string; radius: (kilometres: string) => string };
+  /** `sea`, solo para las alturas de Meteor Crater, medidas en NAVD88. Mapzen no documenta su referencia: `level`. */
+  from: { sea: string; level: string; mola: string; ellipsoid: string; start: string; radius: (kilometres: string) => string };
   heading: string;
   start: string;
   rough: string;
@@ -80,6 +81,7 @@ export const positionTexts: Record<Locale, PositionTexts> = {
     altitude: 'Altitud',
     from: {
       sea: 'sobre el nivel del mar (NAVD88)',
+      level: 'sobre el nivel del mar',
       mola: 'desde el nivel cero de Marte (MOLA)',
       ellipsoid: 'desde el elipsoide de referencia',
       start: 'desde el punto de inicio',
@@ -135,6 +137,7 @@ export const positionTexts: Record<Locale, PositionTexts> = {
     altitude: 'Altitude',
     from: {
       sea: 'above sea level (NAVD88)',
+      level: 'above sea level',
       mola: 'from the zero level of Mars (MOLA)',
       ellipsoid: 'from the reference ellipsoid',
       start: 'from the starting point',
@@ -190,6 +193,7 @@ export const positionTexts: Record<Locale, PositionTexts> = {
     altitude: 'Altitude',
     from: {
       sea: 'au-dessus du niveau de la mer (NAVD88)',
+      level: 'au-dessus du niveau de la mer',
       mola: 'depuis le niveau zéro de Mars (MOLA)',
       ellipsoid: 'depuis l’ellipsoïde de référence',
       start: 'depuis le point de départ',

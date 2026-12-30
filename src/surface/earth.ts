@@ -41,6 +41,38 @@ const words = {
   },
 };
 
+/**
+ * Luz y cielo de un día claro, ilustrativos. A mediodía el Sol está hacia el ecuador y no sube más de lo que permite la
+ * latitud. La bruma es la de un aire corriente, con unos 40 km de alcance visual (40 / 3,912), no la del desierto de Arizona.
+ */
+export function daylight({ light, sky }: Place, { latitude }: SurfacePoint): Pick<Place, 'light' | 'sky'> {
+  // `recreate` da un rumbo de 60 a 300 grados: aquí, a menos de 70 del mediodía.
+  const aside = ((light.azimuth - 180) / 120) * 70;
+  const azimuth = ((latitude < 0 ? 0 : 180) + aside + 360) % 360;
+  const highest = 90 - Math.max(0, Math.abs(latitude) - 23.4);
+  return {
+    light: {
+      ...light,
+      azimuth,
+      height: Math.max(12, Math.min(light.height, highest * 0.8)),
+      colour: [255, 243, 222],
+      strength: 2.7,
+      fill: { sky: [205, 215, 228], ground: [150, 144, 122], strength: 1.45 },
+      shadow: { blur: 3, darkness: 0.5 },
+    },
+    sky: sky && {
+      ...sky,
+      horizon: [203, 214, 222],
+      middle: [152, 184, 214],
+      high: [84, 128, 184],
+      nearSun: [238, 238, 230],
+      hazeLength: 10200,
+      glow: 0.88,
+      clouds: 0.5,
+    },
+  };
+}
+
 export function settlements(data: EarthData['data'], centre: SurfacePoint) {
   const scale = (6378137 * Math.PI) / 180;
   const found = new Map<string, { name: string; distance: number; latitude: number; longitude: number }>();
@@ -68,7 +100,7 @@ export async function earthVisit(
   const t = words[document.documentElement.lang as Locale];
   const info = await earthData(centre);
   const local = recreate(place, 'earth', centre, colour, info.height);
-  const view = paintEarth(info, local.pixels, local.side);
+  const view = paintEarth(info, local.pixels, local.side, local.place, centre, colour);
   const towns = settlements(info.data, centre);
   const nearest = towns[0];
   const here = nearest && nearest.distance < 800 ? nearest.name : view.reserve;
@@ -103,6 +135,12 @@ export async function earthVisit(
   }
   local.place.terrain.start = view.start;
   local.place.photo.mapped = true;
+  // El relieve lejano no tiene mapa: sigue con el color del borde.
+  local.place.ground = {
+    ...local.place.ground,
+    tones: local.place.ground.tones.map(({ at }) => ({ at, colour: view.rim })) as unknown as Place['ground']['tones'],
+  };
+  Object.assign(local.place, daylight(local.place, centre));
   if (info.height) {
     const origin = info.height(0, 0);
     local.place.terrain.base += origin;

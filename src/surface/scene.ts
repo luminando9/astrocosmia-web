@@ -48,6 +48,8 @@ const SETTINGS: Record<Quality, Settings> = {
 /** Las piedras dan sombra hasta estos metros, y se recalcula cada pocos pasos. */
 const SHADOW_REACH = 32;
 const SHADOW_STEP = 4;
+/** En un lugar de la Tierra con edificios y árboles, hasta estos metros. */
+const EARTH_SHADOW = { reach: 85, step: 9, height: 420 } as const;
 const FIELD_OF_VIEW = 65;
 /** Al mirar la foto de una parada se puede acercar y alejar entre estos grados. */
 const ZOOM: readonly [number, number] = [20, 85];
@@ -63,6 +65,8 @@ const MAX_PITCH = 1.45;
 const WARM_UP_FRAMES = 20;
 const MEASURED_FRAMES = 45;
 const SLOW_FRAME = 1 / 31;
+/** En la Tierra con edificios y plantas se baja antes la resolución, para no caer de 45 por segundo. */
+const EARTH_SLOW_FRAME = 1 / 45;
 const RESOLUTION_STEP = 0.85;
 const LOWEST_RESOLUTION = 0.6;
 /** Segundos que sigue el aviso de un obstáculo cuando ya no frena, para que no parpadee. */
@@ -128,11 +132,12 @@ export async function startSurface(
   distant.add(atmosphere.sky, ...createLights(towardsSun, lightSettings).all);
   const { sun, all: lights } = createLights(towardsSun, lightSettings);
   sun.shadow.mapSize.set(2048, 2048);
+  const shadows = custom?.earth ? EARTH_SHADOW : { reach: SHADOW_REACH, step: SHADOW_STEP, height: 100 };
   Object.assign(sun.shadow.camera, {
-    left: -SHADOW_REACH, right: SHADOW_REACH, top: SHADOW_REACH, bottom: -SHADOW_REACH, near: 1, far: 200,
+    left: -shadows.reach, right: shadows.reach, top: shadows.reach, bottom: -shadows.reach, near: 1, far: 2 * shadows.height,
   });
   sun.shadow.radius = lightSettings.shadow.blur;
-  sun.shadow.normalBias = 0.02;
+  sun.shadow.normalBias = custom?.earth ? 0.09 : 0.02;
   sun.shadow.bias = -0.0001;
   sun.shadow.autoUpdate = false;
   renderer.shadowMap.enabled = true;
@@ -172,7 +177,11 @@ export async function startSurface(
   setShadows();
   const ground = createGround(terrain, surface.material);
   scene.add(ground.object);
-  if (custom?.earth) scene.add(custom.earth.scenery(terrain));
+  const scenery = custom?.earth?.scenery(terrain, photo, atmosphere, Math.min(8, renderer.capabilities.getMaxAnisotropy())) ?? null;
+  if (scenery) {
+    photo.anisotropy = Math.min(2, renderer.capabilities.getMaxAnisotropy());
+    scene.add(scenery.object);
+  }
 
   const walker = startMotion(terrain, start);
   const camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 1600);
@@ -200,12 +209,12 @@ export async function startSurface(
     for (const { follow } of skyBodies) follow(camera.position);
   };
   const updateShadow = (): void => {
-    if (Math.hypot(shadowAt.x - camera.position.x, shadowAt.z - camera.position.z) < SHADOW_STEP) return;
+    if (Math.hypot(shadowAt.x - camera.position.x, shadowAt.z - camera.position.z) < shadows.step) return;
     shadowAt.copy(camera.position);
     // Desde el aire, las sombras son las del suelo de debajo.
     shadowAt.y = Math.min(shadowAt.y, terrain.heightAt(shadowAt.x, shadowAt.z) + EYE_HEIGHT);
     sun.target.position.copy(shadowAt);
-    sun.position.copy(shadowAt).addScaledVector(towardsSun, 100);
+    sun.position.copy(shadowAt).addScaledVector(towardsSun, shadows.height);
     sun.shadow.needsUpdate = true;
   };
   const gl = renderer.getContext();
@@ -259,7 +268,10 @@ export async function startSurface(
     renderer.clear();
     renderer.render(shown, photoCamera);
   };
-  const updateGround = (): void => ground.update(camera.position, SETTINGS[quality].levels);
+  const updateGround = (): void => {
+    ground.update(camera.position, SETTINGS[quality].levels);
+    scenery?.update(camera.position, quality === 'high');
+  };
   const resize = (): void => {
     const { clientWidth: width, clientHeight: height } = container;
     if (width === 0 || height === 0) return;
@@ -286,11 +298,16 @@ export async function startSurface(
     if (speedTest.frames <= WARM_UP_FRAMES) return;
     speedTest.seconds += seconds;
     if (speedTest.frames < WARM_UP_FRAMES + MEASURED_FRAMES) return;
-    const slow = speedTest.seconds / MEASURED_FRAMES > SLOW_FRAME;
+    const frame = speedTest.seconds / MEASURED_FRAMES;
+    const slow = frame > (scenery ? EARTH_SLOW_FRAME : SLOW_FRAME);
     // Sin cambios no hace falta descartar nada.
     speedTest = { frames: slow ? 0 : WARM_UP_FRAMES, seconds: 0 };
     if (!slow) return;
-    if (resolution * RESOLUTION_STEP < LOWEST_RESOLUTION) return onSlow();
+    if (resolution * RESOLUTION_STEP < LOWEST_RESOLUTION) {
+      // La calidad solo se baja si de verdad va lento: una pantalla de 30 por segundo nunca llega a 45.
+      if (frame > SLOW_FRAME) onSlow();
+      return;
+    }
     resolution *= RESOLUTION_STEP;
     resize();
   };

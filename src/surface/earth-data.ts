@@ -1,5 +1,6 @@
 import { classifyRings, VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
+import type { Locale } from '../i18n';
 import type { SurfacePoint } from './places/sky-position';
 
 // Los recortes de ejemplo proceden de OpenFreeMap (20261227_080001_pt) y Mapzen.
@@ -26,6 +27,13 @@ export interface Feature {
   kind: string;
   rings: XY[][];
   height: number;
+  /** Metros del suelo a los que empieza: más de 0 en las partes altas de un edificio. */
+  base: number;
+  /** Con false, el mapa no da la altura y `height` es el valor que pone OpenMapTiles. */
+  measured: boolean;
+  /** Color de la fachada según el mapa, o vacío. */
+  colour: string;
+  /** En el idioma pedido, si el mapa lo traduce. */
   name: string;
 }
 interface Tile {
@@ -54,7 +62,24 @@ export function tiles(centre: SurfacePoint, zoom: number, reach: number): Tile[]
   return result;
 }
 
-export function features(bytes: ArrayBuffer, tile: Tile): Feature[] {
+/** Altura que pone OpenMapTiles a los edificios de los que no sabe ni la altura ni las plantas. */
+const UNKNOWN_HEIGHT = 5;
+
+/** Nombres protegidos que el mapa no traduce a todos los idiomas del sitio. */
+const KNOWN_NAMES: Record<string, Partial<Record<Locale, string>>> = {
+  // Patrimonio mundial. En las teselas de otros barrios sí viene traducido.
+  'Paris, rives de la Seine': { es: 'París (orillas del Sena)', en: 'Paris, Banks of the Seine' },
+};
+
+/** El nombre en el idioma de la página; si el mapa no lo tiene, en alfabeto latino. */
+export function localName(properties: Record<string, unknown>, locale?: Locale): string {
+  const original = String(properties.name ?? '');
+  const translated = locale
+    && (properties[`name:${locale}`] ?? properties[`name_${locale}`] ?? KNOWN_NAMES[original]?.[locale]);
+  return String(translated || (locale && properties['name:latin']) || original);
+}
+
+export function features(bytes: ArrayBuffer, tile: Tile, locale?: Locale): Feature[] {
   const { layers } = new VectorTile(new PbfReader(bytes));
   const result: Feature[] = [];
   const names =
@@ -68,6 +93,8 @@ export function features(bytes: ArrayBuffer, tile: Tile): Feature[] {
       const item = group.feature(i);
       const properties = item.properties;
       if (properties.brunnel === 'tunnel') continue;
+      // El contorno de un edificio que el mapa ya describe por partes.
+      if (layer === 'building' && properties.hide_3d) continue;
       const scale = tile.size / item.extent;
       const [x0, y0, x1, y1] = item.bbox() as [number, number, number, number];
       if (
@@ -106,7 +133,10 @@ export function features(bytes: ArrayBuffer, tile: Tile): Feature[] {
           kind: String(properties.class ?? ''),
           rings,
           height: Math.max(3, Math.min(850, Number(properties.render_height) || 6)),
-          name: String(properties.name ?? ''),
+          base: Math.max(0, Number(properties.render_min_height) || 0),
+          measured: Number(properties.render_height) > 0 && Number(properties.render_height) !== UNKNOWN_HEIGHT,
+          colour: String(properties.colour ?? ''),
+          name: localName(properties, locale),
         });
       }
     }
@@ -138,8 +168,105 @@ async function elevationTile(tile: Tile, signal: AbortSignal) {
   return { tile, values };
 }
 
+/** Lo que puede destacar un punto suelto, en metros, además de tres veces el desnivel de su alrededor. */
+const SPIKE = 8;
+
+/**
+ * Quita del modelo de elevación los puntos sin datos y los picos o pozos de uno o dos puntos. Una montaña de verdad
+ * también sube a su alrededor: solo se corrige lo que no encaja con los 24 vecinos, y todo lo demás no cambia.
+ */
+export function removeSpikes(values: Float32Array, width: number): Float32Array {
+  const height = values.length / width;
+  const valid = (value: number): boolean => value > -11500 && value < 9000;
+  const clean = values.slice();
+  const around: number[] = [];
+  for (let row = 0; row < height; row++) {
+    for (let column = 0; column < width; column++) {
+      const i = row * width + column;
+      const own = values[i]!;
+      // Casi siempre basta con mirar los dos puntos de los lados.
+      const [left, right] = [values[column ? i - 1 : i + 1]!, values[column < width - 1 ? i + 1 : i - 1]!];
+      if (valid(own) && Math.abs(own - left) < SPIKE && Math.abs(own - right) < SPIKE) continue;
+      around.length = 0;
+      for (let y = Math.max(0, row - 2); y <= Math.min(height - 1, row + 2); y++) {
+        for (let x = Math.max(0, column - 2); x <= Math.min(width - 1, column + 2); x++) {
+          const value = values[y * width + x]!;
+          if ((x !== column || y !== row) && valid(value)) around.push(value);
+        }
+      }
+      if (!around.length) {
+        clean[i] = valid(own) ? own : 0;
+        continue;
+      }
+      around.sort((a, b) => a - b);
+      // Sin los tres extremos de cada lado, por si el pico ocupa más de un punto.
+      const trim = around.length > 12 ? 3 : 0;
+      const [low, high] = [around[trim]!, around[around.length - 1 - trim]!];
+      const margin = SPIKE + 3 * (high - low);
+      if (!valid(own) || own > high + margin || own < low - margin) clean[i] = around[around.length >> 1]!;
+    }
+  }
+  return clean;
+}
+
+/** Une las teselas en una sola cuadrícula, para interpolar sin saltos entre ellas. Null si falta alguna. */
+async function mosaic(wanted: Tile[], signal: AbortSignal) {
+  // Sin una sola tesela no hay relieve: si falla, se pide otra vez.
+  const load = (tile: Tile) =>
+    elevationTile(tile, signal).catch(() => (signal.aborted ? null : elevationTile(tile, signal).catch(() => null)));
+  const loaded = await Promise.all(wanted.map(load));
+  const available = loaded.filter((item) => item !== null);
+  const first = available[0];
+  if (!first || available.length !== wanted.length) return null;
+  const { size } = first.tile;
+  const left = Math.min(...available.map((d) => d.tile.left)),
+    top = Math.min(...available.map((d) => d.tile.top));
+  const width = 256 * (1 + Math.round((Math.max(...available.map((d) => d.tile.left)) - left) / size));
+  const rows = 256 * (1 + Math.round((Math.max(...available.map((d) => d.tile.top)) - top) / size));
+  const raw = new Float32Array(width * rows);
+  for (const { tile, values } of available) {
+    const x = Math.round((tile.left - left) / size) * 256,
+      y = Math.round((tile.top - top) / size) * 256;
+    for (let i = 0; i < 256; i++) raw.set(values.subarray(i * 256, (i + 1) * 256), x + (y + i) * width);
+  }
+  const grid = removeSpikes(raw, width);
+  return (x: number, z: number): number => {
+    const u = Math.min(width - 1.001, Math.max(0, ((x - left) * 256) / size - 0.5));
+    const v = Math.min(rows - 1.001, Math.max(0, ((z - top) * 256) / size - 0.5));
+    const i = Math.floor(u),
+      j = Math.floor(v);
+    const row = (k: number) => grid[k * width + i]! * (1 - u + i) + grid[k * width + i + 1]! * (u - i);
+    return row(j) * (1 - v + j) + row(j + 1) * (v - j);
+  };
+}
+
+/** Hasta dónde llega el horizonte dibujado (ver `recreate`), y dónde se pasa del relieve cercano al lejano. */
+const HORIZON = 8200;
+const JOIN: readonly [number, number] = [520, 600];
+
+/**
+ * El relieve cercano y, más allá de sus teselas, el lejano. Antes se repetía el borde del cercano hasta el horizonte,
+ * y cada desnivel se estiraba en una cresta. Sin el lejano, se va igualando a la altura del centro.
+ */
+export function joinElevation(
+  near: (x: number, z: number) => number, far: ((x: number, z: number) => number) | null,
+): (x: number, z: number) => number {
+  const origin = near(0, 0);
+  const [start, end] = far ? JOIN : [JOIN[0], 2000];
+  return (x, z) => {
+    const away = Math.max(Math.abs(x), Math.abs(z));
+    if (away <= start) return near(x, z);
+    const t = Math.min(1, (away - start) / (end - start));
+    const share = t * t * (3 - 2 * t);
+    const beyond = far ? far(x, z) : origin;
+    if (share === 1) return beyond;
+    return near(x, z) * (1 - share) + beyond * share;
+  };
+}
+
 /** Lee teselas de OpenFreeMap. El catálogo vigente se pide una sola vez. */
 function vectorReader(signal: AbortSignal) {
+  const locale = document.documentElement.lang as Locale;
   let template: Promise<string> | undefined;
   return async (tile: Tile) => {
     const { zoom, x, y } = tile;
@@ -153,7 +280,7 @@ function vectorReader(signal: AbortSignal) {
       if (!pattern.startsWith('https://tiles.openfreemap.org/planet/')) throw new Error('OpenFreeMap');
       url = pattern.replace('{z}', String(zoom)).replace('{x}', String(x)).replace('{y}', String(y));
     }
-    return features(await (await request(url, signal)).arrayBuffer(), tile);
+    return features(await (await request(url, signal)).arrayBuffer(), tile, locale);
   };
 }
 
@@ -174,38 +301,19 @@ export async function earthData(centre: SurfacePoint) {
   const signal = controller.signal;
   const maps = tiles(centre, 14, 512);
   const places = tiles(centre, 12, 0);
-  const terrain = tiles(centre, 12, 600);
   const vector = vectorReader(signal);
-  const [vectors, dem] = await Promise.all([
+  const [vectors, near, far] = await Promise.all([
     Promise.all([...maps, ...places].map((tile) => vector(tile).catch(() => null))),
-    Promise.all(terrain.map((tile) => elevationTile(tile, signal).catch(() => null))),
+    mosaic(tiles(centre, 12, 600), signal),
+    mosaic(tiles(centre, 11, HORIZON), signal),
   ]);
   clearTimeout(timer);
-  const available = dem.filter((item) => item !== null);
   const data = vectors.flatMap((batch) => batch ?? []);
   const coverage = maps.length > 0 && vectors.slice(0, maps.length).every((batch) => batch !== null);
-  // Mosaico en una sola cuadrícula para interpolar sin saltos entre teselas.
-  const first = available[0];
-  if (!first || available.length !== terrain.length) return { data, coverage, height: null };
-  const { size } = first.tile;
-  const left = Math.min(...available.map((d) => d.tile.left)),
-    top = Math.min(...available.map((d) => d.tile.top));
-  const width = 256 * (1 + Math.round((Math.max(...available.map((d) => d.tile.left)) - left) / size));
-  const rows = 256 * (1 + Math.round((Math.max(...available.map((d) => d.tile.top)) - top) / size));
-  const grid = new Float32Array(width * rows);
-  for (const { tile, values } of available) {
-    const x = Math.round((tile.left - left) / size) * 256,
-      y = Math.round((tile.top - top) / size) * 256;
-    for (let i = 0; i < 256; i++) grid.set(values.subarray(i * 256, (i + 1) * 256), x + (y + i) * width);
-  }
-  const height = (x: number, z: number) => {
-    const u = Math.min(width - 1.001, Math.max(0, ((x - left) * 256) / size - 0.5));
-    const v = Math.min(rows - 1.001, Math.max(0, ((z - top) * 256) / size - 0.5));
-    const i = Math.floor(u),
-      j = Math.floor(v);
-    const row = (k: number) => grid[k * width + i]! * (1 - u + i) + grid[k * width + i + 1]! * (u - i);
-    return row(j) * (1 - v + j) + row(j + 1) * (v - j);
+  return {
+    data,
+    coverage,
+    height: near && joinElevation(near, far),
   };
-  return { data, coverage, height };
 }
 export type EarthData = Awaited<ReturnType<typeof earthData>>;

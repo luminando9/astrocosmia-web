@@ -1,34 +1,31 @@
-import {
-  BufferGeometry,
-  CanvasTexture,
-  Color,
-  CylinderGeometry,
-  DoubleSide,
-  Float32BufferAttribute,
-  Group,
-  IcosahedronGeometry,
-  InstancedMesh,
-  Mesh,
-  MeshLambertMaterial,
-  Object3D,
-  RepeatWrapping,
-  ShapeUtils,
-  SRGBColorSpace,
-  Vector2,
-} from 'three';
-import type { EarthData, Feature, XY } from './earth-data';
+import { Group, type Texture, type Vector3 } from 'three';
+import type { Atmosphere } from './atmosphere';
+import { createBuildings, EIFFEL } from './earth-buildings';
+import type { EarthData, Feature } from './earth-data';
+import { createGrass, createTrees, TALLEST_GRASS, type Plant } from './earth-plants';
+import { isCentralParis } from './earth-shapes';
+import { randomFrom } from './earth-textures';
+import { localPoint } from './destination';
+import type { Place } from './places/place';
+import type { SurfacePoint } from './places/sky-position';
 import type { Terrain } from './terrain';
 
-const size = 1024;
-const buildings = '#a56354';
-const woods = '#466435';
-const grass = '#82984d';
-const town = '#ada990';
-const water = '#4f889d';
+/** Metros por lado del suelo pintado y píxeles por metro. */
+const METRES = 1024;
+const DETAIL = 2;
+const HALF = METRES / 2;
+/** La cuadrícula que dice qué hay en cada metro. */
+const size = METRES;
+
+const woods = '#535c38';
+const grass = '#6d7a41';
+const town = '#a8a294';
+const water = '#54707a';
+const meadow = [118, 124, 70] as const;
 const fills: Record<string, string> = {
   residential: town,
   commercial: town,
-  industrial: '#ada59c',
+  industrial: '#a29d93',
   retail: town,
   wood: woods,
   forest: woods,
@@ -36,14 +33,17 @@ const fills: Record<string, string> = {
   park: grass,
   meadow: grass,
   pitch: grass,
-  farmland: '#b8a967',
+  farmland: '#9a8f5c',
   orchard: woods,
-  wetland: '#7f864d',
-  sand: '#dbc694',
+  wetland: '#6d7547',
+  sand: '#d3c09a',
   ice: '#e1e9ed',
-  rock: '#a79d88',
-  scrub: '#737c43',
+  rock: '#958c7c',
+  scrub: '#6b7142',
 };
+/** Con más edificios que estos en el recorte, el suelo sin datos es urbano. */
+const DENSE = 60;
+
 const asPath = (feature: Feature) => {
   const path = new Path2D();
   for (const ring of feature.rings) {
@@ -55,102 +55,87 @@ const asPath = (feature: Feature) => {
   return path;
 };
 
-function facade() {
-  const tile = document.createElement('canvas');
-  tile.width = tile.height = 64;
-  const c = tile.getContext('2d')!;
-  c.fillStyle = '#fffcf4';
-  c.fillRect(0, 0, 64, 64);
-  c.fillStyle = '#d5cec2';
-  c.fillRect(0, 60, 64, 4);
-  c.fillStyle = '#655e56';
-  c.fillRect(16, 12, 32, 34);
-  c.fillStyle = '#587384';
-  c.fillRect(18, 15, 28, 29);
-  c.fillStyle = '#93b2bf';
-  c.fillRect(18, 15, 28, 8);
-  c.fillStyle = '#e5e2dc';
-  c.fillRect(31, 13, 2, 32);
-  c.fillRect(14, 45, 36, 3);
-  const texture = new CanvasTexture(tile);
-  texture.wrapS = texture.wrapT = RepeatWrapping;
-  texture.colorSpace = SRGBColorSpace;
-  return texture;
+/** Si el mapa global es verdoso y oscuro en ese punto, crece algo; los desiertos son claros y el hielo, azulado. */
+export const isGreen = ([red, green, blue]: readonly [number, number, number]): boolean =>
+  green > red * 0.88 && green > blue * 1.12 && red + green + blue < 330;
+
+/** Manchas suaves, para que un prado no sea de un solo color. */
+function mottle(ctx: CanvasRenderingContext2D, strength: number): void {
+  const random = randomFrom(613);
+  for (let i = 0; i < 420; i++) {
+    const [x, z, r] = [random() * METRES - HALF, random() * METRES - HALF, 5 + random() ** 2 * 60];
+    const tone = ['120,104,58', '70,84,40', '150,142,88'][Math.floor(random() * 3)]!;
+    const soft = ctx.createRadialGradient(x, z, 0, x, z, r);
+    soft.addColorStop(0, `rgba(${tone},${(strength * random()).toFixed(3)})`);
+    soft.addColorStop(1, `rgba(${tone},0)`);
+    ctx.fillStyle = soft;
+    ctx.fillRect(x - r, z - r, 2 * r, 2 * r);
+  }
 }
 
-// Una sola geometría para todas las fachadas y cubiertas, incluso en ciudades densas.
-function blocks(footprints: Feature[], terrain: Terrain) {
-  const vertices: number[] = [],
-    uv: number[] = [],
-    colors: number[] = [];
-  const add = (p: XY, y: number, u: number, v: number, color: Color) => {
-    vertices.push(p.x, y, p.z);
-    uv.push(u, v);
-    colors.push(color.r, color.g, color.b);
-  };
-  const walls = ['#dfcaba', '#efdfbb', '#dde1df', '#c99879', '#b6b6b1'].map((c) => new Color(c));
-  const roof = new Color('#9c7660');
-  for (const building of footprints) {
-    const rings = building.rings.filter((r) => r.length >= 4).map((r) => r.slice(0, -1));
-    if (!rings.length) continue;
-    const points = rings.flat();
-    let low = Infinity,
-      high = -Infinity;
-    for (const p of points) {
-      const h = terrain.heightAt(p.x, p.z);
-      low = Math.min(low, h);
-      high = Math.max(high, h);
-    }
-    const bottom = low - 0.4,
-      top = high + building.height;
-    const colour = walls[Math.floor(Math.abs(points[0]!.x)) % walls.length]!;
-    for (const ring of rings)
-      for (const [i, a] of ring.entries()) {
-        const b = ring[(i + 1) % ring.length]!;
-        const u = Math.max(1, Math.round(Math.hypot(a.x - b.x, a.z - b.z) / 3.7));
-        const v = Math.max(1, Math.round((top - bottom) / 3.2));
-        add(a, bottom, 0, 0, colour);
-        add(a, top, 0, v, colour);
-        add(b, top, u, v, colour);
-        add(a, bottom, 0, 0, colour);
-        add(b, top, u, v, colour);
-        add(b, bottom, u, 0, colour);
-      }
-    const outlines = rings.map((r) => r.map((p) => new Vector2(p.x, p.z)));
-    for (const tri of ShapeUtils.triangulateShape(outlines[0]!, outlines.slice(1))) {
-      for (const i of tri) add(points[i]!, top, 0.05, 0.5, roof);
+/** Color medio del borde del suelo pintado: el del relieve lejano, que no tiene mapa. */
+function rimColour(pixels: Uint8ClampedArray, side: number): [number, number, number] {
+  const sum = [0, 0, 0];
+  let count = 0;
+  for (let i = 0; i < side; i += 8) {
+    for (const [x, y] of [[i, 60], [i, side - 60], [60, i], [side - 60, i]] as const) {
+      const at = (y * side + x) * 4;
+      for (let k = 0; k < 3; k++) sum[k]! += pixels[at + k]!;
+      count++;
     }
   }
-  const geo = new BufferGeometry();
-  geo.setAttribute('position', new Float32BufferAttribute(vertices, 3));
-  geo.setAttribute('uv', new Float32BufferAttribute(uv, 2));
-  geo.setAttribute('color', new Float32BufferAttribute(colors, 3));
-  geo.computeVertexNormals();
-  const mesh = new Mesh(geo, new MeshLambertMaterial({ side: DoubleSide, vertexColors: true, map: facade() }));
-  mesh.castShadow = mesh.receiveShadow = true;
-  return mesh;
+  return sum.map((value) => Math.round(value / count)) as [number, number, number];
 }
 
-export function paintEarth(info: EarthData, base: Uint8Array, side: number) {
+/** El borde del mapa se funde con ese color, para que no se vea dónde acaba. */
+function fadeRim(ctx: CanvasRenderingContext2D, [r, g, b]: readonly [number, number, number]): void {
+  const wide = 90;
+  for (let k = 0; k < 4; k++) {
+    ctx.save();
+    ctx.rotate((k * Math.PI) / 2);
+    const fade = ctx.createLinearGradient(0, -HALF, 0, -HALF + wide);
+    fade.addColorStop(0, `rgb(${r},${g},${b})`);
+    fade.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    ctx.fillStyle = fade;
+    ctx.fillRect(-HALF, -HALF, METRES, wide);
+    ctx.restore();
+  }
+}
+
+export function paintEarth(
+  info: EarthData, base: Uint8Array, side: number, place: Place, centre: SurfacePoint, colour: [number, number, number],
+) {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
-  const ctx = canvas.getContext('2d')!;
+  canvas.width = canvas.height = METRES * DETAIL;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
   const background = document.createElement('canvas');
   background.width = background.height = side;
   background.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(base), side, side), 0, 0);
-  ctx.drawImage(background, 0, 0, size, size);
-  ctx.translate(512, 512);
+  ctx.drawImage(background, 0, 0, canvas.width, canvas.height);
+  ctx.scale(DETAIL, DETAIL);
+  ctx.translate(HALF, HALF);
   const mask = document.createElement('canvas');
   mask.width = mask.height = size;
-  const occupancy = mask.getContext('2d')!;
-  occupancy.translate(512, 512);
-  const fronts: Feature[] = [];
-  const reserve = info.data.find(
-    (f) => f.layer === 'park' && f.name && ctx.isPointInPath(asPath(f), 512, 512, 'evenodd'),
-  );
-  if (reserve) {
-    ctx.fillStyle = 'rgba(146,153,75,.38)';
-    ctx.fillRect(-512, -512, 1024, 1024);
+  const occupancy = mask.getContext('2d', { willReadFrequently: true })!;
+  occupancy.translate(HALF, HALF);
+  const fronts = info.data.filter((f) => f.layer === 'building');
+  const dense = fronts.length > DENSE;
+  const scratch = document.createElement('canvas').getContext('2d')!;
+  const reserve = info.data.find((f) => f.layer === 'park' && f.name && scratch.isPointInPath(asPath(f), 0, 0, 'evenodd'));
+  // Una zona protegida puede ser un casco histórico: solo es campo si no está edificada.
+  const wild = Boolean(reserve) && !dense;
+  const green = !dense && isGreen(colour);
+  if (dense) {
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = town;
+    ctx.fillRect(-HALF, -HALF, METRES, METRES);
+    ctx.globalAlpha = 1;
+  } else if (wild || green) {
+    ctx.fillStyle = `rgba(${meadow.join()},${green ? 0.72 : 0.45})`;
+    ctx.fillRect(-HALF, -HALF, METRES, METRES);
+    mottle(ctx, 0.34);
+    occupancy.fillStyle = '#008000';
+    occupancy.fillRect(-HALF, -HALF, METRES, METRES);
   }
   for (const layer of ['landuse', 'landcover', 'water', 'waterway', 'transportation', 'building']) {
     for (const f of info.data) {
@@ -161,24 +146,28 @@ export function paintEarth(info: EarthData, base: Uint8Array, side: number) {
         const wide = ['motorway', 'trunk', 'primary', 'secondary'].includes(f.kind);
         const trail = ['path', 'track', 'service'].includes(f.kind);
         const width = river ? 5 : wide ? 11 : trail ? 3 : 6;
-        ctx.lineWidth = width + 2;
-        ctx.strokeStyle = river ? water : '#cabfa4';
+        ctx.lineJoin = ctx.lineCap = 'round';
+        ctx.lineWidth = width + (dense && !trail && !river ? 5 : 1.4);
+        ctx.strokeStyle = river ? water : dense ? '#b9b4a9' : '#8f8865';
         ctx.stroke(path);
         ctx.lineWidth = width;
-        ctx.strokeStyle = river ? water : trail ? '#b8a689' : '#63676a';
+        ctx.strokeStyle = river ? water : trail ? (dense ? '#b7ad99' : '#a39270') : '#66676a';
         ctx.stroke(path);
+        ctx.lineCap = 'butt';
         if (wide) {
-          ctx.setLineDash([5, 6]);
-          ctx.strokeStyle = '#eee6c5';
+          ctx.setLineDash([3, 6]);
+          ctx.strokeStyle = 'rgba(232,230,220,.55)';
           ctx.lineWidth = 0.5;
           ctx.stroke(path);
           ctx.setLineDash([]);
         }
-        occupancy.lineWidth = width + 3;
+        occupancy.lineWidth = width + 1.6;
         occupancy.strokeStyle = '#0000ff';
         occupancy.stroke(path);
       } else {
-        const fill = layer === 'building' ? buildings : layer === 'water' ? water : fills[f.kind];
+        // Las partes altas de un edificio no tocan el suelo: se pasa por debajo.
+        if (layer === 'building' && f.base > 2.5) continue;
+        const fill = layer === 'building' ? '#8b867c' : layer === 'water' ? water : fills[f.kind];
         if (!fill) continue;
         ctx.fillStyle = fill;
         ctx.fill(path, 'evenodd');
@@ -193,12 +182,15 @@ export function paintEarth(info: EarthData, base: Uint8Array, side: number) {
                   ? '#004400'
                   : '#0000ff';
         occupancy.fill(path, 'evenodd');
-        if (layer === 'building') fronts.push(f);
       }
     }
   }
+  const painted = rimColour(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width);
+  // Más allá de una ciudad no sigue el pavimento: pesa más el color del mapa global.
+  const rim = dense ? (painted.map((value, k) => Math.round(0.35 * value + 0.65 * (isGreen(colour) ? 0.4 * colour[k]! + 0.6 * meadow[k]! : colour[k]!))) as typeof painted) : painted;
+  fadeRim(ctx, rim);
   const marks = occupancy.getImageData(0, 0, size, size).data;
-  const index = (x: number, z: number) => 4 * (Math.floor(z + 512) * size + Math.floor(x + 512));
+  const index = (x: number, z: number) => 4 * (Math.floor(z + HALF) * size + Math.floor(x + HALF));
   const blocked = (x: number, z: number) => marks[index(x, z)]! > 70;
   const start = { x: 0, z: 0 };
   // El punto elegido puede caer en un tejado. Buscar suelo libre junto al edificio.
@@ -214,98 +206,74 @@ export function paintEarth(info: EarthData, base: Uint8Array, side: number) {
         }
       }
   }
-  const scenery = (terrain: Terrain) => {
-    const group = new Group();
-    if (fronts.length) group.add(blocks(fronts, terrain));
-    const plants: { x: number; z: number; h: number }[] = [];
-    let seed = 8731;
-    const random = () => ((seed = Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-    for (let i = 0; i < 11000; i++) {
-      const x = random() * 960 - 480,
-        z = random() * 960 - 480,
-        j = index(x, z);
-      if (marks[j] || marks[j + 2] || Math.hypot(x - start.x, z - start.z) < 4) continue;
-      const green = marks[j + 1]!;
-      // La reserva puede contener pastizales o matorral. No inferimos un bosque.
-      if (!green && !reserve) continue;
-      if (green < 200 && random() > (green === 0 ? 0.34 : green < 100 ? 0.045 : 0.09)) continue;
-      plants.push({ x, z, h: green ? 3.5 + random() * 6 : 0.4 + random() * 1.1 });
+
+  /** Dónde y cómo de alta crece la hierba. La altura es ilustrativa. */
+  const lawn = (): Uint8Array => {
+    const heights = new Uint8Array(size * size);
+    const metres = (tall: number): number => Math.round((255 * tall) / TALLEST_GRASS);
+    const [mown, open, shade] = [metres(0.07), metres(0.16), metres(0.13)];
+    for (let i = 0; i < heights.length; i++) {
+      const [red, tone, blue] = [marks[4 * i]!, marks[4 * i + 1]!, marks[4 * i + 2]!];
+      if (red > 40 || blue > 60 || tone < 110) continue;
+      heights[i] = tone > 200 ? shade : tone > 140 ? (dense ? mown : open) : open;
     }
-    // Matas bajas donde el mapa admite vegetación. La altura y la distribución
-    // son ilustrativas. Se excluyen calles, edificios y zonas de agua.
-    const blades: number[] = [],
-      shades: number[] = [];
-    for (let i = 0; i < 24000; i++) {
-      const r = 160 * random(),
-        a = 2 * Math.PI * random();
-      const x = start.x + Math.cos(a) * r,
-        z = start.z + Math.sin(a) * r;
-      const j = index(x, z);
-      if (marks[j] || marks[j + 2] || (!reserve && marks[j + 1]! < 120)) continue;
-      const y = terrain.heightAt(x, z) - 0.06;
-      const h = 0.14 + random() * 0.38;
-      const shade = random() * 0.16;
-      for (let k = 0; k < 4; k++) {
-        const dx = 0.045 * Math.cos(k * 2),
-          dz = 0.045 * Math.sin(k * 2);
-        blades.push(
-          x - dx,
-          y,
-          z - dz,
-          x + dx,
-          y,
-          z + dz,
-          x + (random() - 0.5) * 0.39,
-          y + h,
-          z + (random() - 0.5) * 0.39,
-        );
-        shades.push(0.08, 0.08, 0.019, 0.1, 0.11, 0.015, 0.25 + shade, 0.3 + shade, 0.064);
-      }
-    }
-    if (blades.length) {
-      const g = new BufferGeometry();
-      g.setAttribute('position', new Float32BufferAttribute(blades, 3));
-      g.setAttribute('color', new Float32BufferAttribute(shades, 3));
-      g.computeVertexNormals();
-      group.add(new Mesh(g, new MeshLambertMaterial({ side: DoubleSide, vertexColors: true })));
-    }
-    if (plants.length) {
-      const trunks = new InstancedMesh(
-        new CylinderGeometry(0.03, 0.046, 1, 6),
-        new MeshLambertMaterial({ color: '#69523f' }),
-        plants.length,
-      );
-      const crowns = new InstancedMesh(new IcosahedronGeometry(1, 1), new MeshLambertMaterial(), plants.length * 3);
-      const helper = new Object3D();
-      for (const [i, { x, z, h }] of plants.entries()) {
-        const y = terrain.heightAt(x, z);
-        helper.position.set(x, y + 0.21 * h, z);
-        helper.scale.set(h, 0.63 * h, h);
-        helper.updateMatrix();
-        trunks.setMatrixAt(i, helper.matrix);
-        for (let lobe = 0; lobe < 3; lobe++) {
-          const a = 2.1 * lobe + i;
-          const radius = h < 2 ? 0.48 : 0.29;
-          helper.position.set(x + Math.sin(a) * 0.17 * h, y + h * (0.48 + 0.1 * lobe), z + Math.cos(a) * 0.17 * h);
-          helper.scale.set(radius * h, (0.27 + random() * 0.13) * h, radius * h);
-          helper.rotation.y = random() * 6;
-          helper.updateMatrix();
-          crowns.setMatrixAt(3 * i + lobe, helper.matrix);
-          crowns.setColorAt(
-            3 * i + lobe,
-            new Color(h < 2 ? '#89904d' : '#4c7338').multiplyScalar(0.7 + random() * 0.6),
-          );
-        }
-      }
-      crowns.castShadow = true;
-      group.add(trunks, crowns);
-    }
-    return group;
+    return heights;
   };
+
+  const plant = (): Plant[] => {
+    const plants: Plant[] = [];
+    const random = randomFrom(8731);
+    const conifers = Math.abs(centre.latitude) > 58 || (info.height?.(0, 0) ?? 0) > 1400 ? 0.8 : 0.03;
+    // Un árbol por casilla como mucho, movido dentro de ella: ni filas ni troncos pegados.
+    const cell = 6.4;
+    for (let z = -480; z < 480; z += cell) {
+      for (let x = -480; x < 480; x += cell) {
+        const [px, pz] = [x + random() * cell, z + random() * cell];
+        const [chance, tall, kind] = [random(), random(), random()];
+        const j = index(px, pz);
+        const tone = marks[j + 1]!;
+        // La reserva puede contener pastizales o matorral. No inferimos un bosque.
+        const shrub = tone < 140;
+        const likely = tone > 200 ? 0.72 : tone > 140 ? 0.05 : tone > 110 ? (wild ? 0.16 : 0.012) : tone > 40 ? 0.016 : 0;
+        if (chance > likely || marks[j]! > 20 || marks[j + 2]! > 60) continue;
+        if (Math.hypot(px - start.x, pz - start.z) < 6) continue;
+        // La copa no atraviesa una fachada.
+        const reach = shrub && tone > 110 ? 1 : 3;
+        if ([[reach, 0], [-reach, 0], [0, reach], [0, -reach]].some(([dx, dz]) => blocked(px + dx!, pz + dz!))) continue;
+        const h = shrub && tone > 110 ? 0.5 + tall * 1.2 : 5 + 5.5 * tall + 4.5 * tall ** 4;
+        plants.push({ x: px, z: pz, h, conifer: h > 2 && kind < conifers });
+      }
+    }
+    return plants;
+  };
+
+  const scenery = (terrain: Terrain, ground: Texture, atmosphere: Atmosphere, anisotropy: number) => {
+    const object = new Group();
+    const axis = localPoint(place, { latitude: EIFFEL.latitude, longitude: EIFFEL.longitude });
+    const tower = axis && Math.hypot(axis.x, axis.z) < 450 ? axis : null;
+    if (fronts.length) {
+      object.add(createBuildings({ buildings: fronts, terrain, atmosphere, anisotropy, paris: isCentralParis(centre), tower }));
+    }
+    const trees = createTrees(plant(), terrain, atmosphere, anisotropy);
+    const lawns = createGrass({ heights: lawn(), side: size }, terrain, ground);
+    object.add(trees.object, lawns);
+    return {
+      object,
+      update: ({ x, z }: Vector3, high: boolean): void => {
+        trees.update(x, z, high);
+        lawns.visible = high;
+      },
+    };
+  };
+  // El minimapa trabaja con un píxel por metro.
+  const map = document.createElement('canvas');
+  map.width = map.height = METRES;
+  map.getContext('2d')!.drawImage(canvas, 0, 0, METRES, METRES);
   return {
-    canvas,
-    side: size,
-    pixels: new Uint8Array(ctx.getImageData(0, 0, size, size).data.buffer),
+    canvas: map,
+    side: canvas.width,
+    pixels: new Uint8Array(ctx.getImageData(0, 0, canvas.width, canvas.height).data.buffer),
+    rim,
     blocked,
     scenery,
     start,

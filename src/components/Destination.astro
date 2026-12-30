@@ -18,7 +18,7 @@ const {latitude,longitude} = place.terrain.centre;
 <button type="button" id="choose">{t.choose}</button>
 <dialog id="destination" aria-labelledby="dest-title" data-lat={latitude} data-lon={longitude}
   data-body={translations[locale].bodies[id].name} data-note={note} data-title={t.title}
-  data-reference={words.from.start} data-sea={words.from.sea}>
+  data-reference={words.from.start} data-sea={words.from.level}>
   <form method="get">
     <header>
       <h2 id="dest-title">{t.choose} · {translations[locale].bodies[id].name}</h2>

@@ -74,13 +74,15 @@ export function recreate(
   const points = 513,
     base = id === 'earth' ? -3200 : -250,
     step = id === 'earth' ? 0.1 : 0.008;
+  // Sin límite, una altura que no cabe en 16 bits daría la vuelta y saldría como un pico. El 0 es «sin dato».
+  const stored = (metres: number) => Math.min(65535, Math.max(1, Math.round((metres - base) / step)));
   const levels = new Uint16Array(points * points);
   const side = 256;
   const pixels = new Uint8Array(side * side * 4);
   const rocks = new Uint8Array(side * side);
   for (let row = 0; row < points; row++) {
     for (let col = 0; col < points; col++) {
-      levels[row * points + col] = Math.round((height(2 * col - 512, 2 * row - 512) - base) / step);
+      levels[row * points + col] = stored(height(2 * col - 512, 2 * row - 512));
     }
   }
   for (let row = 0; row < side; row++) {
@@ -97,13 +99,20 @@ export function recreate(
   }
   // buildDistance aplica la curvatura en el horizonte. Se comparte el perfil del borde.
   const extent = Math.min(8192, Math.max(768, Math.floor(place.radius / 128) * 32));
-  const spacing = 32,
-    width = (2 * extent) / spacing + 1;
-  const far = new Uint16Array(width * width);
-  for (let i = 0; i < far.length; i++) {
-    const x = (i % width) * spacing - extent,
-      z = Math.floor(i / width) * spacing - extent;
-    far[i] = Math.round((height(x, z) + (x * x + z * z) / (2 * place.radius) - base) / step);
+  // En la Tierra, 32 m solo hasta 2 km: más lejos, las teselas no tienen más de un punto cada 40 o 75 m.
+  const rings = id === 'earth' ? [{ reach: 2048, spacing: 32 }, { reach: extent, spacing: 64 }] : [{ reach: extent, spacing: 32 }];
+  const layers = rings.map(({ reach, spacing }) => {
+    const width = (2 * reach) / spacing + 1;
+    return { width, height: width, west: -reach, north: -reach, spacing };
+  });
+  const far = new Uint16Array(layers.reduce((total, { width }) => total + width * width, 0));
+  let written = 0;
+  for (const { width, west, spacing } of layers) {
+    for (let i = 0; i < width * width; i++) {
+      const x = (i % width) * spacing + west,
+        z = Math.floor(i / width) * spacing + west;
+      far[written++] = stored(height(x, z) + (x * x + z * z) / (2 * place.radius));
+    }
   }
   const result: Place = {
     ...place,
@@ -128,7 +137,7 @@ export function recreate(
       start: { x: 0, z: 0 },
       walkable: { minX: -320, maxX: 320, minZ: -320, maxZ: 320 },
     },
-    distance: { base, step, heights: '', layers: [{ width, height: width, west: -extent, north: -extent, spacing }] },
+    distance: { base, step, heights: '', layers },
     photo: { whole: '', colour: true, closer: { url: '', minX: -512, minZ: -512, size: 1024 } },
     light: { ...place.light, azimuth: 60 + random() * 240, height: 20 + random() * 35 },
   };

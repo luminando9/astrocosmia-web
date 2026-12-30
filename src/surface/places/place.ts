@@ -47,6 +47,10 @@ export interface HazySky {
   hazeLength: number;
   /** Las nubes tapan el sol: no se ve el disco. */
   overcast?: true;
+  /** Hasta dónde llega el resplandor del sol: el coseno del ángulo donde empieza. Si falta, 0,35. */
+  glow?: number;
+  /** Cuánto cielo tapan unas nubes altas y dispersas, de 0 a 1. Son ilustrativas. */
+  clouds?: number;
 }
 
 export interface LightSettings {
