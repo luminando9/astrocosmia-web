@@ -8,6 +8,15 @@ const { locale } = Astro.props;
 const words = positionTexts[locale];
 const t = {
   en: {
+    quality: 'Quality',
+    light: 'Light',
+    balanced: 'Balanced',
+    high: 'High',
+    dates: 'Imagery from different dates, not live',
+    finest: 'Finest available tiles loaded',
+    detail: 'Detail is still loading or limited by quality',
+    reduced: 'Quality reduced to protect performance',
+
     open: 'Realistic view', back: 'Return to map', loading: 'Loading aerial view…',
     missing: 'Realistic view requires a Cesium ion token.',
     quota: 'Cesium ion or Google Maps quota reached. Try again later.',
@@ -16,6 +25,15 @@ const t = {
     memory: 'WebGL is unavailable or ran out of graphics memory.',
   },
   es: {
+    quality: 'Calidad',
+    light: 'Ligera',
+    balanced: 'Equilibrada',
+    high: 'Alta',
+    dates: 'Imágenes de distintas fechas, no en directo',
+    finest: 'Teselas más detalladas cargadas',
+    detail: 'Detalles cargando o limitados por la calidad',
+    reduced: 'Calidad reducida para mantener el rendimiento',
+
     open: 'Vista realista', back: 'Volver al mapa', loading: 'Cargando vista aérea…',
     missing: 'La vista realista requiere un token de Cesium ion.',
     quota: 'Se agotó la cuota de Cesium ion o Google Maps. Inténtalo más tarde.',
@@ -24,6 +42,15 @@ const t = {
     memory: 'WebGL no está disponible o se agotó la memoria gráfica.',
   },
   fr: {
+    quality: 'Qualité',
+    light: 'Légère',
+    balanced: 'Équilibrée',
+    high: 'Élevée',
+    dates: 'Images de dates différentes, pas en direct',
+    finest: 'Tuiles les plus détaillées chargées',
+    detail: 'Détails en chargement ou limités par la qualité',
+    reduced: 'Qualité réduite pour préserver les performances',
+
     open: 'Vue réaliste', back: 'Retour à la carte', loading: 'Chargement de la vue aérienne…',
     missing: 'La vue réaliste nécessite un jeton Cesium ion.',
     quota: 'Quota Cesium ion ou Google Maps atteint. Réessayez plus tard.',
@@ -42,12 +69,15 @@ const t = {
   <form>
     <button type="button">{t.back}</button>
     <label>{words.latitude} ° <input required type="number" step="any" min="-90" max="90" /></label>
-    <label>{words.longitude} ° <input required type="number" step="any" min="-180" max="360" /></label>
+    <label>{words.longitude} ° <input required type="number" step="any" min="-180" max="180" /></label>
     <button type="submit">{destinationTexts[locale].go}</button>
+    <label>{t.quality} <select aria-label={t.quality}><option value="0">{t.light}</option><option value="1" selected>{t.balanced}</option><option value="2">{t.high}</option></select></label>
+    <output data-finest={t.finest} data-detail={t.detail} data-reduced={t.reduced}></output>
     <span role="status">{t.loading}</span>
   </form>
   <canvas aria-label={t.open}></canvas>
   <footer>
+    <small>{t.dates}</small>
     <img src={logo} height="18" alt="Google Maps" />
     <a href="https://cesium.com/ion/" target="_blank" rel="noopener">Cesium ion</a>
     <span></span>
@@ -61,7 +91,7 @@ const t = {
   form,footer {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;padding:.65rem 1rem;font-size:.875rem}
   footer span {flex:1 1 12rem;overflow-wrap:anywhere}
   a {color:white}
-  input,button {font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--accent);
+  input,button,select {font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--accent);
     border-radius:.4rem;padding:.5rem}
   input {width:8rem}
   button {cursor:pointer}
