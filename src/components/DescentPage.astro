@@ -127,6 +127,9 @@ const checked = hasAir(planet) ? planet.profile.checked : deep.table.checked;
       data-deep={String(!air)}
       {...layerWords}
       style={air && `--air: ${air.colour}`}
+      data-mobile-more="closed"
+      data-mobile-settings="closed"
+      data-mobile-note="closed"
     >
       <script type="application/json" id="deep-words" is:inline set:html={JSON.stringify(deepWords).replaceAll('<', '\\u003c')} />
       <div id="view" role="img" aria-label={own.sceneLabel} tabindex="-1"></div>
@@ -147,25 +150,35 @@ const checked = hasAir(planet) ? planet.profile.checked : deep.table.checked;
       </div>
       <section id="panel" aria-label={texts.panel}>
         <dl>
-          <div class="roomy"><dt>{id === 'sun' ? words.star : position.descent.planet}</dt><dd>{t.bodies[id].name}</dd></div>
-          {air && <div><dt>{position.latitude}</dt><dd>{air.latitude}</dd></div>}
-          {air && <div><dt>{position.longitude}</dt><dd>{air.longitude}</dd></div>}
-          <div class="wide depth"><dt>{position.descent.depth}</dt><dd id="depth" data-below={position.descent.below('#')} data-above={position.descent.above('#')}></dd></div>
-          <div><dt>{words.toCentre}</dt><dd id="to-centre"></dd></div>
-          {air && <div class="roomy" data-shallow><dt>{texts.altitude}</dt><dd><span id="altitude"></span> <small>{texts.altitudeNote}</small></dd></div>}
-          <div><dt>{texts.pressure}</dt><dd id="pressure"></dd></div>
-          <div><dt>{texts.temperature}</dt><dd id="temperature"></dd></div>
-          <div><dt>{words.density}</dt><dd id="density"></dd></div>
-          <div><dt>{texts.speed}</dt><dd><span id="speed"></span> <small id="sense"></small></dd></div>
-          <div class="wide"><dt>{texts.layer}</dt><dd><span id="layer"></span> <small id="layer-note"></small></dd></div>
-          <div class="wide"><dt>{words.state}</dt><dd id="matter"></dd></div>
-          {air && <div id="wind-row" hidden><dt>{texts.wind}</dt><dd id="wind"></dd></div>}
-          {air && <div id="elapsed-row" hidden><dt>{texts.elapsed}</dt><dd id="elapsed"></dd></div>}
+          <div class="roomy" data-mobile-extra><dt>{id === 'sun' ? words.star : position.descent.planet}</dt><dd>{t.bodies[id].name}</dd></div>
+          {air && <div data-mobile-extra><dt>{position.latitude}</dt><dd>{air.latitude}</dd></div>}
+          {air && <div data-mobile-extra><dt>{position.longitude}</dt><dd>{air.longitude}</dd></div>}
+          <div class="wide depth" data-mobile-summary><dt>{position.descent.depth}</dt><dd id="depth" data-below={position.descent.below('#')} data-above={position.descent.above('#')}><span id="depth-value"></span><small id="depth-note"></small><span id="depth-compact" aria-hidden="true"></span></dd></div>
+          <div data-mobile-extra><dt>{words.toCentre}</dt><dd id="to-centre"></dd></div>
+          {air && <div class="roomy" data-shallow data-mobile-extra><dt>{texts.altitude}</dt><dd><span id="altitude"></span> <small>{texts.altitudeNote}</small></dd></div>}
+          <div data-mobile-summary><dt>{texts.pressure}</dt><dd id="pressure"></dd></div>
+          <div data-mobile-summary><dt>{texts.temperature}</dt><dd id="temperature"></dd></div>
+          <div data-mobile-extra><dt>{words.density}</dt><dd id="density"></dd></div>
+          <div data-mobile-extra><dt>{texts.speed}</dt><dd><span id="speed"></span> <small id="sense"></small></dd></div>
+          <div class="wide" data-mobile-extra><dt>{texts.layer}</dt><dd><span id="layer"></span> <small id="layer-note"></small></dd></div>
+          <div class="wide" data-mobile-extra><dt>{words.state}</dt><dd id="matter"></dd></div>
+          {air && <div id="wind-row" data-mobile-extra hidden><dt>{texts.wind}</dt><dd id="wind"></dd></div>}
+          {air && <div id="elapsed-row" data-mobile-extra hidden><dt>{texts.elapsed}</dt><dd id="elapsed"></dd></div>}
         </dl>
-        <div class="certainty">
+        <div class="certainty" data-mobile-extra>
           <p><strong id="certainty" role="status" aria-label={words.certainty}></strong> <span id="certainty-meaning"></span></p>
           <p id="debate"></p>
           <p>{words.source}: <a id="certainty-source" target="_blank" rel="noopener"></a></p>
+        </div>
+        <div class="mobile-tools">
+          <button type="button" id="mobile-more" aria-expanded="false" aria-controls="panel">{texts.moreData}</button>
+          <button type="button" id="mobile-partial" aria-expanded="false" aria-controls="mobile-note">{common.fidelity[planet.fidelity].name}</button>
+        </div>
+        <button type="button" id="mobile-data-close" data-mobile-close>{texts.close}</button>
+        <div id="mobile-note" role="region" aria-labelledby="mobile-partial">
+          <p>{common.fidelity[planet.fidelity].meaning}</p>
+          {air ? <><p>{texts.fidelity}</p><p>{air.notice}</p></> : <p>{words.notice}</p>}
+          <button type="button" data-mobile-close>{texts.close}</button>
         </div>
       </section>
       {air && (
@@ -276,25 +289,28 @@ const checked = hasAir(planet) ? planet.profile.checked : deep.table.checked;
             <button type="button" data-direction="1">{texts.up}</button>
             <button type="button" data-direction="0">{texts.stop}</button>
             <button type="button" data-direction="-1">{texts.down}</button>
-            <label class="pace">
+            <label class="pace" data-mobile-settings-item>
               <span>{texts.pace}: <output id="pace-value"></output></span>
               <input type="range" id="pace" min="0" max="100" value="62" autocomplete="off" />
             </label>
-                <label class="acceleration">
-                  <span>{words.acceleration}</span>
-                  <select id="acceleration" autocomplete="off">
-                    {accelerations.map((factor) => <option value={factor} selected={factor === accelerations.at(-1)}>×{factor}</option>)}
-                  </select>
-                </label>
-                <button type="button" data-jump="-1" aria-label={words.previous}><span class="long">{words.previous}</span><span class="short" aria-hidden="true">⤒</span></button>
-                <button type="button" data-jump="1" aria-label={words.next}><span class="long">{words.next}</span><span class="short" aria-hidden="true">⤓</span></button>
+            <label class="acceleration" data-mobile-settings-item>
+              <span>{words.acceleration}</span>
+              <select id="acceleration" autocomplete="off">
+                {accelerations.map((factor) => <option value={factor} selected={factor === accelerations.at(-1)}>×{factor}</option>)}
+              </select>
+            </label>
+            <button type="button" data-jump="-1" data-mobile-settings-item aria-label={words.previous}><span class="long">{words.previous}</span><span class="short" aria-hidden="true">⤒</span></button>
+            <button type="button" data-jump="1" data-mobile-settings-item aria-label={words.next}><span class="long">{words.next}</span><span class="short" aria-hidden="true">⤓</span></button>
+            <button type="button" class="mobile-settings-close" data-mobile-settings-item data-mobile-close>{texts.close}</button>
           </div>
           {air && (
-            <div class="group" data-for="realistic" role="group" aria-label={texts.timeRate}>
+            <div class="group" data-for="realistic" data-mobile-settings-item role="group" aria-label={texts.timeRate}>
               <span>{texts.timeRate}</span>
               {TIME_RATES.map((rate) => <button type="button" data-rate={rate}>×{rate}</button>)}
+              <button type="button" class="mobile-settings-close" data-mobile-close>{texts.close}</button>
             </div>
           )}
+          <button type="button" id="mobile-settings" aria-expanded="false" aria-controls="bar">{texts.settings}</button>
           <button type="button" id="pause">{texts.pause}</button>
         </div>
         {air && <p id="notice"><strong>{common.fidelity[planet.fidelity].name}.</strong> {air.notice}</p>}
@@ -601,6 +617,18 @@ const checked = hasAir(planet) ? planet.profile.checked : deep.table.checked;
     width: calc(100vw - 2rem);
     translate: -50%;
     pointer-events: none;
+  }
+
+  .mobile-tools,
+  #mobile-note,
+  #mobile-settings,
+  .mobile-settings-close,
+  #mobile-data-close {
+    display: none;
+  }
+
+  #depth-compact {
+    display: none;
   }
 
   #bar {
@@ -955,6 +983,333 @@ const checked = hasAir(planet) ? planet.profile.checked : deep.table.checked;
       font-size: 0.8rem;
     }
 
+    @media (max-width: 640px), (max-width: 900px) and (max-height: 480px) {
+      .top {
+        padding: max(0.35rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right)) 0 max(0.5rem, env(safe-area-inset-left));
+      }
+
+      .back {
+        min-height: 2.75rem;
+        padding: 0 0.7rem;
+      }
+
+      #panel {
+        top: calc(3.55rem + env(safe-area-inset-top));
+        right: max(0.5rem, env(safe-area-inset-right));
+        left: max(0.5rem, env(safe-area-inset-left));
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 1.15fr) auto auto;
+        align-items: center;
+        gap: 0.25rem;
+        width: auto;
+        max-height: min(55dvh, calc(100dvh - 8rem));
+        overflow-y: auto;
+        padding: 0.25rem 0.35rem;
+        font-size: 0.7rem;
+        pointer-events: auto;
+        z-index: 2;
+      }
+
+      #panel dl {
+        display: contents;
+      }
+
+      #panel dl > div {
+        display: block;
+        min-width: 0;
+      }
+
+      #panel dl > [data-mobile-summary] {
+        min-width: 0;
+      }
+
+      #panel dl > [data-mobile-summary] dt {
+        overflow: hidden;
+        font-size: 0.65rem;
+        line-height: 1.15;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      #panel dl > [data-mobile-summary] dd {
+        overflow: hidden;
+        font-size: 0.7rem;
+        line-height: 1.2;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      #panel #depth-note {
+        display: none;
+      }
+
+      #panel #depth-compact {
+        display: inline;
+      }
+
+      #panel #depth-value,
+      #panel #depth-note {
+        display: none;
+      }
+
+      [data-mobile-more='closed'] #panel [data-mobile-extra] {
+        display: none;
+      }
+
+      #panel .certainty {
+        grid-column: 1 / -1;
+      }
+
+      .mobile-tools {
+        display: contents;
+      }
+
+      .mobile-tools button {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+        padding: 0 0.25rem;
+        font-size: 0.65rem;
+        line-height: 1.1;
+        white-space: normal;
+      }
+
+      #mobile-note {
+        display: none;
+      }
+
+      [data-mobile-more='open'] #panel {
+        display: block;
+        left: max(0.5rem, env(safe-area-inset-left));
+        right: max(0.5rem, env(safe-area-inset-right));
+        padding: 0.65rem;
+        font-size: 0.8rem;
+      }
+
+      [data-mobile-more='open'] #panel dl {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.35rem 0.65rem;
+      }
+
+      [data-mobile-more='open'] #panel dl > [data-mobile-summary] {
+        display: block;
+      }
+
+      [data-mobile-more='open'] #panel #depth-note {
+        display: inline;
+      }
+
+      [data-mobile-more='open'] #panel #depth-compact {
+        display: none;
+      }
+
+      [data-mobile-more='open'] #panel #depth-value {
+        display: inline;
+      }
+
+      [data-mobile-more='open'] #panel [data-mobile-extra] {
+        display: block;
+      }
+
+      [data-mobile-more='open'] #panel [data-mobile-extra][hidden] {
+        display: none;
+      }
+
+      [data-mobile-more='open'] #panel .certainty,
+      [data-mobile-more='open'] #panel .wide {
+        grid-column: 1 / -1;
+      }
+
+      [data-mobile-note='open'] #panel {
+        display: block;
+        padding: 0.65rem;
+        font-size: 0.8rem;
+      }
+
+      [data-mobile-note='open'] #mobile-note {
+        display: block;
+        grid-column: 1 / -1;
+        margin-top: 0.5rem;
+      }
+
+      #mobile-note p {
+        margin: 0.25rem 0 0.6rem;
+      }
+
+      #mobile-note button,
+      [data-mobile-close],
+      #mobile-data-close {
+        min-height: 2.75rem;
+      }
+
+      [data-mobile-more='open'] #mobile-data-close {
+        display: block;
+        margin-top: 0.5rem;
+      }
+
+      #gauge,
+      #cut {
+        top: calc(7rem + env(safe-area-inset-top));
+        bottom: calc(5rem + env(safe-area-inset-bottom));
+      }
+
+      #gauge {
+        right: max(0.65rem, env(safe-area-inset-right));
+      }
+
+      #cut {
+        right: max(0.65rem, env(safe-area-inset-right));
+      }
+
+      #bar {
+        position: relative;
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        gap: 0.2rem;
+        width: 100%;
+        max-width: none;
+        padding: 0.25rem;
+      }
+
+      .bottom {
+        bottom: max(0.2rem, env(safe-area-inset-bottom));
+        left: max(0.5rem, env(safe-area-inset-left));
+        width: calc(100vw - max(0.5rem, env(safe-area-inset-left)) - max(0.5rem, env(safe-area-inset-right)));
+        translate: none;
+      }
+
+      #bar > .group[data-for='explore'] {
+        display: contents;
+      }
+
+      [data-mode='realistic'] #bar > .group[data-for='explore'] {
+        display: contents;
+      }
+
+      #bar > .group[data-for='realistic'] {
+        display: none;
+      }
+
+      #bar > .group > [data-direction],
+      #bar > #mobile-settings,
+      #bar > #pause {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 2.75rem;
+        padding: 0 0.2rem;
+        font-size: 0.72rem;
+        white-space: nowrap;
+      }
+
+      #mobile-settings {
+        display: block;
+      }
+
+      [data-mobile-settings='closed'] #bar [data-mobile-settings-item] {
+        display: none;
+      }
+
+      [data-mobile-settings='open'] #bar > .group[data-for='explore'],
+      [data-mobile-settings='open'][data-mode='realistic'] #bar > .group[data-for='realistic'] {
+        position: absolute;
+        right: 0;
+        bottom: calc(100% + 0.35rem);
+        left: 0;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.4rem;
+        padding: 0.5rem;
+        border-radius: 0.4rem;
+        background: color-mix(in srgb, var(--background) 94%, transparent);
+        z-index: 2;
+      }
+
+      [data-mobile-settings='open'] #bar > .group[data-for='explore'] > [data-direction] {
+        display: none;
+      }
+
+      [data-mobile-settings='open'] #bar [data-mobile-settings-item],
+      [data-mobile-settings='open'][data-mode='realistic'] #bar > .group[data-for='realistic'] {
+        display: flex;
+      }
+
+      #bar .pace {
+        width: min(10rem, 42vw);
+        margin: 0 0.25rem;
+      }
+
+      #bar .pace input {
+        width: 100%;
+        min-height: 2.75rem;
+        margin: 0;
+      }
+
+      #bar .acceleration {
+        font-size: 0.75rem;
+      }
+
+      #bar select {
+        min-height: 2.75rem;
+      }
+
+      #bar .short {
+        display: inline;
+        font-size: 1.25rem;
+      }
+
+      #bar .long {
+        display: none;
+      }
+
+      #bar .mobile-settings-close {
+        display: none;
+      }
+
+      [data-mobile-settings='open'] #bar .mobile-settings-close {
+        display: block;
+      }
+
+      #frames {
+        display: none !important;
+      }
+
+      #notice,
+      #deep-notice {
+        display: none;
+      }
+
+      #warning {
+        top: auto;
+        bottom: calc(5rem + env(safe-area-inset-bottom));
+        left: 50%;
+        z-index: 1;
+        max-width: min(18rem, calc(100vw - 2rem));
+        translate: -50%;
+      }
+
+      [data-mobile-more='open'] #gauge,
+      [data-mobile-more='open'] #cut,
+      [data-mobile-note='open'] #gauge,
+      [data-mobile-note='open'] #cut,
+      [data-mobile-settings='open'] #gauge,
+      [data-mobile-settings='open'] #cut {
+        visibility: hidden;
+      }
+    }
+
+    @media (max-width: 360px) {
+      #panel {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .mobile-tools {
+        grid-column: 1 / -1;
+        justify-content: end;
+      }
+    }
+
     [data-deep] dl {
       grid-template-columns: 1fr 1fr;
       gap: 0.15rem 0.75rem;
@@ -1096,6 +1451,280 @@ const checked = hasAir(planet) ? planet.profile.checked : deep.table.checked;
     #warning {
       left: 62%;
       max-width: 16rem;
+    }
+  }
+
+  @media (max-width: 640px), (max-width: 900px) and (max-height: 480px) {
+    #bar {
+      display: none;
+    }
+
+    [data-state='running'] #bar {
+      display: flex;
+    }
+
+    [data-deep] #panel {
+      top: calc(3.3rem + env(safe-area-inset-top));
+      right: max(0.5rem, env(safe-area-inset-right));
+      left: max(0.5rem, env(safe-area-inset-left));
+      width: auto;
+      max-height: min(55dvh, calc(100dvh - 8rem));
+      padding: 0;
+      font-size: 0.7rem;
+    }
+
+    [data-deep] #panel dl {
+      display: contents;
+      grid-template-columns: none;
+    }
+
+    [data-deep] #panel dl > [data-mobile-summary] {
+      grid-column: auto;
+    }
+
+    [data-deep] #panel dl > [data-mobile-summary] dt {
+      font-size: 0.65rem;
+      line-height: 1.15;
+    }
+
+    [data-deep] #panel dl > [data-mobile-summary] dd {
+      font-size: 0.7rem;
+      line-height: 1.2;
+    }
+
+    [data-deep] #gauge,
+    [data-deep] #cut {
+      top: calc(7rem + env(safe-area-inset-top));
+      bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+
+    [data-deep] #bar {
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      gap: 0.2rem;
+      padding: 0.25rem;
+    }
+
+    [data-deep] #bar > .group[data-for='explore'] {
+      display: contents;
+    }
+
+    [data-deep][data-mobile-settings='open'] #bar > .group[data-for='explore'],
+    [data-deep][data-mobile-settings='open'][data-mode='realistic'] #bar > .group[data-for='realistic'] {
+      display: flex;
+    }
+
+    [data-deep][data-mobile-settings='open'][data-mode='realistic'] #bar > .group[data-for='explore'] {
+      display: contents;
+    }
+
+    [data-deep][data-mobile-settings='open'][data-mode='realistic'] #bar > .group[data-for='explore'] > [data-direction] {
+      display: block;
+    }
+
+    [data-deep][data-mobile-settings='open'][data-mode='realistic'] #bar > .group[data-for='explore'] [data-mobile-settings-item] {
+      display: none;
+    }
+
+    [data-deep] #bar > .group[data-for='realistic'] {
+      display: none;
+    }
+
+    [data-deep] #bar > .group > [data-direction],
+    [data-deep] #bar > #mobile-settings,
+    [data-deep] #bar > #pause {
+      min-height: 2.75rem;
+      padding: 0 0.2rem;
+      font-size: 0.72rem;
+    }
+
+    [data-deep] #bar .mobile-settings-close {
+      padding: 0 0.5rem;
+    }
+
+    [data-deep] #bar .pace {
+      width: min(10rem, 42vw);
+    }
+
+    [data-deep] #bar select,
+    [data-deep] #bar .pace input {
+      min-height: 2.75rem;
+    }
+
+    [data-deep] #warning {
+      left: 50%;
+      bottom: calc(5rem + env(safe-area-inset-bottom));
+      translate: -50%;
+    }
+  }
+
+  @media (max-width: 640px) {
+    [data-deep] #panel {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 1.15fr) auto auto;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    [data-deep] #panel dl {
+      display: contents;
+    }
+
+    [data-deep] #panel dl > [data-mobile-summary] {
+      min-width: 0;
+    }
+
+    [data-deep] #panel dl > [data-mobile-summary] dt,
+    [data-deep] #panel dl > [data-mobile-summary] dd {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    [data-deep] #panel #depth-note {
+      display: none;
+    }
+
+    [data-deep] #panel #depth-compact {
+      display: inline;
+    }
+
+    [data-deep] #panel #depth-value,
+    [data-deep] #panel #depth-note {
+      display: none;
+    }
+
+    [data-deep][data-mobile-more='open'] #panel {
+      display: block;
+      padding: 0.65rem;
+      font-size: 0.8rem;
+    }
+
+    [data-deep][data-mobile-more='open'] #panel dl {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.35rem 0.65rem;
+    }
+
+    [data-deep][data-mobile-more='open'] #panel #depth-note {
+      display: inline;
+    }
+
+    [data-deep][data-mobile-more='open'] #panel #depth-compact {
+      display: none;
+    }
+
+    [data-deep][data-mobile-more='open'] #panel #depth-value {
+      display: inline;
+    }
+
+    [data-deep][data-mobile-more='open'] #panel [data-mobile-extra] {
+      display: block;
+    }
+
+    [data-deep][data-mobile-more='open'] #panel [data-mobile-extra][hidden] {
+      display: none;
+    }
+
+    [data-deep][data-mobile-note='open'] #panel {
+      display: block;
+      padding: 0.65rem;
+      font-size: 0.8rem;
+    }
+
+    [data-deep][data-mobile-note='open'] #mobile-note {
+      display: block;
+      margin-top: 0.5rem;
+    }
+
+    [data-deep='true'] #panel .mobile-tools {
+      display: contents;
+    }
+
+    [data-deep='true'] #panel .mobile-tools button {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+      padding: 0 0.25rem;
+      font-size: 0.65rem;
+      line-height: 1.1;
+      white-space: normal;
+    }
+
+    [data-deep='true'][data-mobile-more='closed'] #panel [data-mobile-extra] {
+      display: none;
+    }
+
+    [data-deep='true'][data-mobile-more='open'] #panel .certainty,
+    [data-deep='true'][data-mobile-more='open'] #panel .wide {
+      grid-column: 1 / -1;
+    }
+
+    [data-deep][data-mobile-more='open'] #mobile-data-close {
+      display: block;
+      margin-top: 0.5rem;
+    }
+
+    [data-deep='true'][data-mobile-note='open'] #gauge,
+    [data-deep='true'][data-mobile-note='open'] #cut,
+    [data-deep='true'][data-mobile-more='open'] #gauge,
+    [data-deep='true'][data-mobile-more='open'] #cut {
+      visibility: hidden;
+    }
+
+    [data-deep='true'] #bar > .group[data-for='explore'] {
+      display: contents;
+    }
+
+    [data-deep='true'][data-mode='realistic'] #bar > .group[data-for='explore'] {
+      display: contents;
+    }
+
+    [data-deep='true'][data-mobile-settings='closed'] #bar [data-mobile-settings-item] {
+      display: none;
+    }
+
+    [data-deep='true'][data-mobile-settings='open'] #bar > .group[data-for='explore'],
+    [data-deep='true'][data-mobile-settings='open'][data-mode='realistic'] #bar > .group[data-for='realistic'] {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 0.35rem);
+      left: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.5rem;
+      border-radius: 0.4rem;
+      background: color-mix(in srgb, var(--background) 94%, transparent);
+      z-index: 2;
+    }
+
+    [data-deep='true'][data-mobile-settings='open'] #bar > .group[data-for='explore'] > [data-direction] {
+      display: none;
+    }
+
+    [data-deep='true'][data-mobile-settings='open'] #bar [data-mobile-settings-item],
+    [data-deep='true'][data-mobile-settings='open'][data-mode='realistic'] #bar > .group[data-for='realistic'] {
+      display: flex;
+    }
+
+    [data-deep='true'][data-mobile-settings='open'] #bar .mobile-settings-close {
+      display: block;
+    }
+
+    [data-deep][data-mobile-settings='open'] #bar > .group[data-for='explore'],
+    [data-deep][data-mobile-settings='open'][data-mode='realistic'] #bar > .group[data-for='realistic'] {
+      display: flex;
+    }
+  }
+
+  @media (max-width: 360px) {
+    [data-deep='true'] #panel {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    [data-deep='true'] #panel .mobile-tools {
+      grid-column: 1 / -1;
+      justify-content: end;
     }
   }
 </style>

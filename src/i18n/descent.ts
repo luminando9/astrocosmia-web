@@ -11,6 +11,9 @@ export interface DescentPageTexts {
   resume: string;
   pause: string;
   controls: string;
+  moreData: string;
+  settings: string;
+  close: string;
   mode: string;
   modes: Record<'explore' | 'realistic', { name: string; meaning: string; keys: readonly string[]; touch: readonly string[] }>;
   /** Significado de «Parcial» en estas páginas. */
@@ -50,6 +53,9 @@ export const descentTexts: Record<Locale, DescentPageTexts> = {
     resume: 'Seguir',
     pause: 'Pausa',
     controls: 'Controles',
+    moreData: 'Más datos',
+    settings: 'Ajustes',
+    close: 'Cerrar',
     mode: 'Modo',
     modes: {
       explore: {
@@ -110,6 +116,9 @@ export const descentTexts: Record<Locale, DescentPageTexts> = {
     resume: 'Continue',
     pause: 'Pause',
     controls: 'Controls',
+    moreData: 'More data',
+    settings: 'Settings',
+    close: 'Close',
     mode: 'Mode',
     modes: {
       explore: {
@@ -170,6 +179,9 @@ export const descentTexts: Record<Locale, DescentPageTexts> = {
     resume: 'Continuer',
     pause: 'Pause',
     controls: 'Commandes',
+    moreData: 'Plus de données',
+    settings: 'Réglages',
+    close: 'Fermer',
     mode: 'Mode',
     modes: {
       explore: {

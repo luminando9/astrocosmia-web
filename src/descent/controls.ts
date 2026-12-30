@@ -67,7 +67,7 @@ export async function connectDescent(page: HTMLElement): Promise<void> {
     };
   };
   const show = {
-    depth: write('#depth'), pressure: write('#pressure'), temperature: write('#temperature'), speed: write('#speed'), sense: write('#sense'),
+    depthValue: write('#depth-value'), depthNote: write('#depth-note'), depthCompact: write('#depth-compact'), pressure: write('#pressure'), temperature: write('#temperature'), speed: write('#speed'), sense: write('#sense'),
     layer: write('#layer'), note: write('#layer-note'), pace: write('#pace-value'), toCentre: write('#to-centre'), density: write('#density'), matter: write('#matter'),
     certainty: write('#certainty'), meaning: write('#certainty-meaning'), debate: write('#debate'), source: write('#certainty-source'),
   };
@@ -145,8 +145,17 @@ export async function connectDescent(page: HTMLElement): Promise<void> {
       }
       const own = inside ? deep.layers[inside.layer] : undefined;
       // Cerca de la superficie, un kilómetro entero es mucho.
-      if (inside) show.depth(`${written(-altitude, altitude > -100 ? 1 : 0)} km`);
-      else show.depth(((altitude < 0 ? depth.below : depth.above) ?? '').replace('#', written(Math.abs(altitude), 1)));
+      const depthValue = `${written(inside ? -altitude : Math.abs(altitude), inside && altitude <= -100 ? 0 : 1)} km`;
+      show.depthCompact(`${written(Math.abs(altitude), 1)} km`);
+      const fullDepth = inside ? depthValue : ((altitude < 0 ? depth.below : depth.above) ?? '').replace('#', written(Math.abs(altitude), 1));
+      if (!inside && altitude >= 0) {
+        const colon = fullDepth.indexOf(':');
+        show.depthValue(colon < 0 ? fullDepth : fullDepth.slice(0, colon).trimEnd());
+        show.depthNote(colon < 0 ? '' : fullDepth.slice(colon));
+      } else {
+        show.depthValue(depthValue);
+        show.depthNote(fullDepth.slice(depthValue.length));
+      }
       // Tres cifras, sea mucha o poca presión. Lo que sale de un modelo del interior, con dos, como en la ficha.
       if (!inside) show.pressure(`${written(pressure, Math.max(0, Math.min(4, 2 - Math.floor(Math.log10(pressure)))))} bar`);
       else if (!Number.isFinite(pressure)) show.pressure(deep.pending);
@@ -215,6 +224,7 @@ export async function connectDescent(page: HTMLElement): Promise<void> {
     page.dataset.mode = value;
     descent.restart(value);
     steer(0);
+    for (const button of all<HTMLButtonElement>('[data-direction]')) button.disabled = value === 'realistic';
     start.textContent = start.dataset.start ?? '';
   };
   onEnd = (ended) => {
@@ -250,6 +260,51 @@ export async function connectDescent(page: HTMLElement): Promise<void> {
     }
   };
   const isRunning = (): boolean => page.dataset.state === 'running';
+
+  const mobileTriggers = [
+    { button: find<HTMLButtonElement>('#mobile-more'), state: 'mobileMore' as const, dataset: 'mobileMore' as const },
+    { button: find<HTMLButtonElement>('#mobile-settings'), state: 'mobileSettings' as const, dataset: 'mobileSettings' as const },
+    { button: find<HTMLButtonElement>('#mobile-partial'), state: 'mobileNote' as const, dataset: 'mobileNote' as const },
+  ];
+  const closeMobilePanels = (): void => {
+    for (const { button, dataset } of mobileTriggers) {
+      page.dataset[dataset] = 'closed';
+      button.setAttribute('aria-expanded', 'false');
+    }
+  };
+  for (const { button, dataset } of mobileTriggers) {
+    button.addEventListener('click', () => {
+      const opening = page.dataset[dataset] !== 'open';
+      closeMobilePanels();
+      if (opening) {
+        page.dataset[dataset] = 'open';
+        button.setAttribute('aria-expanded', 'true');
+        if (dataset === 'mobileSettings') {
+          const firstSetting = page.dataset.mode === 'realistic' ? page.querySelector<HTMLButtonElement>('[data-rate]') : slider;
+          firstSetting?.focus();
+        }
+      }
+    });
+  }
+  for (const button of all<HTMLButtonElement>('[data-mobile-close]')) {
+    button.addEventListener('click', () => {
+      const open = mobileTriggers.find(({ dataset }) => page.dataset[dataset] === 'open');
+      closeMobilePanels();
+      open?.button.focus();
+    });
+  }
+  window.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const open = mobileTriggers.find(({ dataset }) => page.dataset[dataset] === 'open');
+    if (!open) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    closeMobilePanels();
+    open.button.focus();
+  });
+  page.addEventListener('pointerdown', (event) => {
+    if (event.target instanceof Element && !event.target.closest('#panel, #bar')) closeMobilePanels();
+  });
 
   start.addEventListener('click', () => setRunning(true));
   find('#pause').addEventListener('click', () => setRunning(false));
