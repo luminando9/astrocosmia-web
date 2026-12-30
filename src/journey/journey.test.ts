@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import galileo from '../assets/jupiter-descent/profile.json';
 import interior from '../assets/jupiter-descent/interior.json';
 import { bodies } from '../data';
-import { isRocky, loadDestination, PLANET_IDS, ROCKY_IDS } from '../descent/planets/load';
+import { loadDestination, PLANET_IDS, CENTRE_IDS } from '../descent/planets/load';
 import { hasAir } from '../descent/planets/planet';
 import { explore, type Falling } from '../descent/motion';
 import { createProfile } from '../descent/profile';
@@ -10,7 +10,7 @@ import { LOCALES, translations } from '../i18n';
 import { centreUrl, journeyTexts } from '../i18n/journey';
 import { accelerationsFor, createJourney, factorAt, nextStop, type JourneyTable } from './journey';
 
-const all = await Promise.all([...PLANET_IDS, ...ROCKY_IDS].map(async (id) => ({ id, planet: await loadDestination(id) })));
+const all = await Promise.all([...PLANET_IDS, ...CENTRE_IDS].map(async (id) => ({ id, planet: await loadDestination(id) })));
 const journey = createJourney(bodies.jupiter.layers, interior);
 const profile = createProfile(galileo);
 
@@ -41,7 +41,7 @@ describe.each(all)('interior: $id', ({ id, planet }) => {
         const before = known[i - 1];
         if (!before) continue;
         // En el manto superior de la Tierra, la densidad del PREM baja un poco en un tramo.
-        expect(value, `${key} ${i}`).toBeGreaterThanOrEqual(before.value * (isRocky(id) && key === 'density' ? 0.995 : 1));
+        expect(value, `${key} ${i}`).toBeGreaterThanOrEqual(before.value * (id === 'earth' && key === 'density' ? 0.995 : 1));
         const jumps = key === 'density' && own.layers.some(({ top }) => top >= before.depth - 1 && top <= depth + 1);
         if (key === 'density' && !jumps && depth > own.start + 200) expect(value / before.value, `${key} ${i}`).toBeLessThan(1.35);
       }
@@ -55,12 +55,12 @@ describe.each(all)('interior: $id', ({ id, planet }) => {
     for (const [i, { id: layerId, top, bottom, layer }] of own.layers.entries()) {
       // La ficha redondea los espesores a 100 km y mide desde 1 bar.
       const thickness = bottom - (i === 0 ? 0 : top);
-      expect(Math.abs(thickness - (layer.properties.thickness?.value ?? 0)), layerId).toBeLessThan(120);
+      expect(Math.abs(thickness - (layer.properties.thickness?.value ?? 0)), layerId).toBeLessThan(id === 'sun' ? 1000 : 120); // Espesores solares redondeados a miles de km.
       const pressure = layer.interior?.pressure.bottom;
       const known = pressure?.value ?? null;
       // En Saturno, los dos estudios no coinciden en la presión: el texto lo cuenta.
       if (known === null || id === 'saturn') continue;
-      const bar = known * (pressure?.unit === 'Pa' ? 1e-5 : 1e4);
+      const bar = known * (pressure?.unit === 'Pa' ? 1e-5 : pressure?.unit === 'MPa' ? 10 : 1e4);
       expect(Math.abs(own.at(bottom).pressure / bar - 1), layerId).toBeLessThan(layerId === 'crust' ? 0.2 : 0.04);
       const { temperature } = own.at(bottom);
       if (temperature !== null) expect(Math.abs(temperature / (layer.interior?.temperature.bottom.value ?? 0) - 1), layerId).toBeLessThan(0.03);
@@ -175,4 +175,30 @@ it('lo que no se sabe queda en null, y sin límites en la tabla se usan los espe
   expect(earth.at(1000).density).toBeGreaterThan(3300);
   expect(earth.at(6371).temperature).toBe(5700);
   expect(earth.at(4000).density).toBeNull();
+});
+
+it('interpola entre límites y deja sin presión el centro lunar sin datos', async () => {
+  const [mars, moon, pluto] = await Promise.all((['mars', 'moon', 'pluto'] as const).map(async id => {
+    const { deep } = await loadDestination(id);
+    return createJourney(deep.layers, deep.table);
+  }));
+  expect(mars!.at(49).pressure).toBeCloseTo(0.00636 + (185000 - 0.00636) * 49 / 1599);
+  expect(moon!.at(1408.5).pressure).toBe(45000);
+  expect(moon!.at(moon!.radius).pressure).toBeNaN();
+  expect(pluto!.at(300).pressure).toBe(1900);
+  expect(accelerationsFor(6.2)).toEqual([1]);
+});
+
+it('recorre el Modelo S desde la fotosfera hasta el núcleo en unidades SI y bar', async () => {
+  const { deep } = await loadDestination('sun');
+  const solar = createJourney(deep.layers, deep.table);
+  expect(centreUrl('es', 'sun')).toBe('/sun/centre/');
+  expect(solar.at(0).temperature).toBeCloseTo(5777.5, 1);
+  expect(solar.at(0).pressure).toBeCloseTo(0.076085, 5);
+  expect(solar.at(0).density).toBeCloseTo(0.0001998, 7);
+  expect(solar.layers.map(layer => layer.id)).toEqual(['convectionZone', 'radiativeZone', 'fusionCore']);
+  expect(solar.at(695700).temperature).toBe(15668470);
+  expect(solar.at(695700).density).toBeCloseTo(153889.4);
+  expect(solar.at(695700).pressure).toBeCloseTo(2.349248e11, -5);
+  expect(accelerationsFor(solar.radius)).toContain(10000);
 });

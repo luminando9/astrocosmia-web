@@ -1,12 +1,12 @@
 import interior from '../../assets/earth-centre/interior.json';
 import earth from '../../data/earth.json';
 import type { Body } from '../../schema/body';
-import type { RockyBody } from './planet';
+import type { CentreBody } from './planet';
 
 const SOLID = { strata: 0, drops: 0, specks: 0, flow: 0, clear: 0 };
 
 /** La tabla se prepara con scripts/prepare-descents.mjs. */
-export const planet: RockyBody = {
+export const planet: CentreBody = {
   fidelity: 'partial',
   deep: {
     // La ficha ya comprueba estos datos al compilar.

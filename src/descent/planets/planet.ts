@@ -106,8 +106,8 @@ interface Destination<Texts> {
   texts: Record<Locale, Texts>;
 }
 
-/** Un astro rocoso: el viaje empieza en su superficie. */
-export type RockyBody = Destination<JourneyPageTexts>;
+/** El viaje empieza en la superficie o en la fotosfera. */
+export type CentreBody = Destination<JourneyPageTexts>;
 
 /** Todo lo que define un descenso. Añadir otro es escribir un archivo como jupiter.ts. */
 export interface Planet extends Destination<DescentTexts> {
@@ -128,7 +128,7 @@ export interface Planet extends Destination<DescentTexts> {
   sun: { azimuth: number; height: number; size: number; colour: Colour };
 }
 
-export const hasAir = (body: Planet | RockyBody): body is Planet => 'profile' in body;
+export const hasAir = (body: Planet | CentreBody): body is Planet => 'profile' in body;
 
 /** Nombre de la capa en la que se está a esa presión. Entre nubes, la región general. */
 export function layerAt({ clouds }: Planet, tropopause: number, pressure: number): CloudId | Region {

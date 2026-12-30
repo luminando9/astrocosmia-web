@@ -1,7 +1,7 @@
 ---
 import LinkTabs from './LinkTabs.astro';
 import { TIME_RATES } from '../descent/motion';
-import { isRocky, loadDestination, type PlanetId, type RockyId } from '../descent/planets/load';
+import { hasCentreJourney, loadDestination, type PlanetId, type CentreId } from '../descent/planets/load';
 import { hasAir } from '../descent/planets/planet';
 import { createProfile } from '../descent/profile';
 import type { DeepWords } from '../descent/controls';
@@ -17,7 +17,7 @@ import '../styles/global.css';
 
 interface Props {
   locale: Locale;
-  id: PlanetId | RockyId;
+  id: PlanetId | CentreId;
 }
 
 const { locale, id } = Astro.props;
@@ -31,7 +31,7 @@ const { deep } = planet;
 const journey = createJourney(deep.layers, deep.table);
 const position = positionTexts[locale];
 const layerWords = Object.fromEntries(Object.entries(texts.layers).map(([key, name]) => [`data-layer-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`, name]));
-const urlIn = (option: Locale) => (isRocky(id) ? centreUrl(option, id) : descentUrl(option, id));
+const urlIn = (option: Locale) => (hasCentreJourney(id) ? centreUrl(option, id) : descentUrl(option, id));
 
 /** Separación entre los textos de la regla de alturas, en tanto por ciento. */
 const LABEL_GAP = 7;
@@ -73,16 +73,27 @@ const writtenRange = (top: number | null, bottom: number | null) => {
   return from === to ? words.throughout(from) : words.between(from, to);
 };
 /** Lo que el panel escribe en el interior. */
+const reality = own.deep.reality ?? words.reality;
 const deepWords: DeepWords = {
+  pending: t.pending,
   layers: journey.layers.map(({ id: layerId, layer: { interior, properties } }) => ({
     name: t.layers[layerId],
+    source: deep.table.linearPressure && properties.thickness?.source && properties.thickness.url
+      ? { name: properties.thickness.source, url: properties.thickness.url } : deep.source,
     state: interior?.state ? t.interior.states[interior.state.id] : t.pending,
     certainty: deep.about[layerId]?.certainty ?? 'hypothesis',
     debate: own.deep.debate[layerId] ?? '',
     temperature: writtenRange(interior?.temperature.top.value ?? null, interior?.temperature.bottom.value ?? null),
     density: properties.meanDensity.value === null ? t.pending : words.average(rounded(properties.meanDensity.value, 3, 'kg/m³')),
   })),
-  levels: { ...words.levels, measured: { name: words.levels.measured, meaning: own.deep.measured ?? '' } },
+  levels: {
+    ...words.levels,
+    ...(deep.table.linearPressure && {
+      model: { ...words.levels.model, meaning: own.deep.warning ?? reality },
+      hypothesis: { ...words.levels.hypothesis, meaning: reality },
+    }),
+    measured: { name: words.levels.measured, meaning: own.deep.measured ?? '' },
+  },
   ownCalculation: words.ownCalculation,
   towards: words.towards('#'),
   gas: words.gas,
@@ -91,7 +102,6 @@ const deepWords: DeepWords = {
   source: deep.source,
 };
 const accelerations = accelerationsFor(journey.radius);
-const reality = own.deep.reality ?? words.reality;
 const checked = hasAir(planet) ? planet.profile.checked : deep.table.checked;
 ---
 
@@ -137,7 +147,7 @@ const checked = hasAir(planet) ? planet.profile.checked : deep.table.checked;
       </div>
       <section id="panel" aria-label={texts.panel}>
         <dl>
-          <div class="roomy"><dt>{position.descent.planet}</dt><dd>{t.bodies[id].name}</dd></div>
+          <div class="roomy"><dt>{id === 'sun' ? words.star : position.descent.planet}</dt><dd>{t.bodies[id].name}</dd></div>
           {air && <div><dt>{position.latitude}</dt><dd>{air.latitude}</dd></div>}
           {air && <div><dt>{position.longitude}</dt><dd>{air.longitude}</dd></div>}
           <div class="wide depth"><dt>{position.descent.depth}</dt><dd id="depth" data-below={position.descent.below('#')} data-above={position.descent.above('#')}></dd></div>
@@ -180,7 +190,7 @@ const checked = hasAir(planet) ? planet.profile.checked : deep.table.checked;
       <p id="warning" role="alert" hidden>{own.deep.warning ?? words.warning}</p>
       <div id="menu">
         <h1>{own.title}</h1>
-        <p class="fidelity"><strong>{common.fidelity[planet.fidelity].name}</strong> {air ? texts.fidelity : words.rocky.fidelity}</p>
+        <p class="fidelity"><strong>{common.fidelity[planet.fidelity].name}</strong> {air ? texts.fidelity : id === 'earth' ? words.rocky.fidelity : reality}</p>
         <p id="loading">{air ? texts.loading : words.rocky.loading}</p>
         <p id="error" role="alert" hidden>{t.sceneError}</p>
         {air && (
@@ -214,8 +224,8 @@ const checked = hasAir(planet) ? planet.profile.checked : deep.table.checked;
           <p>{reality}</p>
           <ul>{own.sources.map((text, i) => <li><a href={planet.sources[i]}>{text}</a></li>)}</ul>
           <p>
-            {own.licence} {common.terms}{' '}
-            {planet.terms.map(({ name, url }, i) => <>{i > 0 && ', '}<a href={url}>{name}</a></>)}.
+            {own.licence} {planet.terms.length > 0 && common.terms}{' '}
+            {planet.terms.map(({ name, url }, i) => <>{i > 0 && ', '}<a href={url}>{name}</a></>)}{planet.terms.length > 0 && '.'}
           </p>
           <p>{common.checked} {checked}.</p>
         </details>
@@ -245,7 +255,7 @@ const checked = hasAir(planet) ? planet.profile.checked : deep.table.checked;
                 <tr>
                   <th scope="row">{t.layers[layerId]}</th>
                   <td>{rounded(top, 3, 'km')}</td>
-                  <td>{pressure < 1e4 ? rounded(pressure, 2, 'bar') : rounded(pressure / 1e4, 2, 'GPa')}</td>
+                  <td>{!Number.isFinite(pressure) ? t.pending : pressure > 0 && pressure < 0.001 ? Number((pressure * 1e5).toPrecision(2)) + ' Pa' : pressure < 1e4 ? rounded(pressure, 2, 'bar') : rounded(pressure / 1e4, 2, 'GPa')}</td>
                   <td>{rounded(temperature ?? layer.interior?.temperature.top.value ?? null, temperature === null ? 2 : 3, 'K')}</td>
                 </tr>
               );
@@ -257,7 +267,7 @@ const checked = hasAir(planet) ? planet.profile.checked : deep.table.checked;
         <div class="actions">
           <button type="button" id="again">{texts.restart}</button>
           <button type="button" id="ascend">{texts.up}</button>
-          <a class="back" href={pageUrl(locale, id)}>{words.back}</a>
+          <a class="back" href={pageUrl(locale, id)}>{own.back}</a>
         </div>
       </section>
       <div class="bottom">

@@ -1,6 +1,6 @@
 import type { Certainty } from '../journey/journey';
 import { FASTEST, SLOWEST, TIME_RATES, type Mode } from './motion';
-import { loadDestination, type PlanetId, type RockyId } from './planets/load';
+import { loadDestination, type PlanetId, type CentreId } from './planets/load';
 import { hasAir, layerAt } from './planets/planet';
 import type { Profile } from './profile';
 import { startDescent, type DescentControls, type DescentState, type Quality } from './scene';
@@ -21,9 +21,11 @@ const WARNING_SECONDS = 10;
 
 /** Textos del interior, que la página deja en `#deep-words`. */
 export interface DeepWords {
+  pending: string;
   /** En el orden de las capas del viaje. */
   layers: readonly {
     name: string;
+    source: { name: string; url: string };
     state: string;
     certainty: Certainty;
     debate: string;
@@ -107,7 +109,7 @@ export async function connectDescent(page: HTMLElement): Promise<void> {
   let onState = (_: DescentState): void => {};
   let onEnd = (_: boolean): void => {};
   try {
-    const body = await loadDestination(page.dataset.place as PlanetId | RockyId);
+    const body = await loadDestination(page.dataset.place as PlanetId | CentreId);
     descent = startDescent(view, body, stored ?? 'high', {
       onState: (state) => onState(state),
       onEnd: (ended) => onEnd(ended),
@@ -147,6 +149,8 @@ export async function connectDescent(page: HTMLElement): Promise<void> {
       else show.depth(((altitude < 0 ? depth.below : depth.above) ?? '').replace('#', written(Math.abs(altitude), 1)));
       // Tres cifras, sea mucha o poca presión. Lo que sale de un modelo del interior, con dos, como en la ficha.
       if (!inside) show.pressure(`${written(pressure, Math.max(0, Math.min(4, 2 - Math.floor(Math.log10(pressure)))))} bar`);
+      else if (!Number.isFinite(pressure)) show.pressure(deep.pending);
+      else if (pressure > 0 && pressure < 0.001) show.pressure(`${Number((pressure * 1e5).toPrecision(2))} Pa`);
       else show.pressure(pressure < 1e4 ? `${significant(pressure, 2)} bar` : `${significant(pressure / 1e4, 2)} GPa`);
       const kelvin = temperature === null || !inside ? temperature : Number(temperature.toPrecision(3));
       show.temperature(kelvin === null ? (own?.temperature ?? '') : `${written(kelvin)} K (${written(inside ? Number((kelvin - 273.15).toPrecision(3)) : kelvin - 273.15)} °C)`);
@@ -175,7 +179,7 @@ export async function connectDescent(page: HTMLElement): Promise<void> {
       show.debate(own ? (disputed ? deep.coreDebate : own.debate) : '');
       // Dentro del núcleo discutido, la frase de los modelos ya dice en qué no coinciden.
       show.meaning(disputed ? '' : !own && !measured ? deep.ownCalculation : deep.levels[level].meaning);
-      const { name, url } = own ? deep.source : deep.atmosphere;
+      const { name, url } = own ? own.source : deep.atmosphere;
       show.source(name);
       if (sourceLink.getAttribute('href') !== url) sourceLink.setAttribute('href', url);
       cutMarker.style.top = `${(share * 100).toFixed(2)}%`;

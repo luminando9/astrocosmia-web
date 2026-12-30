@@ -1,5 +1,5 @@
 import type { Certainty } from '../journey/journey';
-import type { RockyId } from '../descent/planets/load';
+import type { CentreId } from '../descent/planets/load';
 import { DEFAULT_LOCALE, type Locale } from './index';
 
 /** Textos comunes del viaje al centro de un astro. Los de cada uno están junto a sus datos. */
@@ -26,6 +26,7 @@ export interface JourneyTexts {
   /** Debajo de la imagen, en el interior. */
   notice: string;
   reality: string;
+  star: string;
   cut: string;
   onward: string;
   comparison: string;
@@ -65,7 +66,8 @@ export const journeyTexts: Record<Locale, JourneyTexts> = {
     touch: 'Capa siguiente y anterior: saltar de capa',
     notice: 'Imagen ilustrativa: en la realidad no se vería casi nada.',
     reality: 'En la realidad no se vería casi nada. La luz del Sol no llega tan abajo y, en el laboratorio, el hidrógeno muy comprimido se vuelve opaco y después brilla como un metal. Los colores, las formas, las gotas y las motas de esta parte son ilustrativos.',
-    cut: 'Corte del planeta, con la superficie arriba, el centro abajo y tu posición',
+    star: 'Estrella',
+    cut: 'Corte del astro, con la superficie arriba, el centro abajo y tu posición',
     onward: 'Seguir hasta el centro',
     comparison: 'Comparación de modelos',
     summary: { layer: 'Capa', depth: 'Empieza a', pressure: 'Presión', temperature: 'Temperatura' },
@@ -103,7 +105,8 @@ export const journeyTexts: Record<Locale, JourneyTexts> = {
     touch: 'Next and previous layer: jump between layers',
     notice: 'Illustrative image: in reality almost nothing would be visible.',
     reality: 'In reality almost nothing would be visible. Sunlight does not reach this far down and, in the laboratory, highly compressed hydrogen turns opaque and then shines like a metal. The colours, shapes, drops and specks in this part are illustrative.',
-    cut: 'Section of the planet, with the surface at the top, the centre at the bottom and your position',
+    star: 'Star',
+    cut: 'Section of the body, with the surface at the top, the centre at the bottom and your position',
     onward: 'Continue to the centre',
     comparison: 'Comparison of models',
     summary: { layer: 'Layer', depth: 'Starts at', pressure: 'Pressure', temperature: 'Temperature' },
@@ -141,7 +144,8 @@ export const journeyTexts: Record<Locale, JourneyTexts> = {
     touch: 'Couche suivante et précédente : changer de couche',
     notice: 'Image illustrative : en réalité, on ne verrait presque rien.',
     reality: 'En réalité, on ne verrait presque rien. La lumière du Soleil n’arrive pas si bas et, en laboratoire, l’hydrogène très comprimé devient opaque puis brille comme un métal. Les couleurs, les formes, les gouttes et les grains de cette partie sont illustratifs.',
-    cut: 'Coupe de la planète, avec la surface en haut, le centre en bas et votre position',
+    star: 'Étoile',
+    cut: 'Coupe de l’astre, avec la surface en haut, le centre en bas et votre position',
     onward: 'Continuer jusqu’au centre',
     comparison: 'Comparaison de modèles',
     summary: { layer: 'Couche', depth: 'Commence à', pressure: 'Pression', temperature: 'Température' },
@@ -159,4 +163,4 @@ export const journeyTexts: Record<Locale, JourneyTexts> = {
   },
 };
 
-export const centreUrl = (locale: Locale, body: RockyId): string => `${locale === DEFAULT_LOCALE ? '' : `/${locale}`}/${body}/centre/`;
+export const centreUrl = (locale: Locale, body: CentreId): string => `${locale === DEFAULT_LOCALE ? '' : `/${locale}`}/${body}/centre/`;

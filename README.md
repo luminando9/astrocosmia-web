@@ -372,7 +372,7 @@ Los datos quedan en `src/assets/<astro>-ground`. Coordenadas de latitud y longit
 
 ## Descender a las atmósferas
 
-Júpiter, Saturno, Urano y Neptuno no tienen suelo. En lugar de superficie tienen una página `/<planeta>/descent/` (también en `/fr/` y `/en/`) y un botón en su ficha. El Sol no lleva botón: su ficha explica por qué. El código está en `src/descent`, y los textos comunes, en `src/i18n/descent.ts`.
+Júpiter, Saturno, Urano y Neptuno no tienen suelo. En lugar de superficie tienen una página `/<planeta>/descent/` (también en `/fr/` y `/en/`) y un botón en su ficha. El Sol tiene un viaje al centro desde la fotosfera en `/sun/centre/`. El código está en `src/descent`, y los textos comunes, en `src/i18n/descent.ts`.
 
 **Añadir un planeta** es escribir un archivo en `src/descent/planets`, como `jupiter.ts`, y nombrarlo en `load.ts`. El tipo `Planet`, en `planet.ts`, explica cada campo; `deep` es el viaje al centro. `descent.test.ts` comprueba todos.
 
@@ -403,9 +403,13 @@ node scripts/prepare-descents.mjs   # un profile.json por planeta, en src/assets
 
 ### Hasta el centro
 
-El modo Exploración sigue hasta el centro, con las capas de la ficha. El Realista termina donde acaba el perfil de la atmósfera y ofrece seguir. La Tierra tiene la misma página sin atmósfera, `/earth/centre/`: es la prueba del «Viaje al centro» de los astros rocosos.
+El modo Exploración sigue hasta el centro, con las capas de la ficha. El Realista termina donde acaba el perfil de la atmósfera y ofrece seguir. Los planetas rocosos, Plutón y los satélites empiezan en la superficie. La ruta es `/<astro>/centre/`, por ejemplo `/pluto/centre/`.
 
-Las tablas del interior salen de `prepare-descents.mjs` y están en `interior.json`:
+En los demás cuerpos sólidos aparte de la Tierra, `src/descent/planets/rocky.ts` usa las capas y fuentes de cada ficha. La última capa llega hasta el radio medio. La presión se interpola linealmente entre los límites con datos, sin extrapolar. La densidad es la media de la capa y la temperatura se indica en sus límites cuando se conoce. El distintivo «Hipótesis» señala espesores de confianza baja o estados de la materia desconocidos. Las notas de cada astro explican qué alternativas quedan fuera del dibujo.
+
+El viaje solar recorre la zona convectiva, la zona radiativa y el núcleo de fusión. Usa la [tabla del Modelo S de la Universidad de Aarhus](https://users-phys.au.dk/jcd/solar_models/). Para regenerarla, guarda el archivo de variables básicas en `data-originals/cptrho.l5bi.d.15c` y ejecuta `node scripts/prepare-sun.mjs`. Se toma una muestra de cada seis desde la fotosfera y se incluye el centro. Los límites de la ficha son aproximados. La animación de las células convectivas se atenúa en la transición a la zona radiativa.
+
+Las tablas del interior de la Tierra y de los gigantes salen de `prepare-descents.mjs` y están en `interior.json`:
 
 | Astro | Presión y densidad | Temperatura | Límites de las capas |
 | --- | --- | --- | --- |

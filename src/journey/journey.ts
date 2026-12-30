@@ -12,7 +12,8 @@ export interface JourneyTable {
   /** Kilómetros desde el nivel cero. El primer punto es donde empieza el viaje, y el último, el centro. */
   depth: readonly number[];
   /** Bar. */
-  pressure: readonly number[];
+  pressure: readonly (number | null)[];
+  linearPressure?: boolean;
   /** Kelvin. */
   temperature: readonly (number | null)[];
   /** kg/m³. */
@@ -111,7 +112,7 @@ export function createJourney(layers: Body['layers'], table: JourneyTable): Jour
       if (layer > 0 && here - top < edge / 2) [neighbour, share] = [layer - 1, smooth(0.5 - (here - top) / edge)];
       else if (next > 0 && bottom - here < next / 2) [neighbour, share] = [layer + 1, smooth(0.5 - (bottom - here) / next)];
       return {
-        pressure: between(pressure, i, t, true) ?? NaN,
+        pressure: between(pressure, i, t, !table.linearPressure) ?? NaN,
         temperature: between(temperature, i, t, false),
         density: between(density, i, t, true),
         toCentre: here / radius,
@@ -124,9 +125,9 @@ export function createJourney(layers: Body['layers'], table: JourneyTable): Jour
 const smooth = (t: number): number => t * t * (3 - 2 * t);
 
 /** Cuántas veces más deprisa se puede ir en el interior. */
-const ACCELERATIONS = [1, 10, 100, 1000];
+const ACCELERATIONS = [1, 10, 100, 1000, 10000];
 /** En un astro pequeño, las mayores lo cruzarían en un instante. */
-export const accelerationsFor = (radius: number): number[] => ACCELERATIONS.filter((factor) => factor <= radius / 20);
+export const accelerationsFor = (radius: number): number[] => ACCELERATIONS.filter((factor) => factor === 1 || factor <= radius / 20);
 
 /**
  * Factor en cada momento: crece al alejarse del comienzo y baja al acercarse a él o al centro, para no pasar de golpe.

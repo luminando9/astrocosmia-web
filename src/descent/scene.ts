@@ -5,7 +5,7 @@ import { createJourney, factorAt, nextStop, type Journey, type JourneyPoint } fr
 import { toSceneLayers } from '../scene/layers';
 import { heading } from '../surface/walk';
 import { atBottom, explore, fall, type Falling, type Mode } from './motion';
-import { hasAir, type Planet, type RockyBody } from './planets/planet';
+import { hasAir, type Planet, type CentreBody } from './planets/planet';
 import { createProfile, type Air, type Profile } from './profile';
 import { createSky } from './sky';
 
@@ -78,7 +78,7 @@ export interface DescentControls {
 
 /** Dibuja la atmósfera y el interior de un astro en `container`. Falla si no hay WebGL. */
 export function startDescent(
-  container: HTMLElement, body: Planet | RockyBody, initialQuality: Quality, { onState, onEnd, onSlow, onFrames }: DescentEvents,
+  container: HTMLElement, body: Planet | CentreBody, initialQuality: Quality, { onState, onEnd, onSlow, onFrames }: DescentEvents,
 ): DescentControls {
   const renderer = new WebGLRenderer({ antialias: false, depth: false });
   // Los colores ya son los de la pantalla.

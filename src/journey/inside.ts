@@ -32,13 +32,24 @@ const MATERIAL_CODE: Partial<Record<LayerMaterial, string>> = {
   gas: `pixelSize *= 0.07; vPoint = vec3(20.0 + 0.07 * q.y, 1.6 * q.x, 9.0 * q.z); look = gas(vPoint, vPoint.x, base, time);
     look.color *= 0.8 * pow(dot(look.color, vec3(1.0)) / dot(base, vec3(1.0)), 3.0);`,
   metallicHydrogen: 'look = metallicHydrogen(0.36 * q, base, time);',
+  plasma: `look = plasma(0.35 * q, base, time, 0.0);
+    if (convection > 0.0) {
+      vec3 stableSlope = slope;
+      Look cells = plasma(0.35 * q, base, time, 1.0);
+      slope = mix(stableSlope, slope, convection);
+      look.color = mix(look.color, cells.color, convection);
+    }`,
   fluid: 'look = fluid(0.55 * q, base, time);',
   liquidMetal: 'look = liquidMetal(0.5 * q, base, time);',
+  ice: 'look = ice(0.3 * q, base);',
+  icyRock: 'look = icyRock(0.3 * q, base);',
+  rubble: 'look = rubble(0.3 * q, base);',
+  fracturedRock: 'look = fracturedRock(0.3 * q, base);',
   rock: 'look = rock(0.3 * q, base);',
   solidMetal: 'look = solidMetal(0.24 * q, base);',
 };
 /** Estos no dejan ver a través: se dibujan como la pared de un pozo que baja con la mirada. */
-const SOLID: readonly LayerMaterial[] = ['rock', 'solidMetal'];
+const SOLID: readonly LayerMaterial[] = ['rock', 'solidMetal', 'ice', 'icyRock', 'rubble', 'fracturedRock'];
 
 const VERTEX = /* glsl */ `
 out vec3 vDirection;
@@ -60,6 +71,7 @@ uniform float strata;
 uniform float drops;
 uniform float specks;
 uniform float clear;
+uniform float convection;
 uniform float pixel;
 uniform float opacity;
 uniform float rush;
@@ -239,6 +251,7 @@ export function createInside(renderer: WebGLRenderer, journey: Journey, looks: r
     drops: { value: 0 },
     specks: { value: 0 },
     clear: { value: 0 },
+    convection: { value: 0 },
     pixel: { value: 0.001 },
     solid: { value: 0 },
     limit: { value: 0 },
@@ -271,6 +284,7 @@ export function createInside(renderer: WebGLRenderer, journey: Journey, looks: r
       const mix = (of: (index: number) => number): number => (neighbour === null ? of(layer) : of(layer) * (1 - share) + of(neighbour) * share);
       const look = (key: keyof InsideLook) => mix((index) => looks[index]?.[key] ?? 0);
       for (const key of ['strata', 'drops', 'specks', 'clear'] as const) uniforms[key].value = look(key);
+      uniforms.convection.value = mix(index => journey.layers[index]?.id === 'convectionZone' ? 1 : 0);
       uniforms.time.value += seconds * 0.09 * look('flow');
       const [own, other] = [tints[layer], tints[neighbour ?? layer]];
       if (own && other) uniforms.tint.value.copy(own).lerp(other, share);
