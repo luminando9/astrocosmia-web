@@ -23,12 +23,18 @@ export function connectDestination(page: HTMLElement): SurfacePoint | null {
     lon.value = String(Number(point.longitude.toFixed(6)));
     update();
   }
+  const detailed = connectPlaceMap(page, dialog, () => {
+    if (!lat.validity.valid || !lon.validity.valid) return null;
+    const longitude = lon.valueAsNumber;
+    return { latitude: lat.valueAsNumber, longitude: longitude > 180 ? longitude - 360 : longitude };
+  }, select);
   map.onclick = (event) => {
     const rect = map.getBoundingClientRect();
     select({
       latitude: 90 - (180 * (event.clientY - rect.top)) / rect.height,
       longitude: (360 * (event.clientX - rect.left)) / rect.width - 180,
     });
+    detailed?.();
   };
   lat.oninput = lon.oninput = update;
   const open = () => {
@@ -52,6 +58,59 @@ export function connectDestination(page: HTMLElement): SurfacePoint | null {
     }
   }
   return target;
+}
+
+/** Límite de la proyección Mercator, con algo de margen. */
+const MAP_LIMIT = 85;
+
+/** Solo en la Tierra: el mapa con zoom que afina el punto elegido en el globo. Si no carga, se elige como siempre. */
+function connectPlaceMap(
+  page: HTMLElement,
+  dialog: HTMLDialogElement,
+  chosen: () => SurfacePoint | null,
+  select: (point: SurfacePoint) => void,
+): (() => void) | null {
+  const view = page.querySelector<HTMLDialogElement>('#place-map');
+  if (!view) return null;
+  const error = dialog.querySelector<HTMLElement>('#map-error')!;
+  const loading = view.querySelector<HTMLElement>('.loading')!;
+  let session = new AbortController();
+  view.addEventListener('close', () => session.abort());
+  view.querySelector<HTMLButtonElement>('.return')!.onclick = () => view.close();
+  const open = async (): Promise<void> => {
+    const point = chosen();
+    if (!point || view.open) return;
+    error.textContent = '';
+    if (Math.abs(point.latitude) > MAP_LIMIT) {
+      error.textContent = error.dataset.poles!;
+      return;
+    }
+    const { signal } = (session = new AbortController());
+    const fail = (reason: unknown): void => {
+      if (signal.aborted) return;
+      console.warn('No se ha podido abrir el mapa', reason);
+      session.abort();
+      view.close();
+      error.textContent = error.dataset.failed!;
+      error.scrollIntoView({ block: 'nearest' });
+    };
+    loading.hidden = false;
+    view.showModal();
+    try {
+      const { showPlaceMap } = await import('./place-map');
+      if (signal.aborted) return;
+      await showPlaceMap(view, point, {
+        signal,
+        onMove: select,
+        onVisit: () => dialog.querySelector('form')!.requestSubmit(),
+        onFail: fail,
+      });
+    } catch (reason) {
+      fail(reason);
+    }
+  };
+  dialog.querySelector<HTMLButtonElement>('#open-map')!.onclick = () => void open();
+  return () => void open();
 }
 
 // Evitar que el sitio original, sus misiones o su referencia vertical se atribuyan al terreno generado.

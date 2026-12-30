@@ -138,15 +138,10 @@ async function elevationTile(tile: Tile, signal: AbortSignal) {
   return { tile, values };
 }
 
-export async function earthData(centre: SurfacePoint) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
-  const signal = controller.signal;
-  const maps = tiles(centre, 14, 512);
-  const places = tiles(centre, 12, 0);
-  const terrain = tiles(centre, 12, 600);
+/** Lee teselas de OpenFreeMap. El catálogo vigente se pide una sola vez. */
+function vectorReader(signal: AbortSignal) {
   let template: Promise<string> | undefined;
-  async function vector(tile: Tile) {
+  return async (tile: Tile) => {
     const { zoom, x, y } = tile;
     const key = `ofm-${zoom}-${x}-${y}`;
     let url = `/earth-data/${key}.pbf`;
@@ -159,7 +154,28 @@ export async function earthData(centre: SurfacePoint) {
       url = pattern.replace('{z}', String(zoom)).replace('{x}', String(x)).replace('{y}', String(y));
     }
     return features(await (await request(url, signal)).arrayBuffer(), tile);
-  }
+  };
+}
+
+/** Lo que verá la visita alrededor de un punto, sin el relieve: para saber antes de ir si hay edificios. */
+export async function nearbyMap(centre: SurfacePoint, signal: AbortSignal) {
+  const vector = vectorReader(signal);
+  const maps = tiles(centre, 14, 512);
+  const batches = await Promise.all([...maps, ...tiles(centre, 12, 0)].map((tile) => vector(tile).catch(() => null)));
+  return {
+    data: batches.flatMap((batch) => batch ?? []),
+    coverage: maps.length > 0 && batches.slice(0, maps.length).every((batch) => batch !== null),
+  };
+}
+
+export async function earthData(centre: SurfacePoint) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  const signal = controller.signal;
+  const maps = tiles(centre, 14, 512);
+  const places = tiles(centre, 12, 0);
+  const terrain = tiles(centre, 12, 600);
+  const vector = vectorReader(signal);
   const [vectors, dem] = await Promise.all([
     Promise.all([...maps, ...places].map((tile) => vector(tile).catch(() => null))),
     Promise.all(terrain.map((tile) => elevationTile(tile, signal).catch(() => null))),

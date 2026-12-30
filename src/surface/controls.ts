@@ -106,6 +106,12 @@ export async function connectSurface(page: HTMLElement, target: SurfacePoint | n
       mark.dataset.x = String(place.terrain.start.x);
       mark.dataset.z = String(place.terrain.start.z);
     }
+    // Con el mapa para elegir lugar abierto, el paisaje de detrás no se ve: no hace falta dibujarlo.
+    const chooser = page.querySelector<HTMLDialogElement>('#place-map');
+    if (chooser) {
+      new MutationObserver(() => surface.suspend(chooser.open)).observe(chooser, { attributeFilter: ['open'] });
+      if (chooser.open) surface.suspend(true);
+    }
     onMove = connectPosition(find('#position'), place, surface.terrain, custom?.earth?.canvas);
     if (realistic) {
       const placed = place;

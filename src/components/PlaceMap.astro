@@ -1,0 +1,71 @@
+---
+import type { Locale } from '../i18n';
+import { placeMapTexts } from '../i18n/place-map';
+
+/** Mapa con zoom para elegir un lugar de la Tierra. Lo pone en marcha src/surface/place-map.ts. */
+interface Props { locale: Locale }
+const t = placeMapTexts[Astro.props.locale];
+---
+<dialog id="place-map" aria-label={t.title} data-words={JSON.stringify(t)}>
+  <div class="bar">
+    <button type="button" class="return">← {t.back}</button>
+    <form class="search" role="search">
+      <input type="search" placeholder={t.search} aria-label={t.search} autocomplete="off" spellcheck="false" enterkeyhint="search" />
+      <ul hidden></ul>
+      <p class="none" role="status"></p>
+    </form>
+  </div>
+  <div class="area"><p class="loading" role="status">{t.loading}</p><div class="canvas"></div>
+    <div class="notice">
+      <p class="nearby" role="status"></p>
+      <button type="button" class="nearest" hidden></button>
+    </div>
+  </div>
+  <div class="choice">
+    <output class="coordinates"></output>
+    <button type="button" class="visit">{t.visit}</button>
+    <small>{t.cities} <a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/" target="_blank" rel="noopener">Natural Earth</a></small>
+  </div>
+</dialog>
+<style>
+  #place-map {position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;
+    background:var(--background);color:var(--text)}
+  #place-map[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+  .bar,.choice {display:flex;align-items:center;gap:.5rem 1rem;padding:.6rem 1rem}
+  .choice {flex-wrap:wrap}
+  .search {position:relative;flex:1;max-width:26rem;min-width:0}
+  button,input {min-height:2.75rem;padding:0 .9rem;border:1px solid var(--accent);border-radius:.4rem;
+    background:var(--surface);color:var(--text);font:inherit}
+  input {width:100%}
+  button {cursor:pointer}
+  button:hover {background:#263c59}
+  .return {flex:none}
+  ul {position:absolute;z-index:3;inset:calc(100% + .25rem) 0 auto;margin:0;padding:.25rem;list-style:none;max-height:50dvh;
+    overflow-y:auto;border:1px solid var(--line-strong);border-radius:.4rem;background:var(--surface)}
+  ul :global(button) {width:100%;min-height:2.75rem;padding:.4rem .7rem;border:0;border-radius:.3rem;background:none;
+    color:var(--text);font:inherit;text-align:left;cursor:pointer}
+  ul :global(button:hover),ul :global(button:focus-visible) {background:#263c59}
+  .none {position:absolute;z-index:3;inset:calc(100% + .25rem) 0 auto;margin:0;padding:.6rem .9rem;border-radius:.4rem;background:var(--surface)}
+  .none:empty,.nearby:empty {display:none}
+  .area {position:relative;min-height:0;background:#d9dee3}
+  .canvas {position:absolute;inset:0}
+  .loading {position:absolute;inset:0;margin:0;display:grid;place-items:center;color:#14171c}
+  .coordinates {flex:1 1 14rem;font-weight:600;font-variant-numeric:tabular-nums}
+  /* Encima del mapa: si cambiara de tamaño al avisar, el punto se movería bajo el cursor. */
+  .notice {position:absolute;z-index:2;top:.6rem;left:.6rem;max-width:min(24rem,calc(100% - 5rem));pointer-events:none}
+  .nearby {margin:0;padding:.5rem .8rem;border-radius:.4rem;background:var(--background);color:var(--pending);font-size:.9rem}
+  .nearest {margin-top:.35rem;padding-block:.4rem;pointer-events:auto}
+  .visit {background:var(--accent);color:var(--background);font-weight:600;padding:0 1.5rem}
+  .visit:hover {background:var(--accent-strong)}
+  small {flex-basis:100%;color:var(--text-soft)}
+  /* maplibre-gl.css supone una página clara. */
+  .canvas :global(.maplibregl-ctrl button) {min-height:0}
+  .canvas :global(.maplibregl-ctrl-group button) {width:2.75rem;height:2.75rem}
+  .canvas :global(.maplibregl-ctrl-attrib) {color:#14171c;font-size:.72rem;line-height:1.35}
+  .canvas :global(.maplibregl-ctrl-attrib a) {color:#14171c}
+  @media (max-width:48rem) {
+    .bar,.choice {padding:.5rem .6rem;gap:.4rem .5rem}
+    .return {padding:0 .6rem;font-size:.85rem}
+    .visit {flex:1 1 100%}
+  }
+</style>
