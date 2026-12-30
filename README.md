@@ -157,6 +157,12 @@ Todos los astros tienen además `interior` en cada capa: material, si fluye, est
 
 Cada astro con superficie explorable tiene una página `/<astro>/surface/` (también en `/fr/` y `/en/`) y un botón en su ficha. Por ahora, los planetas rocosos, Plutón y todas las lunas del sitio. El código común está en `src/surface`, y los textos comunes, en `src/i18n/surface.ts`.
 
+«Elegir lugar» abre el mapa global desde la ficha o la pausa. Se puede compartir la dirección, por ejemplo `/mars/surface/?lat=12&lon=-30`. La latitud va de −90 a 90 grados y la longitud de −180 a 360 grados, positiva hacia el este. Sin coordenadas se conserva la visita original.
+
+Dentro de la zona transitable original se reutilizan el terreno y las paradas. En el resto de los astros, fuera de esa zona, `src/surface/destination.ts` genera una zona de 640 × 640 metros para explorar a pie o en vuelo lento. La misma elección reproduce el mismo terreno. El mapa global aporta una muestra de color. La luz y la altura del suelo son ilustrativas y se omiten edificios, vegetación, masas de agua, fotos de misiones y astros del cielo local. La altitud se refiere al punto de partida. Para explorar otro lugar se vuelve a abrir el mapa en pausa.
+
+**Tierra fuera de Meteor Crater.** Los destinos de 640 × 640 m usan [OpenFreeMap](https://openfreemap.org/) con datos de [OpenStreetMap](https://www.openstreetmap.org/copyright) y el modelo de elevación [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/). La URL de la tesela identifica la zona solicitada a estos servicios. Hay recortes locales de Mar Chiquita y La Para, Argentina, en `public/earth-data` con sus créditos. Los demás lugares requieren conexión. El mapa puede omitir calles y edificios. Se aproximan las alturas, las fachadas, las anchuras de vía y la vegetación. El agua se pinta sobre el suelo. No se simulan interiores, tráfico ni personas. Si falta el relieve se usa una referencia plana. Fuera de la cobertura Mercator no se solicitan teselas.
+
 **Añadir un lugar** es escribir un archivo en `src/surface/places`, como `mars.ts` o `moon.ts`, y nombrarlo en `load.ts`. Define terreno, texturas, gravedad (de `src/data`), cielo, luz, astros visibles, piedras, fuentes, licencias, fidelidad y textos. El tipo `Place`, en `place.ts`, explica cada campo. Sus datos van en su propia carpeta de `src/assets`, pesan menos de 10 MB y solo se cargan al entrar en su página. `places.test.ts` comprueba todos los lugares.
 
 - **Fidelidad:** «Medido», «Parcial» o «Recreado», siempre a la vista

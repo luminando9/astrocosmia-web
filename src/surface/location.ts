@@ -1,3 +1,4 @@
+import { unproject } from './globe';
 import type { Place } from './places/place';
 import type { SurfacePoint } from './places/sky-position';
 
@@ -46,6 +47,7 @@ export function metresPerDegree({ radius, terrain, location }: Ground): { north:
 export function locate(place: Ground, { x, y, z }: Spot): SurfacePoint {
   const { centre, walkable, up } = place.terrain;
   const { siteRadius } = place.location;
+  if (place.location.shape === "globe") return unproject(x / place.radius, -z / place.radius, centre) ?? centre;
   if (up && siteRadius) {
     // Fobos y Deimos: el suelo se midió desde un plano inclinado, con su propia vertical (scripts/shape-model.mjs).
     const [origin, east, above, south] = [

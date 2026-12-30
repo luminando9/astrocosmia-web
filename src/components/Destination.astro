@@ -1,0 +1,58 @@
+---
+import { positionTexts, siteName } from '../i18n/position';
+import { destinationTexts } from '../i18n/destination';
+import { translations, type Locale } from '../i18n';
+import { PLANET_LOOKS } from '../scene/looks';
+import type { PlaceId } from '../surface/places/load';
+import type { Place } from '../surface/places/place';
+
+interface Props { id: PlaceId; locale: Locale; place: Place }
+const { id, locale, place } = Astro.props;
+const t = destinationTexts[locale];
+const note = id === 'earth' ? t.earth : t.note;
+const words = positionTexts[locale];
+const {latitude,longitude} = place.terrain.centre;
+---
+<button type="button" id="choose">{t.choose}</button>
+<dialog id="destination" aria-labelledby="dest-title" data-lat={latitude} data-lon={longitude}
+  data-body={translations[locale].bodies[id].name} data-note={note} data-title={t.title}
+  data-reference={words.from.start} data-sea={words.from.sea}>
+  <form method="get">
+    <header>
+      <h2 id="dest-title">{t.choose} · {translations[locale].bodies[id].name}</h2>
+      <button type="button" id="dismiss" aria-label={translations[locale].interior.close}>×</button>
+    </header>
+    <p>{t.help}</p>
+    <div class="world">
+      <img src={PLANET_LOOKS[id].images.surfaceSmall} alt={words.globe} draggable="false" />
+      <span class="pin"></span>
+    </div>
+    <div class="fields">
+      <label>{words.latitude} (°)<input name="lat" type="number" step="any" min="-90" max="90" required /></label>
+      <label>{words.longitude} (°)<input name="lon" type="number" step="any" min="-180" max="360" required /></label>
+    </div>
+    <p>{t.sign}</p>
+    <p class="note">{note}</p>
+    <button type="submit">{t.go}</button>
+    <a href={Astro.url.pathname}>{t.original} · {siteName(place.texts[locale].title)}</a>
+  </form>
+</dialog>
+<style>
+  button,input {font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--accent);border-radius:.4rem;padding:.6rem .8rem;min-height:2.75rem}
+  button {cursor:pointer}
+  button:hover {background:#263c59}
+  #choose {margin-top:.45rem}
+  dialog {width:min(38rem,95vw);max-height:92dvh;background:var(--background);color:var(--text);border:1px solid var(--line);border-radius:.8rem;padding:1.15rem}
+  dialog::backdrop {background:#020612d9}
+  header,.fields {display:flex;align-items:center;justify-content:space-between;gap:.65rem}
+  h2 {margin:0;font-size:1.1rem}
+  p,label {font-size:.9rem;color:var(--text-soft);margin:.55rem 0}
+  .world {position:relative;cursor:crosshair}
+  img {display:block;width:100%;aspect-ratio:2;user-select:none}
+  .pin {position:absolute;width:15px;height:15px;translate:-50% -50%;border:2px solid white;box-shadow:0 0 0 2px #14171c;border-radius:50%;background:#fd733b;pointer-events:none}
+  label {flex:1;min-width:0;margin-bottom:0}
+  input {display:block;width:100%;margin-top:.3rem}
+  .note {color:var(--pending)}
+  button[type=submit] {background:var(--accent);color:var(--background);width:100%;font-weight:600;margin-top:.4rem}
+  a {display:block;text-align:center;padding-top:.85rem}
+</style>

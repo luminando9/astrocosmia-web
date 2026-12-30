@@ -1,6 +1,9 @@
 import {
   BufferAttribute,
   BufferGeometry,
+  DataTexture,
+  LinearFilter,
+  LinearMipmapLinearFilter,
   DirectionalLight,
   Group,
   HemisphereLight,
@@ -16,6 +19,8 @@ import {
   type Texture,
 } from 'three';
 import { createAtmosphere, createSkyBody, towards } from './atmosphere';
+import { localPoint, type Recreation } from './destination';
+import type { SurfacePoint } from './places/sky-position';
 import { buildDistance } from './distance';
 import { createDistantMaterial, createGroundMaterial, linear } from './ground-material';
 import { FAST_FLY_SPEED, fly, FLY_SPEED, move, startMotion } from './motion';
@@ -107,6 +112,8 @@ export async function startSurface(
   place: Place,
   initialQuality: Quality,
   { onMove, onObstacle, onSlow, onFrames, onStops }: SurfaceEvents,
+  custom?: Recreation,
+  target?: SurfacePoint | null,
 ): Promise<SurfaceControls> {
   const renderer = new WebGLRenderer({ antialias: true });
   const scene = new Scene();
@@ -137,12 +144,24 @@ export async function startSurface(
     const textures = await Promise.all(GROUND_KINDS.map((kind) => load(kinds[kind][which], { repeat: true, anisotropy: 4 })));
     return Object.fromEntries(GROUND_KINDS.map((kind, i) => [kind, textures[i]])) as Record<GroundKind, Texture>;
   };
-  const [heights, photo] = await Promise.all([
+  const [heights, photo] = custom ? [custom.levels, new DataTexture(custom.pixels, custom.side, custom.side)] as const : await Promise.all([
     loadData(place.terrain.heights),
     load(place.photo.whole, { anisotropy: 8 }),
   ]);
+  if (custom) {
+    photo.colorSpace = SRGBColorSpace;
+    photo.flipY = true;
+    photo.generateMipmaps = true;
+    photo.magFilter = LinearFilter;
+    photo.minFilter = LinearMipmapLinearFilter;
+    photo.needsUpdate = true;
+  }
   const { start, walkable } = place.terrain;
   const terrain = createTerrain(place.terrain, new Uint16Array(heights));
+  if (!custom && target && place.terrain.up) {
+    const precise = localPoint(place, target, terrain);
+    if (precise) Object.assign(start, precise);
+  }
   const surface = createGroundMaterial(photo, terrain.size, atmosphere, place);
   surface.setHigh(quality === 'high');
   const setShadows = (): void => {
@@ -152,6 +171,7 @@ export async function startSurface(
   setShadows();
   const ground = createGround(terrain, surface.material);
   scene.add(ground.object);
+  if (custom?.earth) scene.add(custom.earth.scenery(terrain));
 
   const walker = startMotion(terrain, start);
   const camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 1600);
@@ -276,7 +296,7 @@ export async function startSurface(
 
   const around = {
     terrain, gravity: place.gravity, bounds: walkable,
-    blocker: (x: number, z: number) => stones?.all.touching(x, z) ?? null,
+    blocker: (x: number, z: number) => custom?.earth?.blocked(x,z) ? {x,z} : stones?.all.touching(x, z) ?? null,
   };
   let previous: number | null = null;
   const animate = (time: number): void => {
@@ -307,13 +327,13 @@ export async function startSurface(
 
   // Ya se puede caminar: lo demás aparece según se carga. Si algo falla, queda la foto.
   const warn = (error: unknown): void => console.warn('No se ha podido cargar una textura del suelo', error);
-  const rock = loadKinds('texture').then((textures) => {
+  const rock = custom?.earth ? Promise.resolve(photo) : loadKinds('texture').then((textures) => {
     surface.setDetail(textures);
     return textures.rock;
   });
   rock.catch(warn);
   const far = createDistantMaterial(place, atmosphere);
-  loadData(place.distance.heights).then((data) => distant.add(...createDistance(place, data, terrain.size, far.material)), warn);
+  (custom ? Promise.resolve(custom.far.buffer) : loadData(place.distance.heights)).then((data) => distant.add(...createDistance(place, data, terrain.size, far.material)), warn);
   if (place.photo.far) load(place.photo.far.url, { anisotropy: 4 }).then(far.setPhoto, warn);
   for (const body of place.bodies) {
     new TextureLoader().loadAsync(body.texture).then((texture) => {
@@ -324,7 +344,7 @@ export async function startSurface(
     }, warn);
   }
   let relief: Promise<Record<GroundKind, Texture>> | null = null;
-  Promise.all([loadData(place.stones.map), rock]).then(([data, texture]) => {
+  if (!custom?.earth) Promise.all([custom ? custom.rocks : loadData(place.stones.map), rock]).then(([data, texture]) => {
     const values = new Uint8Array(data);
     const points = Math.sqrt(values.length);
     const all = createStones(terrain, { values, points, spacing: terrain.size / points }, place.stones, [start, ...place.stops]);
@@ -341,9 +361,9 @@ export async function startSurface(
   }, warn);
   let highRequested = false;
   const loadHigh = (): void => {
-    if (highRequested || quality !== 'high') return;
+    if (custom?.earth || highRequested || quality !== 'high') return;
     highRequested = true;
-    load(place.photo.closer.url, { anisotropy: 8 }).then(surface.setCloserPhoto, warn);
+    if (!custom) load(place.photo.closer.url, { anisotropy: 8 }).then(surface.setCloserPhoto, warn);
     relief = loadKinds('relief');
     relief.then(surface.setRelief, warn);
     relief.then(({ rock: texture }) => stones?.view.setRelief(texture), warn);

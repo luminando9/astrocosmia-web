@@ -1,3 +1,7 @@
+import { describeRecreation } from './choose';
+import { localPoint, mapColour, recreate, type Recreation } from './destination';
+import { loadMap } from './globe';
+import type { SurfacePoint } from './places/sky-position';
 import { loadPlace, type PlaceId } from './places/load';
 import { connectPosition } from './position-panel';
 import { startSurface, type Quality, type StopView, type SurfaceControls } from './scene';
@@ -18,7 +22,7 @@ const KEYS: Record<string, [forward: number, right: number]> = {
 const RISE_KEYS: Record<string, number> = { Space: 1, KeyC: -1 };
 
 /** Conecta la escena con src/pages/[...locale]/[place]/surface.astro. */
-export async function connectSurface(page: HTMLElement): Promise<void> {
+export async function connectSurface(page: HTMLElement, target: SurfacePoint | null = null): Promise<void> {
   const find = <T extends HTMLElement>(selector: string): T => {
     const element = page.querySelector<T>(selector);
     if (!element) throw new Error(`Falta ${selector} en la página`);
@@ -59,7 +63,23 @@ export async function connectSurface(page: HTMLElement): Promise<void> {
   let surface: SurfaceControls;
   let onMove: ReturnType<typeof connectPosition> = () => {};
   try {
-    const place = await loadPlace(page.dataset.place as PlaceId);
+    const id = page.dataset.place as PlaceId;
+    let place = await loadPlace(id);
+    let custom: Recreation | undefined;
+    if (target) {
+      const start = localPoint(place, target);
+      if (start) {
+        place = { ...place, terrain: { ...place.terrain, start } };
+      } else {
+        describeRecreation(page);
+        const colour = await loadMap(find('#position').dataset.globe!).then(map => mapColour(map, target))
+          .catch(() => [...place.ground.tones[2].colour] as [number, number, number]);
+        custom = id === 'earth'
+          ? await (await import('./earth.ts')).earthVisit(page, place, target, colour)
+          : recreate(place, id, target, colour);
+        place = custom.place;
+      }
+    }
     surface = await startSurface(view, place, stored ?? 'high', {
       onMove: (standing) => onMove(standing),
       onStops: showStops,
@@ -77,8 +97,13 @@ export async function connectSurface(page: HTMLElement): Promise<void> {
           frames.textContent = `${Math.round(perSecond)} ${frames.dataset.unit}`;
         },
       }),
-    });
-    onMove = connectPosition(find('#position'), place, surface.terrain);
+    }, custom, target);
+    if (target) {
+      const mark = find('.map .mark');
+      mark.dataset.x = String(place.terrain.start.x);
+      mark.dataset.z = String(place.terrain.start.z);
+    }
+    onMove = connectPosition(find('#position'), place, surface.terrain, custom?.earth?.canvas);
   } catch (error) {
     console.error(error);
     find('#loading').hidden = true;

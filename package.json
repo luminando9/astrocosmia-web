@@ -11,14 +11,19 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@mapbox/vector-tile": "^3.0.0",
     "astro": "^7.5.3",
+    "pbf": "^5.2.1",
     "three": "^0.188.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
     "@types/three": "^0.188.0",
     "ktx2-encoder": "0.6.0",
     "typescript": "^6.0.3",

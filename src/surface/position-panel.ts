@@ -3,7 +3,7 @@ import { drawGlobe, loadMap, project } from './globe';
 import {
   bearingTo, decimalsOf, headingOf, locate, plainCoordinates, pointOf, wholeDegrees, writtenLatitude, writtenLongitude,
 } from './location';
-import { drawMinimap, onMap } from './minimap';
+import { drawMinimap, MAP_MARGIN, onMap } from './minimap';
 import type { Place } from './places/place';
 import type { Terrain } from './terrain';
 
@@ -18,7 +18,7 @@ export interface Standing {
 }
 
 /** Conecta el panel de src/components/PositionPanel.astro. Devuelve la función que lo pone al día. */
-export function connectPosition(panel: HTMLElement, place: Place, terrain: Terrain): (standing: Standing) => void {
+export function connectPosition(panel: HTMLElement, place: Place, terrain: Terrain, streets?: HTMLCanvasElement): (standing: Standing) => void {
   const words = JSON.parse(panel.dataset.words ?? '{}') as PositionWords;
   const find = <T extends HTMLElement>(selector: string): T => {
     const element = panel.querySelector<T>(selector);
@@ -46,7 +46,15 @@ export function connectPosition(panel: HTMLElement, place: Place, terrain: Terra
   const { from, step } = place.location.altitude;
   const ground = from === 'start' ? terrain.heightAt(start.x, start.z) : 0;
 
-  drawMinimap(find<HTMLCanvasElement>('.map canvas'), terrain, walkable, place.ground.tones[2].colour);
+  const mapCanvas=find<HTMLCanvasElement>('.map canvas');
+  drawMinimap(mapCanvas, terrain, walkable, place.ground.tones[2].colour);
+  if (streets) {
+    const ctx=mapCanvas.getContext('2d')!;
+    ctx.globalAlpha=.82;
+    const w=walkable.maxX-walkable.minX+2*MAP_MARGIN;
+    ctx.drawImage(streets,(streets.width-w)/2,(streets.height-w)/2,w,w,0,0,mapCanvas.width,mapCanvas.height);
+    ctx.globalAlpha=1;
+  }
   for (const mark of panel.querySelectorAll<HTMLElement>('.mark')) {
     const { left, top } = onMap(walkable, { x: Number(mark.dataset.x), z: Number(mark.dataset.z) });
     mark.style.left = `${left * 100}%`;

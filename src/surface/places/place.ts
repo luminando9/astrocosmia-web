@@ -143,7 +143,7 @@ export interface PlaceLocation {
   /** Desde dónde se cuentan las alturas del relieve, y a cuántos metros se redondean. */
   altitude: { from: 'sea' | 'mola' | 'ellipsoid' | 'start' | { radius: number }; step: 1 | 10 | 100 };
   /** Cómo se pasa de metros a grados. Sin decirlo, como en una esfera. */
-  shape?: 'cylindrical' | 'ellipsoid';
+  shape?: 'cylindrical' | 'ellipsoid' | 'globe';
   /** Fobos y Deimos: metros del centro del astro al sitio, según el modelo de su forma. */
   siteRadius?: number;
 }
@@ -172,6 +172,8 @@ export interface Place {
   distance: DistanceInfo & { heights: string };
   photo: {
     whole: string;
+    /** Mapa vectorial rasterizado para los destinos terrestres. */
+    mapped?: boolean;
     /** Las fotos son en color y se ven tal cual. Si no, son grises y su color sale de `ground.tones`. */
     colour?: true;
     closer: { url: string; minX: number; minZ: number; size: number };

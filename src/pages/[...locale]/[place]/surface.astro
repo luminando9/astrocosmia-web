@@ -1,4 +1,5 @@
 ---
+import Destination from '../../../components/Destination.astro';
 import Arrival from '../../../components/Arrival.astro';
 import LinkTabs from '../../../components/LinkTabs.astro';
 import PositionPanel from '../../../components/PositionPanel.astro';
@@ -84,6 +85,7 @@ const moving = {
         <p id="loading">{texts.loading}</p>
         <p id="error" role="alert" hidden>{t.sceneError}</p>
         <button type="button" id="start" hidden>{moving.start}</button>
+        <Destination {locale} {place} {id} />
         {own.stops.map(({ name }, i) => (
           <button type="button" class="open-stop" data-stop={i}>{texts.stop.open}: {name}</button>
         ))}
@@ -147,6 +149,12 @@ const moving = {
       <button type="button" id="pause">{texts.pause}</button>
       <p id="notice"><strong>{fidelity.name}.</strong> {own.notice}</p>
       {import.meta.env.DEV && <p id="frames" data-unit={texts.framesPerSecond}></p>}
+      {id === 'earth' && <span id="earth-sources" hidden>
+        <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> ·
+        <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> ·
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> ·
+        <a href="/earth-data/credits.txt" target="_blank" rel="noopener">Mapzen</a>
+      </span>}
       <Arrival {locale} {id} {place} />
     </main>
   </body>
@@ -156,10 +164,19 @@ const moving = {
   import { playArrival } from '../../../surface/arrival';
   import { connectSurface } from '../../../surface/controls';
 
-  const arrival = document.querySelector<HTMLElement>('#arrival');
-  if (arrival) playArrival(arrival);
+  import { connectDestination } from '../../../surface/choose';
   const page = document.querySelector<HTMLElement>('#surface');
-  if (page) void connectSurface(page);
+  if (page) {
+    const target = connectDestination(page);
+    const arrival = page.querySelector<HTMLElement>('#arrival')!;
+    const begin = () => {
+      playArrival(arrival);
+      void connectSurface(page, target);
+    };
+    const dialog = page.querySelector<HTMLDialogElement>('#destination')!;
+    if (dialog.open) dialog.addEventListener('close', begin, { once: true });
+    else begin();
+  }
 </script>
 
 <style>
@@ -313,6 +330,7 @@ const moving = {
     cursor: pointer;
   }
 
+  #earth-sources {font-size:.75rem}
   #notice {
     position: absolute;
     bottom: 0.75rem;

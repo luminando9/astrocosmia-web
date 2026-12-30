@@ -52,7 +52,7 @@ const margin = metres < 1000 ? `${metres.toLocaleString(locale)} m` : `${(metres
   </header>
   <div class="body">
     <dl>
-      {rows.map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+      {rows.map(([label, value]) => <div class="site-row"><dt>{label}</dt><dd>{value}</dd></div>)}
       <div><dt>{t.latitude}</dt><dd class="latitude"></dd></div>
       <div><dt>{t.longitude}</dt><dd class="longitude"></dd></div>
       <div><dt>{t.altitude}</dt><dd><span class="altitude"></span> <small>{reference}</small></dd></div>

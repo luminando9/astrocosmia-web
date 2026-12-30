@@ -2,6 +2,7 @@
 import { bodies, type BodyId } from '../data';
 import { LAYERS_NOTE_SOURCES } from '../data/sources';
 import { translations, type Locale } from '../i18n';
+import { destinationTexts } from '../i18n/destination';
 import { descentTexts, descentUrl, SUN_SOURCE } from '../i18n/descent';
 import { centreUrl, journeyTexts } from '../i18n/journey';
 import { surfaceTexts, surfaceUrl } from '../i18n/surface';
@@ -26,6 +27,7 @@ const noteSource = LAYERS_NOTE_SOURCES[bodyId];
 <aside aria-labelledby="body-name">
   <h2 id="body-name">{texts.name}</h2>
   {isPlace(bodyId) && <a class="surface" href={surfaceUrl(locale, bodyId)}>{surfaceTexts[locale].enter}</a>}
+  {isPlace(bodyId) && <a class="surface" href={surfaceUrl(locale, bodyId) + '?choose=1'}>{destinationTexts[locale].choose}</a>}
   {isDescent(bodyId) && <a class="surface" href={descentUrl(locale, bodyId)}>{descentTexts[locale].enter}</a>}
   {hasCentreJourney(bodyId) && <a class="surface" href={centreUrl(locale, bodyId)}>{journeyTexts[locale].rocky.enter}</a>}
   {bodyId === 'sun' && (

@@ -245,7 +245,7 @@ void addGround(
 }
 `;
 
-const groundColour = ({ pattern, kinds, distantTone }: GroundSettings, { far, colour }: Place['photo']): string => /* glsl */ `
+const groundColour = ({ pattern, kinds, distantTone }: GroundSettings, { far, colour, mapped: photoIsMap }: Place['photo']): string => /* glsl */ `
 vec3 photoPixel = texture2D(map, vMapUv).rgb;
 vec3 groundTilt = vec3(0.0);
 {
@@ -271,6 +271,12 @@ vec3 groundTilt = vec3(0.0);
   float rim = groundSize * 0.5 - max(abs(vGround.x), abs(vGround.z));
   photoTone = mix(${distantTone.toFixed(3)}, photoTone, smoothstep(4.0, 90.0, rim));`}
   diffuseColor.rgb *= ${colour ? 'photoPixel' : 'photoColour(photoTone)'};
+  ${photoIsMap ? `// Grano y variación a pie de calle sin aplicar el material del cráter de Arizona.
+  float mottling = groundNoise(vGround.xz * 0.38).r - 0.5;
+  float grain = groundNoise(vGround.xz * 11.0).g - 0.5;
+  float grit = groundNoise(vGround.xz * 54.0).b - 0.5;
+  float localDetail = (grain * 0.34 + grit * 0.44) * (1.0 - smoothstep(4.0, 22.0, distance));
+  diffuseColor.rgb *= 1.0 + localDetail + mottling * 0.26 * (1.0 - smoothstep(25.0, 125.0, distance));` : ''}
   float presence = detailAmount * (1.0 - smoothstep(60.0, 160.0, distance));
   if (presence > 0.0) {
     // Tono de la foto, de 0 a 1, en un metro a la redonda.
