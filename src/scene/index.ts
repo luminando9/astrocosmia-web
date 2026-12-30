@@ -91,6 +91,7 @@ export function startScene(
   layers: readonly SceneLayer[],
   axialTilt: number,
   sceneMoons: readonly SceneMoon[],
+  onReady?: () => void,
 ): SceneControls {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
   container.append(renderer.domElement);
@@ -101,6 +102,14 @@ export function startScene(
   const sunlight = new DirectionalLight(0xffffff, 3);
   sunlight.position.set(-3, 2, 4);
   const look = PLANET_LOOKS[bodyId];
+  let readyToRender = !look.shape;
+  let firstFrameRendered = false;
+  let announceReady = onReady;
+  const markReady = (): void => {
+    if (!readyToRender || !firstFrameRendered || !announceReady) return;
+    announceReady();
+    announceReady = undefined;
+  };
   const tilt = tiltAxis(axialTilt, look);
   const planet = createPlanet(look, layers, sunlight.position, tilt, CAMERA_POSITION);
   const moons = createMoons(container, sceneMoons, tilt, look.rings?.outerRadius ?? PLANET_RADIUS);
@@ -188,6 +197,8 @@ export function startScene(
       )
       .finally(() => {
         planet.object.visible = true;
+        readyToRender = true;
+        markReady();
       });
   }
   let orbitsDistance = planetDistance;
@@ -240,6 +251,8 @@ export function startScene(
     moons.object.quaternion.copy(planet.equator());
     moons.update(camera, container.clientWidth, container.clientHeight);
     renderer.render(scene, camera);
+    firstFrameRendered = true;
+    markReady();
     if (cutawayOpen) renderLens();
   };
 

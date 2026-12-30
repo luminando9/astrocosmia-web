@@ -48,12 +48,37 @@ const row = '(min-width: 48rem)';
     width: 2.75rem;
     height: 2.75rem;
     margin: 0 0 0.25rem auto;
-    border: 1px solid var(--line);
-    border-radius: 0.35rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.2rem;
     background: var(--surface-raised);
     color: var(--text);
     font-size: 1.5rem;
     cursor: pointer;
+    transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+  }
+
+  #navigation-close:hover,
+  #navigation-close:active {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface-raised));
+  }
+
+  #navigation-close:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  #navigation-close:disabled {
+    border-color: var(--line);
+    background: var(--surface);
+    color: var(--text-soft);
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  #navigation-close:disabled:hover {
+    border-color: var(--line);
+    background: var(--surface);
   }
 
   @media (min-width: 48rem) {
@@ -77,29 +102,37 @@ const row = '(min-width: 48rem)';
 
   @media (max-width: 47.99rem) {
     #navigation {
-      position: fixed;
-      z-index: 2;
-      inset: 0 auto 0 0;
-      width: min(19rem, 85vw);
-      padding: 0.75rem;
-      border-right: 1px solid var(--line);
+      position: relative;
+      width: 100%;
+      max-height: min(50dvh, 26rem);
+      padding: 0.5rem 1rem;
+      border-bottom: 1px solid var(--line);
       overflow-y: auto;
       overscroll-behavior: contain;
     }
 
     #navigation-backdrop {
-      position: fixed;
-      z-index: 1;
-      inset: 0;
-      background: color-mix(in srgb, var(--background) 70%, transparent);
+      display: none;
+    }
+
+    #navigation :global(.star > ul[role='group']) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 var(--space-2);
+      margin: 0;
+    }
+
+    #navigation :global(.star > ul[role='group'] > li) {
+      padding-left: 0;
+    }
+
+    #navigation :global(.star > ul[role='group'] > li::before),
+    #navigation :global(.star > ul[role='group'] > li::after) {
+      display: none;
     }
 
     :global(html:not([data-nav-open])) :is(#navigation, #navigation-backdrop) {
       display: none;
-    }
-
-    :global(html[data-nav-open]) {
-      overflow: hidden;
     }
   }
 </style>

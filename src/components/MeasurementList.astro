@@ -42,8 +42,8 @@ const t = translations[locale];
 
   dl > div {
     display: grid;
-    grid-template-columns: minmax(7.5rem, 0.9fr) minmax(0, 1.1fr);
-    column-gap: var(--space-4);
+    grid-template-columns: minmax(7.5rem, 0.72fr) minmax(0, 1.28fr);
+    column-gap: var(--space-3);
     align-items: baseline;
     padding: var(--space-3) 0;
     border-top: 1px solid var(--line);
@@ -58,6 +58,7 @@ const t = translations[locale];
     margin: 0;
     text-align: right;
     font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
   }
 
   .pending {
@@ -75,12 +76,13 @@ const t = translations[locale];
     margin-top: var(--space-2);
     text-align: left;
     color: var(--text-soft);
-    font-size: 0.78rem;
+    font-size: 0.75rem;
+    line-height: 1.45;
   }
 
   @media (max-width: 47.99rem) {
     dl > div {
-      grid-template-columns: minmax(6.5rem, 0.85fr) minmax(0, 1.15fr);
+      grid-template-columns: minmax(6.5rem, 0.72fr) minmax(0, 1.28fr);
     }
   }
 </style>

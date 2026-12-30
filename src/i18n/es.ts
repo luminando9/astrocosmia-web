@@ -9,6 +9,7 @@ export const es: Translation = {
   dwarfPlanet: 'planeta enano',
   moons: 'Satélites',
   sceneHint: 'Arrastra en cualquier dirección para girar. Usa la rueda o pellizca para acercar.',
+  sceneLoading: 'Preparando la vista 3D…',
   axisHint: 'La línea marca el eje de giro, con su inclinación real.',
   uprightAxisHint: 'La línea marca el eje de giro. Se dibuja recto porque su inclinación está pendiente de verificar.',
   sceneError: 'No se puede mostrar el modelo 3D. Comprueba que tu navegador tiene WebGL activado.',

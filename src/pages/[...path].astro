@@ -108,6 +108,7 @@ const detailedInterior = layers.length > 0 && layers.every(({ interior }) => int
           data-moons={JSON.stringify(sceneMoons)}
           data-layers={JSON.stringify(toSceneLayers(layers))}
         >
+          <p id="scene-loading" role="status">{t.sceneLoading}</p>
         </div>
         <div id="scene-controls" data-view="planet">
           <div class="buttons">
@@ -154,7 +155,9 @@ const detailedInterior = layers.length > 0 && layers.every(({ interior }) => int
       const layers = JSON.parse(container.dataset.layers ?? '[]') as SceneLayer[];
       const { body, axialTilt } = container.dataset;
       const moons = JSON.parse(container.dataset.moons ?? '[]') as SceneMoon[];
-      const scene = startScene(container, body as BodyId, layers, Number(axialTilt), moons);
+      const scene = startScene(container, body as BodyId, layers, Number(axialTilt), moons, () => {
+        document.querySelector<HTMLElement>('#scene-loading')?.setAttribute('hidden', '');
+      });
       const controls = document.querySelector<HTMLElement>('#scene-controls');
       const interiorToggle = document.querySelector('#interior-toggle');
       const moonsToggle = document.querySelector('#moons-toggle');
@@ -183,6 +186,7 @@ const detailedInterior = layers.length > 0 && layers.every(({ interior }) => int
     } catch (error) {
       console.error(error);
       document.querySelector('#scene-controls')?.setAttribute('hidden', '');
+      document.querySelector<HTMLElement>('#scene-loading')?.setAttribute('hidden', '');
       document.querySelector('#scene-error')?.removeAttribute('hidden');
     }
   }
@@ -218,19 +222,16 @@ const detailedInterior = layers.length > 0 && layers.every(({ interior }) => int
     width: 2.75rem;
     height: 2.75rem;
     padding: 0;
-    border: 0;
-    border-radius: 0.35rem;
-    background: transparent;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.2rem;
+    background: var(--surface-raised);
     color: var(--text-soft);
     cursor: pointer;
   }
 
-  #navigation-toggle:hover {
-    color: var(--text);
-  }
-
   main {
     flex: 1;
+    --panel-width: clamp(24rem, 34vw, 30rem);
   }
 
   section {
@@ -246,6 +247,19 @@ const detailedInterior = layers.length > 0 && layers.every(({ interior }) => int
     min-height: 45dvh;
     overflow: hidden;
     cursor: grab;
+  }
+
+  #scene-loading {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 50%;
+    margin: 0;
+    color: var(--text-soft);
+    font-size: 0.8rem;
+    translate: -50% -50%;
+    white-space: nowrap;
+    pointer-events: none;
   }
 
   #scene:active {
@@ -278,15 +292,68 @@ const detailedInterior = layers.length > 0 && layers.every(({ interior }) => int
     min-height: var(--control-height);
     padding: 0 var(--space-4);
     border: 1px solid var(--line-strong);
-    border-radius: 0.35rem;
-    background: transparent;
+    border-radius: 0.2rem;
+    background: var(--surface-raised);
     color: var(--text);
     font: inherit;
     cursor: pointer;
+    transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
   }
 
-  .buttons button:hover {
+  #navigation-toggle:hover,
+  .buttons button:hover,
+  .system:hover,
+  :global(.panel-actions .surface:hover) {
     border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 9%, var(--surface-raised));
+    color: var(--text);
+  }
+
+  #navigation-toggle:active,
+  .buttons button:active,
+  .system:active,
+  :global(.panel-actions .surface:active) {
+    background: color-mix(in srgb, var(--accent) 18%, var(--surface-raised));
+  }
+
+  #navigation-toggle:focus-visible,
+  .buttons button:focus-visible,
+  .system:focus-visible,
+  :global(.panel-actions .surface:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  button:disabled,
+  :global([aria-disabled='true']) {
+    border-color: var(--line);
+    background: var(--surface);
+    color: var(--text-soft);
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .buttons button:disabled,
+  #navigation-toggle:disabled,
+  .system[aria-disabled='true'],
+  :global(.panel-actions .surface[aria-disabled='true']) {
+    cursor: not-allowed;
+  }
+
+  button:disabled:hover,
+  :global([aria-disabled='true']:hover) {
+    border-color: var(--line);
+    background: var(--surface);
+    color: var(--text-soft);
+  }
+
+  .buttons button:disabled:hover,
+  #navigation-toggle:disabled:hover,
+  .system[aria-disabled='true']:hover,
+  :global(.panel-actions .surface[aria-disabled='true']:hover) {
+    border-color: var(--line);
+    background: var(--surface);
+    color: var(--text-soft);
   }
 
   button[aria-pressed='true'] {
@@ -303,6 +370,7 @@ const detailedInterior = layers.length > 0 && layers.every(({ interior }) => int
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
+    white-space: nowrap;
   }
 
   .track {
@@ -375,15 +443,14 @@ const detailedInterior = layers.length > 0 && layers.every(({ interior }) => int
     align-items: center;
     padding: 0 var(--space-3);
     border: 1px solid var(--line);
-    border-radius: 0.35rem;
+    border-radius: 0.2rem;
+    background: var(--surface-raised);
     font-size: 0.86rem;
     text-decoration: none;
     white-space: nowrap;
+    transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
   }
-  .system:hover {
-    border-color: var(--accent);
-    color: var(--text);
-  }
+
   @media (max-width: 32rem) {
     header {
       flex-wrap: wrap;
@@ -405,7 +472,12 @@ const detailedInterior = layers.length > 0 && layers.every(({ interior }) => int
     }
     .buttons button {
       flex: 1 1 10rem;
-      padding-inline: var(--space-2);
+      min-width: 0;
+      padding-inline: 0.5rem;
+      font-size: 0.9rem;
+    }
+    #moons-toggle {
+      gap: 0.4rem;
     }
     #moon-controls {
       padding: var(--space-2) var(--space-1);
@@ -433,7 +505,7 @@ const detailedInterior = layers.length > 0 && layers.every(({ interior }) => int
 
     main {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) clamp(20rem, 24vw, 22rem);
+      grid-template-columns: minmax(0, 1fr) var(--panel-width);
       min-height: 0;
     }
 

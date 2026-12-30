@@ -9,6 +9,7 @@ export const fr: Translation = {
   dwarfPlanet: 'planète naine',
   moons: 'Satellites',
   sceneHint: 'Faites glisser dans n’importe quel sens pour tourner. Utilisez la molette ou pincez pour zoomer.',
+  sceneLoading: 'Préparation de la vue 3D…',
   axisHint: 'La ligne marque l’axe de rotation, avec son inclinaison réelle.',
   uprightAxisHint: 'La ligne marque l’axe de rotation. Il est dessiné droit car son inclinaison reste à vérifier.',
   sceneError: 'Impossible d’afficher le modèle 3D. Vérifiez que WebGL est activé dans votre navigateur.',

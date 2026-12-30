@@ -43,6 +43,7 @@ export interface Translation {
   /** Título de los créditos de los satélites. */
   moons: string;
   sceneHint: string;
+  sceneLoading: string;
   axisHint: string;
   /** Sustituye a `axisHint` si la inclinación del eje está pendiente de verificar. */
   uprightAxisHint: string;

@@ -9,6 +9,7 @@ export const en: Translation = {
   dwarfPlanet: 'dwarf planet',
   moons: 'Moons',
   sceneHint: 'Drag in any direction to rotate. Scroll or pinch to zoom.',
+  sceneLoading: 'Preparing 3D view…',
   axisHint: 'The line marks the rotation axis, at its real tilt.',
   uprightAxisHint: 'The line marks the rotation axis. It is drawn upright because its tilt is still to be verified.',
   sceneError: 'The 3D model can’t be displayed. Check that WebGL is enabled in your browser.',
