@@ -5,38 +5,38 @@ import { SUN_SOURCE } from '../../i18n/descent';
 import type { Body } from '../../schema/body';
 import type { CentreBody, JourneyPageTexts } from './planet';
 
-const source = { name: 'Model S · Christensen-Dalsgaard et al. (1996)', url: 'https://users-phys.au.dk/jcd/solar_models/' };
-const citation = 'Model S · Christensen-Dalsgaard, J., et al. (1996), “The current state of solar modeling”, Science 272, 1286';
+const source = { name: 'B23 / SF-III · Herrera & Serenelli (2023)', url: 'https://doi.org/10.5281/zenodo.10822316' };
+const citation = 'Standard Solar Models B23 / SF-III, MB22p · Y. Herrera & A. Serenelli (2023), Zenodo';
 const comparison = { name: 'Basu & Antia (2004)', url: 'https://doi.org/10.1086/421110' };
 const stable = { strata: 0, drops: 0, specks: 0, flow: 0, clear: 0.25 };
 
 const copy = {
   es: {
     title: 'Viaje al centro del Sol', back: 'Volver al Sol', start: 'Fotosfera',
-    model: 'La presión, la densidad y la temperatura se interpolan entre puntos del Modelo S, un modelo de referencia que se contrasta con las oscilaciones del Sol.',
+    model: 'La presión, la densidad y la temperatura se interpolan entre puntos del modelo solar B23, con la composición de Magg y otros (2022). Los modelos solares se contrastan con las oscilaciones del Sol.',
     reality: 'El plasma es opaco en el interior. Los colores y el movimiento ilustran cómo se transporta la energía.',
     warning: 'Desde la fotosfera seguimos un modelo. Ninguna sonda ha recorrido este camino.',
     centreTitle: 'Has llegado al centro del Sol',
-    centre: 'A unos 15,7 millones de kelvin, la fusión de hidrógeno produce helio y libera energía. La fusión disminuye gradualmente al alejarse del centro.',
-    licence: 'Visualización propia basada en el Modelo S de la Universidad de Aarhus.',
+    centre: 'A unos 15,6 millones de kelvin, la fusión de hidrógeno produce helio y libera energía. La fusión disminuye gradualmente al alejarse del centro.',
+    licence: 'Visualización propia. La tabla del interior, de Y. Herrera y A. Serenelli (ICE-CSIC), tiene licencia CC BY 4.0; aquí se ha reducido y convertido.',
   },
   en: {
     title: 'Journey to the centre of the Sun', back: 'Back to the Sun', start: 'Photosphere',
-    model: 'Pressure, density and temperature are interpolated between points in Model S, a reference model tested against solar oscillations.',
+    model: 'Pressure, density and temperature are interpolated between points in the B23 solar model, with the composition of Magg and others (2022). Solar models are tested against solar oscillations.',
     reality: 'Plasma deep inside the Sun is opaque. Colours and motion illustrate how energy travels.',
     warning: 'From the photosphere we follow a model. No probe has travelled this path.',
     centreTitle: 'You reached the centre of the Sun',
-    centre: 'At about 15.7 million kelvin, hydrogen fusion produces helium and releases energy. Fusion gradually decreases away from the centre.',
-    licence: 'Original visualisation based on Model S from Aarhus University.',
+    centre: 'At about 15.6 million kelvin, hydrogen fusion produces helium and releases energy. Fusion gradually decreases away from the centre.',
+    licence: 'Original visualisation. The table of the interior, by Y. Herrera and A. Serenelli (ICE-CSIC), has a CC BY 4.0 licence; here it is reduced and converted.',
   },
   fr: {
     title: 'Voyage au centre du Soleil', back: 'Retour au Soleil', start: 'Photosphère',
-    model: 'La pression, la masse volumique et la température sont interpolées entre les points du modèle S, un modèle de référence confronté aux oscillations du Soleil.',
+    model: 'La pression, la masse volumique et la température sont interpolées entre les points du modèle solaire B23, avec la composition de Magg et d’autres auteurs (2022). Les modèles solaires sont confrontés aux oscillations du Soleil.',
     reality: 'Le plasma est opaque à l’intérieur du Soleil. Les couleurs et les mouvements illustrent le transport de l’énergie.',
     warning: 'Dès la photosphère, nous suivons un modèle. Aucune sonde n’a parcouru ce chemin.',
     centreTitle: 'Vous avez atteint le centre du Soleil',
-    centre: 'À environ 15,7 millions de kelvins, la fusion de l’hydrogène produit de l’hélium et libère de l’énergie. La fusion diminue progressivement en s’éloignant du centre.',
-    licence: 'Visualisation originale fondée sur le modèle S de l’université d’Aarhus.',
+    centre: 'À environ 15,6 millions de kelvins, la fusion de l’hydrogène produit de l’hélium et libère de l’énergie. La fusion diminue progressivement en s’éloignant du centre.',
+    licence: 'Visualisation originale. La table de l’intérieur, de Y. Herrera et A. Serenelli (ICE-CSIC), est sous licence CC BY 4.0 ; elle est ici réduite et convertie.',
   },
 };
 
@@ -66,6 +66,6 @@ export const planet: CentreBody = {
     },
   },
   sources: [source.url, comparison.url, 'https://doi.org/10.1086/308050', SUN_SOURCE],
-  terms: [],
+  terms: [{ name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' }],
   texts: { es: page('es'), en: page('en'), fr: page('fr') },
 };

@@ -40,7 +40,9 @@ describe.each(planets)('descenso: $id', ({ id, planet }) => {
   it('la altitud es 0 a 1 bar, y la gravedad se parece a la de la ficha', () => {
     expect(Math.abs(profile.altitudeOf(1))).toBeLessThan(0.6);
     expect(profile.at(profile.altitudeOf(3)).pressure).toBeCloseTo(3, 6);
-    expect(Math.abs(data.gravity / (bodies[id].properties.surfaceGravity.value ?? 0) - 1)).toBeLessThan(0.12);
+    // El perfil de Saturno es de latitudes bajas, donde el giro la reduce: 8,96 m/s² en el ecuador, según NSSDCA.
+    const [known, margin] = id === 'saturn' ? [8.96, 0.02] : [bodies[id].properties.surfaceGravity.value ?? 0, 0.12];
+    expect(Math.abs(data.gravity / known - 1)).toBeLessThan(margin);
   });
 
   it('el peso del gas explica la presión, también en lo modelado', () => {

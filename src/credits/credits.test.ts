@@ -18,7 +18,7 @@ test('cada tabla con licencia existe en su descenso', async () => {
   }
 });
 
-test('las licencias CC BY de las tablas corresponden a los modelos del interior', async () => {
+test('las licencias CC BY de las tablas corresponden a sus depósitos', async () => {
   for (const [id, licences] of Object.entries(TABLE_LICENCES)) {
     const { sources } = await loadDestination(id as keyof typeof TABLE_LICENCES);
     for (const [index, licence] of Object.entries(licences)) {

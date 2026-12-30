@@ -90,12 +90,12 @@
           "calculated": true
         },
         "meanDensity": {
-          "value": 54,
+          "value": 55,
           "unit": "kg/m³",
           "uncertainty": null,
-          "source": "Christensen-Dalsgaard et al. (1996), Science",
-          "url": "https://users-phys.au.dk/~jcd/solar_models/",
-          "date": "2026-12-28",
+          "source": "Herrera & Serenelli (2023), B23 / SF-III",
+          "url": "https://doi.org/10.5281/zenodo.10822316",
+          "date": "2026-12-30",
           "confidence": "medium",
           "calculated": true
         }
@@ -129,57 +129,57 @@
             {
               "substance": "heavyElements",
               "share": [
-                1.8,
-                1.8
+                1.7,
+                1.7
               ]
             }
           ],
-          "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
-          "url": "https://users-phys.au.dk/~jcd/solar_models/",
-          "date": "2026-12-29",
+          "source": "Herrera & Serenelli (2023), B23 / SF-III",
+          "url": "https://doi.org/10.5281/zenodo.10822316",
+          "date": "2026-12-30",
           "confidence": "medium",
           "calculated": true
         },
         "temperature": {
           "top": {
-            "value": 5780,
+            "value": 5770,
             "unit": "K",
             "uncertainty": null,
-            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
-            "url": "https://users-phys.au.dk/~jcd/solar_models/",
-            "date": "2026-12-29",
+            "source": "Herrera & Serenelli (2023), B23 / SF-III",
+            "url": "https://doi.org/10.5281/zenodo.10822316",
+            "date": "2026-12-30",
             "confidence": "medium",
             "calculated": true
           },
           "bottom": {
-            "value": 2190000,
+            "value": 2180000,
             "unit": "K",
             "uncertainty": null,
-            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
-            "url": "https://users-phys.au.dk/~jcd/solar_models/",
-            "date": "2026-12-29",
+            "source": "Herrera & Serenelli (2023), B23 / SF-III",
+            "url": "https://doi.org/10.5281/zenodo.10822316",
+            "date": "2026-12-30",
             "confidence": "medium",
             "calculated": true
           }
         },
         "pressure": {
           "top": {
-            "value": 7610,
+            "value": 6510,
             "unit": "Pa",
             "uncertainty": null,
-            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
-            "url": "https://users-phys.au.dk/~jcd/solar_models/",
-            "date": "2026-12-29",
+            "source": "Herrera & Serenelli (2023), B23 / SF-III",
+            "url": "https://doi.org/10.5281/zenodo.10822316",
+            "date": "2026-12-30",
             "confidence": "medium",
             "calculated": true
           },
           "bottom": {
-            "value": 5630000000000,
+            "value": 5730000000000,
             "unit": "Pa",
             "uncertainty": null,
-            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
-            "url": "https://users-phys.au.dk/~jcd/solar_models/",
-            "date": "2026-12-29",
+            "source": "Herrera & Serenelli (2023), B23 / SF-III",
+            "url": "https://doi.org/10.5281/zenodo.10822316",
+            "date": "2026-12-30",
             "confidence": "medium",
             "calculated": true
           }
@@ -219,9 +219,9 @@
           "value": 2600,
           "unit": "kg/m³",
           "uncertainty": null,
-          "source": "Christensen-Dalsgaard et al. (1996), Science",
-          "url": "https://users-phys.au.dk/~jcd/solar_models/",
-          "date": "2026-12-28",
+          "source": "Herrera & Serenelli (2023), B23 / SF-III",
+          "url": "https://doi.org/10.5281/zenodo.10822316",
+          "date": "2026-12-30",
           "confidence": "medium",
           "calculated": true
         }
@@ -255,57 +255,57 @@
             {
               "substance": "heavyElements",
               "share": [
-                1.8,
-                2.0
+                1.7,
+                1.8
               ]
             }
           ],
-          "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
-          "url": "https://users-phys.au.dk/~jcd/solar_models/",
-          "date": "2026-12-29",
+          "source": "Herrera & Serenelli (2023), B23 / SF-III",
+          "url": "https://doi.org/10.5281/zenodo.10822316",
+          "date": "2026-12-30",
           "confidence": "medium",
           "calculated": true
         },
         "temperature": {
           "top": {
-            "value": 2190000,
+            "value": 2180000,
             "unit": "K",
             "uncertainty": null,
-            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
-            "url": "https://users-phys.au.dk/~jcd/solar_models/",
-            "date": "2026-12-29",
+            "source": "Herrera & Serenelli (2023), B23 / SF-III",
+            "url": "https://doi.org/10.5281/zenodo.10822316",
+            "date": "2026-12-30",
             "confidence": "medium",
             "calculated": true
           },
           "bottom": {
-            "value": 9430000,
+            "value": 9410000,
             "unit": "K",
             "uncertainty": null,
-            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
-            "url": "https://users-phys.au.dk/~jcd/solar_models/",
-            "date": "2026-12-29",
+            "source": "Herrera & Serenelli (2023), B23 / SF-III",
+            "url": "https://doi.org/10.5281/zenodo.10822316",
+            "date": "2026-12-30",
             "confidence": "medium",
             "calculated": true
           }
         },
         "pressure": {
           "top": {
-            "value": 5630000000000,
+            "value": 5730000000000,
             "unit": "Pa",
             "uncertainty": null,
-            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
-            "url": "https://users-phys.au.dk/~jcd/solar_models/",
-            "date": "2026-12-29",
+            "source": "Herrera & Serenelli (2023), B23 / SF-III",
+            "url": "https://doi.org/10.5281/zenodo.10822316",
+            "date": "2026-12-30",
             "confidence": "medium",
             "calculated": true
           },
           "bottom": {
-            "value": 4430000000000000.0,
+            "value": 4410000000000000,
             "unit": "Pa",
             "uncertainty": null,
-            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
-            "url": "https://users-phys.au.dk/~jcd/solar_models/",
-            "date": "2026-12-29",
+            "source": "Herrera & Serenelli (2023), B23 / SF-III",
+            "url": "https://doi.org/10.5281/zenodo.10822316",
+            "date": "2026-12-30",
             "confidence": "medium",
             "calculated": true
           }
@@ -342,12 +342,12 @@
           "confidence": "medium"
         },
         "meanDensity": {
-          "value": 60000,
+          "value": 59000,
           "unit": "kg/m³",
           "uncertainty": null,
-          "source": "Christensen-Dalsgaard et al. (1996), Science",
-          "url": "https://users-phys.au.dk/~jcd/solar_models/",
-          "date": "2026-12-28",
+          "source": "Herrera & Serenelli (2023), B23 / SF-III",
+          "url": "https://doi.org/10.5281/zenodo.10822316",
+          "date": "2026-12-30",
           "confidence": "medium",
           "calculated": true
         }
@@ -368,70 +368,70 @@
               "substance": "hydrogen",
               "share": [
                 68,
-                34
+                35
               ]
             },
             {
               "substance": "helium",
               "share": [
                 30,
-                64
+                63
               ]
             },
             {
               "substance": "heavyElements",
               "share": [
-                2.0,
-                2.0
+                1.8,
+                2
               ]
             }
           ],
-          "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
-          "url": "https://users-phys.au.dk/~jcd/solar_models/",
-          "date": "2026-12-29",
+          "source": "Herrera & Serenelli (2023), B23 / SF-III",
+          "url": "https://doi.org/10.5281/zenodo.10822316",
+          "date": "2026-12-30",
           "confidence": "medium",
           "calculated": true
         },
         "temperature": {
           "top": {
-            "value": 9430000,
+            "value": 9410000,
             "unit": "K",
             "uncertainty": null,
-            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
-            "url": "https://users-phys.au.dk/~jcd/solar_models/",
-            "date": "2026-12-29",
+            "source": "Herrera & Serenelli (2023), B23 / SF-III",
+            "url": "https://doi.org/10.5281/zenodo.10822316",
+            "date": "2026-12-30",
             "confidence": "medium",
             "calculated": true
           },
           "bottom": {
-            "value": 15700000,
+            "value": 15600000,
             "unit": "K",
             "uncertainty": null,
-            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
-            "url": "https://users-phys.au.dk/~jcd/solar_models/",
-            "date": "2026-12-29",
+            "source": "Herrera & Serenelli (2023), B23 / SF-III",
+            "url": "https://doi.org/10.5281/zenodo.10822316",
+            "date": "2026-12-30",
             "confidence": "medium",
             "calculated": true
           }
         },
         "pressure": {
           "top": {
-            "value": 4430000000000000.0,
+            "value": 4410000000000000,
             "unit": "Pa",
             "uncertainty": null,
-            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
-            "url": "https://users-phys.au.dk/~jcd/solar_models/",
-            "date": "2026-12-29",
+            "source": "Herrera & Serenelli (2023), B23 / SF-III",
+            "url": "https://doi.org/10.5281/zenodo.10822316",
+            "date": "2026-12-30",
             "confidence": "medium",
             "calculated": true
           },
           "bottom": {
-            "value": 2.35e+16,
+            "value": 23000000000000000,
             "unit": "Pa",
             "uncertainty": null,
-            "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
-            "url": "https://users-phys.au.dk/~jcd/solar_models/",
-            "date": "2026-12-29",
+            "source": "Herrera & Serenelli (2023), B23 / SF-III",
+            "url": "https://doi.org/10.5281/zenodo.10822316",
+            "date": "2026-12-30",
             "confidence": "medium",
             "calculated": true
           }
@@ -447,9 +447,9 @@
             "date": null,
             "confidence": null
           },
-          "source": "Christensen-Dalsgaard et al. (1996), Science – Model S",
-          "url": "https://users-phys.au.dk/~jcd/solar_models/",
-          "date": "2026-12-29",
+          "source": "Herrera & Serenelli (2023), B23 / SF-III",
+          "url": "https://doi.org/10.5281/zenodo.10822316",
+          "date": "2026-12-30",
           "confidence": "medium"
         }
       }

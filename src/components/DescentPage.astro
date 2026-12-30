@@ -56,8 +56,8 @@ const createAir = () => {
   return {
     end, notice, bands, measuredTo, labelTop,
     gravity: planet.profile.gravity.toLocaleString(locale, { maximumFractionDigits: 2 }),
-    latitude: written(writtenLatitude(planet.latitude, planet.decimals)),
-    longitude: planet.longitude === null
+    latitude: [planet.latitude].flat().map((one) => written(writtenLatitude(one, planet.decimals))).join(' – '),
+    longitude: typeof planet.latitude !== 'number' ? null : planet.longitude === null
       ? position.descent.pending
       : `${written(writtenLongitude(planet.longitude, planet.decimals, 'sides'))} (${position.descent.systemThree})`,
     colour: `rgb(${planet.air.deep.join(' ')})`,
@@ -153,7 +153,7 @@ const checked = hasAir(planet) ? planet.profile.checked : deep.table.checked;
         <dl>
           <div class="roomy" data-mobile-extra><dt>{id === 'sun' ? words.star : position.descent.planet}</dt><dd>{t.bodies[id].name}</dd></div>
           {air && <div data-mobile-extra><dt>{position.latitude}</dt><dd>{air.latitude}</dd></div>}
-          {air && <div data-mobile-extra><dt>{position.longitude}</dt><dd>{air.longitude}</dd></div>}
+          {air?.longitude && <div data-mobile-extra><dt>{position.longitude}</dt><dd>{air.longitude}</dd></div>}
           <div class="wide depth" data-mobile-summary><dt>{position.descent.depth}</dt><dd id="depth" data-below={position.descent.below('#')} data-above={position.descent.above('#')}><span id="depth-value"></span><small id="depth-note"></small><span id="depth-compact" aria-hidden="true"></span></dd></div>
           <div data-mobile-extra><dt>{words.toCentre}</dt><dd id="to-centre"></dd></div>
           {air && <div class="roomy" data-shallow data-mobile-extra><dt>{texts.altitude}</dt><dd><span id="altitude"></span> <small>{texts.altitudeNote}</small></dd></div>}

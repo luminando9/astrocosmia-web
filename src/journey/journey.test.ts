@@ -43,7 +43,9 @@ describe.each(all)('interior: $id', ({ id, planet }) => {
         // En el manto superior de la Tierra, la densidad del PREM baja un poco en un tramo.
         expect(value, `${key} ${i}`).toBeGreaterThanOrEqual(before.value * (id === 'earth' && key === 'density' ? 0.995 : 1));
         const jumps = key === 'density' && own.layers.some(({ top }) => top >= before.depth - 1 && top <= depth + 1);
-        if (key === 'density' && !jumps && depth > own.start + 200) expect(value / before.value, `${key} ${i}`).toBeLessThan(1.35);
+        // En la fotosfera del Sol la densidad se dobla cada pocos cientos de kilómetros, el paso de su tabla.
+        const smoothFrom = id === 'sun' ? 4000 : 200;
+        if (key === 'density' && !jumps && depth > own.start + smoothFrom) expect(value / before.value, `${key} ${i}`).toBeLessThan(1.35);
       }
     }
     expect(table.depth.at(-1)).toBe(table.radius);
@@ -189,16 +191,16 @@ it('interpola entre límites y deja sin presión el centro lunar sin datos', asy
   expect(accelerationsFor(6.2)).toEqual([1]);
 });
 
-it('recorre el Modelo S desde la fotosfera hasta el núcleo en unidades SI y bar', async () => {
+it('recorre el modelo solar desde la fotosfera hasta el núcleo en unidades SI y bar', async () => {
   const { deep } = await loadDestination('sun');
   const solar = createJourney(deep.layers, deep.table);
   expect(centreUrl('es', 'sun')).toBe('/sun/centre/');
-  expect(solar.at(0).temperature).toBeCloseTo(5777.5, 1);
-  expect(solar.at(0).pressure).toBeCloseTo(0.076085, 5);
-  expect(solar.at(0).density).toBeCloseTo(0.0001998, 7);
+  expect(solar.at(0).temperature).toBeCloseTo(5770.6, 1);
+  expect(solar.at(0).pressure).toBeCloseTo(0.065133, 5);
+  expect(solar.at(0).density).toBeCloseTo(0.0001706, 7);
   expect(solar.layers.map(layer => layer.id)).toEqual(['convectionZone', 'radiativeZone', 'fusionCore']);
-  expect(solar.at(695700).temperature).toBe(15668470);
-  expect(solar.at(695700).density).toBeCloseTo(153889.4);
-  expect(solar.at(695700).pressure).toBeCloseTo(2.349248e11, -5);
+  expect(solar.at(695700).temperature).toBe(15575430);
+  expect(solar.at(695700).density).toBeCloseTo(149858);
+  expect(solar.at(695700).pressure).toBeCloseTo(2.295091e11, -5);
   expect(accelerationsFor(solar.radius)).toContain(10000);
 });

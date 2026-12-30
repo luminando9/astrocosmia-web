@@ -123,8 +123,8 @@ it.each(['jupiter', 'uranus', 'neptune'] as const)('las capas de %s coinciden co
 it('las capas del Sol coinciden con los estudios publicados', () => {
   const CORE_RADIUS = 138000; // km, NASA Science
   const CONVECTION_BASE = 0.7133; // radios solares, Basu y Antia (2004)
-  // Fracción de masa por debajo de esos dos radios, según el perfil de densidad del modelo S.
-  const ENCLOSED_MASS = { fusionCore: 0.33138, radiativeZone: 0.97568 };
+  // Fracción de masa por debajo de esos dos radios, según el modelo solar B23 con la composición MB22p.
+  const ENCLOSED_MASS = { fusionCore: 0.3289, radiativeZone: 0.97525 };
   const radius = bodies.sun.properties.meanRadius.value ?? NaN;
   const mass = bodies.sun.properties.mass.value ?? NaN;
   const base = CONVECTION_BASE * radius;

@@ -2,7 +2,8 @@
 // Uso: node scripts/prepare-descents.mjs, con los originales de scripts/download-descents.mjs.
 //
 // - Júpiter: medidas de Galileo hasta 22 bar.
-// - Saturno, Urano y Neptuno: perfiles de radio de las Voyager. De ahí a 20 bar, cálculo propio: la temperatura sube
+// - Saturno: perfil medio de la Cassini hasta 0,8 bar (Fletcher y otros, 2023). Urano y Neptuno: perfiles de radio de la Voyager 2.
+//   De ahí a 20 bar, cálculo propio: la temperatura sube
 //   con la presión al mismo ritmo que midió Galileo en Júpiter a esa temperatura, y la altitud sale del peso del gas.
 // - Interior de Júpiter, de 22 bar al centro: tabla del modelo de referencia de Militzer y Hubbard (2024).
 // - Interior de Saturno, Urano, Neptuno y la Tierra: ver cada función.
@@ -116,9 +117,16 @@ console.log('subida de la temperatura', rises.filter((_, i) => i % 40 === 0).map
 
 const heights = async (planet, molarOf) => (await rows(`${planet}-descent/${planet}temppres.txt`)).filter((row) => row.length >= 4)
   .map((row) => ({ altitude: row[0], pressure: row[1] / 1000, temperature: row[2], molar: molarOf(row) }));
-// 94 % de hidrógeno, como supone la tabla; el resto se toma como helio.
-const saturn = extend(await heights('saturn', () => mixture({ H2: 0.94, He: 0.06 })), { gravity: await gravityOf('saturn'), rises });
-await write('saturn', saturn);
+/**
+ * Atmósfera de referencia de Fletcher y otros (2023): altitud, presión en atmósferas, temperatura y proporción de cada gas; el
+ * hidrógeno, el helio y el metano son el primero, el segundo y el quinto. Los autores solo la dan por medida hasta 0,8 bar.
+ */
+const SATURN_MEASURED = 0.8;
+const saturnRows = (await rows('saturn-descent/SatAtm.ref')).filter((row) => row.length === 24)
+  .map((row) => ({ altitude: row[0], pressure: row[1] * 1.01325, temperature: row[2], molar: mixture({ H2: row[3], He: row[4], CH4: row[7] }) }))
+  .sort((a, b) => a.pressure - b.pressure);
+const saturn = extend(saturnRows.filter(({ pressure }) => pressure <= SATURN_MEASURED), { gravity: await gravityOf('saturn'), rises });
+await write('saturn', saturn, { checked: '2026-12-30' });
 // 15 partes de helio por 85 de hidrógeno, como la tabla, que da también el metano en tanto por ciento.
 const uranus = ([, , , , methane]) => mixture({ H2: (1 - methane / 100) * 0.85, He: (1 - methane / 100) * 0.15, CH4: methane / 100 });
 const uranusAir = extend(await heights('uranus', uranus), { gravity: await gravityOf('uranus'), rises });
@@ -235,7 +243,7 @@ async function saturnInterior() {
   const table = Array.from({ length: COUNT }, (_, k) => ({ radius: profiles[0].radius[k] / 1000, pressure: share('pressure', k, 0.5) / 1e5, density: share('density', k, 0.5) }));
   // Entre qué valores está el centro en dos de cada tres perfiles.
   const spread = (key, scale) => [0.16, 0.84].map((part) => round(share(key, COUNT - 1, part) * scale, 2));
-  await writeInterior('saturn', saturn, table, { centre: { pressure: spread('pressure', 1e-5), density: spread('density', 1) } });
+  await writeInterior('saturn', saturn, table, { checked: '2026-12-30', centre: { pressure: spread('pressure', 1e-5), density: spread('density', 1) } });
 }
 
 /** Tierra: PREM, que se dedujo de las ondas de los terremotos. Las capas empiezan donde cambia la tabla. */

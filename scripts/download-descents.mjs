@@ -2,7 +2,9 @@
 // Uso: node scripts/download-descents.mjs
 //
 // - Júpiter: medidas de la sonda Galileo, en el archivo PDS de la NASA (volumen GP_0001).
-// - Presión y temperatura de los cuatro: perfiles de radio de las Voyager, en el nodo de atmósferas del PDS.
+// - Presión y temperatura de Urano y Neptuno: perfiles de radio de la Voyager 2, en el nodo de atmósferas del PDS.
+// - Presión y temperatura de Saturno: atmósfera de referencia de Fletcher y otros (2023), doi 10.5281/zenodo.10103328, CC BY 4.0.
+//   Se baja de la misma versión en GitHub: el archivo de Zenodo ocupa 555 MB.
 // - Interior de Júpiter: modelo de Militzer y Hubbard (2024), en Zenodo, CC BY 4.0. El de seis capas solo sirve para comparar.
 // - Interior de Saturno: muestra de perfiles de Movshovitz y otros (2020), doi 10.7291/D1P07G, CC BY 4.0. Se baja de la copia de Zenodo.
 // - Interior de Urano y Neptuno: modelo de Militzer (2024), en Zenodo, CC BY 4.0.
@@ -32,7 +34,7 @@ const FILES = {
   'uranus-interior': [`${ICE}logU2_layers_mrt_with_header.txt/content`],
   'neptune-interior': [`${ICE}logN2_layers_mrt_with_header.txt/content`],
   'earth-interior': ['https://authors.library.caltech.edu/records/aggx4-1hg90/files/TOE17.pdf'],
-  'saturn-descent': [`${TABLES}saturntemppres.txt`, `${PHOTOS}photojournal/pia/pia21/pia21617/PIA21617.jpg`],
+  'saturn-descent': ['https://raw.githubusercontent.com/JWSTGiantPlanets/saturn-atmosphere-miri/v0.3.0/SatAtm.ref', `${PHOTOS}photojournal/pia/pia21/pia21617/PIA21617.jpg`],
   'uranus-descent': [`${TABLES}uranustemppres.txt`],
   'neptune-descent': [`${TABLES}neptunetempprestable.txt`, `${PHOTOS}solar/2023/09/p/i/a/0/PIA00058.jpg`],
 };

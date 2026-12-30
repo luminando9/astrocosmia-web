@@ -414,15 +414,15 @@ node scripts/prepare-descents.mjs   # un profile.json por planeta, en src/assets
 | Planeta | Medido | Nubes, en bar |
 | --- | --- | --- |
 | Júpiter | [Sonda Galileo](https://pds-atmospheres.nmsu.edu/PDS/data/gp_0001/), 6° N, hasta 22 bar. Es una curva ajustada a las lecturas | [Atreya (2003)](https://public.websites.umich.edu/~atreya/Proceds/2003_Composition_Clouds.pdf): 0,45–0,84, 1,5–2,6 y 4–7,2 |
-| Saturno | [Voyager 2](https://atmos.nmsu.edu/planetary_datasets/saturn_temppres.html), 36° N, hasta 1,3 bar | Atreya (2003) y [Fletcher y otros (2015)](https://arxiv.org/abs/1510.05690): 1–1,8, 3,8–5,7 y 12–20 |
+| Saturno | Cassini, [atmósfera de referencia de Fletcher y otros (2023)](https://doi.org/10.5281/zenodo.10103328), CC BY 4.0. Media entre 30° S y 30° N, y de todas las latitudes por encima de 0,05 bar. Hasta 0,8 bar | Atreya (2003) y [Fletcher y otros (2015)](https://arxiv.org/abs/1510.05690): 1–1,8, 3,8–5,7 y 12–20 |
 | Urano | [Voyager 2](https://atmos.nmsu.edu/planetary_datasets/uranus_temppres.html), 2–6° S, hasta 2,3 bar | [Irwin y otros (2022)](https://arxiv.org/abs/2201.04516): 1–2 y 4–7 |
 | Neptuno | [Voyager 2](https://atmos.nmsu.edu/planetary_datasets/neptune_temppres.html), 60° N, hasta 6,3 bar | Irwin y otros (2022): 0,16–0,25, 1–2 y 4–7 |
 
 - **De ahí a 20 bar:** cálculo propio, sin revisar por nadie. La temperatura sube con la presión al ritmo que midió Galileo en Júpiter a esa temperatura, y la altitud sale del peso del gas. Supone que la composición no cambia
-- **Gravedad:** en Saturno (9,97 m/s²) y Urano (8,62) sale de las altitudes de la tabla. En Neptuno la tabla no trae altitudes, y se calculan con la gravedad de la ficha
+- **Gravedad:** en Saturno (8,91 m/s²) y Urano (8,62) sale de las altitudes de la tabla. En Neptuno la tabla no trae altitudes, y se calculan con la gravedad de la ficha
 - **Cambios en los datos:** en la tabla de Galileo, la fila de 0,514 bar trae la densidad a cero, y se usa el punto medio de sus vecinas. Entre 0,35 y 0,47 bar no hay datos y se unen los dos tramos
 - **Lo que encontró Galileo:** cayó en una zona seca y solo vio [velos muy finos](https://ntrs.nasa.gov/citations/19980019300). Las nubes dibujadas son las que se esperan en otros sitios
-- **Licencia:** las tablas de Galileo son de dominio público en Estados Unidos, según las fichas de la NASA ([atmósfera](https://data.nasa.gov/dataset/galileo-probe-asi-raw-data-set) y [viento](https://data.nasa.gov/dataset/galileo-probe-doppler-wind-experiment-data-v1-0)). Las de las Voyager no indican ninguna; se cita a los autores
+- **Licencia:** las tablas de Galileo son de dominio público en Estados Unidos, según las fichas de la NASA ([atmósfera](https://data.nasa.gov/dataset/galileo-probe-asi-raw-data-set) y [viento](https://data.nasa.gov/dataset/galileo-probe-doppler-wind-experiment-data-v1-0)). La atmósfera de Saturno es CC BY 4.0. Las tablas de la Voyager 2 de Urano y Neptuno no indican ninguna; se cita a los autores
 - **Descargado y sin usar en la web:** el perfil de Júpiter de las Voyager, las tablas del nefelómetro de Galileo y las fotos PIA24298, PIA21617 y PIA00058, que solo sirvieron para orientar formas y colores
 - **No se dibuja:** los anillos, ni el movimiento de las nubes con el viento
 
@@ -432,7 +432,7 @@ El modo Exploración sigue hasta el centro, con las capas de la ficha. El Realis
 
 En los demás cuerpos sólidos aparte de la Tierra, `src/descent/planets/rocky.ts` usa las capas y fuentes de cada ficha. La última capa llega hasta el radio medio. La presión se interpola linealmente entre los límites con datos, sin extrapolar. La densidad es la media de la capa y la temperatura se indica en sus límites cuando se conoce. El distintivo «Hipótesis» señala espesores de confianza baja o estados de la materia desconocidos. Las notas de cada astro explican qué alternativas quedan fuera del dibujo.
 
-El viaje solar recorre la zona convectiva, la zona radiativa y el núcleo de fusión. Usa la [tabla del Modelo S de la Universidad de Aarhus](https://users-phys.au.dk/jcd/solar_models/) (Christensen-Dalsgaard et al., 1996, Science 272, 1286), que no indica su licencia. Para regenerarla, guarda el archivo de variables básicas en `data-originals/cptrho.l5bi.d.15c` y ejecuta `node scripts/prepare-sun.mjs`. Se toma una muestra de cada seis desde la fotosfera y se incluye el centro. Los límites de la ficha son aproximados. La animación de las células convectivas se atenúa en la transición a la zona radiativa.
+El viaje solar recorre la zona convectiva, la zona radiativa y el núcleo de fusión. Usa el [modelo solar B23 / SF-III](https://doi.org/10.5281/zenodo.10822316) de Herrera y Serenelli (2023), CC BY 4.0, con la composición MB22p, la más reciente de las seis que ofrece. Para regenerarla, descarga `SolarModels_ICE2023_v1.2.zip`, guarda `SolarModels/struct+nu_SF3_MB22p.dat` en `data-originals/sun-centre` y ejecuta `node scripts/prepare-sun.mjs`. Se guardan todos los puntos del 4 % exterior del radio, uno de cada cinco más abajo y el centro. El primer paso de la tabla es de 348 km: en ese tramo los valores se interpolan. Los límites de la ficha son aproximados. La animación de las células convectivas se atenúa en la transición a la zona radiativa.
 
 Las tablas del interior de la Tierra y de los gigantes salen de `prepare-descents.mjs` y están en `interior.json`:
 
@@ -444,7 +444,7 @@ Las tablas del interior de la Tierra y de los gigantes salen de `prepare-descent
 | Tierra | PREM, tabla A-1 de [Anderson (1989)](https://resolver.caltech.edu/CaltechBOOK:1989.001), copiada a mano en `scripts/prem.mjs` | Límites de cada capa, de la ficha | PREM, salvo la corteza, de la ficha |
 
 - **Comprobaciones:** el script para si el cálculo de Saturno no reproduce el ejemplo de sus autores, o si la presión del PREM no sale del peso de lo que hay encima
-- **Unión con la atmósfera:** la profundidad se corrige unos kilómetros (Júpiter 5, Saturno 14, Urano 15, Neptuno 3). Ahí, la densidad del modelo y la del perfil difieren en menos de un 1, 6, 8 y 3 %
+- **Unión con la atmósfera:** la profundidad se corrige unos kilómetros (Júpiter 5, Saturno 28, Urano 15, Neptuno 3). Ahí, la densidad del modelo y la del perfil difieren en menos de un 1, 1, 8 y 3 %
 - **Centro:** las tablas de los gigantes acaban en una esfera uniforme, y se repiten sus últimos valores: 3408 km en Júpiter, 57 en Saturno y unos 200 en Urano y Neptuno
 - **Lo que falta:** donde la tabla no da un valor es `null`. El panel escribe lo que se sabe de la capa entera, o «Pendiente de verificar»
 - **Desacuerdo:** en el borde del núcleo de Saturno, la ficha da 100 GPa y esta tabla, 170. El panel lo cuenta
@@ -498,7 +498,7 @@ Los satélites tienen además `orbit`, con la excentricidad y la inclinación de
 
 Los cálculos están en `src/data/calculated.test.ts`, que comprueba las cifras de los JSON.
 
-**Sol.** El radio del núcleo es el que da NASA Science; otras fuentes llegan a un cuarto del radio solar. La base de la zona convectiva (0,7133 radios solares) es de [Basu y Antia (2004)](https://doi.org/10.1086/421110). Las densidades salen de sumar la masa de cada capa en el perfil del [modelo S](https://users-phys.au.dk/~jcd/solar_models/) (Christensen-Dalsgaard et al., 1996), con dos cifras significativas. La distancia al centro de la galaxia son los 8275 pársecs de la [colaboración GRAVITY (2021)](https://doi.org/10.1051/0004-6361/202040208) pasados a kilómetros.
+**Sol.** El radio del núcleo es el que da NASA Science; otras fuentes llegan a un cuarto del radio solar. La base de la zona convectiva (0,7133 radios solares) es de [Basu y Antia (2004)](https://doi.org/10.1086/421110). Las densidades salen de la masa de cada capa en el [modelo solar B23](https://doi.org/10.5281/zenodo.10822316) (Herrera y Serenelli, 2023), con dos cifras significativas. La distancia al centro de la galaxia son los 8275 pársecs de la [colaboración GRAVITY (2021)](https://doi.org/10.1051/0004-6361/202040208) pasados a kilómetros.
 
 **Tierra.** La densidad media del manto y de los núcleos es masa ÷ volumen, con las masas y los radios de JPL Horizons.
 
@@ -508,7 +508,7 @@ Los cálculos están en `src/data/calculated.test.ts`, que comprueba las cifras 
 
 **Corte detallado.** Consultado el 2026-12-29.
 
-- Sol: temperatura, presión y composición del [modelo S](https://users-phys.au.dk/~jcd/solar_models/), con tres cifras, en los límites de las capas. La anchura del paso a la zona radiativa es la de la tacoclina, 0,039 ± 0,013 radios solares ([Charbonneau et al., 1999](https://doi.org/10.1086/308050)); otros estudios dan menos.
+- Sol: temperatura, presión y composición del [modelo solar B23](https://doi.org/10.5281/zenodo.10822316), con tres cifras, en los límites de las capas. La anchura del paso a la zona radiativa es la de la tacoclina, 0,039 ± 0,013 radios solares ([Charbonneau et al., 1999](https://doi.org/10.1086/308050)); otros estudios dan menos.
 - Júpiter: el mismo perfil de Militzer y Hubbard (2024) que los espesores.
 - Tierra: presiones del modelo PREM, tomadas de la tabla de [Rodríguez-Mozos y Moya (2022)](https://arxiv.org/abs/2203.01065); la de la base de la corteza es su peso (espesor × densidad × gravedad). Las temperaturas del manto son de [Katsura (2022)](https://doi.org/10.1029/2021JB023562), a 50 y 2800 km, y las del núcleo, los puntos medios de [Fischer (2016)](https://doi.org/10.1002/9781118992487.ch1). La del centro es la que da la NASA, 5400 °C, pasada a kelvin. La de la base de la corteza queda pendiente: solo se han encontrado estimaciones de algunas regiones.
 - Mercurio: presiones del modelo de [Margot et al. (2018)](https://arxiv.org/abs/1806.02024); la de la base de la corteza es su peso, con la densidad media de ese estudio (2903 kg/m³). La temperatura de la base del manto es el punto medio de los 1600–1900 K que cita. La presión en la superficie es un máximo.

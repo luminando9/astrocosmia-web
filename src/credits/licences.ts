@@ -109,10 +109,10 @@ export const PLACE_LICENCES: Record<PlaceId, readonly LicenceId[]> = {
 
 /** Tablas de datos de los descensos que se incluyen en la web, por su puesto en `sources`. Lo demás es `reference`. */
 export const TABLE_LICENCES: Partial<Record<PlanetId | CentreId, Readonly<Record<number, LicenceId>>>> = {
-  sun: { 0: 'unconfirmed' },
+  sun: { 0: 'ccBy' },
   earth: { 0: 'prem' },
   jupiter: { 0: 'galileo', 5: 'ccBy' },
-  saturn: { 0: 'unconfirmed', 4: 'ccBy' },
+  saturn: { 0: 'ccBy', 4: 'ccBy' },
   uranus: { 0: 'unconfirmed', 4: 'ccBy' },
   neptune: { 0: 'unconfirmed', 5: 'ccBy' },
 };

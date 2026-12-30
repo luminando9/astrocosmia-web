@@ -15,6 +15,8 @@ interface CreditsTexts {
   host: string;
   material: string;
   materialText: string;
+  /** Enlaza a las incidencias de GitHub. */
+  report: string;
   globes: string;
   globesText: string;
   surfaces: string;
@@ -56,6 +58,7 @@ export const creditsTexts: Record<Locale, CreditsTexts> = {
     host: 'Alojamiento:',
     material: 'Material de otros autores',
     materialText: 'Las imágenes y los datos se han recortado, reducido, coloreado o convertido para esta web. «Licencia sin confirmar» indica que la fuente no publica ninguna.',
+    report: 'Si eres titular de algún contenido y ves un error en su crédito o licencia, abre una incidencia en GitHub y se corregirá o retirará.',
     globes: 'Imágenes y relieve de los astros',
     globesText: 'También se usan en los mapas para elegir un lugar y en los astros que se ven en el cielo de otros.',
     surfaces: 'Superficies: fotos, texturas y modelos de elevación',
@@ -121,6 +124,7 @@ export const creditsTexts: Record<Locale, CreditsTexts> = {
     host: 'Hosting:',
     material: 'Material by other authors',
     materialText: 'Images and data have been cropped, reduced, coloured or converted for this site. “Licence not confirmed” means that the source does not state one.',
+    report: 'If you are the owner of any content and see an error in its credit or license, please open an issue on GitHub and it will be corrected or removed.',
     globes: 'Images and relief of the bodies',
     globesText: 'They are also used in the maps for choosing a place and for the bodies seen in the sky of others.',
     surfaces: 'Surfaces: photographs, textures and elevation models',
@@ -186,6 +190,7 @@ export const creditsTexts: Record<Locale, CreditsTexts> = {
     host: 'Hébergement :',
     material: 'Contenus d’autres auteurs',
     materialText: 'Les images et les données ont été recadrées, réduites, colorées ou converties pour ce site. « Licence non confirmée » signifie que la source n’en indique aucune.',
+    report: 'Si vous êtes titulaire d’un contenu et constatez une erreur dans son crédit ou sa licence, ouvrez un ticket sur GitHub : il sera corrigé ou retiré.',
     globes: 'Images et relief des astres',
     globesText: 'Elles servent aussi aux cartes pour choisir un lieu et aux astres visibles dans le ciel des autres.',
     surfaces: 'Surfaces : photos, textures et modèles d’élévation',

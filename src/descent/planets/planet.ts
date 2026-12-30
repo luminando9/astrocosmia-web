@@ -111,8 +111,8 @@ export type CentreBody = Destination<JourneyPageTexts>;
 
 /** Todo lo que define un descenso. Añadir otro es escribir un archivo como jupiter.ts. */
 export interface Planet extends Destination<DescentTexts> {
-  /** Dónde se tomaron las medidas: grados de latitud, norte positivo. */
-  latitude: number;
+  /** Dónde se tomaron las medidas: grados de latitud, norte positivo. Dos si es la media de una franja, que no tiene longitud. */
+  latitude: number | readonly [south: number, north: number];
   /** Longitud este, de 0 a 360, en el sistema III. Null si está pendiente de verificar. */
   longitude: number | null;
   /** Decimales con que se saben las dos. */
