@@ -1,5 +1,6 @@
 import type { CloudId, Region } from '../descent/planets/planet';
 import type { PlanetId } from '../descent/planets/load';
+import { siteUrl } from '../url';
 import { DEFAULT_LOCALE, type Locale } from './index';
 
 /** Textos comunes de las páginas de descenso. Los de cada planeta están en src/descent/planets. */
@@ -240,5 +241,5 @@ export const descentTexts: Record<Locale, DescentPageTexts> = {
 export const SUN_SOURCE = 'https://science.nasa.gov/sun/facts/';
 
 export function descentUrl(locale: Locale, planet: PlanetId): string {
-  return `${locale === DEFAULT_LOCALE ? '' : `/${locale}`}/${planet}/descent/`;
+  return siteUrl(`${locale === DEFAULT_LOCALE ? '' : `/${locale}`}/${planet}/descent/`);
 }

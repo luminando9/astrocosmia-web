@@ -46,6 +46,7 @@ export interface Translation {
     by: string;
     github: string;
     linkedin: string;
+    credits: string;
   };
   chooseLanguage: string;
   /** Nombre del árbol de astros. */

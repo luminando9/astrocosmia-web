@@ -10,6 +10,7 @@ import { positionTexts } from '../../../i18n/position';
 import { surfaceTexts, surfaceUrl } from '../../../i18n/surface';
 import { decimalsOf, writtenLatitude, writtenLongitude, type WrittenAngle } from '../../../surface/location';
 import { loadPlace, PLACE_IDS, type PlaceId } from '../../../surface/places/load';
+import { siteUrl } from '../../../url';
 import '../../../styles/global.css';
 
 export function getStaticPaths() {
@@ -58,7 +59,7 @@ const moving = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={own.description} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={siteUrl('/favicon.svg')} />
     <title>{`${own.title} – Astrocosmia`}</title>
   </head>
   <body>
@@ -172,7 +173,7 @@ const moving = {
         <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> ·
         <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> ·
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> ·
-        <a href="/earth-data/credits.txt" target="_blank" rel="noopener">Mapzen</a>
+        <a href={siteUrl('/earth-data/credits.txt')} target="_blank" rel="noopener">Mapzen</a>
       </span>}
       <Arrival {locale} {id} {place} />
     </main>

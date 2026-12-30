@@ -4,6 +4,7 @@ import LinkTabs from '../../components/LinkTabs.astro';
 import AuthorFooter from '../../components/AuthorFooter.astro';
 import { labels, systemUrl } from '../../system/text';
 import { planets } from '../../system/model';
+import { siteUrl } from '../../url';
 import '../../styles/global.css';
 
 export function getStaticPaths() {
@@ -20,7 +21,7 @@ const l = labels[locale];
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{l.title} – Astrocosmia</title>
-  <link rel="icon" href="/favicon.svg" />
+  <link rel="icon" href={siteUrl('/favicon.svg')} />
 </head>
 <body>
   <header>

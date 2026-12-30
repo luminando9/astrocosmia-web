@@ -14,6 +14,7 @@ export const fr: Translation = {
     by: 'Créé par Lucas Gaitan',
     github: 'GitHub',
     linkedin: 'LinkedIn',
+    credits: 'Crédits et mentions légales',
   },
   chooseLanguage: 'Langue',
   navigation: 'Astres du système solaire',

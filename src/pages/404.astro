@@ -1,0 +1,79 @@
+---
+import { LOCALES, pageUrl, type Locale } from '../i18n';
+import { siteUrl } from '../url';
+import '../styles/global.css';
+
+/** GitHub Pages muestra esta misma página para todos los idiomas. */
+const TEXTS: Record<Locale, { title: string; text: string; home: string }> = {
+  es: { title: 'Página no encontrada', text: 'Esta dirección no existe o ha cambiado.', home: 'Ir al inicio' },
+  en: { title: 'Page not found', text: 'This address does not exist or has changed.', home: 'Go to the home page' },
+  fr: { title: 'Page introuvable', text: 'Cette adresse n’existe pas ou a changé.', home: 'Aller à l’accueil' },
+};
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href={siteUrl('/favicon.svg')} />
+    <title>404 – Astrocosmia</title>
+  </head>
+  <body>
+    <main>
+      <p class="code">404</p>
+      {
+        LOCALES.map((locale) => (
+          <section lang={locale} data-home={pageUrl(locale, 'earth')}>
+            <h1>{TEXTS[locale].title}</h1>
+            <p>{TEXTS[locale].text}</p>
+            <a href={pageUrl(locale, 'earth')}>{TEXTS[locale].home}</a>
+          </section>
+        ))
+      }
+    </main>
+  </body>
+</html>
+
+<script>
+  // Deja solo el idioma de la dirección pedida: el inicio más largo que coincide. Sin JavaScript se ven los tres.
+  const sections = [...document.querySelectorAll<HTMLElement>('section')];
+  const own = sections
+    .filter(({ dataset }) => location.pathname.startsWith(dataset.home!))
+    .sort((a, b) => b.dataset.home!.length - a.dataset.home!.length)[0];
+  if (own) {
+    for (const section of sections) section.hidden = section !== own;
+    document.documentElement.lang = own.lang;
+    document.title = `${own.querySelector('h1')!.textContent} – Astrocosmia`;
+  }
+</script>
+
+<style>
+  main {
+    display: grid;
+    place-content: center;
+    gap: var(--space-5);
+    min-height: 100dvh;
+    padding: var(--space-4);
+    text-align: center;
+  }
+
+  .code {
+    margin: 0;
+    color: var(--text-soft);
+    font-size: 3rem;
+    line-height: 1;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 600;
+  }
+
+  section p {
+    margin: 0.4rem 0;
+    color: var(--text-soft);
+  }
+</style>

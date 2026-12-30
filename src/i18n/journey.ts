@@ -1,5 +1,6 @@
 import type { Certainty } from '../journey/journey';
 import type { CentreId } from '../descent/planets/load';
+import { siteUrl } from '../url';
 import { DEFAULT_LOCALE, type Locale } from './index';
 
 /** Textos comunes del viaje al centro de un astro. Los de cada uno están junto a sus datos. */
@@ -163,4 +164,4 @@ export const journeyTexts: Record<Locale, JourneyTexts> = {
   },
 };
 
-export const centreUrl = (locale: Locale, body: CentreId): string => `${locale === DEFAULT_LOCALE ? '' : `/${locale}`}/${body}/centre/`;
+export const centreUrl = (locale: Locale, body: CentreId): string => siteUrl(`${locale === DEFAULT_LOCALE ? '' : `/${locale}`}/${body}/centre/`);

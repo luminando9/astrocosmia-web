@@ -1,4 +1,5 @@
 import type { BodyId } from '../data';
+import { siteUrl } from '../url';
 import { en } from './en';
 import { es } from './es';
 import { fr } from './fr';
@@ -23,5 +24,5 @@ export function pagePath(locale: Locale, body: BodyId): string {
 
 export function pageUrl(locale: Locale, body: BodyId): string {
   const path = pagePath(locale, body);
-  return path ? `/${path}/` : '/';
+  return siteUrl(path ? `/${path}/` : '/');
 }

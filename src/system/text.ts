@@ -1,6 +1,7 @@
 import type { Locale } from '../i18n';
+import { siteUrl } from '../url';
 
-export const systemUrl = (lang: Locale) => lang === 'es' ? '/system/' : `/${lang}/system/`;
+export const systemUrl = (lang: Locale) => siteUrl(lang === 'es' ? '/system/' : `/${lang}/system/`);
 export const labels = {
   es: {
     warning: 'Órbitas ampliadas · avance solar ÷ 40',

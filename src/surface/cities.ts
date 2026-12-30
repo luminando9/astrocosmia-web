@@ -1,4 +1,5 @@
 import type { Locale } from '../i18n';
+import { siteUrl } from '../url';
 import type { SurfacePoint } from './places/sky-position';
 
 /** Una fila de public/earth-data/cities.json, de scripts/prepare-earth-cities.mjs. */
@@ -8,7 +9,7 @@ const RESULTS = 8;
 const plain = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
 export async function loadCities(signal: AbortSignal): Promise<CityRow[]> {
-  const response = await fetch('/earth-data/cities.json', { signal });
+  const response = await fetch(siteUrl('/earth-data/cities.json'), { signal });
   if (!response.ok) throw new Error(String(response.status));
   return response.json();
 }

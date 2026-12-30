@@ -1,6 +1,7 @@
 import { classifyRings, VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
 import type { Locale } from '../i18n';
+import { siteUrl } from '../url';
 import type { SurfacePoint } from './places/sky-position';
 
 // Los recortes de ejemplo proceden de OpenFreeMap (20261227_080001_pt) y Mapzen.
@@ -153,7 +154,7 @@ async function elevationTile(tile: Tile, signal: AbortSignal) {
   const { zoom, x, y } = tile;
   const key = `dem-${zoom}-${x}-${y}`;
   const url = local.has(key)
-    ? `/earth-data/${key}.png`
+    ? siteUrl(`/earth-data/${key}.png`)
     : `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${zoom}/${x}/${y}.png`;
   const image = await createImageBitmap(await (await request(url, signal)).blob(), { colorSpaceConversion: 'none' });
   const canvas = document.createElement('canvas');
@@ -271,7 +272,7 @@ function vectorReader(signal: AbortSignal) {
   return async (tile: Tile) => {
     const { zoom, x, y } = tile;
     const key = `ofm-${zoom}-${x}-${y}`;
-    let url = `/earth-data/${key}.pbf`;
+    let url = siteUrl(`/earth-data/${key}.pbf`);
     if (!local.has(key)) {
       template ??= request('https://tiles.openfreemap.org/planet', signal)
         .then((r) => r.json())

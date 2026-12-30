@@ -1,5 +1,6 @@
 ---
 import { translations, type Locale } from '../i18n';
+import { creditsUrl } from '../i18n/credits';
 
 interface Props {
   locale: Locale;
@@ -17,6 +18,7 @@ const t = translations[locale];
   <a href="https://www.linkedin.com/in/lucas-gaitan-9809a49b/" target="_blank" rel="noopener noreferrer">
     {t.author.linkedin}
   </a>
+  <a href={creditsUrl(locale)}>{t.author.credits}</a>
 </footer>
 
 <style>

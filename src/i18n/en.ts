@@ -14,6 +14,7 @@ export const en: Translation = {
     by: 'Created by Lucas Gaitan',
     github: 'GitHub',
     linkedin: 'LinkedIn',
+    credits: 'Credits and legal notice',
   },
   chooseLanguage: 'Language',
   navigation: 'Solar system bodies',

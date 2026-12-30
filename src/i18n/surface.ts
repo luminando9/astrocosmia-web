@@ -1,5 +1,6 @@
 import type { Fidelity } from '../surface/places/place';
 import type { PlaceId } from '../surface/places/load';
+import { siteUrl } from '../url';
 import { DEFAULT_LOCALE, type Locale } from './index';
 
 /** Textos comunes de las páginas para explorar una superficie. Los de cada lugar están en src/surface/places. */
@@ -235,5 +236,5 @@ export const surfaceTexts: Record<Locale, SurfaceTexts> = {
 };
 
 export function surfaceUrl(locale: Locale, place: PlaceId): string {
-  return `${locale === DEFAULT_LOCALE ? '' : `/${locale}`}/${place}/surface/`;
+  return siteUrl(`${locale === DEFAULT_LOCALE ? '' : `/${locale}`}/${place}/surface/`);
 }

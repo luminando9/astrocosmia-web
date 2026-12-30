@@ -13,6 +13,7 @@ import { centreUrl, journeyTexts } from '../i18n/journey';
 import { positionTexts } from '../i18n/position';
 import { surfaceTexts } from '../i18n/surface';
 import { writtenLatitude, writtenLongitude, type WrittenAngle } from '../surface/location';
+import { siteUrl } from '../url';
 import '../styles/global.css';
 
 interface Props {
@@ -111,7 +112,7 @@ const checked = hasAir(planet) ? planet.profile.checked : deep.table.checked;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={own.description} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={siteUrl('/favicon.svg')} />
     <title>{`${own.title} – Astrocosmia`}</title>
   </head>
   <body>

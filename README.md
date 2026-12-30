@@ -9,7 +9,7 @@ Hecha con Astro, TypeScript, Three.js y Vitest. Es una web estática: no necesit
 
 Requiere Node.js 22.23.4 o posterior.
 
-Para generar las URL absolutas de los metadatos sociales, configura `PUBLIC_SITE_URL` en el entorno de compilación. Astro lo lee en un solo sitio: `astro.config.mjs`.
+`PUBLIC_SITE_URL` es la dirección completa donde se publica, con su carpeta: `https://luminando9.github.io/astrocosmia-web/`. De ella salen `site` y `base` en `astro.config.mjs`, las direcciones absolutas de los metadatos y `sitemap.xml`. Sin ella, la web funciona en la raíz y no hay mapa del sitio. Todo enlace o archivo propio que empiece por `/` pasa por `siteUrl`, en `src/url.ts`.
 
 ```sh
 npm install
@@ -18,6 +18,14 @@ npm test         # tests
 npm run build    # comprueba los tipos y genera dist/
 npm run preview  # muestra la versión compilada
 ```
+
+## Publicación
+
+`.github/workflows/deploy.yml` prueba, compila y publica en GitHub Pages con cada cambio en `main`, o a mano. En GitHub, *Settings → Pages → Source* debe ser «GitHub Actions». La vista realista y su clave de Cesium son solo para desarrollo: no se publican.
+
+## Créditos
+
+La página `/credits/` reúne autores, licencias y aviso legal. Toma los textos y enlaces de `src/data/sources.ts`, `src/surface/places` y `src/descent/planets`; la licencia de cada fuente está en `src/credits/licences.ts`, y las bibliotecas, en `src/credits/libraries.ts`. `credits.test.ts` falla si a una fuente le falta su licencia. `/licenses.txt` contiene los textos completos de las licencias de las bibliotecas.
 
 ## Estructura
 
@@ -32,6 +40,7 @@ npm run preview  # muestra la versión compilada
 | `src/surface` | Exploración de superficies |
 | `src/descent` | Descensos a las atmósferas |
 | `src/journey` | Viaje por el interior de un astro hasta su centro |
+| `src/credits` | Licencias y fuentes de la página de créditos |
 | `src/components`, `src/pages` | Interfaz |
 
 El español está en `/`, el francés en `/fr/` y el inglés en `/en/`. Los demás astros añaden su nombre: `/moon/`, `/fr/mars/`...

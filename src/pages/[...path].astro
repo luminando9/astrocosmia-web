@@ -26,6 +26,7 @@ import {
 import { toSceneLayers } from '../scene/layers';
 import { PLANET_LOOKS } from '../scene/looks';
 import { toSceneMoon, type SceneMoon } from '../scene/orbits';
+import { siteUrl } from '../url';
 import '../styles/global.css';
 
 export function getStaticPaths() {
@@ -47,7 +48,7 @@ const t = translations[locale];
 const texts = t.bodies[bodyId];
 const title = bodyId === DEFAULT_BODY ? t.home.title : `${texts.name} – Astrocosmia`;
 const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
-const previewImage = Astro.site ? new URL('social-preview.png', Astro.site).href : '/social-preview.png';
+const previewImage = Astro.site ? new URL(siteUrl('/social-preview.png'), Astro.site).href : siteUrl('/social-preview.png');
 const axialTilt = bodies[bodyId].properties.axialTilt.value;
 const sceneMoons = moonsOf(bodyId)
   .map((id) =>
@@ -80,7 +81,8 @@ const detailedInterior = layers.length > 0 && layers.every(({ interior }) => int
     <meta property="og:image:height" content="630" />
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={siteUrl('/favicon.svg')} />
+    {Astro.site && <link rel="sitemap" href={siteUrl('/sitemap.xml')} />}
     <title>{title}</title>
   </head>
   <body>
