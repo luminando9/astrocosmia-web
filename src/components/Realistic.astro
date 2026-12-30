@@ -33,9 +33,11 @@ const t = {
   },
 }[locale];
 ---
-<button id="realistic" type="button" hidden>{t.open}</button>
-<div id="realistic-error" role="alert" data-missing={t.missing} data-denied={t.denied}
-  data-quota={t.quota} data-network={t.network} data-memory={t.memory}></div>
+<div id="realistic-entry">
+  <button id="realistic" type="button">{t.open}</button>
+  <div id="realistic-error" role="alert" data-missing={t.missing} data-denied={t.denied}
+    data-quota={t.quota} data-network={t.network} data-memory={t.memory}></div>
+</div>
 <dialog id="aerial" aria-label={t.open}>
   <form>
     <button type="button">{t.back}</button>
@@ -64,5 +66,20 @@ const t = {
   input {width:8rem}
   button {cursor:pointer}
   button:hover {background:#263c59}
-  #realistic {margin-top:.45rem}
+  /* Fuera del menú: se ve al cargar, en pausa, caminando y aunque falle la escena. */
+  #realistic-entry {position:absolute;top:.75rem;left:50%;z-index:1;display:grid;justify-items:center;
+    gap:.4rem;max-width:min(24rem,calc(100vw - 2rem));translate:-50%;pointer-events:none}
+  #realistic {min-height:2.75rem;padding:0 1.5rem;border:0;background:var(--accent);color:var(--background);
+    font-weight:600;box-shadow:0 2px 10px #0006;pointer-events:auto}
+  #realistic:hover {background:var(--accent-strong)}
+  #realistic:disabled {opacity:.6;cursor:default}
+  #realistic-error {padding:.5rem 1rem;border-radius:.4rem;background:var(--background);font-size:.9rem;text-align:center}
+  #realistic-error:empty {display:none}
+  :global([data-state='photo']) #realistic-entry {display:none}
+  /* En vertical no cabe entre los enlaces de arriba: baja a la derecha, bajo el botón de pausa. */
+  @media (max-width:48rem) and (min-height:34.01rem) {
+    #realistic-entry {top:4.25rem;left:auto;right:1rem;justify-items:end;translate:none}
+    :global([data-state='walking']) #realistic-entry {top:7.5rem}
+    :global([data-state='walking']) #realistic {max-width:6.25rem;padding:0 .5rem;line-height:1.2}
+  }
 </style>

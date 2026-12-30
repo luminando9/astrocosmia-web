@@ -79,6 +79,7 @@ const moving = {
           />
         </div>
       </div>
+      {import.meta.env.DEV && id === 'earth' && <Realistic {locale} />}
       <p id="obstacle" role="status" data-edge={moving.edge} data-steep={texts.steep} data-stone={moving.stone} data-ceiling={flying?.ceiling}></p>
       <div id="menu">
         <h1>{own.title}</h1>
@@ -86,7 +87,6 @@ const moving = {
         <p id="loading">{texts.loading}</p>
         <p id="error" role="alert" hidden>{t.sceneError}</p>
         <button type="button" id="start" hidden>{moving.start}</button>
-        {import.meta.env.DEV && id === 'earth' && <Realistic {locale} />}
         <Destination {locale} {place} {id} />
         {own.stops.map(({ name }, i) => (
           <button type="button" class="open-stop" data-stop={i}>{texts.stop.open}: {name}</button>
@@ -241,6 +241,17 @@ const moving = {
     overflow-y: auto;
     padding: 1.25rem 1.5rem;
     translate: -50% -50%;
+  }
+
+  /* Deja libre la fila del botón de la vista realista. */
+  @media (max-width: 48rem) and (min-height: 34.01rem) {
+    [data-place='earth'] #menu {
+      max-height: calc(100dvh - 15rem);
+    }
+
+    [data-place='earth'] #obstacle {
+      top: 11.5rem;
+    }
   }
 
   h1 {

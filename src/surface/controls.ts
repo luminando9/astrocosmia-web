@@ -3,6 +3,7 @@ import { localPoint, mapColour, recreate, type Recreation } from './destination'
 import { loadMap } from './globe';
 import type { SurfacePoint } from './places/sky-position';
 import { loadPlace, type PlaceId } from './places/load';
+import type { Place } from './places/place';
 import { locate } from './location';
 import { connectPosition } from './position-panel';
 import { startSurface, type Quality, type StopView, type SurfaceControls } from './scene';
@@ -61,6 +62,7 @@ export async function connectSurface(page: HTMLElement, target: SurfacePoint | n
     });
   };
 
+  const realistic = import.meta.env.DEV && page.dataset.place === 'earth' ? connectRealistic(page, target) : null;
   let surface: SurfaceControls;
   let onMove: ReturnType<typeof connectPosition> = () => {};
   try {
@@ -105,31 +107,13 @@ export async function connectSurface(page: HTMLElement, target: SurfacePoint | n
       mark.dataset.z = String(place.terrain.start.z);
     }
     onMove = connectPosition(find('#position'), place, surface.terrain, custom?.earth?.canvas);
-    if (import.meta.env.DEV && id === 'earth') {
-      const { x, z } = place.terrain.start;
-      let current = { x, z, y: surface.terrain.heightAt(x, z) };
+    if (realistic) {
+      const placed = place;
       const position = onMove;
+      realistic.track(placed, { ...placed.terrain.start, y: surface.terrain.heightAt(placed.terrain.start.x, placed.terrain.start.z) }, surface.suspend);
       onMove = (standing) => {
-        current = standing;
+        realistic.track(placed, standing, surface.suspend);
         position(standing);
-      };
-      const button = find<HTMLButtonElement>('#realistic');
-      button.hidden = false;
-      button.onclick = async () => {
-        const error = find('#realistic-error');
-        error.textContent = '';
-        button.disabled = true;
-        surface.suspend(true);
-        try {
-          const { openAerial } = await import('./aerial');
-          const altitude = place.location.altitude.from === 'sea' ? current.y + 1800 : 10000;
-          await openAerial(page, locate(place, current), altitude, surface.suspend);
-        } catch {
-          surface.suspend(false);
-          error.textContent = error.dataset.network!;
-        } finally {
-          button.disabled = false;
-        }
       };
     }
   } catch (error) {
@@ -307,6 +291,46 @@ export async function connectSurface(page: HTMLElement, target: SurfacePoint | n
   };
   view.addEventListener('pointerup', endDrag);
   view.addEventListener('pointercancel', endDrag);
+}
+
+/** La vista realista no depende del mapa: se puede abrir mientras carga o aunque la escena falle. */
+function connectRealistic(page: HTMLElement, target: SurfacePoint | null) {
+  const button = page.querySelector<HTMLButtonElement>('#realistic')!;
+  const error = page.querySelector<HTMLElement>('#realistic-error')!;
+  const { latitude, longitude } = page.querySelector<HTMLElement>('#arrival')!.dataset;
+  let point = (): SurfacePoint => target ?? { latitude: Number(latitude), longitude: Number(longitude) };
+  let altitude = (): number => 10000;
+  let pause: ((value: boolean) => void) | null = null;
+  let open = false;
+  const suspend = (value: boolean): void => {
+    open = value;
+    pause?.(value);
+  };
+  button.onclick = async () => {
+    error.textContent = '';
+    button.disabled = true;
+    suspend(true);
+    try {
+      const { openAerial } = await import('./aerial');
+      await openAerial(page, point(), altitude(), suspend);
+    } catch {
+      suspend(false);
+      error.textContent = error.dataset.network!;
+    } finally {
+      button.disabled = false;
+    }
+  };
+  return {
+    /** Dónde se está, para abrir la vista ahí. */
+    track(place: Place, standing: { x: number; y: number; z: number }, set: (value: boolean) => void): void {
+      point = () => locate(place, standing);
+      if (place.location.altitude.from === 'sea') altitude = () => standing.y + 1800;
+      if (pause) return;
+      pause = set;
+      // La escena puede terminar de cargar con la vista ya abierta.
+      if (open) set(true);
+    },
+  };
 }
 
 /** Parte del recorrido de la palanca en la que aún no se camina, y desde la que se empieza a correr. */
