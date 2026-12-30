@@ -38,7 +38,7 @@ const { label, links } = Astro.props;
 
   .tabs {
     display: flex;
-    gap: 0.25rem;
+    gap: var(--space-1);
   }
 
   .tabs > li {
@@ -61,7 +61,9 @@ const { label, links } = Astro.props;
 
   a {
     display: block;
-    padding: 0.6rem 0.7rem;
+    min-height: var(--control-height);
+    padding: 0.65rem 0.75rem;
+    border-radius: 0.35rem 0.35rem 0 0;
     color: var(--text-soft);
     text-decoration: none;
   }

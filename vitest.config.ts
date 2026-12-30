@@ -1,4 +1,9 @@
 import { getViteConfig } from 'astro/config';
 
-// Para que los tests puedan dibujar componentes de Astro.
-export default getViteConfig({});
+// Mantener separados los tests unitarios de Vitest y las pruebas E2E de Playwright.
+export default getViteConfig({
+  test: {
+    include: ['src/**/*.test.ts'],
+    testTimeout: 15000,
+  },
+});

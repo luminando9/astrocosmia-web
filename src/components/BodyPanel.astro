@@ -25,33 +25,41 @@ const noteSource = LAYERS_NOTE_SOURCES[bodyId];
 ---
 
 <aside aria-labelledby="body-name">
-  <h2 id="body-name">{texts.name}</h2>
-  {isPlace(bodyId) && <a class="surface" href={surfaceUrl(locale, bodyId)}>{surfaceTexts[locale].enter}</a>}
-  {isPlace(bodyId) && <a class="surface" href={surfaceUrl(locale, bodyId) + '?choose=1'}>{destinationTexts[locale].choose}</a>}
-  {isDescent(bodyId) && <a class="surface" href={descentUrl(locale, bodyId)}>{descentTexts[locale].enter}</a>}
-  {hasCentreJourney(bodyId) && <a class="surface" href={centreUrl(locale, bodyId)}>{journeyTexts[locale].rocky.enter}</a>}
+  <header class="panel-header">
+    <h2 id="body-name">{texts.name}</h2>
+  </header>
+  <div class="panel-actions">
+    {isPlace(bodyId) && <a class="surface" href={surfaceUrl(locale, bodyId)}>{surfaceTexts[locale].enter}</a>}
+    {isPlace(bodyId) && <a class="surface secondary" href={surfaceUrl(locale, bodyId) + '?choose=1'}>{destinationTexts[locale].choose}</a>}
+    {isDescent(bodyId) && <a class="surface" href={descentUrl(locale, bodyId)}>{descentTexts[locale].enter}</a>}
+    {hasCentreJourney(bodyId) && <a class="surface" href={centreUrl(locale, bodyId)}>{journeyTexts[locale].rocky.enter}</a>}
+  </div>
   {bodyId === 'sun' && (
     <section class="no-surface">
       <h3>{descentTexts[locale].sun.title}</h3>
       <p>{descentTexts[locale].sun.text} <a href={SUN_SOURCE}>{descentTexts[locale].sun.source}</a></p>
     </section>
   )}
-  <MeasurementList
-    locale={locale}
-    items={PROPERTY_KEYS.map((key) => ({
-      label: texts.properties?.[key] ?? t.properties[key],
-      measurement: body.properties[key],
-    }))}
-  />
+  <section class="measurement-section" aria-label={texts.name}>
+    <MeasurementList
+      locale={locale}
+      items={PROPERTY_KEYS.map((key) => ({
+        label: texts.properties?.[key] ?? t.properties[key],
+        measurement: body.properties[key],
+      }))}
+    />
+  </section>
   {
     body.orbit && (
-      <MeasurementList
-        locale={locale}
-        items={[
-          { label: t.eccentricity, measurement: body.orbit.eccentricity },
-          { label: t.inclination[body.orbit.referencePlane], measurement: body.orbit.inclination },
-        ]}
-      />
+      <section class="measurement-section orbit" aria-label={t.eccentricity}>
+        <MeasurementList
+          locale={locale}
+          items={[
+            { label: t.eccentricity, measurement: body.orbit.eccentricity },
+            { label: t.inclination[body.orbit.referencePlane], measurement: body.orbit.inclination },
+          ]}
+        />
+      </section>
     )
   }
   {
@@ -82,29 +90,53 @@ const noteSource = LAYERS_NOTE_SOURCES[bodyId];
 </aside>
 
 <style>
+  .panel-header {
+    margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .panel-actions {
+    display: grid;
+    gap: var(--space-2);
+  }
+
   .surface {
     display: grid;
     place-items: center;
-    min-height: 2.75rem;
-    margin: 0.75rem 0 1rem;
-    padding: 0 1.1rem;
-    border: 1px solid var(--accent);
-    border-radius: 0.4rem;
+    min-height: var(--control-height);
+    padding: 0 var(--space-4);
+    border: 1px solid var(--line-strong);
+    border-radius: 0.35rem;
+    background: var(--surface-raised);
     color: var(--text);
     text-align: center;
     text-decoration: none;
   }
 
   .surface:hover {
-    background: var(--accent);
-    color: var(--background);
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, var(--surface-raised));
+  }
+
+  .surface.secondary {
+    background: transparent;
+  }
+
+  .measurement-section {
+    margin-top: var(--space-2);
+  }
+
+  .orbit {
+    margin-top: var(--space-3);
+    padding-top: var(--space-2);
   }
 
   .no-surface {
-    margin-bottom: 1rem;
-    padding: 0.75rem 1rem;
+    margin-bottom: var(--space-4);
+    padding: var(--space-3) var(--space-4);
     border: 1px solid var(--line);
-    border-radius: 0.4rem;
+    border-radius: 0.35rem;
   }
 
   .no-surface h3 {
@@ -113,8 +145,9 @@ const noteSource = LAYERS_NOTE_SOURCES[bodyId];
   }
 
   aside {
-    padding: 1.5rem;
+    padding: var(--space-5);
     background: var(--surface);
+    border-left: 1px solid var(--line);
   }
 
   h2,
@@ -124,13 +157,16 @@ const noteSource = LAYERS_NOTE_SOURCES[bodyId];
   }
 
   h2 {
-    margin: 0 0 1rem;
-    font-size: 1.75rem;
+    margin: 0;
+    font-size: 1.45rem;
+    letter-spacing: -0.02em;
   }
 
   h3 {
-    margin: 1.5rem 0 0;
-    font-size: 1.35rem;
+    margin: var(--space-5) 0 var(--space-2);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+    font-size: 1.05rem;
   }
 
   p {
@@ -140,7 +176,8 @@ const noteSource = LAYERS_NOTE_SOURCES[bodyId];
   }
 
   h4 {
-    margin: 1rem 0 0.5rem;
-    font-size: 1rem;
+    margin: var(--space-4) 0 var(--space-2);
+    color: var(--text);
+    font-size: 0.9rem;
   }
 </style>

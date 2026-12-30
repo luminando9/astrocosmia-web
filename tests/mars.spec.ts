@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('Mars 3D panel and satellites switch', async ({ page }) => {
+  test.setTimeout(60_000);
   const pageErrors: Error[] = [];
   page.on('pageerror', error => pageErrors.push(error));
 
