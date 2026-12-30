@@ -1,0 +1,68 @@
+---
+import type { Locale } from '../i18n';
+import { positionTexts } from '../i18n/position';
+import { destinationTexts } from '../i18n/destination';
+import logo from '../surface/google-maps.svg?url';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const words = positionTexts[locale];
+const t = {
+  en: {
+    open: 'Realistic view', back: 'Return to map', loading: 'Loading aerial view…',
+    missing: 'Realistic view requires a Cesium ion token.',
+    quota: 'Cesium ion or Google Maps quota reached. Try again later.',
+    denied: 'Access denied. Check the Cesium ion token, asset access and quota.',
+    network: 'Could not load the aerial view. Check your connection and try again.',
+    memory: 'WebGL is unavailable or ran out of graphics memory.',
+  },
+  es: {
+    open: 'Vista realista', back: 'Volver al mapa', loading: 'Cargando vista aérea…',
+    missing: 'La vista realista requiere un token de Cesium ion.',
+    quota: 'Se agotó la cuota de Cesium ion o Google Maps. Inténtalo más tarde.',
+    denied: 'Acceso denegado. Comprueba el token de Cesium ion, los permisos y la cuota.',
+    network: 'No se pudo cargar la vista aérea. Comprueba la conexión e inténtalo de nuevo.',
+    memory: 'WebGL no está disponible o se agotó la memoria gráfica.',
+  },
+  fr: {
+    open: 'Vue réaliste', back: 'Retour à la carte', loading: 'Chargement de la vue aérienne…',
+    missing: 'La vue réaliste nécessite un jeton Cesium ion.',
+    quota: 'Quota Cesium ion ou Google Maps atteint. Réessayez plus tard.',
+    denied: 'Accès refusé. Vérifiez le jeton Cesium ion, les autorisations et le quota.',
+    network: 'Impossible de charger la vue aérienne. Vérifiez votre connexion et réessayez.',
+    memory: 'WebGL est indisponible ou la mémoire graphique est épuisée.',
+  },
+}[locale];
+---
+<button id="realistic" type="button" hidden>{t.open}</button>
+<div id="realistic-error" role="alert" data-missing={t.missing} data-denied={t.denied}
+  data-quota={t.quota} data-network={t.network} data-memory={t.memory}></div>
+<dialog id="aerial" aria-label={t.open}>
+  <form>
+    <button type="button">{t.back}</button>
+    <label>{words.latitude} ° <input required type="number" step="any" min="-90" max="90" /></label>
+    <label>{words.longitude} ° <input required type="number" step="any" min="-180" max="360" /></label>
+    <button type="submit">{destinationTexts[locale].go}</button>
+    <span role="status">{t.loading}</span>
+  </form>
+  <canvas aria-label={t.open}></canvas>
+  <footer>
+    <img src={logo} height="18" alt="Google Maps" />
+    <a href="https://cesium.com/ion/" target="_blank" rel="noopener">Cesium ion</a>
+    <span></span>
+  </footer>
+</dialog>
+<style>
+  #aerial {position:fixed;inset:0;margin:0;padding:0;border:0;width:100vw;height:100dvh;
+    max-width:none;max-height:none;background:#101926;color:white}
+  #aerial[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+  canvas {width:100%;height:100%;min-height:0;touch-action:none}
+  form,footer {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;padding:.65rem 1rem;font-size:.875rem}
+  footer span {flex:1 1 12rem;overflow-wrap:anywhere}
+  a {color:white}
+  input,button {font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--accent);
+    border-radius:.4rem;padding:.5rem}
+  input {width:8rem}
+  button {cursor:pointer}
+  button:hover {background:#263c59}
+  #realistic {margin-top:.45rem}
+</style>

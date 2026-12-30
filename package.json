@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@mapbox/vector-tile": "^3.0.0",
+    "3d-tiles-renderer": "^0.5.5",
     "astro": "^7.5.3",
     "pbf": "^5.2.1",
     "three": "^0.188.0"

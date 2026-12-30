@@ -71,6 +71,7 @@ const OBSTACLE_SECONDS = 1.5;
 export interface SurfaceControls {
   terrain: Terrain;
   setQuality: (quality: Quality) => void;
+  suspend: (value: boolean) => void;
   /** Con false se deja de mover: el ratón vuelve a la página. */
   setActive: (active: boolean) => void;
   look: (dx: number, dy: number) => void;
@@ -374,9 +375,10 @@ export async function startSurface(
   updateGround();
   container.append(renderer.domElement);
   new ResizeObserver(resize).observe(container);
+  let suspended = false;
   const updateAnimation = (): void => {
     previous = null;
-    renderer.setAnimationLoop(document.hidden ? null : animate);
+    renderer.setAnimationLoop(suspended || document.hidden ? null : animate);
   };
   document.addEventListener('visibilitychange', updateAnimation);
   updateAnimation();
@@ -393,6 +395,10 @@ export async function startSurface(
       stones?.view.setHigh(value === 'high');
       setShadows();
       loadHigh();
+    },
+    suspend(value) {
+      suspended = value;
+      updateAnimation();
     },
     setActive: (value) => {
       active = value;

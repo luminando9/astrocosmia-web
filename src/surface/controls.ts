@@ -3,6 +3,7 @@ import { localPoint, mapColour, recreate, type Recreation } from './destination'
 import { loadMap } from './globe';
 import type { SurfacePoint } from './places/sky-position';
 import { loadPlace, type PlaceId } from './places/load';
+import { locate } from './location';
 import { connectPosition } from './position-panel';
 import { startSurface, type Quality, type StopView, type SurfaceControls } from './scene';
 
@@ -104,6 +105,33 @@ export async function connectSurface(page: HTMLElement, target: SurfacePoint | n
       mark.dataset.z = String(place.terrain.start.z);
     }
     onMove = connectPosition(find('#position'), place, surface.terrain, custom?.earth?.canvas);
+    if (import.meta.env.DEV && id === 'earth') {
+      const { x, z } = place.terrain.start;
+      let current = { x, z, y: surface.terrain.heightAt(x, z) };
+      const position = onMove;
+      onMove = (standing) => {
+        current = standing;
+        position(standing);
+      };
+      const button = find<HTMLButtonElement>('#realistic');
+      button.hidden = false;
+      button.onclick = async () => {
+        const error = find('#realistic-error');
+        error.textContent = '';
+        button.disabled = true;
+        surface.suspend(true);
+        try {
+          const { openAerial } = await import('./aerial');
+          const altitude = place.location.altitude.from === 'sea' ? current.y + 1800 : 10000;
+          await openAerial(page, locate(place, current), altitude, surface.suspend);
+        } catch {
+          surface.suspend(false);
+          error.textContent = error.dataset.network!;
+        } finally {
+          button.disabled = false;
+        }
+      };
+    }
   } catch (error) {
     console.error(error);
     find('#loading').hidden = true;
