@@ -14,9 +14,13 @@ const t = placeMapTexts[Astro.props.locale];
       <ul hidden></ul>
       <p class="none" role="status"></p>
     </form>
+    <button type="button" class="notice-toggle" aria-label={t.nearby} aria-expanded="false" aria-controls="nearby-notice">
+      <span aria-hidden="true">i</span>
+    </button>
   </div>
   <div class="area"><p class="loading" role="status">{t.loading}</p><div class="canvas"></div>
-    <div class="notice">
+    <div class="notice" id="nearby-notice">
+      <button type="button" class="notice-close" aria-label={t.close}>×</button>
       <p class="nearby" role="status"></p>
       <button type="button" class="nearest" hidden></button>
     </div>
@@ -47,12 +51,15 @@ const t = placeMapTexts[Astro.props.locale];
   ul :global(button:hover),ul :global(button:focus-visible) {background:#263c59}
   .none {position:absolute;z-index:3;inset:calc(100% + .25rem) 0 auto;margin:0;padding:.6rem .9rem;border-radius:.4rem;background:var(--surface)}
   .none:empty,.nearby:empty {display:none}
+  .notice-toggle {display:none;flex:none;width:2.75rem;padding:0;place-items:center}
+  .notice-toggle span {display:grid;width:1.25rem;height:1.25rem;place-items:center;border:1px solid currentColor;border-radius:50%;font-weight:700;line-height:1}
   .area {position:relative;min-height:0;background:#d9dee3}
   .canvas {position:absolute;inset:0}
   .loading {position:absolute;inset:0;margin:0;display:grid;place-items:center;color:#14171c}
   .coordinates {flex:1 1 14rem;font-weight:600;font-variant-numeric:tabular-nums}
   /* Encima del mapa: si cambiara de tamaño al avisar, el punto se movería bajo el cursor. */
   .notice {position:absolute;z-index:2;top:.6rem;left:.6rem;max-width:min(24rem,calc(100% - 5rem));pointer-events:none}
+  .notice-close {display:none}
   .nearby {margin:0;padding:.5rem .8rem;border-radius:.4rem;background:var(--background);color:var(--pending);font-size:.9rem}
   .nearest {margin-top:.35rem;padding-block:.4rem;pointer-events:auto}
   .visit {background:var(--accent);color:var(--background);font-weight:600;padding:0 1.5rem}
@@ -67,5 +74,13 @@ const t = placeMapTexts[Astro.props.locale];
     .bar,.choice {padding:.5rem .6rem;gap:.4rem .5rem}
     .return {padding:0 .6rem;font-size:.85rem}
     .visit {flex:1 1 100%}
+  }
+  @media (max-width:40rem), (max-width:56.25rem) and (max-height:30rem) {
+    .notice-toggle {display:grid}
+    .notice {display:none;pointer-events:auto}
+    .notice[data-open="true"] {display:block}
+    .notice-close {position:absolute;top:.2rem;right:.2rem;display:grid;width:2.75rem;height:2.75rem;place-items:center;
+      padding:0;border:0;background:transparent;font-size:1.25rem}
+    .nearby {padding-right:3.25rem}
   }
 </style>

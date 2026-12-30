@@ -205,6 +205,15 @@ export async function connectSurface(page: HTMLElement, target: SurfacePoint | n
   });
   // Al abrir una foto se libera el cursor, para poder pulsar los botones y los enlaces.
   let viewing = false;
+  let hasShownGestureHint = false;
+  let gestureHintTimeout = 0;
+  const gestureHint = find<HTMLElement>('#photo-gesture-hint');
+  const isCompactViewport = () =>
+    window.matchMedia('(max-width: 640px), (max-width: 900px) and (max-height: 480px)').matches;
+  const hideGestureHint = (): void => {
+    window.clearTimeout(gestureHintTimeout);
+    gestureHint.hidden = true;
+  };
   document.addEventListener('pointerlockchange', () => {
     if (!viewing) setWalking(isLocked());
   });
@@ -223,8 +232,24 @@ export async function connectSurface(page: HTMLElement, target: SurfacePoint | n
       await surface.openStop(index);
       status.textContent = '';
       page.dataset.state = 'photo';
+      const compact = isCompactViewport();
       for (const section of page.querySelectorAll<HTMLElement>('.stop')) {
-        section.toggleAttribute('data-open', section.dataset.stop === String(index));
+        const open = section.dataset.stop === String(index);
+        section.toggleAttribute('data-open', open);
+        if (!open) continue;
+        const info = section.querySelector<HTMLButtonElement>('.photo-info')!;
+        const body = section.querySelector<HTMLElement>('.stop-body')!;
+        const about = body.querySelector<HTMLDetailsElement>('details');
+        section.dataset.mobileInfo = 'closed';
+        info.setAttribute('aria-expanded', 'false');
+        info.textContent = info.dataset.openLabel ?? '';
+        body.hidden = compact;
+        if (compact && about) about.open = false;
+      }
+      if (compact && !hasShownGestureHint) {
+        hasShownGestureHint = true;
+        gestureHint.hidden = false;
+        gestureHintTimeout = window.setTimeout(hideGestureHint, 4500);
       }
       page.querySelector<HTMLElement>('.stop[data-open] .close-stop')?.focus();
     } catch (error) {
@@ -235,9 +260,24 @@ export async function connectSurface(page: HTMLElement, target: SurfacePoint | n
       start.disabled = false;
     }
   };
+  for (const button of page.querySelectorAll<HTMLButtonElement>('.photo-info')) {
+    button.addEventListener('click', () => {
+      const section = button.closest<HTMLElement>('.stop')!;
+      const body = section.querySelector<HTMLElement>('.stop-body')!;
+      const expanded = section.dataset.mobileInfo === 'open';
+      section.dataset.mobileInfo = expanded ? 'closed' : 'open';
+      body.hidden = expanded;
+      button.setAttribute('aria-expanded', String(!expanded));
+      button.textContent = expanded ? button.dataset.openLabel ?? '' : button.dataset.closeLabel ?? '';
+      const about = body.querySelector<HTMLDetailsElement>('details');
+      if (about) about.open = !expanded;
+      if (!expanded) hideGestureHint();
+    });
+  }
   /** `resume`: seguir caminando; si no, se queda en pausa. */
   const closeStop = (resume: boolean): void => {
     viewing = false;
+    hideGestureHint();
     surface.closeStop();
     setWalking(resume && touching);
     if (resume && !touching) void capture();

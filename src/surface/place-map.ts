@@ -71,6 +71,22 @@ export async function showPlaceMap(
   const find = <T extends HTMLElement>(selector: string): T => dialog.querySelector<T>(selector)!;
   const nearby = find('.nearby');
   const nearest = find<HTMLButtonElement>('.nearest');
+  const notice = find('.notice');
+  const noticeToggle = find<HTMLButtonElement>('.notice-toggle');
+  const noticeClose = find<HTMLButtonElement>('.notice-close');
+  const closeNotice = (): void => {
+    notice.dataset.open = 'false';
+    noticeToggle.setAttribute('aria-expanded', 'false');
+  };
+  noticeToggle.onclick = () => {
+    const open = noticeToggle.getAttribute('aria-expanded') !== 'true';
+    notice.dataset.open = String(open);
+    noticeToggle.setAttribute('aria-expanded', String(open));
+  };
+  noticeClose.onclick = () => {
+    closeNotice();
+    noticeToggle.focus();
+  };
 
   const [response] = await Promise.all([
     fetch(STYLE, { signal: AbortSignal.any([signal, AbortSignal.timeout(PATIENCE)]) }),
@@ -156,7 +172,10 @@ export async function showPlaceMap(
     if (!town || town.distance <= SAME_TOWN) return;
     const km = (town.distance / 1000).toLocaleString(locale, { maximumFractionDigits: town.distance < 10000 ? 1 : 0 });
     nearest.textContent = `${words.nearest} ${town.name} (≈ ${km} km)`;
-    nearest.onclick = () => go(town);
+    nearest.onclick = () => {
+      closeNotice();
+      go(town);
+    };
     nearest.hidden = false;
   };
   const place = (longitude: number, latitude: number): void => {
@@ -218,6 +237,12 @@ export async function showPlaceMap(
     event.preventDefault();
     close();
   };
-  map.on('mousedown', close);
-  map.on('touchstart', close);
+  map.on('mousedown', () => {
+    close();
+    closeNotice();
+  });
+  map.on('touchstart', () => {
+    close();
+    closeNotice();
+  });
 }

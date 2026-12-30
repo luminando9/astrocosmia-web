@@ -35,6 +35,7 @@ export interface SurfaceTexts {
     look: string;
     /** Lo mismo, en una pantalla táctil. */
     touchLook: string;
+    info: string;
     details: string;
     source: string;
   };
@@ -89,6 +90,7 @@ export const surfaceTexts: Record<Locale, SurfaceTexts> = {
       close: 'Volver al paseo',
       look: 'Arrastra o usa las flechas para mirar; la rueda acerca.',
       touchLook: 'Arrastra para mirar; separa dos dedos para acercar.',
+      info: 'Info',
       details: 'Sobre esta foto',
       source: 'Página de la NASA',
     },
@@ -144,6 +146,7 @@ export const surfaceTexts: Record<Locale, SurfaceTexts> = {
       close: 'Back to the walk',
       look: 'Drag or use the arrow keys to look around; the wheel zooms.',
       touchLook: 'Drag to look around; spread two fingers to zoom in.',
+      info: 'Info',
       details: 'About this photograph',
       source: 'NASA page',
     },
@@ -199,6 +202,7 @@ export const surfaceTexts: Record<Locale, SurfaceTexts> = {
       close: 'Retour à la promenade',
       look: 'Faites glisser ou utilisez les flèches pour regarder ; la molette rapproche.',
       touchLook: 'Faites glisser pour regarder ; écartez deux doigts pour rapprocher.',
+      info: 'Infos',
       details: 'À propos de cette photo',
       source: 'Page de la NASA',
     },

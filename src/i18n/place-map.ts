@@ -2,6 +2,7 @@
 export const placeMapTexts = {
   es: {
     title: 'Elegir un lugar en el mapa', open: 'Abrir el mapa detallado', back: 'Volver al globo', visit: 'Visitar este lugar',
+    nearby: 'Información cercana', close: 'Cerrar',
     help: 'Toca el globo para abrir un mapa detallado de esa zona, o escribe las coordenadas.',
     search: 'Buscar una ciudad', none: 'Ninguna ciudad con ese nombre en la lista.', noList: 'No se pudo cargar la lista de ciudades.',
     loading: 'Cargando el mapa…', marker: 'Lugar elegido', zoomIn: 'Acercar', zoomOut: 'Alejar',
@@ -16,6 +17,7 @@ export const placeMapTexts = {
   },
   en: {
     title: 'Choose a place on the map', open: 'Open the detailed map', back: 'Back to the globe', visit: 'Visit this place',
+    nearby: 'Nearby information', close: 'Close',
     help: 'Tap the globe to open a detailed map of that area, or enter coordinates.',
     search: 'Search for a city', none: 'No city with that name in the list.', noList: 'Could not load the city list.',
     loading: 'Loading the map…', marker: 'Chosen place', zoomIn: 'Zoom in', zoomOut: 'Zoom out',
@@ -30,6 +32,7 @@ export const placeMapTexts = {
   },
   fr: {
     title: 'Choisir un lieu sur la carte', open: 'Ouvrir la carte détaillée', back: 'Retour au globe', visit: 'Visiter ce lieu',
+    nearby: 'Informations à proximité', close: 'Fermer',
     help: 'Touchez le globe pour ouvrir une carte détaillée de cette zone, ou entrez les coordonnées.',
     search: 'Rechercher une ville', none: 'Aucune ville de ce nom dans la liste.', noList: 'Impossible de charger la liste des villes.',
     loading: 'Chargement de la carte…', marker: 'Lieu choisi', zoomIn: 'Zoom avant', zoomOut: 'Zoom arrière',

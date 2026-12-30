@@ -368,4 +368,13 @@ const margin = metres < 1000 ? `${metres.toLocaleString(locale)} m` : `${(metres
       left: 10.5rem;
     }
   }
+
+  @media (max-width: 900px) and (max-height: 480px) {
+    section {
+      top: max(0.5rem, env(safe-area-inset-top));
+      left: 50%;
+      width: min(17rem, calc(100vw - 2rem));
+      translate: -50%;
+    }
+  }
 </style>
