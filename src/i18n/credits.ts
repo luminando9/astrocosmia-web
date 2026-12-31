@@ -28,6 +28,10 @@ interface CreditsTexts {
   /** Lo que hay detrás de los mapas de la Tierra, en el orden de `MAPS` en la página. */
   mapItems: readonly string[];
   terrainLicences: string;
+  /** Título de la lista plegable con los créditos del relieve. */
+  terrainCredits: string;
+  /** Enlaza al documento de atribución de Terrain Tiles. */
+  terrainDocument: string;
   fonts: string;
   fontsText: string;
   libraries: string;
@@ -77,6 +81,8 @@ export const creditsTexts: Record<Locale, CreditsTexts> = {
       'Lista de ciudades y sombreado del mapa: Natural Earth, de Tom Patterson, Nathaniel Vaughn Kelso y colaboradores',
     ],
     terrainLicences: 'varía según el país',
+    terrainCredits: 'Créditos de los proveedores de datos',
+    terrainDocument: 'Documento oficial de atribución de Terrain Tiles',
     fonts: 'Tipos de letra',
     fontsText: 'La web no incluye ningún archivo de tipos de letra: usa los del dispositivo. El mapa con zoom descarga Noto Sans, de los autores del proyecto Noto, desde OpenFreeMap.',
     libraries: 'Bibliotecas',
@@ -143,6 +149,8 @@ export const creditsTexts: Record<Locale, CreditsTexts> = {
       'City list and map shading: Natural Earth, by Tom Patterson, Nathaniel Vaughn Kelso and contributors',
     ],
     terrainLicences: 'varies by country',
+    terrainCredits: 'Data provider credits',
+    terrainDocument: 'Official Terrain Tiles attribution document',
     fonts: 'Fonts',
     fontsText: 'The site includes no font files: it uses those of your device. The zoomable map downloads Noto Sans, by the Noto Project Authors, from OpenFreeMap.',
     libraries: 'Libraries',
@@ -209,6 +217,8 @@ export const creditsTexts: Record<Locale, CreditsTexts> = {
       'Liste des villes et ombrage de la carte : Natural Earth, de Tom Patterson, Nathaniel Vaughn Kelso et leurs contributeurs',
     ],
     terrainLicences: 'variable selon le pays',
+    terrainCredits: 'Crédits des fournisseurs de données',
+    terrainDocument: 'Document officiel d’attribution de Terrain Tiles',
     fonts: 'Polices de caractères',
     fontsText: 'Le site ne contient aucun fichier de police : il utilise celles de votre appareil. La carte avec zoom télécharge Noto Sans, des auteurs du projet Noto, depuis OpenFreeMap.',
     libraries: 'Bibliothèques',

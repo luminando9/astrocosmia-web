@@ -2,6 +2,7 @@ import { bodies, BODY_IDS, type BodyId } from '../data';
 import { IMAGE_SOURCES, LAYERS_NOTE_SOURCES } from '../data/sources';
 import { CENTRE_IDS, loadDestination, PLANET_IDS } from '../descent/planets/load';
 import { translations, type Locale } from '../i18n';
+import { creditsTexts } from '../i18n/credits';
 import { loadPlace, PLACE_IDS } from '../surface/places/load';
 import { IMAGE_LICENCES, PLACE_LICENCES, TABLE_LICENCES, type LicenceId } from './licences';
 
@@ -40,9 +41,14 @@ export async function collectCredits(locale: Locale) {
       )),
     };
   }));
+  /** La página añade la licencia detrás de cada texto: se quita de los que ya terminan con ella. */
+  const withoutLicence = (credit: Credit): Credit => {
+    const ending = ` (${creditsTexts[locale].licences[credit.licence]})`;
+    return credit.text.endsWith(ending) ? { ...credit, text: credit.text.slice(0, -ending.length) } : credit;
+  };
   /** Lo que se incluye en la web. */
   const used = (groups: CreditGroup[]): CreditGroup[] => groups
-    .map(({ body, items }) => ({ body, items: items.filter(({ licence }) => licence !== 'reference') }))
+    .map(({ body, items }) => ({ body, items: items.filter(({ licence }) => licence !== 'reference').map(withoutLicence) }))
     .filter(({ items }) => items.length > 0);
   const notes = Object.values(LAYERS_NOTE_SOURCES).map(({ label, url }) => ({ text: label, url }));
   const references = [globes, surfaces, tables].flat().flatMap(({ items }) => items).filter(({ licence }) => licence === 'reference');

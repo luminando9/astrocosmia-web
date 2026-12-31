@@ -4,6 +4,7 @@ import LinkTabs from '../../components/LinkTabs.astro';
 import { libraries } from '../../credits/libraries';
 import { LICENCE_URLS } from '../../credits/licences';
 import { collectCredits, figureSources, type CreditGroup } from '../../credits/sources';
+import { TERRAIN_ATTRIBUTION_URL, TERRAIN_CREDITS } from '../../credits/terrain';
 import { DEFAULT_LOCALE, LOCALES, pageUrl, translations, type Locale } from '../../i18n';
 import { creditsTexts, creditsUrl } from '../../i18n/credits';
 import { siteUrl } from '../../url';
@@ -34,7 +35,7 @@ const MAPS = [
   { url: 'https://openfreemap.org/', licence: 'MIT', terms: 'https://github.com/hyperknot/openfreemap/blob/main/LICENSE.md' },
   { url: 'https://github.com/openmaptiles/osm-bright-gl-style', licence: 'BSD-3-Clause, CC BY 4.0', terms: 'https://github.com/openmaptiles/osm-bright-gl-style/blob/master/LICENSE.md' },
   { url: 'https://github.com/mapbox/maki', licence: 'CC0 1.0', terms: LICENCE_URLS.cc0 },
-  { url: 'https://registry.opendata.aws/terrain-tiles/', licence: texts.terrainLicences, terms: 'https://github.com/tilezen/joerd/blob/master/docs/attribution.md' },
+  { url: 'https://registry.opendata.aws/terrain-tiles/', licence: texts.terrainLicences, terms: TERRAIN_ATTRIBUTION_URL },
   { url: 'https://www.naturalearthdata.com/', licence: texts.licences.publicDomain, terms: 'https://www.naturalearthdata.com/about/terms-of-use/' },
 ];
 const figures = [
@@ -119,7 +120,18 @@ const figures = [
       <h3>{texts.maps}</h3>
       <p>{texts.mapsText}</p>
       <ul>
-        {MAPS.map(({ url, licence, terms }, i) => <li><a href={url}>{texts.mapItems[i]}</a> <span>(<a href={terms}>{licence}</a>)</span></li>)}
+        {MAPS.map(({ url, licence, terms }, i) => (
+          <li>
+            <a href={url}>{texts.mapItems[i]}</a> <span>(<a href={terms}>{licence}</a>)</span>
+            {terms === TERRAIN_ATTRIBUTION_URL && (
+              <details>
+                <summary>{texts.terrainCredits} ({TERRAIN_CREDITS.length})</summary>
+                <ul lang="en">{TERRAIN_CREDITS.map((credit) => <li>{credit}</li>)}</ul>
+                <p><a href={terms}>{texts.terrainDocument}</a></p>
+              </details>
+            )}
+          </li>
+        ))}
       </ul>
 
       <h3>{texts.fonts}</h3>
