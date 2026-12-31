@@ -77,8 +77,9 @@ const t = placeMapTexts[Astro.props.locale];
   }
   @media (max-width:40rem), (max-width:56.25rem) and (max-height:30rem) {
     .notice-toggle {display:grid}
-    .notice {display:none;pointer-events:auto}
-    .notice[data-open="true"] {display:block}
+    /* Cerrado, solo queda a la vista el botón de la localidad más cercana. */
+    .notice:not([data-open="true"]) :is(.nearby,.notice-close) {display:none}
+    .notice[data-open="true"] {pointer-events:auto}
     .notice-close {position:absolute;top:.2rem;right:.2rem;display:grid;width:2.75rem;height:2.75rem;place-items:center;
       padding:0;border:0;background:transparent;font-size:1.25rem}
     .nearby {padding-right:3.25rem}
