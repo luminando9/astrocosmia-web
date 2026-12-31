@@ -10,9 +10,9 @@ import type { Place } from './places/place';
 import type { SurfacePoint } from './places/sky-position';
 import type { Terrain } from './terrain';
 
-/** Metros por lado del suelo pintado y píxeles por metro. */
+/** Metros por lado del suelo pintado, y píxeles por metro. Con uno en un móvil ocupa la cuarta parte de memoria. */
 const METRES = 1024;
-const DETAIL = 2;
+const DETAIL = { full: 2, light: 1 } as const;
 const HALF = METRES / 2;
 /** La cuadrícula que dice qué hay en cada metro. */
 const size = METRES;
@@ -104,15 +104,17 @@ function fadeRim(ctx: CanvasRenderingContext2D, [r, g, b]: readonly [number, num
 
 export function paintEarth(
   info: EarthData, base: Uint8Array, side: number, place: Place, centre: SurfacePoint, colour: [number, number, number],
+  light = false,
 ) {
+  const detail = light ? DETAIL.light : DETAIL.full;
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = METRES * DETAIL;
+  canvas.width = canvas.height = METRES * detail;
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
   const background = document.createElement('canvas');
   background.width = background.height = side;
   background.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(base), side, side), 0, 0);
   ctx.drawImage(background, 0, 0, canvas.width, canvas.height);
-  ctx.scale(DETAIL, DETAIL);
+  ctx.scale(detail, detail);
   ctx.translate(HALF, HALF);
   const mask = document.createElement('canvas');
   mask.width = mask.height = size;
@@ -270,6 +272,7 @@ export function paintEarth(
   map.width = map.height = METRES;
   map.getContext('2d')!.drawImage(canvas, 0, 0, METRES, METRES);
   return {
+    light,
     canvas: map,
     side: canvas.width,
     pixels: new Uint8Array(ctx.getImageData(0, 0, canvas.width, canvas.height).data.buffer),

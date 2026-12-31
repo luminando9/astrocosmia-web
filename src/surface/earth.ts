@@ -1,5 +1,6 @@
 import { earthData, type EarthData } from './earth-data';
 import { paintEarth } from './earth-view';
+import { cityName, loadCities, nearestCity } from './cities';
 import { recreate } from './destination';
 import type { Place } from './places/place';
 import type { SurfacePoint } from './places/sky-position';
@@ -16,6 +17,9 @@ const words = {
     near: 'Visitar localidad cercana',
     wall: 'Edificio',
     offset: 'Inicio desplazado al exterior del edificio.',
+    missing: 'No se han podido cargar todos los datos. Falta: ',
+    parts: ['el relieve', 'los edificios y las calles'],
+    anyway: '. Puedes caminar por el terreno disponible o recargar la página.',
   },
   en: {
     title: 'Earth map',
@@ -27,6 +31,9 @@ const words = {
     near: 'Visit nearby settlement',
     wall: 'Building',
     offset: 'Starting point moved outside the building.',
+    missing: 'Some data could not be loaded. Missing: ',
+    parts: ['relief', 'buildings and streets'],
+    anyway: '. You can walk on the available terrain or reload the page.',
   },
   fr: {
     title: 'Carte terrestre',
@@ -38,6 +45,9 @@ const words = {
     near: 'Visiter une localité proche',
     wall: 'Bâtiment',
     offset: 'Départ déplacé à l’extérieur du bâtiment.',
+    missing: 'Certaines données n’ont pas pu être chargées. Il manque : ',
+    parts: ['le relief', 'les bâtiments et les rues'],
+    anyway: '. Vous pouvez marcher sur le terrain disponible ou recharger la page.',
   },
 };
 
@@ -95,12 +105,23 @@ export async function earthVisit(
   page: HTMLElement,
   place: Place,
   centre: SurfacePoint,
-  colour: [number, number, number],
+  globeColour: Promise<[number, number, number]>,
+  light: boolean,
+  signal: AbortSignal,
 ) {
-  const t = words[document.documentElement.lang as Locale];
-  const info = await earthData(centre);
+  const locale = document.documentElement.lang as Locale;
+  const t = words[locale];
+  const loading = page.querySelector<HTMLElement>('#loading')!;
+  const waiting = loading.textContent;
+  const [info, colour] = await Promise.all([
+    earthData(centre, signal, (done, total) => {
+      loading.textContent = `${waiting} ${done}/${total}`;
+    }),
+    globeColour,
+  ]);
+  signal.throwIfAborted();
   const local = recreate(place, 'earth', centre, colour, info.height);
-  const view = paintEarth(info, local.pixels, local.side, local.place, centre, colour);
+  const view = paintEarth(info, local.pixels, local.side, local.place, centre, colour, light);
   const towns = settlements(info.data, centre);
   const nearest = towns[0];
   const here = nearest && nearest.distance < 800 ? nearest.name : view.reserve;
@@ -125,13 +146,31 @@ export async function earthVisit(
   find('.fidelity').textContent = description;
   find('#notice').replaceChildren(find('#earth-sources'));
   find('#earth-sources').hidden = false;
-  for (const town of towns.filter((town) => town.distance > 800).slice(0, 3)) {
+  const missing = t.parts.filter((_, i) => !(i === 0 ? info.height : info.coverage));
+  if (missing.length) {
+    const limited = document.createElement('p');
+    limited.id = 'limited';
+    limited.setAttribute('role', 'status');
+    limited.style.color = 'var(--pending)';
+    limited.textContent = t.missing + missing.join(', ') + t.anyway;
+    find('#start').before(limited);
+  }
+  const offer = (town: Pick<(typeof towns)[number], 'name' | 'distance' | 'latitude' | 'longitude'>): void => {
     const link = document.createElement('a');
     link.href = `?lat=${town.latitude.toFixed(6)}&lon=${town.longitude.toFixed(6)}`;
     link.textContent = `${t.near} · ${town.name} (≈ ${Math.round(town.distance / 1000)} km)`;
     link.style.display = 'block';
     link.style.marginBlock = '.5rem';
     find('#stop-status').before(link);
+  };
+  const others = towns.filter((town) => town.distance > 800).slice(0, 3);
+  others.forEach(offer);
+  // En pleno desierto el mapa de alrededor no tiene pueblos: se busca en la lista de ciudades, sin esperarla.
+  if (!others.length && !view.buildings) {
+    loadCities(signal).then((cities) => {
+      const far = nearestCity(cities, centre);
+      if (far) offer({ name: cityName(far.city, locale), distance: far.distance, latitude: far.city[3], longitude: far.city[4] });
+    }).catch(() => {});
   }
   local.place.terrain.start = view.start;
   local.place.photo.mapped = true;

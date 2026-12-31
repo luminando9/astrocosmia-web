@@ -221,6 +221,11 @@ const moving = {
     touch-action: none;
   }
 
+  /* Sin el cursor capturado, se mira arrastrando. */
+  [data-touch][data-state='walking'] #view {
+    cursor: grab;
+  }
+
   .top {
     position: absolute;
     inset: 0 0 auto;

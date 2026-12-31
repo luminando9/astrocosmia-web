@@ -210,12 +210,14 @@ export function removeSpikes(values: Float32Array, width: number): Float32Array 
   return clean;
 }
 
+/** Si falla, se pide otra vez. Null si tampoco. */
+const twice = <T>(load: () => Promise<T>, signal: AbortSignal): Promise<T | null> =>
+  load().catch(() => (signal.aborted ? null : load().catch(() => null)));
+
 /** Une las teselas en una sola cuadrícula, para interpolar sin saltos entre ellas. Null si falta alguna. */
-async function mosaic(wanted: Tile[], signal: AbortSignal) {
-  // Sin una sola tesela no hay relieve: si falla, se pide otra vez.
-  const load = (tile: Tile) =>
-    elevationTile(tile, signal).catch(() => (signal.aborted ? null : elevationTile(tile, signal).catch(() => null)));
-  const loaded = await Promise.all(wanted.map(load));
+async function mosaic(wanted: Tile[], signal: AbortSignal, onTile: () => void) {
+  // Sin una sola tesela no hay relieve.
+  const loaded = await Promise.all(wanted.map((tile) => twice(() => elevationTile(tile, signal), signal).finally(onTile)));
   const available = loaded.filter((item) => item !== null);
   const first = available[0];
   if (!first || available.length !== wanted.length) return null;
@@ -276,7 +278,12 @@ function vectorReader(signal: AbortSignal) {
     if (!local.has(key)) {
       template ??= request('https://tiles.openfreemap.org/planet', signal)
         .then((r) => r.json())
-        .then((data) => String(data.tiles[0]));
+        .then((data) => String(data.tiles[0]))
+        .catch((error) => {
+          // Si falla, el siguiente intento lo pide otra vez.
+          template = undefined;
+          throw error;
+        });
       const pattern = await template;
       if (!pattern.startsWith('https://tiles.openfreemap.org/planet/')) throw new Error('OpenFreeMap');
       url = pattern.replace('{z}', String(zoom)).replace('{x}', String(x)).replace('{y}', String(y));
@@ -296,25 +303,47 @@ export async function nearbyMap(centre: SurfacePoint, signal: AbortSignal) {
   };
 }
 
-export async function earthData(centre: SurfacePoint) {
+/** Se deja de esperar si no llega nada nuevo en `quiet` ms, y siempre a los `longest`. */
+const PATIENCE = { quiet: 8000, longest: 15000 } as const;
+
+/** `leaving` aborta las descargas al salir de la página. `onProgress` cuenta las teselas pedidas que ya han acabado. */
+export async function earthData(
+  centre: SurfacePoint, leaving?: AbortSignal, onProgress?: (done: number, total: number) => void,
+) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
+  const stop = (): void => controller.abort();
+  if (leaving?.aborted) stop();
+  leaving?.addEventListener('abort', stop, { once: true });
   const signal = controller.signal;
+  const longest = setTimeout(stop, PATIENCE.longest);
+  let quiet = setTimeout(stop, PATIENCE.quiet);
   const maps = tiles(centre, 14, 512);
   const places = tiles(centre, 12, 0);
   const vector = vectorReader(signal);
+  const [around, horizon] = [tiles(centre, 12, 600), tiles(centre, 11, HORIZON)];
+  const total = maps.length + places.length + around.length + horizon.length;
+  let done = 0;
+  const onTile = (): void => {
+    onProgress?.(++done, total);
+    if (signal.aborted) return;
+    clearTimeout(quiet);
+    quiet = setTimeout(stop, PATIENCE.quiet);
+  };
   const [vectors, near, far] = await Promise.all([
-    Promise.all([...maps, ...places].map((tile) => vector(tile).catch(() => null))),
-    mosaic(tiles(centre, 12, 600), signal),
-    mosaic(tiles(centre, 11, HORIZON), signal),
+    Promise.all([...maps, ...places].map((tile) => twice(() => vector(tile), signal).finally(onTile))),
+    mosaic(around, signal, onTile),
+    mosaic(horizon, signal, onTile),
   ]);
-  clearTimeout(timer);
+  clearTimeout(longest);
+  clearTimeout(quiet);
+  leaving?.removeEventListener('abort', stop);
   const data = vectors.flatMap((batch) => batch ?? []);
   const coverage = maps.length > 0 && vectors.slice(0, maps.length).every((batch) => batch !== null);
   return {
     data,
     coverage,
-    height: near && joinElevation(near, far),
+    // Sin el relieve cercano queda el lejano, menos fino, antes que un suelo plano.
+    height: near ? joinElevation(near, far) : far,
   };
 }
 export type EarthData = Awaited<ReturnType<typeof earthData>>;

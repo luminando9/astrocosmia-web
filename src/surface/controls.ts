@@ -7,6 +7,7 @@ import type { Place } from './places/place';
 import { locate } from './location';
 import { connectPosition } from './position-panel';
 import { startSurface, type Quality, type StopView, type SurfaceControls } from './scene';
+import { lockPointer, walkMode, within } from './walk-mode';
 
 const QUALITY_KEY = 'surface-quality';
 /** Por la posición de la tecla, no por su letra: en un teclado francés son Z, Q, S y D. */
@@ -23,6 +24,9 @@ const KEYS: Record<string, [forward: number, right: number]> = {
 /** Donde se vuela: subir y bajar. */
 const RISE_KEYS: Record<string, number> = { Space: 1, KeyC: -1 };
 
+/** Lo que se espera el mapa de colores del globo antes de seguir sin él. */
+const COLOUR_WAIT = 6000;
+
 /** Conecta la escena con src/pages/[...locale]/[place]/surface.astro. */
 export async function connectSurface(page: HTMLElement, target: SurfacePoint | null = null): Promise<void> {
   const find = <T extends HTMLElement>(selector: string): T => {
@@ -37,11 +41,15 @@ export async function connectSurface(page: HTMLElement, target: SurfacePoint | n
   const radios = [...page.querySelectorAll<HTMLInputElement>('[name="surface-quality"]')];
 
   const stored = readQuality();
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
+  // En la Tierra, con edificios y plantas, un móvil empieza con el detalle bajo.
+  const light = coarse && target !== null && page.dataset.place === 'earth' && stored !== 'high';
+  const initial: Quality = stored ?? (light ? 'low' : 'high');
   let chosen = stored !== null;
   const showQuality = (quality: Quality): void => {
     for (const radio of radios) radio.checked = radio.value === quality;
   };
-  showQuality(stored ?? 'high');
+  showQuality(initial);
 
   const markers = [...page.querySelectorAll<HTMLButtonElement>('.marker')];
   /** La parada que se puede abrir desde donde se está, la más cercana. */
@@ -64,6 +72,14 @@ export async function connectSurface(page: HTMLElement, target: SurfacePoint | n
 
   const realistic = import.meta.env.DEV && page.dataset.place === 'earth' ? connectRealistic(page, target) : null;
   let surface: SurfaceControls;
+  const leaving = new AbortController();
+  if (page.dataset.place === 'earth') {
+    // Al salir, el navegador puede guardar la página entera: se sueltan antes las descargas y la memoria gráfica.
+    window.addEventListener('pagehide', () => {
+      leaving.abort();
+      surface?.dispose();
+    }, { once: true });
+  }
   let onMove: ReturnType<typeof connectPosition> = () => {};
   try {
     const id = page.dataset.place as PlaceId;
@@ -75,15 +91,17 @@ export async function connectSurface(page: HTMLElement, target: SurfacePoint | n
         place = { ...place, terrain: { ...place.terrain, start } };
       } else {
         describeRecreation(page);
-        const colour = await loadMap(find('#position').dataset.globe!).then(map => mapColour(map, target))
-          .catch(() => [...place.ground.tones[2].colour] as [number, number, number]);
+        const colour = within(
+          loadMap(find('#position').dataset.globe!).then(map => mapColour(map, target)),
+          COLOUR_WAIT, [...place.ground.tones[2].colour] as [number, number, number],
+        );
         custom = id === 'earth'
-          ? await (await import('./earth.ts')).earthVisit(page, place, target, colour)
-          : recreate(place, id, target, colour);
+          ? await (await import('./earth.ts')).earthVisit(page, place, target, colour, light, leaving.signal)
+          : recreate(place, id, target, await colour);
         place = custom.place;
       }
     }
-    surface = await startSurface(view, place, stored ?? 'high', {
+    surface = await startSurface(view, place, initial, {
       onMove: (standing) => onMove(standing),
       onStops: showStops,
       onObstacle: (met) => {
@@ -161,34 +179,29 @@ export async function connectSurface(page: HTMLElement, target: SurfacePoint | n
     updateMove();
   };
   const isLocked = (): boolean => document.pointerLockElement === view;
+  const isWalking = (): boolean => page.dataset.state === 'walking';
 
   window.addEventListener('keydown', (event) => {
     running = event.shiftKey;
-    if (isLocked() && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    if (isWalking() && !event.ctrlKey && !event.metaKey && !event.altKey) {
       if (event.code in KEYS) pressed.add(event.code);
       if (event.code === 'Space') surface.setJump(true);
       if (event.code in RISE_KEYS) surface.setRise(RISE_KEYS[event.code] ?? 0);
       if (event.code in KEYS || event.code in RISE_KEYS) event.preventDefault();
     }
-    if (!touching) updateMove();
+    if (!touching || pressed.size > 0) updateMove();
+    // Con el cursor capturado, Escape lo libera el navegador.
+    if (touching && isWalking() && event.key === 'Escape') setWalking(false);
   });
   window.addEventListener('keyup', (event) => {
     running = event.shiftKey;
-    pressed.delete(event.code);
+    const moved = pressed.delete(event.code);
     if (event.code === 'Space') surface.setJump(false);
     if (event.code in RISE_KEYS) surface.setRise(0);
-    if (!touching) updateMove();
+    if (!touching || moved) updateMove();
   });
   window.addEventListener('blur', release);
 
-  const capture = async (): Promise<void> => {
-    try {
-      // En Chrome, justo después de Escape se rechaza: basta con volver a pulsar.
-      await view.requestPointerLock();
-    } catch (error) {
-      console.warn('El navegador no ha dejado capturar el cursor', error);
-    }
-  };
   const setWalking = (walking: boolean): void => {
     page.dataset.state = walking ? 'walking' : 'paused';
     surface.setActive(walking);
@@ -197,10 +210,27 @@ export async function connectSurface(page: HTMLElement, target: SurfacePoint | n
       start.focus();
     }
   };
+  const setTouching = (value: boolean): void => {
+    touching = value;
+    page.toggleAttribute('data-touch', value);
+  };
+  const walkByTouch = (): void => {
+    setTouching(true);
+    setWalking(true);
+  };
+  const capture = async (): Promise<void> => {
+    setTouching(false);
+    // En Chrome, justo después de Escape se rechaza: también entonces se camina, sin capturarlo.
+    if (!await lockPointer(view) && !viewing) walkByTouch();
+  };
+  let pointer: string | undefined;
+  start.addEventListener('pointerdown', ({ pointerType }) => {
+    pointer = pointerType;
+  });
   start.addEventListener('click', (event) => {
-    touching = event instanceof PointerEvent && event.pointerType === 'touch';
-    page.toggleAttribute('data-touch', touching);
-    if (touching) setWalking(true);
+    const type = (event as Partial<PointerEvent>).pointerType || pointer;
+    pointer = undefined;
+    if (walkMode(type, coarse, 'requestPointerLock' in view) === 'touch') walkByTouch();
     else void capture();
   });
   // Al abrir una foto se libera el cursor, para poder pulsar los botones y los enlaces.
@@ -215,7 +245,10 @@ export async function connectSurface(page: HTMLElement, target: SurfacePoint | n
     gestureHint.hidden = true;
   };
   document.addEventListener('pointerlockchange', () => {
-    if (!viewing) setWalking(isLocked());
+    if (viewing) return;
+    // Si se captura tarde, manda el ratón.
+    if (isLocked()) setTouching(false);
+    setWalking(isLocked());
   });
   const status = find('#stop-status');
   const openStop = async (index: number): Promise<void> => {
@@ -290,7 +323,7 @@ export async function connectSurface(page: HTMLElement, target: SurfacePoint | n
     if (button === 0 && isLocked() && reachable !== null) void openStop(reachable);
   });
   window.addEventListener('keydown', (event) => {
-    if (event.code === 'KeyE' && isLocked() && reachable !== null) void openStop(reachable);
+    if (event.code === 'KeyE' && isWalking() && reachable !== null) void openStop(reachable);
     if (page.dataset.state !== 'photo') return;
     if (event.key === 'Escape') closeStop(false);
     const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
@@ -303,10 +336,7 @@ export async function connectSurface(page: HTMLElement, target: SurfacePoint | n
     event.preventDefault();
     surface.zoom(Math.exp(event.deltaY * 0.001));
   }, { passive: false });
-  find('#pause').addEventListener('click', () => {
-    touching = false;
-    setWalking(false);
-  });
+  find('#pause').addEventListener('click', () => setWalking(false));
   connectTouch(find('#stick'), find('#jump'), page.querySelector<HTMLElement>('#descend'), surface);
 
   document.addEventListener('mousemove', ({ movementX, movementY }) => {

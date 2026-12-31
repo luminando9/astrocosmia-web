@@ -76,6 +76,9 @@ function connectPlaceMap(
   const loading = view.querySelector<HTMLElement>('.loading')!;
   let session = new AbortController();
   view.addEventListener('close', () => session.abort());
+  // El mapa suelta su memoria al salir, así que al volver atrás hay que empezar de nuevo (ver también `connectSurface`).
+  window.addEventListener('pagehide', () => session.abort());
+  window.addEventListener('pageshow', ({ persisted }) => persisted && location.reload());
   view.querySelector<HTMLButtonElement>('.return')!.onclick = () => view.close();
   const open = async (): Promise<void> => {
     const point = chosen();

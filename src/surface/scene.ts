@@ -45,6 +45,9 @@ const SETTINGS: Record<Quality, Settings> = {
   low: { maxPixelRatio: 0.75, levels: [70, 180] },
 };
 
+/** En un móvil, el detalle bajo de la Tierra dibuja un píxel por punto: con menos, las fachadas no se distinguen. */
+const LIGHT_PIXEL_RATIO = 1;
+
 /** Las piedras dan sombra hasta estos metros, y se recalcula cada pocos pasos. */
 const SHADOW_REACH = 32;
 const SHADOW_STEP = 4;
@@ -88,6 +91,8 @@ export interface SurfaceControls {
   /** Muestra la foto de una parada, con la misma mirada que en el paseo. Falla si no se puede cargar. */
   openStop: (stop: number) => Promise<void>;
   closeStop: () => void;
+  /** Deja de dibujar y suelta la memoria gráfica. Después no se puede usar. */
+  dispose: () => void;
   /** Con la foto abierta, la acerca (menos de 1) o la aleja. */
   zoom: (factor: number) => void;
 }
@@ -275,7 +280,8 @@ export async function startSurface(
   const resize = (): void => {
     const { clientWidth: width, clientHeight: height } = container;
     if (width === 0 || height === 0) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, SETTINGS[quality].maxPixelRatio) * resolution);
+    const most = quality === 'low' && custom?.earth?.light ? LIGHT_PIXEL_RATIO : SETTINGS[quality].maxPixelRatio;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, most) * resolution);
     renderer.setSize(width, height);
     camera.aspect = distantCamera.aspect = photoCamera.aspect = width / height;
     camera.updateProjectionMatrix();
@@ -391,7 +397,8 @@ export async function startSurface(
   placeCamera();
   updateGround();
   container.append(renderer.domElement);
-  new ResizeObserver(resize).observe(container);
+  const observer = new ResizeObserver(resize);
+  observer.observe(container);
   let suspended = false;
   const updateAnimation = (): void => {
     previous = null;
@@ -449,6 +456,13 @@ export async function startSurface(
       panorama = null;
       photoCamera.fov = FIELD_OF_VIEW;
       photoCamera.updateProjectionMatrix();
+    },
+    dispose: () => {
+      document.removeEventListener('visibilitychange', updateAnimation);
+      observer.disconnect();
+      renderer.setAnimationLoop(null);
+      renderer.dispose();
+      renderer.forceContextLoss();
     },
     zoom: (factor) => {
       if (!panorama) return;
